@@ -216,7 +216,7 @@ fun OnlineGamesScreen(
                         )
                         Spacer(Modifier.size(8.dp))
                         Text(
-                            "Toque em "Adicionar" no canto superior direito para favoritar seus sites de jogos da web",
+                            "Toque em \"Adicionar\" no canto superior direito para favoritar seus sites de jogos da web",
                             color = Color(0xFF9FB6D4),
                             fontSize = 13.sp
                         )

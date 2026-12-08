@@ -1508,7 +1508,7 @@ fun LibraryScreen(
                         .padding(horizontal = 12.dp, vertical = 7.dp)
                 ) {
                     Text(
-                        text = "Toque para conceder "Acesso a todos os arquivos" e verificar ROMs locais automaticamente. Você também pode usar o botão de importação acima.",
+                        text = "Toque para conceder \"Acesso a todos os arquivos\" e verificar ROMs locais automaticamente. Você também pode usar o botão de importação acima.",
                         color = Color(0xFFFFD9A0),
                         fontSize = 11.sp
                     )
@@ -3351,7 +3351,7 @@ internal fun CoverCandidateDialog(
                     )
                 } else if (!searched) {
                     Text(
-                        "Depois de digitar o nome, toque em "Buscar": o chinês será traduzido para inglês automaticamente (超级→super、玛丽→mario)," +
+                        "Depois de digitar o nome, toque em \"Buscar\": o chinês será traduzido para inglês automaticamente (超级→super、玛丽→mario)," +
                             "com busca aproximada completa (mostrando todas as capas correspondentes); para arcade, o nome do arquivo ROM é usado por padrão," +
                             "convertido automaticamente para o título oficial em inglês na busca.",
                         fontSize = 12.sp, color = Color(0xFF8899AA),

@@ -13178,7 +13178,7 @@ private fun DosPadLayoutEditor(
                 )
             } else if (selExtra != null) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text("${sel.label} — tamanho", color = Color.White, fontSize = 10.sp,
+                    Text("${selExtra.label} — tamanho", color = Color.White, fontSize = 10.sp,
                         fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold)
                     Spacer(Modifier.weight(1f))
                     Text("${selExtra.sizeDp}dp", color = Color(0xFFFFD66B), fontSize = 10.sp)

@@ -2329,6 +2329,7 @@ private fun BrowserToolbar(
     isFavorite: Boolean,
     loading: Boolean
 ) {
+    val context = LocalContext.current
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -2985,7 +2986,7 @@ private fun BrowserHomeOverlay(
                 }
             },
             confirmButton = {
-                androidx.compose.material3.TextButton(onClick = { showEngineDialog = false }) { Text(context.getString(R.string.ui_cancel)) }
+                androidx.compose.material3.TextButton(onClick = { showEngineDialog = false }) { Text(ctx.getString(R.string.ui_cancel)) }
             },
             dismissButton = {}
         )
@@ -3253,6 +3254,7 @@ private fun AddFavoriteDialog(
     onConfirm: (String, String, String) -> Unit,
     onDismiss: () -> Unit
 ) {
+    val context = LocalContext.current
     var title by remember { mutableStateOf("") }
     var url by remember { mutableStateOf("") }
     var uaMode by remember { mutableStateOf("desktop") }
@@ -3300,6 +3302,7 @@ private fun RenameFavoriteDialog(
     onConfirm: (String) -> Unit,
     onDismiss: () -> Unit
 ) {
+    val context = LocalContext.current
     var name by remember { mutableStateOf(initialTitle) }
     androidx.compose.material3.AlertDialog(
         onDismissRequest = onDismiss,

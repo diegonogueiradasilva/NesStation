@@ -867,6 +867,7 @@ private fun KeyMapRow(
     onClick: () -> Unit,
     isNeon: Boolean = false
 ) {
+    val context = LocalContext.current
     val interaction = remember { MutableInteractionSource() }
     val focused by interaction.collectIsFocusedAsState()
     Row(
@@ -924,6 +925,7 @@ private fun KeyMapRow(
 
 @Composable
 private fun ResetAllButton(onClick: () -> Unit, isNeon: Boolean = false) {
+    val context = LocalContext.current
     val interaction = remember { MutableInteractionSource() }
     val focused by interaction.collectIsFocusedAsState()
     Box(
@@ -950,6 +952,7 @@ private fun ResetAllButton(onClick: () -> Unit, isNeon: Boolean = false) {
 
 @Composable
 private fun FocusableBackButton(onBack: () -> Unit, isNeon: Boolean = false) {
+    val context = LocalContext.current
     val interaction = remember { MutableInteractionSource() }
     val focused by interaction.collectIsFocusedAsState()
     Box(

@@ -751,7 +751,7 @@ fun NeonLibraryScreen(
                             Spacer(Modifier.height(8.dp))
                             Text(
                                 if (searching) "Tente outra palavra-chave ou toque no X para fechar a busca"
-                                else "Toque em "Importar ROM / Importar pasta" no canto superior direito para adicionar jogos",
+                                else "Toque em \"Importar ROM / Importar pasta\" no canto superior direito para adicionar jogos",
                                 color = Neon.TextDim, fontSize = 12.sp
                             )
                         }
@@ -1225,6 +1225,7 @@ private fun NeonGameOptionsMenu(
     onClear3dsSave: () -> Unit,
     onDelete: () -> Unit
 ) {
+    val context = LocalContext.current
     Dialog(onDismissRequest = onDismiss) {
         Surface(
             shape = RoundedCornerShape(16.dp),
