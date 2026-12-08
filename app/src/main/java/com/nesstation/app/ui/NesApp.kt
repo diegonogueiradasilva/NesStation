@@ -173,8 +173,8 @@ private fun FirstLaunchStoragePrompt() {
             withContext(Dispatchers.Main) {
                 Toast.makeText(
                     ctx,
-                    if (added > 0) "已自动扫描到 $added 个游戏文件"
-                    else "存储权限已授予，未在常见目录找到游戏文件，可手动「导入ROM」",
+                    if (added > 0) "$added arquivos de jogos encontrados na verificação automática"
+                    else "Permissão de armazenamento concedida. Nenhum arquivo de jogo encontrado nas pastas comuns; use "Importar ROM" manualmente.",
                     Toast.LENGTH_LONG
                 ).show()
             }
@@ -222,12 +222,12 @@ private fun FirstLaunchStoragePrompt() {
 
     AlertDialog(
         onDismissRequest = { showPrompt = false },
-        title = { Text("需要存储权限") },
+        title = { Text("É necessário permitir o acesso ao armazenamento") },
         text = {
             Text(
-                "NesStation 需要存储权限来扫描本地游戏ROM、读取封面和保存游戏进度。\n\n" +
-                    "点击「去授权」并在接下来的页面中允许访问，应用会自动扫描您设备中的游戏文件。\n\n" +
-                    "您也可以选择「暂不」，之后通过「导入ROM」按钮或系统文件选择器导入游戏。"
+                "O NesStation precisa da permissão de armazenamento para verificar ROMs locais, ler capas e salvar o progresso dos jogos.\n\n" +
+                    "Toque em "Permitir acesso" e autorize o acesso na próxima tela. O aplicativo verificará automaticamente os arquivos de jogos do seu dispositivo.\n\n" +
+                    "Você também pode escolher "Agora não" e importar jogos depois pelo botão "Importar ROM" ou pelo seletor de arquivos do sistema."
             )
         },
         confirmButton = {
@@ -252,7 +252,7 @@ private fun FirstLaunchStoragePrompt() {
                             // 部分 TV 盒子两个 action 都不响应，给出兜底提示
                             awaitingGrant = false
                             Toast.makeText(
-                                ctx, "无法打开授权页面，请到系统设置中手动开启存储权限",
+                                ctx, "Não foi possível abrir a tela de permissão. Ative a permissão de armazenamento manualmente nas configurações do sistema.",
                                 Toast.LENGTH_LONG
                             ).show()
                         }
@@ -266,10 +266,10 @@ private fun FirstLaunchStoragePrompt() {
                         )
                     )
                 }
-            }) { Text("去授权") }
+            }) { Text("Permitir acesso") }
         },
         dismissButton = {
-            TextButton(onClick = { showPrompt = false }) { Text("暂不") }
+            TextButton(onClick = { showPrompt = false }) { Text("Agora não") }
         }
     )
 }
@@ -601,7 +601,7 @@ private fun PhoneNavHost(
                 ?: com.nesstation.app.ui.eden.EdenApplets.parseRouteId(id)?.let { (key, mode) ->
                     com.nesstation.app.ui.eden.EdenApplets.buildPseudoEntry(key, mode)
                 }
-                ?: GameEntry(id, "未知游戏")
+                ?: GameEntry(id, "Jogo desconhecido")
             EmulatorScreen(game = game, onExit = { nav.popBackStack() })
         }
         composable(
@@ -793,7 +793,7 @@ private fun TvNavHost(
                 ?: com.nesstation.app.ui.eden.EdenApplets.parseRouteId(id)?.let { (key, mode) ->
                     com.nesstation.app.ui.eden.EdenApplets.buildPseudoEntry(key, mode)
                 }
-                ?: GameEntry(id, "未知游戏")
+                ?: GameEntry(id, "Jogo desconhecido")
             EmulatorScreen(game = game, onExit = { nav.popBackStack() })
         }
         composable(

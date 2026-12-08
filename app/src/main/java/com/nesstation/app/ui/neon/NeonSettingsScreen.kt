@@ -1,6 +1,7 @@
 package com.nesstation.app.ui.neon
 
 import android.Manifest
+import com.nesstation.app.R
 import android.content.Intent
 import android.net.Uri
 import android.os.Build
@@ -150,8 +151,8 @@ fun NeonSettingsScreen(
     val permissionLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestMultiplePermissions()
     ) { result ->
-        dialogText = if (result.values.any { it }) "存储权限已授予"
-        else "权限被拒绝。可使用游戏库「导入ROM」按钮通过系统文件选择器导入，无需存储权限。"
+        dialogText = if (result.values.any { it }) context.getString(R.string.ui_storage_granted)
+        else "Permissão negada. Você pode usar o botão "Importar ROM" da biblioteca para importar pelo seletor de arquivos do sistema, sem precisar da permissão de armazenamento."
     }
 
     fun requestStoragePermission() {
@@ -167,7 +168,7 @@ fun NeonSettingsScreen(
                     context.startActivity(intent)
                 }
             } else {
-                dialogText = "已有所有文件访问权限"
+                dialogText = context.getString(R.string.ui_all_files_granted)
             }
         } else {
             permissionLauncher.launch(arrayOf(Manifest.permission.READ_EXTERNAL_STORAGE))
@@ -187,7 +188,7 @@ fun NeonSettingsScreen(
             homeBackgroundUri = uri.toString()
             homeBackgroundIsVideo = false
         })
-        dialogText = "主页背景已更新（图片）"
+        dialogText = context.getString(R.string.ui_bg_updated_image)
     }
     val bgVideoPicker = rememberLauncherForActivityResult(
         ActivityResultContracts.OpenDocument()
@@ -202,7 +203,7 @@ fun NeonSettingsScreen(
             homeBackgroundUri = uri.toString()
             homeBackgroundIsVideo = true
         })
-        dialogText = "主页背景已更新（视频，循环静音播放）"
+        dialogText = context.getString(R.string.ui_bg_updated_video)
     }
 
     fun openAppSettings() {
@@ -215,14 +216,14 @@ fun NeonSettingsScreen(
     // ---- 分类定义 ----
     data class SettingsCat(val key: String, val label: String, val icon: ImageVector, val accent: Color)
     val categories = listOf(
-        SettingsCat("appearance", "外观", Icons.Rounded.Palette, Neon.Accent),
-        SettingsCat("video", "视频", Icons.Rounded.Tune, Neon.Blue),
-        SettingsCat("display", "显示", Icons.Rounded.Speed, Neon.Green),
-        SettingsCat("performance", "性能", Icons.Rounded.Percent, Neon.Gold),
-        SettingsCat("input", "输入", Icons.Rounded.Gamepad, Neon.BtnX),
-        SettingsCat("storage", "存储", Icons.Rounded.Dns, Neon.Purple),
-        SettingsCat("cores", "核心设置", Icons.Rounded.Memory, Neon.Red),
-        SettingsCat("about", "关于", Icons.Rounded.Info, Neon.Text)
+        SettingsCat("appearance", context.getString(R.string.ui_appearance), Icons.Rounded.Palette, Neon.Accent),
+        SettingsCat("video", context.getString(R.string.ui_video), Icons.Rounded.Tune, Neon.Blue),
+        SettingsCat("display", "Exibir", Icons.Rounded.Speed, Neon.Green),
+        SettingsCat("performance", context.getString(R.string.ui_performance), Icons.Rounded.Percent, Neon.Gold),
+        SettingsCat("input", context.getString(R.string.ui_input), Icons.Rounded.Gamepad, Neon.BtnX),
+        SettingsCat("storage", context.getString(R.string.ui_storage), Icons.Rounded.Dns, Neon.Purple),
+        SettingsCat("cores", context.getString(R.string.ui_core_settings), Icons.Rounded.Memory, Neon.Red),
+        SettingsCat("about", context.getString(R.string.ui_about), Icons.Rounded.Info, Neon.Text)
     )
 
     Box(modifier = Modifier.fillMaxSize()) {
@@ -251,9 +252,9 @@ fun NeonSettingsScreen(
                 Column {
                     Text(
                         when {
-                            selectedCore != null -> "${selectedCore!!.displayName} 核心设置"
-                            selectedCategory != null -> categories.firstOrNull { it.key == selectedCategory }?.label ?: "设置"
-                            else -> "设置"
+                            selectedCore != null -> "Configurações do núcleo ${selectedCore!!.displayName}"
+                            selectedCategory != null -> categories.firstOrNull { it.key == selectedCategory }?.label ?: context.getString(R.string.ui_settings)
+                            else -> context.getString(R.string.ui_settings)
                         },
                         color = Neon.TextHi, fontSize = 19.sp, fontWeight = FontWeight.ExtraBold
                     )
@@ -339,12 +340,12 @@ fun NeonSettingsScreen(
                     ) {
                         when {
                             // --- 分类内容 ---
-                            selectedCategory == "appearance" -> NeonSettingsSection("外观") {
+                            selectedCategory == "appearance" -> NeonSettingsSection(context.getString(R.string.ui_appearance)) {
                                 NeonDropdownRow(
-                                    "主界面风格",
+                                    context.getString(R.string.ui_home_style),
                                     listOf(
-                                        "fsd" to "FSD 经典 (Xbox360 磁贴桌面)",
-                                        "neon" to "Neon 3D 游戏站 (新UI)"
+                                        "fsd" to context.getString(R.string.ui_style_fsd),
+                                        "neon" to context.getString(R.string.ui_style_neon)
                                     ),
                                     NeonUi.style
                                 ) {
@@ -352,61 +353,61 @@ fun NeonSettingsScreen(
                                     padLayout = PadLayoutStore.load(context)
                                 }
                                 NeonSettingsRow(
-                                    "应用背景",
+                                    context.getString(R.string.ui_app_background),
                                     when {
-                                        padLayout.homeBackgroundUri.isEmpty() -> "默认深空底"
-                                        padLayout.homeBackgroundIsVideo -> "自定义视频"
-                                        else -> "自定义图片"
+                                        padLayout.homeBackgroundUri.isEmpty() -> "Fundo padrão do espaço profundo"
+                                        padLayout.homeBackgroundIsVideo -> context.getString(R.string.ui_bg_custom_video)
+                                        else -> context.getString(R.string.ui_bg_custom_image)
                                     }
                                 ) { }
-                                NeonSettingsRow("设置背景图片", "从文件选择图片作为全局壁纸") {
+                                NeonSettingsRow(context.getString(R.string.ui_set_bg_image), context.getString(R.string.ui_set_bg_image_hint)) {
                                     runCatching { bgImagePicker.launch(arrayOf("image/*")) }
-                                        .onFailure { dialogText = "无法打开选择器：${it.message}" }
+                                        .onFailure { dialogText = "Não foi possível abrir o seletor: ${it.message}" }
                                 }
-                                NeonSettingsRow("设置背景视频", "循环静音播放的视频作为全局壁纸") {
+                                NeonSettingsRow(context.getString(R.string.ui_set_bg_video), context.getString(R.string.ui_set_bg_video_hint)) {
                                     runCatching { bgVideoPicker.launch(arrayOf("video/*")) }
-                                        .onFailure { dialogText = "无法打开选择器：${it.message}" }
+                                        .onFailure { dialogText = "Não foi possível abrir o seletor: ${it.message}" }
                                 }
-                                NeonSettingsRow("恢复默认背景", "还原 Neon 深空底") {
+                                NeonSettingsRow(context.getString(R.string.ui_restore_bg), "Restaurar o fundo Neon do espaço profundo") {
                                     if (padLayout.homeBackgroundUri.isNotEmpty()) {
                                         updateLayout(padLayout.copy {
                                             homeBackgroundUri = ""
                                             homeBackgroundIsVideo = false
                                         })
-                                        dialogText = "已恢复默认背景"
+                                        dialogText = context.getString(R.string.ui_bg_restored)
                                     } else {
-                                        dialogText = "当前已是默认背景"
+                                        dialogText = context.getString(R.string.ui_bg_already_default)
                                     }
                                 }
                             }
-                            selectedCategory == "video" -> NeonSettingsSection("视频") {
-                                NeonDropdownRow("画面缩放",
+                            selectedCategory == "video" -> NeonSettingsSection(context.getString(R.string.ui_video)) {
+                                NeonDropdownRow(context.getString(R.string.ui_video_scale),
                                     listOf(
-                                        "stretch" to "全屏拉伸(默认)",
+                                        "stretch" to context.getString(R.string.ui_scale_stretch),
                                         "4:3" to "4:3",
-                                        "3:2" to "3:2 (GBA 原生)",
-                                        "8:7" to "8:7 (NES 像素比)",
+                                        "3:2" to context.getString(R.string.ui_scale_3_2),
+                                        "8:7" to context.getString(R.string.ui_scale_8_7),
                                         "16:9" to "16:9",
-                                        "custom" to "自定义(拖动四角)"
+                                        "custom" to context.getString(R.string.ui_scale_custom)
                                     ),
                                     padLayout.videoScale
                                 ) { updateLayout(padLayout.copy { videoScale = it }) }
-                                NeonDropdownRow("视频滤镜",
+                                NeonDropdownRow(context.getString(R.string.ui_video_filter),
                                     listOf(
-                                        "none" to "关闭", "scanline" to "扫描线", "crt" to "CRT",
-                                        "dot" to "点阵", "xbr" to "XBR", "hq2x" to "HQ2X",
-                                        "hq4x" to "HQ4X", "xbr_dot" to "XBR+点阵", "4xbr" to "4XBR",
-                                        "4xbr_dot" to "4XBR+点阵", "hq4x_dot" to "HQ4X+点阵"
+                                        "none" to context.getString(R.string.ui_off), "scanline" to context.getString(R.string.ui_filter_scanline), "crt" to "CRT",
+                                        "dot" to context.getString(R.string.ui_filter_dot), "xbr" to "XBR", "hq2x" to "HQ2X",
+                                        "hq4x" to "HQ4X", "xbr_dot" to context.getString(R.string.ui_filter_xbr_dot), "4xbr" to "4XBR",
+                                        "4xbr_dot" to context.getString(R.string.ui_filter_4xbr_dot), "hq4x_dot" to context.getString(R.string.ui_filter_hq4x_dot)
                                     ),
                                     padLayout.videoFilter
                                 ) { updateLayout(padLayout.copy { videoFilter = it }) }
                             }
-                            selectedCategory == "display" -> NeonSettingsSection("显示") {
-                                NeonDropdownRow("横竖屏",
+                            selectedCategory == "display" -> NeonSettingsSection("Exibir") {
+                                NeonDropdownRow(context.getString(R.string.ui_orientation),
                                     listOf(
-                                        "sensor" to "自动(传感器)",
-                                        "landscape" to "强制横屏",
-                                        "portrait" to "强制竖屏"
+                                        "sensor" to context.getString(R.string.ui_orientation_auto),
+                                        "landscape" to context.getString(R.string.ui_orientation_landscape),
+                                        "portrait" to context.getString(R.string.ui_orientation_portrait)
                                     ),
                                     padLayout.screenOrientation
                                 ) {
@@ -414,113 +415,113 @@ fun NeonSettingsScreen(
                                     applyOrientation(it)
                                 }
                             }
-                            selectedCategory == "performance" -> NeonSettingsSection("性能") {
+                            selectedCategory == "performance" -> NeonSettingsSection(context.getString(R.string.ui_performance)) {
                                 NeonSwitchRow(
-                                    "高质量缩放",
-                                    if (padLayout.highQualityScaling) "清晰(手机推荐)" else "快速(TV推荐)",
+                                    context.getString(R.string.ui_hq_scaling),
+                                    if (padLayout.highQualityScaling) context.getString(R.string.ui_hq_on) else context.getString(R.string.ui_hq_off),
                                     padLayout.highQualityScaling
                                 ) { updateLayout(padLayout.copy { highQualityScaling = it }) }
                                 NeonSwitchRow(
-                                    "显示帧数",
-                                    if (padLayout.showFps) "开启" else "关闭",
+                                    context.getString(R.string.ui_show_fps),
+                                    if (padLayout.showFps) context.getString(R.string.ui_on) else context.getString(R.string.ui_off),
                                     padLayout.showFps
                                 ) { updateLayout(padLayout.copy { showFps = it }) }
                             }
-                            selectedCategory == "input" -> NeonSettingsSection("输入") {
+                            selectedCategory == "input" -> NeonSettingsSection(context.getString(R.string.ui_input)) {
                                 if (!isTv) {
                                     NeonSwitchRow(
-                                        "屏幕手柄",
-                                        if (padLayout.showPad) "显示" else "隐藏",
+                                        context.getString(R.string.ui_onscreen_pad),
+                                        if (padLayout.showPad) "Exibir" else context.getString(R.string.ui_hide),
                                         padLayout.showPad
                                     ) { updateLayout(padLayout.copy { showPad = it }) }
                                     NeonSwitchRow(
-                                        "玩家切换按钮",
-                                        if (padLayout.showPlayerSwitch) "显示" else "隐藏",
+                                        context.getString(R.string.ui_player_switch),
+                                        if (padLayout.showPlayerSwitch) "Exibir" else context.getString(R.string.ui_hide),
                                         padLayout.showPlayerSwitch
                                     ) { updateLayout(padLayout.copy { showPlayerSwitch = it }) }
                                 } else {
-                                    NeonSettingsRow("屏幕手柄", "TV 模式自动隐藏") { }
+                                    NeonSettingsRow(context.getString(R.string.ui_onscreen_pad), context.getString(R.string.ui_tv_autohide)) { }
                                 }
                                 NeonSettingsRow(
-                                    "按键映射",
-                                    if (isTv) "按核心自定义 · TV" else "按核心自定义",
+                                    context.getString(R.string.ui_keymap),
+                                    if (isTv) context.getString(R.string.ui_keymap_tv) else context.getString(R.string.ui_keymap_sub),
                                     showArrow = true
                                 ) { onOpenKeyMap() }
                             }
-                            selectedCategory == "storage" -> NeonSettingsSection("存储") {
-                                NeonDropdownRow("存档方式",
+                            selectedCategory == "storage" -> NeonSettingsSection(context.getString(R.string.ui_storage)) {
+                                NeonDropdownRow(context.getString(R.string.ui_save_mode),
                                     listOf(
-                                        "nesstation" to "统一存档目录 (推荐)",
-                                        "core_builtin" to "ROM 同目录同名 (.srm/.sav)"
+                                        "nesstation" to context.getString(R.string.ui_save_unified),
+                                        "core_builtin" to context.getString(R.string.ui_save_romdir)
                                     ),
                                     padLayout.globalSaveMode
                                 ) { updateLayout(padLayout.copy { globalSaveMode = it }) }
                                 Text(
-                                    "「统一存档目录」把存档集中在应用内部 saves 目录（NDS 为 <游戏ID>.sav，其他核心为 .srm）。" +
-                                        "「ROM 同目录」直接读写 ROM 旁的同名存档（与官方 melonDS APK / RetroArch 习惯一致，便于和电脑交换存档）。切换后需重进游戏。",
+                                    ""Diretório de saves unificado" concentra os saves na pasta saves interna do aplicativo (NDS: <ID do jogo>.sav; outros núcleos: .srm)." +
+                                        context.getString(R.string.ui_save_romdir_hint),
                                     color = Neon.TextDim,
                                     fontSize = 11.sp,
                                     lineHeight = 15.sp,
                                     modifier = Modifier.padding(horizontal = 14.dp, vertical = 6.dp)
                                 )
-                                NeonSettingsRow("存储权限", "点击授权", showArrow = true) { requestStoragePermission() }
-                                NeonSettingsRow("应用详情", "系统设置", showArrow = true) { openAppSettings() }
-                                NeonSettingsRow("扫描ROM", "去游戏库导入") {
-                                    dialogText = "请到游戏库点击「导入ROM」或「导入文件夹」按钮导入游戏文件"
+                                NeonSettingsRow(context.getString(R.string.ui_storage_perm), context.getString(R.string.ui_tap_to_grant), showArrow = true) { requestStoragePermission() }
+                                NeonSettingsRow(context.getString(R.string.ui_app_details), context.getString(R.string.ui_system_settings), showArrow = true) { openAppSettings() }
+                                NeonSettingsRow(context.getString(R.string.ui_scan_rom), context.getString(R.string.ui_go_library_import)) {
+                                    dialogText = context.getString(R.string.ui_go_library_hint)
                                 }
                             }
-                            selectedCategory == "cores" -> NeonSettingsSection("核心设置") {
-                                NeonSettingsRow("FC / NES", "FCEUmm 核心 · 调色板/滤镜/区域/超频", showArrow = true) { selectedCore = GamePlatform.NES }
-                                NeonSettingsRow("SFC / SNES", "Snes9x 核心 · 画面/图层/音频/超频", showArrow = true) { selectedCore = GamePlatform.SFC }
-                                NeonSettingsRow("GB / GBA", "mGBA 核心 · 型号/色彩/跳帧", showArrow = true) { selectedCore = GamePlatform.GB }
-                                NeonSettingsRow("MD / SEGA", "Genesis-Plus-GX 核心 · 区域/画面/手柄", showArrow = true) { selectedCore = GamePlatform.MD }
-                                NeonSettingsRow("PCE / TG16", "Geargrafx 核心 · 主机/画面/CD", showArrow = true) { selectedCore = GamePlatform.PCE }
-                                NeonSettingsRow("DOS", "DOSBox-Pure 核心 · 音频/CPU/内存/画面", showArrow = true) { selectedCore = GamePlatform.DOS }
-                                NeonSettingsRow("街机 Arcade", "FBNeo 核心 · 旋转/跳帧/Neogeo", showArrow = true) { selectedCore = GamePlatform.ARCADE }
-                                NeonSettingsRow("NDS / DSi", "melonDS 核心 · 屏幕/OpenGL/JIT/触摸", showArrow = true) { selectedCore = GamePlatform.NDS }
-                                NeonSettingsRow("PSX", "PCSX-ReARMed 核心 · DRC/GPU线程/超频/SPU/手柄", showArrow = true) { selectedCore = GamePlatform.PSX }
-                                NeonSettingsRow("PS2", "PCSX2 (PCEE2) 核心 · 渲染器/分辨率倍数/双摇杆/肩键", showArrow = true) { selectedCore = GamePlatform.PS2 }
-                                NeonSettingsRow("Java / J2ME", "J2ME 虚拟机 · 分辨率/缩放/按键映射/数字键盘", showArrow = true) { selectedCore = GamePlatform.JAVA }
-                                NeonSettingsRow("DC / Dreamcast", "Flycast 核心 · 分辨率/宽屏/排序/主机区域/GD-ROM", showArrow = true) { selectedCore = GamePlatform.DC }
-                                NeonSettingsRow("3DS", "Azahar 核心 · 图形后端/分辨率/屏幕布局/3D/系统", showArrow = true) { selectedCore = GamePlatform.N3DS }
-                                NeonSettingsRow("NGC / Wii", "Ishiiruka (Dolphin) 核心 · 后端/EFB 分辨率/CPU/控制模式", showArrow = true) { selectedCore = GamePlatform.NGCWII }
+                            selectedCategory == "cores" -> NeonSettingsSection(context.getString(R.string.ui_core_settings)) {
+                                NeonSettingsRow("FC / NES", context.getString(R.string.ui_core_nes), showArrow = true) { selectedCore = GamePlatform.NES }
+                                NeonSettingsRow("SFC / SNES", context.getString(R.string.ui_core_sfc), showArrow = true) { selectedCore = GamePlatform.SFC }
+                                NeonSettingsRow("GB / GBA", context.getString(R.string.ui_core_gb), showArrow = true) { selectedCore = GamePlatform.GB }
+                                NeonSettingsRow("MD / SEGA", context.getString(R.string.ui_core_md), showArrow = true) { selectedCore = GamePlatform.MD }
+                                NeonSettingsRow("PCE / TG16", context.getString(R.string.ui_core_pce), showArrow = true) { selectedCore = GamePlatform.PCE }
+                                NeonSettingsRow("DOS", context.getString(R.string.ui_core_dos), showArrow = true) { selectedCore = GamePlatform.DOS }
+                                NeonSettingsRow("Arcade", "Núcleo FBNeo · rotação/pulo de quadros/NeoGeo", showArrow = true) { selectedCore = GamePlatform.ARCADE }
+                                NeonSettingsRow("NDS / DSi", context.getString(R.string.ui_core_nds), showArrow = true) { selectedCore = GamePlatform.NDS }
+                                NeonSettingsRow("PSX", context.getString(R.string.ui_core_psx), showArrow = true) { selectedCore = GamePlatform.PSX }
+                                NeonSettingsRow("PS2", context.getString(R.string.ui_core_ps2), showArrow = true) { selectedCore = GamePlatform.PS2 }
+                                NeonSettingsRow("Java / J2ME", context.getString(R.string.ui_core_java), showArrow = true) { selectedCore = GamePlatform.JAVA }
+                                NeonSettingsRow("DC / Dreamcast", context.getString(R.string.ui_core_dc), showArrow = true) { selectedCore = GamePlatform.DC }
+                                NeonSettingsRow("3DS", context.getString(R.string.ui_core_n3ds), showArrow = true) { selectedCore = GamePlatform.N3DS }
+                                NeonSettingsRow("NGC / Wii", context.getString(R.string.ui_core_ngc), showArrow = true) { selectedCore = GamePlatform.NGCWII }
                                 // ★★ Wii U（v7 补全）：与当年 PSP 同样的漏法 —— 子页
                                 //   CoreSettingsPanel 本身就有完整 Wii U 分区（画面/性能、
                                 //   音频、系统，cw* 门面键直调 NativeSettings），但入口
                                 //   列表没加 → “核心设置没有加入wiiu设置”。现在补上
                                 //   入口行（回应“核心设置没有加入wiiu设置”）。
-                                NeonSettingsRow("Wii U", "Cemu-AZ 源码核心 · 垂直同步/滤镜/音频/主机语言/游戏速度", showArrow = true) { selectedCore = GamePlatform.WIIU }
+                                NeonSettingsRow("Wii U", context.getString(R.string.ui_core_wiiu), showArrow = true) { selectedCore = GamePlatform.WIIU }
                                 // ★★ PSP（v5 补全）：Neon UI 的核心设置入口此前漏了 PSP
                                 //   （子页 CoreSettingsPanel 本身有 PSP 分区，但列表没有
                                 //   入口 → “neon的ui核心设置缺少psp的”）。
-                                NeonSettingsRow("PSP", "PPSSPP 核心 · 分辨率/JIT/纹理放大/摇杆/联机", showArrow = true) { selectedCore = GamePlatform.PSP }
+                                NeonSettingsRow("PSP", "Núcleo PPSSPP · resolução/JIT/ampliação de texturas/analógico/online", showArrow = true) { selectedCore = GamePlatform.PSP }
                                 // ★★ Switch（Eden）：密钥（assets 自动识别/手动选择）/
                                 //   固件安装 / 自定义 GPU 驱动 / 画面性能 / 主机模式。
-                                NeonSettingsRow("Switch", "Eden 源码核心 · 密钥/固件/驱动管理/画面性能/主机模式", showArrow = true) { selectedCore = GamePlatform.NSWITCH }
+                                NeonSettingsRow("Switch", context.getString(R.string.ui_core_switch), showArrow = true) { selectedCore = GamePlatform.NSWITCH }
                             }
-                            selectedCategory == "about" -> NeonSettingsSection("关于") {
-                                NeonSettingsRow("版本", "4.3") { }
+                            selectedCategory == "about" -> NeonSettingsSection(context.getString(R.string.ui_about)) {
+                                NeonSettingsRow(context.getString(R.string.ui_version), "4.3") { }
                                 NeonSettingsRow(
-                                    "核心",
+                                    context.getString(R.string.ui_cores),
                                     "FCEUmm · Snes9x · mGBA · Genesis-Plus-GX · Geargrafx · DOSBox-Pure · FBNeo · melonDS · PCSX-ReARMed · PCEE2 (PCSX2) · Flycast (DC/NAOMI) · PPSSPP (PSP) · Azahar (3DS) · Ishiiruka (NGC/WII) · Cemu-AZ (Wii U)"
                                 ) { }
-                                NeonSettingsRow("开源许可", "MIT License", showArrow = true) {
-                                    dialogText = "NesStation 基于 FCEUmm (NES)、Snes9x (SFC)、mGBA (GB/GBC/GBA)、Genesis-Plus-GX (MD)、Geargrafx (PCE)、DOSBox-Pure (DOS)、FBNeo (Arcade)、melonDS (NDS)、PCSX-ReARMed (PSX)、PCEE2 / PCSX2 (PS2)、Flycast (DC/NAOMI)、Azahar / AzaharPlus (3DS)、Ishiiruka / Dolphin (NGC/WII)、Cemu-AZ (Wii U) 核心构建，遵循各自开源许可证"
+                                NeonSettingsRow(context.getString(R.string.ui_license), "MIT License", showArrow = true) {
+                                    dialogText = "O NesStation é construído com os núcleos FCEUmm (NES), Snes9x (SFC), mGBA (GB/GBC/GBA), Genesis-Plus-GX (MD), Geargrafx (PCE), DOSBox-Pure (DOS), FBNeo (Arcade), melonDS (NDS), PCSX-ReARMed (PSX), PCEE2 / PCSX2 (PS2), Flycast (DC/NAOMI), Azahar / AzaharPlus (3DS), Ishiiruka / Dolphin (NGC/WII) e Cemu-AZ (Wii U), seguindo as respectivas licenças de código aberto."
                                 }
                             }
                             // --- 默认概览：全部分类的快捷入口说明 ---
                             else -> {
-                                NeonSettingsSection("设置") {
+                                NeonSettingsSection(context.getString(R.string.ui_settings)) {
                                     Text(
-                                        "在左侧选择分类，或直接点击下方常用设置：",
+                                        "Escolha uma categoria à esquerda ou toque nas configurações frequentes abaixo:",
                                         color = Neon.TextDim, fontSize = 12.sp,
                                         modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp)
                                     )
-                                    NeonSettingsRow("主界面风格", "FSD 经典 ↔ Neon 3D 新UI 切换", showArrow = true) {
+                                    NeonSettingsRow(context.getString(R.string.ui_home_style), "Alternar entre FSD clássico ↔ nova interface Neon 3D", showArrow = true) {
                                         selectedCategory = "appearance"
                                     }
-                                    NeonSettingsRow("按键映射", "按核心自定义按键", showArrow = true) { onOpenKeyMap() }
-                                    NeonSettingsRow("核心设置", "16 个模拟核心的专属选项", showArrow = true) {
+                                    NeonSettingsRow(context.getString(R.string.ui_keymap), "Personalizar botões por núcleo", showArrow = true) { onOpenKeyMap() }
+                                    NeonSettingsRow(context.getString(R.string.ui_core_settings), "Opções exclusivas dos 16 núcleos de emulação", showArrow = true) {
                                         selectedCategory = "cores"
                                     }
                                 }
@@ -538,7 +539,7 @@ fun NeonSettingsScreen(
             onDismissRequest = { dialogText = null },
             text = { Text(text) },
             confirmButton = {
-                TextButton(onClick = { dialogText = null }) { Text("确定") }
+                TextButton(onClick = { dialogText = null }) { Text(context.getString(R.string.ui_ok)) }
             }
         )
     }

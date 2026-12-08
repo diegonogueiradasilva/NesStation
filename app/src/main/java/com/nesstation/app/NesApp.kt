@@ -1,7 +1,9 @@
 package com.nesstation.app
 
 import android.app.Application
+import android.content.Context
 import android.util.Log
+import com.nesstation.app.core.storage.LocaleHelper
 import com.nesstation.app.core.engine.NesEngine
 import com.nesstation.app.core.engine.SnesEngine
 import com.nesstation.app.core.engine.GbaEngine
@@ -30,6 +32,13 @@ import java.io.File
  *     swallows non-fatal ones so a rogue background thread can't kill the app.
  */
 class NesApp : Application() {
+    // Idioma do app (pt-BR): aplica a escolha salva ou o idioma do
+    // celular antes de qualquer Activity — vale para as telas Compose
+    // e para as activities J2ME, que herdam este contexto.
+    override fun attachBaseContext(base: Context) {
+        super.attachBaseContext(LocaleHelper.wrapContext(base))
+    }
+
     // DC (Dreamcast) 已改为与其他核心一致的 libretro Flycast 集成
     // （libdccore.so + libflycast_libretro_android.so，见 core/jni/dc_loader.cpp），
     // Application 不再继承 Flycast 独立模拟器的 Emulator 类。

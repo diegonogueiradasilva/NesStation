@@ -96,7 +96,7 @@ class WebAppInterface(private val context: Context) {
             Log.d("WebApp:LocalSwf", "读取本地文件: $uri")
             val parsed = android.net.Uri.parse(uri)
             val data = context.contentResolver.openInputStream(parsed)?.use { it.readBytes() }
-                ?: throw java.io.IOException("无法打开文件流")
+                ?: throw java.io.IOException("Não foi possível abrir o fluxo do arquivo")
             Log.d("WebApp:LocalSwf", "读取完成: ${data.size} bytes")
             android.util.Base64.encodeToString(data, android.util.Base64.NO_WRAP)
         } catch (e: Exception) {

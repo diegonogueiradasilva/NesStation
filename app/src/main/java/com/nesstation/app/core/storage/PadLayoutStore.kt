@@ -4916,71 +4916,71 @@ object PadLayoutStore {
         // 即时存档 / 即时读档按钮（qs/ql）同样所有平台通用，追加在末尾。
         return when (platform) {
             GamePlatform.NES, GamePlatform.GB -> listOf(
-                "dpad" to "十字键", "a" to "A键", "b" to "B键",
-                "ta" to "连射A", "tb" to "连射B",
+                "dpad" to "Direcional", "a" to "Botão A", "b" to "Botão B",
+                "ta" to "Tiro contínuo A", "tb" to "Tiro contínuo B",
                 "start" to "START", "select" to "SELECT"
             )
             GamePlatform.GBA -> listOf(
-                "dpad" to "十字键", "a" to "A键", "b" to "B键",
-                "ta" to "连射A", "tb" to "连射B",
-                "l" to "L键", "r" to "R键",
+                "dpad" to "Direcional", "a" to "Botão A", "b" to "Botão B",
+                "ta" to "Tiro contínuo A", "tb" to "Tiro contínuo B",
+                "l" to "Botão L", "r" to "Botão R",
                 "start" to "START", "select" to "SELECT"
             )
             GamePlatform.SFC, GamePlatform.NDS -> listOf(
-                "dpad" to "十字键", "a" to "A键", "b" to "B键",
-                "x" to "X键", "y" to "Y键",
-                "ta" to "连射A", "tb" to "连射B",
-                "l" to "L键", "r" to "R键",
+                "dpad" to "Direcional", "a" to "Botão A", "b" to "Botão B",
+                "x" to "Botão X", "y" to "Botão Y",
+                "ta" to "Tiro contínuo A", "tb" to "Tiro contínuo B",
+                "l" to "Botão L", "r" to "Botão R",
                 "start" to "START", "select" to "SELECT"
             )
             GamePlatform.ARCADE -> listOf(
                 // 街机（FBNeo）：四个动作键按街机机身命名 A/B/C/D
                 // （bit8=街机键3=C、bit9=街机键4=D），输出经
                 // arcadeToLibretroLayout 按同语义转换
-                "dpad" to "十字键", "a" to "A键", "b" to "B键",
-                "x" to "C键", "y" to "D键",
-                "ta" to "连射A", "tb" to "连射B",
-                "l" to "L键", "r" to "R键",
-                "l2" to "L2键", "r2" to "R2键",
+                "dpad" to "Direcional", "a" to "Botão A", "b" to "Botão B",
+                "x" to "Botão C", "y" to "Botão D",
+                "ta" to "Tiro contínuo A", "tb" to "Tiro contínuo B",
+                "l" to "Botão L", "r" to "Botão R",
+                "l2" to "Botão L2", "r2" to "Botão R2",
                 "start" to "START", "select" to "SELECT"
             )
             GamePlatform.MD -> listOf(
-                "dpad" to "十字键", "a" to "A键", "b" to "B键",
-                "x" to "C键", "y" to "X键",
-                "ta" to "连射A", "tb" to "连射B",
-                "l" to "Y键", "r" to "Z键",
+                "dpad" to "Direcional", "a" to "Botão A", "b" to "Botão B",
+                "x" to "Botão C", "y" to "Botão X",
+                "ta" to "Tiro contínuo A", "tb" to "Tiro contínuo B",
+                "l" to "Botão Y", "r" to "Botão Z",
                 "start" to "START", "select" to "SELECT"
             )
             GamePlatform.PCE -> listOf(
-                "dpad" to "十字键", "a" to "I键", "b" to "II键",
-                "x" to "IV键", "y" to "III键",
-                "l" to "V键", "r" to "VI键",
+                "dpad" to "Direcional", "a" to "Botão I", "b" to "Botão II",
+                "x" to "Botão IV", "y" to "Botão III",
+                "l" to "Botão V", "r" to "Botão VI",
                 "l2" to "TURBO II", "r2" to "TURBO I",
                 "start" to "RUN", "select" to "SELECT"
             )
             GamePlatform.PSX -> listOf(
-                "dpad" to "十字键", "a" to "×键", "b" to "○键",
-                "x" to "□键", "y" to "△键",
-                "l" to "L1键", "r" to "R1键",
-                "l2" to "L2键", "r2" to "R2键",
+                "dpad" to "Direcional", "a" to "Botão ×", "b" to "Botão ○",
+                "x" to "Botão □", "y" to "Botão △",
+                "l" to "Botão L1", "r" to "Botão R1",
+                "l2" to "Botão L2", "r2" to "Botão R2",
                 "start" to "START", "select" to "SELECT"
             )
             GamePlatform.PS2 -> listOf(
-                "dpad" to "十字键", "a" to "×键", "b" to "○键",
-                "x" to "□键", "y" to "△键",
-                "l" to "L1键", "r" to "R1键",
-                "l2" to "L2键", "r2" to "R2键",
-                "l3" to "L3键", "r3" to "R3键",
+                "dpad" to "Direcional", "a" to "Botão ×", "b" to "Botão ○",
+                "x" to "Botão □", "y" to "Botão △",
+                "l" to "Botão L1", "r" to "Botão R1",
+                "l2" to "Botão L2", "r2" to "Botão R2",
+                "l3" to "Botão L3", "r3" to "Botão R3",
                 "start" to "START", "select" to "SELECT"
                 // 双摇杆为 PS2 常驻控件，不参与显隐
             )
             GamePlatform.DC -> listOf(
                 // DC（libretro Flycast）：屏幕 A/B/X/Y 按标签语义直转
                 //（dcToLibretroLayout：A→DC A、B→DC B、X→DC X、Y→DC Y）
-                "dpad" to "十字键", "a" to "A键", "b" to "B键",
-                "x" to "X键", "y" to "Y键",
-                "ta" to "连射A", "tb" to "连射B",
-                "l" to "L键", "r" to "R键",
+                "dpad" to "Direcional", "a" to "Botão A", "b" to "Botão B",
+                "x" to "Botão X", "y" to "Botão Y",
+                "ta" to "Tiro contínuo A", "tb" to "Tiro contínuo B",
+                "l" to "Botão L", "r" to "Botão R",
                 "start" to "START", "select" to "SELECT"
             )
             GamePlatform.PSP -> listOf(
@@ -4989,19 +4989,19 @@ object PadLayoutStore {
                 // 面键与运行时一致用 ✕○□△ 标签（ps2ToLibretroLayout 语义：
                 // a=✕、b=○、x=□、y=△）。左摇杆为常驻模拟控件，不参与显隐
                 // （与 PS2/3DS/NGC-WII/DC 的摇杆同型）。
-                "dpad" to "十字键", "a" to "✕键", "b" to "○键",
-                "x" to "□键", "y" to "△键",
-                "l" to "L键", "r" to "R键",
+                "dpad" to "Direcional", "a" to "Botão ✕", "b" to "Botão ○",
+                "x" to "Botão □", "y" to "Botão △",
+                "l" to "Botão L", "r" to "Botão R",
                 "start" to "START", "select" to "SELECT"
             )
             GamePlatform.N3DS -> listOf(
                 // 3DS（Azahar）：十字键 / ABXY 菱形 / L R / ZL ZR / START SELECT；
                 // CirclePad 与 C-Stick 为常驻模拟控件（不参与显隐），下屏触摸
                 // 由游戏区直通核心
-                "dpad" to "十字键", "a" to "A键", "b" to "B键",
-                "x" to "X键", "y" to "Y键",
-                "l" to "L键", "r" to "R键",
-                "zl" to "ZL键", "zr" to "ZR键",
+                "dpad" to "Direcional", "a" to "Botão A", "b" to "Botão B",
+                "x" to "Botão X", "y" to "Botão Y",
+                "l" to "Botão L", "r" to "Botão R",
+                "zl" to "Botão ZL", "zr" to "Botão ZR",
                 "start" to "START", "select" to "SELECT"
                 // CirclePad / C-Stick 常驻，不参与显隐
             )
@@ -5009,31 +5009,31 @@ object PadLayoutStore {
                 // NGC/WII（Ishiiruka）：GC 手柄与 Wii Remote 两套按键均在列表中，
                 // 实际生效由控制模式决定；主摇杆 / C 摇杆 / 双节棍摇杆为常驻模拟
                 // 控件，IR 指针由游戏区触摸驱动（wii 模式）
-                "ngc_dpad" to "GC十字键", "ngc_a" to "GC·A键", "ngc_b" to "GC·B键",
-                "ngc_x" to "GC·X键", "ngc_y" to "GC·Y键", "ngc_z" to "GC·Z键",
-                "ngc_l" to "GC·L键", "ngc_r" to "GC·R键",
+                "ngc_dpad" to "Direcional GC", "ngc_a" to "GC · Botão A", "ngc_b" to "GC · Botão B",
+                "ngc_x" to "GC · Botão X", "ngc_y" to "GC · Botão Y", "ngc_z" to "GC · Botão Z",
+                "ngc_l" to "GC · Botão L", "ngc_r" to "GC · Botão R",
                 "ngc_start" to "GC·START",
-                "wii_dpad" to "Wii十字键", "wii_a" to "Wii·A键", "wii_b" to "Wii·B键",
-                "wii_1" to "Wii·1键", "wii_2" to "Wii·2键",
-                "wii_plus" to "Wii·+键", "wii_minus" to "Wii·−键",
-                "wii_home" to "Wii·HOME", "wii_c" to "双节棍·C", "wii_z" to "双节棍·Z",
+                "wii_dpad" to "Direcional Wii", "wii_a" to "Wii · Botão A", "wii_b" to "Wii · Botão B",
+                "wii_1" to "Wii · Botão 1", "wii_2" to "Wii · Botão 2",
+                "wii_plus" to "Wii · Botão +", "wii_minus" to "Wii · Botão −",
+                "wii_home" to "Wii · HOME", "wii_c" to "Nunchuk · C", "wii_z" to "Nunchuk · Z",
                 "wii_ir_near" to "Wii·IR−", "wii_ir_far" to "Wii·IR+",
                 // ★ 本轮补齐：倾斜/晃动四键（L2/R2/L3/R3）加入显隐列表 ——
                 //   只用实体手柄或纯体感的玩家可隐藏这四个体感按钮。
-                "l2" to "左倾 (L2)", "r2" to "右倾 (R2)",
-                "l3" to "前晃 (L3)", "r3" to "后晃 (R3)"
+                "l2" to "Inclinar à esquerda (L2)", "r2" to "Inclinar à direita (R2)",
+                "l3" to "Balançar para frente (L3)", "r3" to "Balançar para trás (R3)"
             )
             GamePlatform.WIIU -> listOf(
                 // Wii U（Cemu）：GamePad 全套按键；双摇杆为常驻模拟控件
                 //（不参与显隐）；游戏区触摸直通 GamePad 触摸屏。
-                "dpad" to "十字键", "a" to "A键", "b" to "B键",
-                "x" to "X键", "y" to "Y键",
-                "l" to "L键", "r" to "R键",
-                "zl" to "ZL键", "zr" to "ZR键",
-                "l3" to "左摇杆按下", "r3" to "右摇杆按下",
-                "wiiu_tv" to "TV/手柄画面切换",
-                "wiiu_mic" to "麦克风",
-                "start" to "+键", "select" to "−键",
+                "dpad" to "Direcional", "a" to "Botão A", "b" to "Botão B",
+                "x" to "Botão X", "y" to "Botão Y",
+                "l" to "Botão L", "r" to "Botão R",
+                "zl" to "Botão ZL", "zr" to "Botão ZR",
+                "l3" to "Analógico esquerdo pressionado", "r3" to "Analógico direito pressionado",
+                "wiiu_tv" to "Alternar tela TV/controle",
+                "wiiu_mic" to "Microfone",
+                "start" to "Botão +", "select" to "Botão −",
                 "home" to "HOME"
                 // 左/右摇杆常驻，不参与显隐
             )
@@ -5043,19 +5043,19 @@ object PadLayoutStore {
                 // ★★ v7：双摇杆按用户需求加入显隐（其余平台摇杆仍为常驻
                 //   控件）；连射 A/B 与其他平台同型补上（运行时本就全平台
                 //   渲染，此前 Switch 列表缺项无法关掉）。
-                "dpad" to "十字键", "a" to "A键", "b" to "B键",
-                "x" to "X键", "y" to "Y键",
-                "ta" to "连射A", "tb" to "连射B",
-                "l" to "L键", "r" to "R键",
-                "zl" to "ZL键", "zr" to "ZR键",
-                "l3" to "左摇杆按下", "r3" to "右摇杆按下",
-                "lstick" to "左摇杆", "rstick" to "右摇杆",
-                "capture" to "截屏/采集",
-                "start" to "+键", "select" to "−键",
+                "dpad" to "Direcional", "a" to "Botão A", "b" to "Botão B",
+                "x" to "Botão X", "y" to "Botão Y",
+                "ta" to "Tiro contínuo A", "tb" to "Tiro contínuo B",
+                "l" to "Botão L", "r" to "Botão R",
+                "zl" to "Botão ZL", "zr" to "Botão ZR",
+                "l3" to "Analógico esquerdo pressionado", "r3" to "Analógico direito pressionado",
+                "lstick" to "Analógico esquerdo", "rstick" to "Analógico direito",
+                "capture" to "Captura de tela",
+                "start" to "Botão +", "select" to "Botão −",
                 "home" to "HOME"
             )
             else -> emptyList()
-        } + listOf("qs" to "即时存档", "ql" to "即时读档")
+        } + listOf("qs" to "Salvar estado", "ql" to "Carregar estado")
     }
 }
 
@@ -5072,14 +5072,14 @@ object PadLayoutStore {
 
 /** 可参与映射的 J2ME 虚拟手柄键位（id → 显示名）。 */
 val JAVA_MAPPABLE_BUTTONS: List<Pair<String, String>> = listOf(
-    "up" to "方向键 ↑",
-    "down" to "方向键 ↓",
-    "left" to "方向键 ←",
-    "right" to "方向键 →",
-    "a" to "按键 A",
-    "b" to "按键 B",
-    "x" to "按键 X",
-    "y" to "按键 Y",
+    "up" to "Direcional ↑",
+    "down" to "Direcional ↓",
+    "left" to "Direcional ←",
+    "right" to "Direcional →",
+    "a" to "Botão A",
+    "b" to "Botão B",
+    "x" to "Botão X",
+    "y" to "Botão Y",
     "start" to "START",
     "select" to "SELECT"
 )
@@ -5103,19 +5103,19 @@ val JAVA_BUTTON_DEFAULT_KEY: Map<String, Int> = mapOf(
  * value = MIDP 键码，label = 用户可读名称。
  */
 val JAVA_PHONE_KEY_OPTIONS: List<Pair<String, String>> = listOf(
-    "1" to "数字键 1", "2" to "数字键 2", "3" to "数字键 3",
-    "4" to "数字键 4", "5" to "数字键 5", "6" to "数字键 6",
-    "7" to "数字键 7", "8" to "数字键 8", "9" to "数字键 9",
-    "0" to "数字键 0",
-    "42" to "* 键", "35" to "# 键",
-    "-1" to "方向 上", "-2" to "方向 下", "-3" to "方向 左", "-4" to "方向 右",
-    "-5" to "确认键 (FIRE)",
-    "-6" to "左软键", "-7" to "右软键",
-    "-8" to "清除键 (CLEAR)",
-    "-11" to "挂机键 (END)",
-    "-10" to "接听键 (SEND)",
-    "9" to "游戏键 GAME_A", "10" to "游戏键 GAME_B",
-    "11" to "游戏键 GAME_C", "12" to "游戏键 GAME_D"
+    "1" to "Tecla numérica 1", "2" to "Tecla numérica 2", "3" to "Tecla numérica 3",
+    "4" to "Tecla numérica 4", "5" to "Tecla numérica 5", "6" to "Tecla numérica 6",
+    "7" to "Tecla numérica 7", "8" to "Tecla numérica 8", "9" to "Tecla numérica 9",
+    "0" to "Tecla numérica 0",
+    "42" to "Tecla *", "35" to "Tecla #",
+    "-1" to "Direção: cima", "-2" to "Direção: baixo", "-3" to "Direção: esquerda", "-4" to "Direção: direita",
+    "-5" to "Tecla de confirmação (FIRE)",
+    "-6" to "Tecla programável esquerda", "-7" to "Tecla programável direita",
+    "-8" to "Tecla limpar (CLEAR)",
+    "-11" to "Tecla desligar (END)",
+    "-10" to "Tecla atender (SEND)",
+    "9" to "Tecla de jogo GAME_A", "10" to "Tecla de jogo GAME_B",
+    "11" to "Tecla de jogo GAME_C", "12" to "Tecla de jogo GAME_D"
 )
 
 /** 解析 javaButtonKeyMap 字符串为 (键位id → MIDP键码) 表。 */

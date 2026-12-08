@@ -51,23 +51,23 @@ import com.nesstation.app.core.storage.themeButtonsFor
  * 末尾的 null 表示「默认」，恢复核心自带的配色。
  */
 internal val THEME_COLOR_PALETTE: List<Pair<String, Long?>> = listOf(
-    "纯黑" to 0xFF000000,
-    "炭黑" to 0xFF1A1A22,
-    "铁灰" to 0xFF2C2C38,
-    "蓝灰" to 0xFF39445A,
-    "白" to 0xFFFFFFFF,
-    "银灰" to 0xFF95A5A6,
-    "红" to 0xFFE74C3C,
-    "橙" to 0xFFE67E22,
-    "黄" to 0xFFFFD66B,
-    "亮绿" to 0xFF2ECC71,
-    "青" to 0xFF1ABC9C,
-    "蓝" to 0xFF3498DB,
-    "深蓝" to 0xFF2980B9,
-    "紫" to 0xFF9B59B6,
-    "粉" to 0xFFE91E9B,
-    "棕" to 0xFF8B5E3C,
-    "默认" to null,
+    "Preto puro" to 0xFF000000,
+    "Preto carvão" to 0xFF1A1A22,
+    "Cinza ferro" to 0xFF2C2C38,
+    "Cinza azulado" to 0xFF39445A,
+    "Branco" to 0xFFFFFFFF,
+    "Cinza prata" to 0xFF95A5A6,
+    "Vermelho" to 0xFFE74C3C,
+    "Laranja" to 0xFFE67E22,
+    "Amarelo" to 0xFFFFD66B,
+    "Verde claro" to 0xFF2ECC71,
+    "Ciano" to 0xFF1ABC9C,
+    "Azul" to 0xFF3498DB,
+    "Azul escuro" to 0xFF2980B9,
+    "Roxo" to 0xFF9B59B6,
+    "Rosa" to 0xFFE91E9B,
+    "Marrom" to 0xFF8B5E3C,
+    "Padrão" to null,
 )
 
 @Composable
@@ -143,13 +143,13 @@ fun OverlayThemeSection(
     var open by remember { mutableStateOf(false) }
     val theme = overlayThemeGet(padLayout.overlayThemeJson, platform)
 
-    SettingsSection("遮罩 / 按钮主题") {
+    SettingsSection("Máscara / tema dos botões") {
         SettingsRow(
-            title = "画面遮罩 / 按键配色",
+            title = "Máscara da tela / cor dos botões",
             subtitle = if (theme.maskEnabled || theme.bgColor != null || theme.hasButtonCustomizations) {
-                "已自定义 · 每按键单独配色（含按压效果）"
+                "Personalizado · cada botão com sua própria cor (com efeito ao pressionar)"
             } else {
-                "背景遮罩 + 按键配色（每核心独立）"
+                "Máscara de fundo + cor dos botões (independente por núcleo)"
             },
             trailing = { Arrow() },
             onClick = { open = true }
@@ -221,7 +221,7 @@ private fun OverlayThemeDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("遮罩 / 按钮主题", fontSize = 16.sp, fontWeight = FontWeight.Bold) },
+        title = { Text("Máscara / tema dos botões", fontSize = 16.sp, fontWeight = FontWeight.Bold) },
         text = {
             // 横屏可用高度远小于竖屏，整块内容改为可滚动，避免下半部分
             // （按键主题列表 / 恢复默认按钮）被截断到屏幕外无法操作。
@@ -235,28 +235,28 @@ private fun OverlayThemeDialog(
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 // === 背景颜色（游戏画面周边） ===
-                Text("背景颜色（游戏画面周边）", fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                Text("Cor de fundo (ao redor da tela do jogo)", fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
                 ColorPaletteRow(current = edit.bgColor) { c ->
                     edit = edit.copy(bgColor = c)
                 }
                 Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
                     Text(
-                        if (edit.bgImageUri != null) "背景图片：已设置" else "背景图片（png/jpg）",
+                        if (edit.bgImageUri != null) "Imagem de fundo: definida" else "Imagem de fundo (png/jpg)",
                         fontSize = 12.sp,
                         modifier = Modifier.weight(1f)
                     )
                     if (edit.bgImageUri != null) {
                         TextButton(onClick = { edit = edit.copy(bgImageUri = null) }) {
-                            Text("清除", fontSize = 12.sp)
+                            Text("Limpar", fontSize = 12.sp)
                         }
                     }
-                    TextButton(onClick = { pickImage("bg") }) { Text("选择图片", fontSize = 12.sp) }
+                    TextButton(onClick = { pickImage("bg") }) { Text("Escolher imagem", fontSize = 12.sp) }
                 }
 
                 // === 画面遮罩 ===
                 Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
                     Text(
-                        "画面遮罩（叠加在游戏画面上）",
+                        "Máscara da tela (sobreposta à tela do jogo)",
                         fontSize = 13.sp,
                         fontWeight = FontWeight.SemiBold,
                         modifier = Modifier.weight(1f)
@@ -265,7 +265,7 @@ private fun OverlayThemeDialog(
                 }
                 if (edit.maskEnabled) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text("强度", fontSize = 12.sp)
+                        Text("Intensidade", fontSize = 12.sp)
                         Slider(
                             value = edit.maskAlpha.toFloat(),
                             onValueChange = { edit = edit.copy(maskAlpha = it.toInt().coerceIn(0, 255)) },
@@ -281,34 +281,34 @@ private fun OverlayThemeDialog(
                     }
                     if (edit.maskImageUri != null) {
                         Text(
-                            "已设置遮罩图片：图片优先显示，颜色层不再参与",
+                            "Imagem de máscara definida: a imagem tem prioridade e a camada de cor não é mais aplicada",
                             fontSize = 11.sp,
                             color = Color(0xFF1E7D4B)
                         )
                     } else if (edit.maskColor == null) {
                         Text(
-                            "当前未选择颜色：遮罩不会叠加任何颜色（可选图片或点 ✕ 以外的色块）",
+                            "Nenhuma cor selecionada no momento: a máscara não sobrepõe nenhuma cor (escolha uma imagem ou toque em um bloco de cor que não seja o ✕)",
                             fontSize = 11.sp,
                             color = Color(0x88000000)
                         )
                     }
                     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
                         Text(
-                            if (edit.maskImageUri != null) "遮罩图片：已设置" else "遮罩图片（png/jpg）",
+                            if (edit.maskImageUri != null) "Imagem de máscara: definida" else "Imagem de máscara (png/jpg)",
                             fontSize = 12.sp,
                             modifier = Modifier.weight(1f)
                         )
                         if (edit.maskImageUri != null) {
                             TextButton(onClick = { edit = edit.copy(maskImageUri = null) }) {
-                                Text("清除", fontSize = 12.sp)
+                                Text("Limpar", fontSize = 12.sp)
                             }
                         }
-                        TextButton(onClick = { pickImage("mask") }) { Text("选择图片", fontSize = 12.sp) }
+                        TextButton(onClick = { pickImage("mask") }) { Text("Escolher imagem", fontSize = 12.sp) }
                     }
                 }
 
                 // === 按键主题 ===
-                Text("每个按键单独配色（含按压效果）",
+                Text("Cada botão com sua própria cor (com efeito ao pressionar)",
                     fontSize = 13.sp,
                     fontWeight = FontWeight.SemiBold)
                 Column(
@@ -355,7 +355,7 @@ private fun OverlayThemeDialog(
                                 }
                                 Box(Modifier.size(8.dp))
                                 // 恢复默认
-                                Text("重置", fontSize = 11.sp, color = Color(0x88000000))
+                                Text("Redefinir", fontSize = 11.sp, color = Color(0x88000000))
                                 Box(
                                     modifier = Modifier
                                         .size(22.dp)
@@ -372,7 +372,7 @@ private fun OverlayThemeDialog(
                                 horizontalArrangement = Arrangement.spacedBy(8.dp)
                             ) {
                                 ImageSlotChip(
-                                    label = "常规图",
+                                    label = "Imagem normal",
                                     active = hasNormalImg,
                                     onClick = { pickImage("btn:$id:normal") },
                                     onClear = if (hasNormalImg) {
@@ -384,7 +384,7 @@ private fun OverlayThemeDialog(
                                     } else null
                                 )
                                 ImageSlotChip(
-                                    label = "按压图",
+                                    label = "Imagem ao pressionar",
                                     active = hasPressedImg,
                                     onClick = { pickImage("btn:$id:pressed") },
                                     onClear = if (hasPressedImg) {
@@ -401,16 +401,16 @@ private fun OverlayThemeDialog(
                 }
                 if (edit.hasButtonCustomizations) {
                     TextButton(onClick = { edit = edit.copy(buttons = mutableMapOf()) }) {
-                        Text("恢复全部按键默认配色", fontSize = 12.sp)
+                        Text("Restaurar a cor padrão de todos os botões", fontSize = 12.sp)
                     }
                 }
             }
         },
         confirmButton = {
-            TextButton(onClick = { onApply(edit) }) { Text("确定") }
+            TextButton(onClick = { onApply(edit) }) { Text("OK") }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text("取消") }
+            TextButton(onClick = onDismiss) { Text("Cancelar") }
         }
     )
 
@@ -423,14 +423,14 @@ private fun OverlayThemeDialog(
             title = {
                 val label = themeButtonsFor(platform).firstOrNull { it.first == id }?.second ?: id
                 Text(
-                    "$label · ${if (editingSlot == "color") "常规色" else "按压色"}",
+                    "$label · ${if (editingSlot == "color") "Cor normal" else "Cor ao pressionar"}",
                     fontSize = 15.sp,
                     fontWeight = FontWeight.Bold
                 )
             },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text("选择后立即应用到该按键（末尾 ✕ = 恢复默认）", fontSize = 12.sp)
+                    Text("Aplicado ao botão imediatamente após a escolha (✕ no final = restaurar padrão)", fontSize = 12.sp)
                     ColorPaletteRow(current = current) { c ->
                         val old = edit.button(id) ?: ButtonTheme()
                         val newTheme = if (editingSlot == "color") {
@@ -443,7 +443,7 @@ private fun OverlayThemeDialog(
                 }
             },
             confirmButton = {
-                TextButton(onClick = { editingButton = null }) { Text("完成") }
+                TextButton(onClick = { editingButton = null }) { Text("Concluir") }
             }
         )
     }

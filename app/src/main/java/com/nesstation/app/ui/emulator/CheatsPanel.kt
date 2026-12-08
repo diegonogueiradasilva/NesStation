@@ -270,7 +270,7 @@ fun CheatsDialog(
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
                         Text(
-                            if (pgm3 != null || (showTabs && tab == 1)) "金手指 / 插卡" else "金手指",
+                            if (pgm3 != null || (showTabs && tab == 1)) "Cheats / Cartão" else "Cheats",
                             fontSize = 16.sp, fontWeight = FontWeight.SemiBold
                         )
                         Text(
@@ -312,10 +312,10 @@ fun CheatsDialog(
                         engine is CemuEngine -> CemuCheatsContent(engine)
                         engine is RamCheatEngine -> RamCheatsContent(engine, cheatKey, platform)
                         else -> Text(
-                            "本核心暂无专用金手指面板。已支持：8/16 位主机（RetroArch .cht，添加/编辑/删除，每帧补丁热生效）、" +
-                                "街机 FBN（核心清单热生效 + ini 编辑，PGM2 游戏另有插卡页）、afbn 改版街机（原生金手指 + PGM2 插卡）、" +
-                                "三国战记3HD（PGM3 金手指 + IC 卡）、Wii U（Cemu 规则 txt）。" +
-                                "PSP / NDS(DraStic) 的金手指开关在 设置→核心设置。",
+                            "Este núcleo ainda não tem painel de cheats próprio. Já suportados: consoles de 8/16 bits (RetroArch .cht, adicionar/editar/excluir, patch por quadro com efeito imediato), " +
+                                "arcade FBN (lista do núcleo com efeito imediato + edição ini; jogos PGM2 têm página de cartão à parte), arcade modificado afbn (cheats nativos + cartão PGM2), " +
+                                "KOV3HD (cheats PGM3 + cartão IC), Wii U (regras txt do Cemu)." +
+                                "O interruptor de cheats de PSP / NDS (DraStic) fica em Configurações → Configurações do núcleo.",
                             fontSize = 12.sp, lineHeight = 17.sp
                         )
                     }
@@ -328,7 +328,7 @@ fun CheatsDialog(
 @Composable
 private fun TabRowLite(a: Int, b: Int, sel: Int, onSelect: (Int) -> Unit) {
     Row(Modifier.fillMaxWidth().padding(bottom = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        listOf("金手指" to a, "插卡（记忆卡）" to b).forEach { (label, idx) ->
+        listOf("Cheats" to a, "Cartão (memory card)" to b).forEach { (label, idx) ->
             Box(
                 Modifier
                     .background(
@@ -406,9 +406,9 @@ private fun HintBar(text: String) {
             Modifier.fillMaxWidth().clickable { open = !open },
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Text("使用说明", fontSize = 11.sp, color = Color(0xFF5B9BD5))
+            Text("Como usar", fontSize = 11.sp, color = Color(0xFF5B9BD5))
             Spacer(Modifier.width(6.dp))
-            Text(if (open) "收起" else "展开", fontSize = 11.sp, color = Color(0xFF5B9BD5))
+            Text(if (open) "Recolher" else "Expandir", fontSize = 11.sp, color = Color(0xFF5B9BD5))
         }
         if (open) {
             Text(
@@ -484,13 +484,13 @@ private fun FbnCheatsContent(engine: FbNeoEngine) {
                 .background(if (!iniMode) Color(0xFF2F6FB2) else Color(0x338090A0), RoundedCornerShape(8.dp))
                 .clickable { iniMode = false }
                 .padding(horizontal = 12.dp, vertical = 5.dp)
-        ) { Text("核心清单（热生效）", color = Color.White, fontSize = 12.sp) }
+        ) { Text("Lista do núcleo (efeito imediato)", color = Color.White, fontSize = 12.sp) }
         Box(
             Modifier
                 .background(if (iniMode) Color(0xFF2F6FB2) else Color(0x338090A0), RoundedCornerShape(8.dp))
                 .clickable { iniMode = true }
                 .padding(horizontal = 12.dp, vertical = 5.dp)
-        ) { Text("ini 编辑", color = Color.White, fontSize = 12.sp) }
+        ) { Text("Edição ini", color = Color.White, fontSize = 12.sp) }
     }
 
     if (iniMode) {
@@ -542,11 +542,11 @@ private fun FbnCoreCheatsContent(engine: FbNeoEngine, coreOptions: List<FbnCoreO
 
     if (coreOptions.isEmpty()) {
         Text(
-            "核心没有注册本游戏的金手指选项。\n\n" +
-                "两种可能：\n" +
-                "1. 未放金手指文件 —— 切到「ini 编辑」导入官方 $driver.ini（支持 cheat \"名\" / default N / N \"选项\", cpu, 地址, 值…），导入后重启游戏；\n" +
-                "2. 该游戏没有官方金手指。\n\n" +
-                "核心会同时查找：cheat.dat（MAME 格式）、<驱动>.ini、<驱动>.dat、父 ROM 的同名文件。",
+            "O núcleo não registrou opções de cheats para este jogo.\n\n" +
+                "Duas possibilidades:\n" +
+                "1. Nenhum arquivo de cheats — vá em «edição ini» e importe o $driver.ini oficial (suporta cheat \"nome\" / default N / N \"texto da opção\", cpu, endereço, valor…); depois reinicie o jogo;\n" +
+                "2. Este jogo não tem cheats oficiais.\n\n" +
+                "O núcleo procura também: cheat.dat (formato MAME), <driver>.ini, <driver>.dat e arquivos com o mesmo nome da ROM pai.",
             fontSize = 13.sp, lineHeight = 19.sp
         )
         return
@@ -579,12 +579,12 @@ private fun FbnCoreCheatsContent(engine: FbNeoEngine, coreOptions: List<FbnCoreO
                     Column(Modifier.weight(1f)) {
                         Text(displayName(o), fontSize = 13.sp, fontWeight = FontWeight.Medium, maxLines = 2, overflow = TextOverflow.Ellipsis)
                         Text(
-                            "选项 ${selIdx + 1}/${o.values.size}：${o.values.getOrNull(selIdx)?.second ?: "?"}" +
-                                if (expanded) "（点此收起）" else "（点击展开全部 ${o.values.size} 个选项）",
+                            "Opção ${selIdx + 1}/${o.values.size}: ${o.values.getOrNull(selIdx)?.second ?: "?"}" +
+                                if (expanded) "(clique para recolher)" else "(clique para expandir todas as ${o.values.size} opções)",
                             fontSize = 11.sp, color = Color(0xFF8FA0B5), maxLines = 1, overflow = TextOverflow.Ellipsis
                         )
                     }
-                    MiniBtn("切换") {
+                    MiniBtn("Alternar") {
                         val next = (selIdx + 1) % o.values.size
                         selected = selected + (o.key to next)
                         engine.setCoreOption(o.key, o.values[next].first)
@@ -616,7 +616,7 @@ private fun FbnCoreCheatsContent(engine: FbNeoEngine, coreOptions: List<FbnCoreO
         }
     }
     Spacer(Modifier.padding(2.dp))
-    MiniBtn("全部恢复默认") {
+    MiniBtn("Restaurar todos os padrões") {
         val json = JSONObject()
         coreOptions.forEach { o ->
             engine.setCoreOption(o.key, o.default)
@@ -629,12 +629,12 @@ private fun FbnCoreCheatsContent(engine: FbNeoEngine, coreOptions: List<FbnCoreO
         selected = coreOptions.associate { o ->
             o.key to (o.values.indexOfFirst { it.first == o.default }.takeIf { it >= 0 } ?: 0)
         }
-        info = "已全部恢复默认（${coreOptions.size} 项）"
+        info = "Todos restaurados para o padrão (${coreOptions.size} itens)"
     }
     MsgLine(info)
     Text(
-        "清单来自核心（含 cheat.dat / ini / 父集回退的全部条目）。切换立即热生效，0 号选项通常为 Disabled。" +
-            "要新增/修改金手指请切到「ini 编辑」。",
+        "A lista vem do núcleo (inclui todos os itens de cheat.dat / ini / fallback do conjunto pai). Alternar aplica imediatamente; a opção 0 geralmente é Disabled." +
+            "Para adicionar/modificar cheats, vá em «edição ini».",
         fontSize = 11.sp, color = Color(0xFF8FA0B5), lineHeight = 15.sp
     )
 }
@@ -715,20 +715,20 @@ private fun FbnIniCheatsContent(engine: FbNeoEngine, cheatsDir: File, iniFile: F
     }
 
     if (driver.isBlank()) {
-        Text("游戏未加载，无法读取金手指。", fontSize = 13.sp)
+        Text("Jogo não carregado; não é possível ler os cheats.", fontSize = 13.sp)
         return
     }
 
     if (entries.isEmpty()) {
         Text(
-            "未找到 ${driver} 的金手指文件。\n\n" +
-                "把官方金手指包的 $driver.ini 放到（可用下方按钮导入）：\n" +
+            "Arquivo de cheats de ${driver} não encontrado.\n\n" +
+                "Coloque o $driver.ini do pacote oficial de cheats em (dá para importar com o botão abaixo):\n" +
                 "${iniFile.absolutePath}\n\n" +
-                "支持 FBNeo 金手指 ini 格式（cheat \"名\" / default N / N \"选项\", cpu, 地址, 值…）。",
+                "Suporta o formato ini de cheats do FBNeo (cheat \"nome\" / default N / N \"texto da opção\", cpu, endereço, valor…). ",
             fontSize = 13.sp, lineHeight = 19.sp
         )
         ImportCheatFileButton(cheatsDir, driver) { ok ->
-            info = if (ok) "已导入：$driver.ini（重新打开本面板生效）" else "导入失败"
+            info = if (ok) "Importado: $driver.ini (vale ao reabrir este painel)" else "Falha na importação"
             if (ok) entries = parseFbnCheatIni(iniFile)
         }
         MsgLine(info)
@@ -752,12 +752,12 @@ private fun FbnIniCheatsContent(engine: FbNeoEngine, cheatsDir: File, iniFile: F
                     Column(Modifier.weight(1f)) {
                         Text(e.name, fontSize = 13.sp, fontWeight = FontWeight.Medium, maxLines = 2, overflow = TextOverflow.Ellipsis)
                         Text(
-                            "选项 ${selIdx.coerceIn(0, (e.options.size - 1).coerceAtLeast(0)) + 1}/${e.options.size}：${e.options.getOrElse(selIdx) { "?" }}" +
-                                if (expanded) "（点此收起）" else "（点击展开全部 ${e.options.size} 个选项）",
+                            "Opção ${selIdx.coerceIn(0, (e.options.size - 1).coerceAtLeast(0)) + 1}/${e.options.size}: ${e.options.getOrElse(selIdx) { "?" }}" +
+                                if (expanded) "(clique para recolher)" else "(clique para expandir todas as ${e.options.size} opções)",
                             fontSize = 11.sp, color = Color(0xFF8FA0B5), maxLines = 1, overflow = TextOverflow.Ellipsis
                         )
                     }
-                    MiniBtn("切换") {
+                    MiniBtn("Alternar") {
                         val next = (selIdx + 1) % e.options.size
                         selected = selected + (e.num to next)
                         val v = "$next - ${e.options[next]}"
@@ -789,8 +789,8 @@ private fun FbnIniCheatsContent(engine: FbNeoEngine, cheatsDir: File, iniFile: F
                     }
                     // ★ v71 编辑 / 删除（写回 ini，重启游戏后核心加载新定义）
                     Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        MiniBtn("编辑") { editBlockIdx = entries.indexOfFirst { it.num == e.num }.takeIf { it >= 0 } }
-                        MiniBtn("删除", danger = true) {
+                        MiniBtn("Editar") { editBlockIdx = entries.indexOfFirst { it.num == e.num }.takeIf { it >= 0 } }
+                        MiniBtn("Excluir", danger = true) {
                             try {
                                 val (pre, blocks) = readFbnIniBlocks(iniFile)
                                 val idx = entries.indexOfFirst { it.num == e.num }
@@ -799,9 +799,9 @@ private fun FbnIniCheatsContent(engine: FbNeoEngine, cheatsDir: File, iniFile: F
                                     nb.removeAt(idx)
                                     writeFbnIniBlocks(iniFile, pre, nb)
                                     entries = parseFbnCheatIni(iniFile)
-                                    info = "已删除「${e.name}」—— 重启游戏后生效"
+                                    info = "«${e.name}» excluído — vale ao reiniciar o jogo"
                                 }
-                            } catch (t: Throwable) { info = "删除失败：${t.message}" }
+                            } catch (t: Throwable) { info = "Falha ao excluir: ${t.message}" }
                         }
                     }
                 }
@@ -810,7 +810,7 @@ private fun FbnIniCheatsContent(engine: FbNeoEngine, cheatsDir: File, iniFile: F
     }
     Spacer(Modifier.padding(2.dp))
     Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-        MiniBtn("全部恢复默认") {
+        MiniBtn("Restaurar todos os padrões") {
             val json = JSONObject()
             entries.forEach { e ->
                 val v = "${e.default} - ${e.options.getOrElse(e.default) { "" }}"
@@ -822,34 +822,34 @@ private fun FbnIniCheatsContent(engine: FbNeoEngine, cheatsDir: File, iniFile: F
                     .edit().putString(driver, json.toString()).apply()
             } catch (_: Throwable) {}
             selected = entries.associate { it.num to it.default }
-            info = "已全部恢复默认（${entries.size} 项）"
+            info = "Todos restaurados para o padrão (${entries.size} itens)"
         }
         ImportCheatFileButton(cheatsDir, driver) { ok ->
-            info = if (ok) "已导入：$driver.ini（重新打开本面板生效）" else "导入失败"
+            info = if (ok) "Importado: $driver.ini (vale ao reabrir este painel)" else "Falha na importação"
             if (ok) entries = parseFbnCheatIni(iniFile)
         }
-        MiniBtn("添加自定义条目") { showAddEntry = true }
+        MiniBtn("Adicionar item personalizado") { showAddEntry = true }
     }
     MsgLine(info)
     Text(
-        "ini 编辑模式：新增/修改/删除写回 $driver.ini，重启游戏后由核心加载。" +
-            "要热生效的开关请切回「核心清单」。",
+        "Modo de edição ini: adicionar/modificar/excluir grava no $driver.ini e o núcleo carrega ao reiniciar o jogo." +
+            "Para interruptores com efeito imediato, volte em «lista do núcleo».",
         fontSize = 11.sp, color = Color(0xFF8FA0B5), lineHeight = 15.sp
     )
 
     // ★ v70 追加自定义条目对话框（FBNeo 官方 ini 语法）
     if (showAddEntry) {
-        var enName by remember { mutableStateOf("自定义金手指") }
+        var enName by remember { mutableStateOf("Cheat personalizado") }
         var enAddr by remember { mutableStateOf("") }
         var enVal by remember { mutableStateOf("") }
         AlertDialog(
             onDismissRequest = { showAddEntry = false },
             confirmButton = {
-                MiniBtn("写入 ini", filled = true) {
+                MiniBtn("Gravar no ini", filled = true) {
                     val a = cheatHexOrDec(enAddr)
                     val v = cheatHexOrDec(enVal)
                     if (a < 0 || v < 0 || a > 0xFFFFFFL || v > 0xFFL) {
-                        info = "地址需 0x0–0xFFFFFF，值需 0x0–0xFF（示例：地址 0x815D70，值 0x64）"
+                        info = "O endereço precisa ser 0x0–0xFFFFFF e o valor 0x0–0xFF (exemplo: endereço 0x815D70, valor 0x64)"
                         showAddEntry = false
                         return@MiniBtn
                     }
@@ -860,38 +860,38 @@ private fun FbnIniCheatsContent(engine: FbNeoEngine, cheatsDir: File, iniFile: F
                             val cur = iniFile.readText()
                             if (!cur.endsWith("\n")) add.append('\n')
                         }
-                        add.append("cheat \"${enName.trim().ifBlank { "自定义金手指" }}\"\n")
+                        add.append("cheat \"${enName.trim().ifBlank { "Cheat personalizado" }}\"\n")
                         add.append("default 0\n")
                         add.append("0 \"Disabled\"\n")
-                        add.append("1 \"启用\", 0, 0x${a.toString(16)}, 0x${v.toString(16)}\n")
+                        add.append("1 \"Ativar\", 0, 0x${a.toString(16)}, 0x${v.toString(16)}\n")
                         iniFile.appendText(add.toString())
                         entries = parseFbnCheatIni(iniFile)
-                        info = "已追加「${enName.trim()}」—— 重启游戏后核心加载新条目"
+                        info = "«${enName.trim()}» adicionado — o núcleo carrega o novo item ao reiniciar o jogo"
                     } catch (t: Throwable) {
-                        info = "写入失败：${t.message}"
+                        info = "Falha ao gravar: ${t.message}"
                     }
                     showAddEntry = false
                 }
             },
-            dismissButton = { MiniBtn("取消") { showAddEntry = false } },
-            title = { Text("添加自定义金手指（FBNeo）", fontSize = 14.sp) },
+            dismissButton = { MiniBtn("Cancelar") { showAddEntry = false } },
+            title = { Text("Adicionar cheat personalizado (FBNeo)", fontSize = 14.sp) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     Text(
-                        "追加到 $driver.ini：启用时向内存地址写入固定值（8 位写）。",
+                        "Adiciona ao $driver.ini: ao ativar, grava um valor fixo no endereço de memória (escrita de 8 bits).",
                         fontSize = 12.sp, color = Color(0xFF8FA0B5), lineHeight = 16.sp
                     )
                     OutlinedTextField(
                         value = enName, onValueChange = { enName = it },
-                        label = { Text("名称") }, singleLine = true
+                        label = { Text("Nome") }, singleLine = true
                     )
                     OutlinedTextField(
                         value = enAddr, onValueChange = { enAddr = it },
-                        label = { Text("内存地址（如 0x815D70）") }, singleLine = true
+                        label = { Text("Endereço de memória (ex.: 0x815D70)") }, singleLine = true
                     )
                     OutlinedTextField(
                         value = enVal, onValueChange = { enVal = it },
-                        label = { Text("写入值（如 0x64 = 100）") }, singleLine = true
+                        label = { Text("Valor a gravar (ex.: 0x64 = 100)") }, singleLine = true
                     )
                 }
             }
@@ -919,12 +919,12 @@ private fun FbnIniCheatsContent(engine: FbNeoEngine, cheatsDir: File, iniFile: F
             AlertDialog(
                 onDismissRequest = { editBlockIdx = null },
                 confirmButton = {
-                    MiniBtn("保存", filled = true) {
-                        val name = edName.trim().ifBlank { "未命名" }
+                    MiniBtn("Salvar", filled = true) {
+                        val name = edName.trim().ifBlank { "Sem nome" }
                         val def = edDefault.trim().toIntOrNull()?.coerceIn(0, 999) ?: 0
                         val body = edLines.trim()
                         if (body.isEmpty()) {
-                            info = "选项行不能为空（每行格式：N \"选项文本\", cpu, 地址, 值）"
+                            info = "A linha de opções não pode estar vazia (formato por linha: N \"texto da opção\", cpu, endereço, valor)"
                             return@MiniBtn
                         }
                         try {
@@ -938,30 +938,30 @@ private fun FbnIniCheatsContent(engine: FbNeoEngine, cheatsDir: File, iniFile: F
                             if (idx in nb.indices) nb[idx] = newBlock else nb.add(newBlock)
                             writeFbnIniBlocks(iniFile, pre, nb)
                             entries = parseFbnCheatIni(iniFile)
-                            info = "已保存「$name」—— 重启游戏后生效"
+                            info = "«$name» salvo — vale ao reiniciar o jogo"
                             editBlockIdx = null
-                        } catch (t: Throwable) { info = "保存失败：${t.message}" }
+                        } catch (t: Throwable) { info = "Falha ao salvar: ${t.message}" }
                     }
                 },
-                dismissButton = { MiniBtn("取消") { editBlockIdx = null } },
-                title = { Text("编辑金手指条目", fontSize = 14.sp) },
+                dismissButton = { MiniBtn("Cancelar") { editBlockIdx = null } },
+                title = { Text("Editar item de cheat", fontSize = 14.sp) },
                 text = {
                     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         Text(
-                            "写回 $driver.ini 后重启游戏生效。选项行每行一条：N \"文本\", cpu, 地址, 值（十六进制需 0x 前缀）。",
+                            "Depois de gravar no $driver.ini, reinicie o jogo para aplicar. Uma opção por linha: N \"texto\", cpu, endereço, valor (hexadecimal precisa do prefixo 0x).",
                             fontSize = 11.sp, color = Color(0xFF8FA0B5), lineHeight = 15.sp
                         )
                         OutlinedTextField(
                             value = edName, onValueChange = { edName = it },
-                            label = { Text("条目名称") }, singleLine = true
+                            label = { Text("Nome do item") }, singleLine = true
                         )
                         OutlinedTextField(
                             value = edDefault, onValueChange = { edDefault = it },
-                            label = { Text("默认选项号（0 = 关闭）") }, singleLine = true
+                            label = { Text("Número da opção padrão (0 = desligado)") }, singleLine = true
                         )
                         OutlinedTextField(
                             value = edLines, onValueChange = { edLines = it },
-                            label = { Text("选项行（每行一条）") }, minLines = 3, maxLines = 6
+                            label = { Text("Linhas de opções (uma por linha)") }, minLines = 3, maxLines = 6
                         )
                     }
                 }
@@ -1017,18 +1017,18 @@ private fun FbnCardsContent(engine: FbNeoEngine, cardSlots: List<FbnCoreOption>)
         persist(opt.key, v)
         selected = selected + (opt.key to v)
         info = when {
-            v == "new" -> "已建新卡 —— 核心自动切换到「最新新卡文件」并插入"
-            v == "empty" -> "已弹出（空槽）"
-            v == "temporary" -> "使用临时卡（内存卡，退出即失效）"
-            v.startsWith("/") -> "已选卡：${File(v).name}"
-            else -> "已应用：$v"
+            v == "new" -> "Novo card criado — o núcleo muda automaticamente para o «arquivo de card novo mais recente» e o insere"
+            v == "empty" -> "Ejetado (slot vazio)"
+            v == "temporary" -> "Usar card temporário (memory card, expira ao sair)"
+            v.startsWith("/") -> "Card escolhido: ${File(v).name}"
+            else -> "Aplicado: $v"
         }
     }
 
     Column(Modifier.fillMaxWidth()) {
         Text(
-            "PGM2 基板 IC 卡（三国战纪2群雄争霸 / 西游释厄传2 / 三国战纪3 等）。" +
-                (cardDir?.let { " · 卡目录：${it.absolutePath}" } ?: ""),
+            "Cartão IC da placa PGM2 (KOV2 / Oriental Legend 2 / KOV3 etc.)." +
+                (cardDir?.let { " · Diretório de cards: ${it.absolutePath}" } ?: ""),
             fontSize = 11.sp, color = Color(0xFF8FA0B5), lineHeight = 15.sp
         )
         Spacer(Modifier.padding(2.dp))
@@ -1042,30 +1042,30 @@ private fun FbnCardsContent(engine: FbNeoEngine, cardSlots: List<FbnCoreOption>)
                     .padding(horizontal = 8.dp, vertical = 6.dp)
             ) {
                 Text(
-                    "$slotLabel 记忆卡 —— " + when {
-                        cur == "empty" -> "空槽"
-                        cur == "temporary" -> "临时卡"
-                        cur == "default" -> "默认卡"
-                        cur == "new" -> "正在建卡…"
-                        cur == "latest_new_card_file" -> "最新新卡"
+                    "Memory card de $slotLabel — " + when {
+                        cur == "empty" -> "Slot vazio"
+                        cur == "temporary" -> "Card temporário"
+                        cur == "default" -> "Card padrão"
+                        cur == "new" -> "Criando card…"
+                        cur == "latest_new_card_file" -> "Card novo mais recente"
                         cur.startsWith("/") -> File(cur).name
                         else -> cur
                     },
                     fontSize = 13.sp, fontWeight = FontWeight.SemiBold
                 )
                 Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                    MiniBtn("空槽") { apply(opt, "empty") }
-                    MiniBtn("默认卡") { apply(opt, "default") }
-                    MiniBtn("临时卡") { apply(opt, "temporary") }
-                    MiniBtn("建卡") { apply(opt, "new") }
-                    MiniBtn("最新新卡") { apply(opt, "latest_new_card_file") }
-                    MiniBtn("选卡(${files.size})") { pickFor = opt.key }
+                    MiniBtn("Slot vazio") { apply(opt, "empty") }
+                    MiniBtn("Card padrão") { apply(opt, "default") }
+                    MiniBtn("Card temporário") { apply(opt, "temporary") }
+                    MiniBtn("Criar card") { apply(opt, "new") }
+                    MiniBtn("Card novo mais recente") { apply(opt, "latest_new_card_file") }
+                    MiniBtn("Escolher card (${files.size})") { pickFor = opt.key }
                 }
             }
             Spacer(Modifier.padding(2.dp))
         }
         MsgLine(info)
-        HintBar("核心在每次切换时自动保存当前卡；新建的卡要等下次启动才进「选卡」列表（本局用「最新新卡」即可）；建议在选人画面之前完成选卡。")
+        HintBar("O núcleo salva o card atual automaticamente a cada troca; um card novo só entra na lista de «Escolher card» na próxima inicialização (nesta sessão, use o «card novo mais recente»); é recomendável escolher o card antes da tela de seleção de personagens.")
     }
 
     pickFor?.let { key ->
@@ -1074,11 +1074,11 @@ private fun FbnCardsContent(engine: FbNeoEngine, cardSlots: List<FbnCoreOption>)
             val (_, files) = splitFbnCardValues(opt)
             AlertDialog(
                 onDismissRequest = { pickFor = null },
-                confirmButton = { MiniBtn("关闭", filled = true) { pickFor = null } },
-                title = { Text("选择 ${opt.key.substringAfterLast("fbneo-pgm2-ic-").uppercase()} 记忆卡", fontSize = 14.sp) },
+                confirmButton = { MiniBtn("Fechar", filled = true) { pickFor = null } },
+                title = { Text("Escolher card ${opt.key.substringAfterLast("fbneo-pgm2-ic-").uppercase()}", fontSize = 14.sp) },
                 text = {
                     if (files.isEmpty()) {
-                        Text("还没有卡文件 —— 点「建卡」新建，或「默认卡」用核心自建卡。", fontSize = 13.sp)
+                        Text("Ainda não há arquivos de card — toque em «Criar card» para criar um, ou use o «Card padrão» para o card criado pelo próprio núcleo.", fontSize = 13.sp)
                     } else {
                         LazyColumn(Modifier.heightIn(max = dlgPickMax())) {
                             itemsIndexed(files) { _, (path, label) ->
@@ -1169,14 +1169,14 @@ private fun AfbnCheatsContent(engine: AfbnEngine) {
 
     if (raw == null || note == "null") {
         Text(
-            "核心未返回金手指清单（会话未启动或核心未加载金手指）。afbn 核心会自动查找 " +
-                "cheat.dat / <驱动>.ini 等官方金手指包文件。",
+            "O núcleo não retornou a lista de cheats (sessão não iniciada ou núcleo não carregou os cheats). O núcleo afbn procura automaticamente " +
+                "cheat.dat / <driver>.ini e outros arquivos oficiais de cheats.",
             fontSize = 13.sp, lineHeight = 19.sp
         )
         return
     }
     if (note == "raw" || note == "error") {
-        Text("核心返回了无法识别的清单格式：", fontSize = 13.sp)
+        Text("O núcleo retornou um formato de lista irreconhecível:", fontSize = 13.sp)
         Text(
             raw!!.take(600),
             fontSize = 11.sp, color = Color(0xFF8FA0B5), lineHeight = 15.sp
@@ -1184,7 +1184,7 @@ private fun AfbnCheatsContent(engine: AfbnEngine) {
         return
     }
     if (entries.isEmpty()) {
-        Text("本游戏没有金手指条目（核心返回空清单）。", fontSize = 13.sp)
+        Text("Este jogo não tem itens de cheat (o núcleo retornou uma lista vazia).", fontSize = 13.sp)
         return
     }
 
@@ -1203,20 +1203,20 @@ private fun AfbnCheatsContent(engine: AfbnEngine) {
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
-                        Text(name.ifBlank { "条目 $idx" }, fontSize = 13.sp, fontWeight = FontWeight.Medium, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                        Text(name.ifBlank { "Item $idx" }, fontSize = 13.sp, fontWeight = FontWeight.Medium, maxLines = 2, overflow = TextOverflow.Ellipsis)
                         if (opts.isNotEmpty()) {
                             Text(
-                                "选项 ${selIdx.coerceIn(0, opts.size - 1) + 1}/${opts.size}：${opts.getOrElse(selIdx.coerceIn(0, (opts.size - 1).coerceAtLeast(0))) { "?" }}" +
-                                    if (expanded) "（点此收起）" else "（点击展开全部 ${opts.size} 个选项）",
+                                "Opção ${selIdx.coerceIn(0, opts.size - 1) + 1}/${opts.size}: ${opts.getOrElse(selIdx.coerceIn(0, (opts.size - 1).coerceAtLeast(0))) { "?" }}" +
+                                    if (expanded) "(clique para recolher)" else "(clique para expandir todas as ${opts.size} opções)",
                                 fontSize = 11.sp, color = Color(0xFF8FA0B5), maxLines = 1, overflow = TextOverflow.Ellipsis
                             )
                         }
                     }
                     if (opts.size > 1) {
-                        MiniBtn("切换") {
+                        MiniBtn("Alternar") {
                             val next = (selIdx + 1) % opts.size
                             val ok = engine.cheatSetOption(idx, next)
-                            info = if (ok) null else "应用失败（条目 $idx）"
+                            info = if (ok) null else "Falha ao aplicar (item $idx)"
                             refresh()
                         }
                     }
@@ -1227,7 +1227,7 @@ private fun AfbnCheatsContent(engine: AfbnEngine) {
                             Modifier.fillMaxWidth()
                                 .clickable {
                                     val ok = engine.cheatSetOption(idx, oi)
-                                    info = if (ok) null else "应用失败（条目 $idx）"
+                                    info = if (ok) null else "Falha ao aplicar (item $idx)"
                                     refresh()
                                 }
                                 .padding(start = 4.dp),
@@ -1235,7 +1235,7 @@ private fun AfbnCheatsContent(engine: AfbnEngine) {
                         ) {
                             RadioButton(selected = oi == selIdx, onClick = {
                                 val ok = engine.cheatSetOption(idx, oi)
-                                info = if (ok) null else "应用失败（条目 $idx）"
+                                info = if (ok) null else "Falha ao aplicar (item $idx)"
                                 refresh()
                             })
                             Text(ot, fontSize = 12.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
@@ -1246,9 +1246,9 @@ private fun AfbnCheatsContent(engine: AfbnEngine) {
         }
     }
     Spacer(Modifier.padding(2.dp))
-    MiniBtn("全部恢复默认") {
+    MiniBtn("Restaurar todos os padrões") {
         engine.cheatResetAll()
-        info = "已全部恢复默认"
+        info = "Todos restaurados para o padrão"
         refresh()
     }
     MsgLine(info)
@@ -1284,7 +1284,7 @@ private fun AfbnCardsContent(engine: AfbnEngine) {
 
     if (slots <= 0) {
         Text(
-            "本游戏不支持记忆卡（仅 PGM2 基板游戏支持：三国战纪2群雄争霸 / 西游释厄传2 / 三国战纪3 等）。",
+            "Este jogo não suporta memory card (só jogos de placa PGM2: KOV2 / Oriental Legend 2 / KOV3 etc.).",
             fontSize = 13.sp, lineHeight = 19.sp
         )
         return
@@ -1292,8 +1292,8 @@ private fun AfbnCardsContent(engine: AfbnEngine) {
 
     Column(Modifier.fillMaxWidth()) {
         Text(
-            "PGM2 基板 IC 卡 —— 武将/角色进度存 IC 卡。核心自动管理卡文件（建卡自产" +
-                " p<槽>_memorycard_<时间戳>.pg2，模板内置）。先建卡或选卡，再插卡。",
+            "Cartão IC da placa PGM2 — o progresso de generais/personagens fica no cartão IC. O núcleo gerencia os arquivos de card automaticamente (ao criar um card, ele gera" +
+                " p<slot>_memorycard_<timestamp>.pg2, com modelo embutido). Primeiro crie ou escolha um card e depois insira-o.",
             fontSize = 11.sp, color = Color(0xFF8FA0B5), lineHeight = 15.sp
         )
         Spacer(Modifier.padding(3.dp))
@@ -1307,41 +1307,41 @@ private fun AfbnCardsContent(engine: AfbnEngine) {
                     .padding(horizontal = 8.dp, vertical = 6.dp)
             ) {
                 Text(
-                    "P${s + 1} 记忆卡" + when {
-                        enabled -> "（已插入）"
-                        path != null -> "（已选中未插入）"
-                        status != 0 -> "（占用）"
-                        else -> "（空）"
+                    "Memory card P${s + 1}" + when {
+                        enabled -> "(inserido)"
+                        path != null -> "(escolhido, não inserido)"
+                        status != 0 -> "(ocupado)"
+                        else -> "(vazio)"
                     },
                     fontSize = 13.sp, fontWeight = FontWeight.SemiBold
                 )
                 Text(
-                    path?.let { File(it).name } ?: "未选卡",
+                    path?.let { File(it).name } ?: "Nenhum card escolhido",
                     fontSize = 11.sp, color = Color(0xFF8FA0B5), maxLines = 1, overflow = TextOverflow.Ellipsis
                 )
                 Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                    MiniBtn("建卡") {
+                    MiniBtn("Criar card") {
                         val e = engine.pgm2CreateCard(s)
-                        info = e ?: "已建卡（P${s + 1}）：${engine.pgm2CardPath(s)?.let { f -> File(f).name } ?: ""} —— 点「插卡」启用"
+                        info = e ?: "Card criado (P${s + 1}): ${engine.pgm2CardPath(s)?.let { f -> File(f).name } ?: ""} — toque em «Inserir card» para ativar"
                         tick += 1
                     }
-                    MiniBtn("选卡") { pickFor = s }
+                    MiniBtn("Escolher card") { pickFor = s }
                     if (enabled) {
-                        MiniBtn("弹卡") {
+                        MiniBtn("Ejetar card") {
                             val e = engine.pgm2EjectCard(s)
-                            info = e ?: "已弹卡（P${s + 1}）"
+                            info = e ?: "Card ejetado (P${s + 1})"
                             tick += 1
                         }
                     } else {
-                        MiniBtn("插卡") {
+                        MiniBtn("Inserir card") {
                             val e = engine.pgm2InsertCard(s)
-                            info = e ?: "已插卡（P${s + 1}）"
+                            info = e ?: "Card inserido (P${s + 1})"
                             tick += 1
                         }
                     }
-                    MiniBtn("存卡") {
+                    MiniBtn("Salvar card") {
                         val e = engine.pgm2SaveCard(s)
-                        info = e ?: "已存卡（P${s + 1}）"
+                        info = e ?: "Card salvo (P${s + 1})"
                         tick += 1
                     }
                 }
@@ -1378,18 +1378,18 @@ private fun AfbnCardsContent(engine: AfbnEngine) {
         }
         AlertDialog(
             onDismissRequest = { pickFor = null },
-            confirmButton = { MiniBtn("关闭", filled = true) { pickFor = null } },
-            title = { Text("选择 P${slot + 1} 记忆卡", fontSize = 14.sp) },
+            confirmButton = { MiniBtn("Fechar", filled = true) { pickFor = null } },
+            title = { Text("Escolher memory card P${slot + 1}", fontSize = 14.sp) },
             text = {
                 if (files.isEmpty()) {
-                    Text("核心未返回卡文件清单 —— 先「建卡」。", fontSize = 13.sp)
+                    Text("O núcleo não retornou a lista de arquivos de card — primeiro «Criar card».", fontSize = 13.sp)
                 } else {
                     LazyColumn(Modifier.heightIn(max = dlgPickMax())) {
                         itemsIndexed(files) { _, f ->
                             Row(
                                 Modifier.fillMaxWidth().clickable {
                                     val err = engine.pgm2SelectCardPath(slot, f)
-                                    info = err ?: "已选卡（P${slot + 1}）：${File(f).name} —— 点「插卡」启用"
+                                    info = err ?: "Card escolhido (P${slot + 1}): ${File(f).name} — toque em «Inserir card» para ativar"
                                     pickFor = null
                                     tick += 1
                                 }.padding(horizontal = 4.dp, vertical = 5.dp),
@@ -1413,7 +1413,7 @@ private fun ImportCheatFileButton(
     driver: String,
     onResult: (Boolean) -> Unit
 ) {
-    ImportToButton(File(cheatsDir, "$driver.ini"), "导入金手指文件", onResult)
+    ImportToButton(File(cheatsDir, "$driver.ini"), "Importar arquivo de cheats", onResult)
 }
 
 /** ★ v70 通用 SAF 导入（复制用户所选文件到 [dst]）。 */
@@ -1488,25 +1488,25 @@ private fun Pgm3CheatsContent(engine: Pgm3Engine) {
 
     if (raw == null) {
         Text(
-            "核心未返回金手指清单。\n\n把 kov3hd 的金手指 ini 放到：\n" +
+            "O núcleo não retornou a lista de cheats.\n\nColoque o ini de cheats do kov3hd em:\n" +
                 (engine.cheatIniFile()?.absolutePath ?: "<PGM3>/cheats/kov3hd.ini") +
-                "\n（文件不存在属正常 —— 放入后重进游戏即可加载）",
+                "\n(é normal o arquivo não existir — depois de colocar, basta entrar novamente no jogo para carregar)",
             fontSize = 13.sp, lineHeight = 19.sp
         )
         // ★ v70：直接导入 kov3hd 金手指 ini（无需手动找目录）
         engine.cheatIniFile()?.let { dst ->
-            ImportToButton(dst, "导入 kov3hd 金手指 ini") { ok ->
-                info = if (ok) "已导入 —— 退出并重进游戏后核心加载新金手指" else "导入失败"
+            ImportToButton(dst, "Importar ini de cheats do kov3hd") { ok ->
+                info = if (ok) "Importado — saia e entre novamente no jogo para o núcleo carregar os novos cheats" else "Falha na importação"
             }
         }
         MsgLine(info)
         return
     }
     if (entries.isEmpty()) {
-        Text("当前 ini 没有可用条目（或全部被核心判定为无效声明）。", fontSize = 13.sp)
+        Text("O ini atual não tem itens utilizáveis (ou todos foram considerados declarações inválidas pelo núcleo).", fontSize = 13.sp)
         engine.cheatIniFile()?.let { dst ->
-            ImportToButton(dst, "导入 kov3hd 金手指 ini") { ok ->
-                info = if (ok) "已导入 —— 退出并重进游戏后核心加载新金手指" else "导入失败"
+            ImportToButton(dst, "Importar ini de cheats do kov3hd") { ok ->
+                info = if (ok) "Importado — saia e entre novamente no jogo para o núcleo carregar os novos cheats" else "Falha na importação"
             }
         }
         MsgLine(info)
@@ -1528,17 +1528,17 @@ private fun Pgm3CheatsContent(engine: Pgm3Engine) {
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
-                        Text(name.ifBlank { "条目 $idx" }, fontSize = 13.sp, fontWeight = FontWeight.Medium, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                        Text(name.ifBlank { "Item $idx" }, fontSize = 13.sp, fontWeight = FontWeight.Medium, maxLines = 2, overflow = TextOverflow.Ellipsis)
                         Text(
-                            "选项 ${selIdx + 1}/${opts.size}：${opts.getOrElse(selIdx) { "?" }}" +
-                                if (expanded) "（点此收起）" else "（点击展开全部 ${opts.size} 个选项）",
+                            "Opção ${selIdx + 1}/${opts.size}: ${opts.getOrElse(selIdx) { "?" }}" +
+                                if (expanded) "(clique para recolher)" else "(clique para expandir todas as ${opts.size} opções)",
                             fontSize = 11.sp, color = Color(0xFF8FA0B5), maxLines = 1, overflow = TextOverflow.Ellipsis
                         )
                     }
-                    MiniBtn("切换") {
+                    MiniBtn("Alternar") {
                         val next = (selIdx + 1) % opts.size.coerceAtLeast(1)
                         val ok = engine.cheatSetOption(idx, next)
-                        info = if (ok) null else "应用失败（条目 $idx）"
+                        info = if (ok) null else "Falha ao aplicar (item $idx)"
                         refresh()
                     }
                 }
@@ -1549,7 +1549,7 @@ private fun Pgm3CheatsContent(engine: Pgm3Engine) {
                             Modifier.fillMaxWidth()
                                 .clickable {
                                     val ok = engine.cheatSetOption(idx, oi)
-                                    info = if (ok) null else "应用失败（条目 $idx）"
+                                    info = if (ok) null else "Falha ao aplicar (item $idx)"
                                     refresh()
                                 }
                                 .padding(start = 4.dp),
@@ -1559,7 +1559,7 @@ private fun Pgm3CheatsContent(engine: Pgm3Engine) {
                                 selected = oi == selIdx,
                                 onClick = {
                                     val ok = engine.cheatSetOption(idx, oi)
-                                    info = if (ok) null else "应用失败（条目 $idx）"
+                                    info = if (ok) null else "Falha ao aplicar (item $idx)"
                                     refresh()
                                 }
                             )
@@ -1572,15 +1572,15 @@ private fun Pgm3CheatsContent(engine: Pgm3Engine) {
     }
     Spacer(Modifier.padding(2.dp))
     Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-        MiniBtn("全部恢复默认") {
+        MiniBtn("Restaurar todos os padrões") {
             engine.cheatResetAll()
-            info = "已全部恢复默认"
+            info = "Todos restaurados para o padrão"
             refresh()
         }
         // ★ v70：导入 kov3hd 金手指 ini（覆盖后需重进游戏让核心重新解析）
         engine.cheatIniFile()?.let { dst ->
-            ImportToButton(dst, "导入金手指 ini") { ok ->
-                info = if (ok) "已导入 —— 退出并重进游戏后核心加载新金手指" else "导入失败"
+            ImportToButton(dst, "Importar ini de cheats") { ok ->
+                info = if (ok) "Importado — saia e entre novamente no jogo para o núcleo carregar os novos cheats" else "Falha na importação"
             }
         }
     }
@@ -1602,9 +1602,9 @@ private fun Pgm3CardsContent(engine: Pgm3Engine) {
 
     fun act(player: Int, action: String) {
         when (action) {
-            "insert" -> { val e = engine.insertCard(player); info = e ?: "1P/2P 卡已插入（P${player + 1}）"; tick += 1 }
-            "eject" -> { val e = engine.ejectCard(player); info = e ?: "已弹卡（P${player + 1}）"; tick += 1 }
-            "save" -> { val e = engine.saveCard(player); info = e ?: "已存卡（P${player + 1}）"; tick += 1 }
+            "insert" -> { val e = engine.insertCard(player); info = e ?: "Card de 1P/2P inserido (P${player + 1})"; tick += 1 }
+            "eject" -> { val e = engine.ejectCard(player); info = e ?: "Card ejetado (P${player + 1})"; tick += 1 }
+            "save" -> { val e = engine.saveCard(player); info = e ?: "Card salvo (P${player + 1})"; tick += 1 }
             else -> {}
         }
     }
@@ -1612,12 +1612,12 @@ private fun Pgm3CardsContent(engine: Pgm3Engine) {
     Column(Modifier.fillMaxWidth()) {
         // ★ v74 卡目录一行常显（外部放卡文件的入口），使用说明折叠进 HintBar
         Text(
-            "卡目录：" + (engine.memcardDir()?.absolutePath ?: "未就绪"),
+            "Diretório de cards:" + (engine.memcardDir()?.absolutePath ?: "Não pronto"),
             fontSize = 10.sp, color = Color(0xFF6E8299), lineHeight = 13.sp, maxLines = 2, overflow = TextOverflow.Ellipsis
         )
         HintBar(
-            "武将进度/装备/功勋保存在 IC 卡（记忆卡）里：先建卡或选卡，再插卡；游戏内存档后自动写入卡文件，" +
-                "选中卡会在下次启动时自动插入。已有卡文件（任意扩展名）放进上面的卡目录，点「选卡」即可看到并使用。"
+            "O progresso de generais/equipamentos/méritos fica no cartão IC (memory card): primeiro crie ou escolha um card e depois insira-o; o save dentro do jogo grava automaticamente no arquivo do card," +
+                "e o card escolhido é inserido automaticamente na próxima inicialização. Arquivos de card já existentes (qualquer extensão) colocados no diretório de cards acima aparecem em «Escolher card» e podem ser usados."
         )
         Spacer(Modifier.padding(2.dp))
         for (p in 0..1) {
@@ -1634,33 +1634,33 @@ private fun Pgm3CardsContent(engine: Pgm3Engine) {
             ) {
                 Column(Modifier.weight(1f)) {
                     Text(
-                        "P${p + 1} 记忆卡" + when {
-                            inserted -> "（已插入）"
-                            hasCard -> "（已选中未插入）"
-                            else -> "（空）"
+                        "Memory card P${p + 1}" + when {
+                            inserted -> "(inserido)"
+                            hasCard -> "(escolhido, não inserido)"
+                            else -> "(vazio)"
                         },
                         fontSize = 13.sp, fontWeight = FontWeight.SemiBold
                     )
                     Text(
-                        (path?.takeIf { it.isNotBlank() }?.let { File(it).name } ?: "未选卡") +
-                            (if (persisted != null) " · 开机自动插入" else ""),
+                        (path?.takeIf { it.isNotBlank() }?.let { File(it).name } ?: "Nenhum card escolhido") +
+                            (if (persisted != null) " · insere automaticamente ao ligar" else ""),
                         fontSize = 11.sp, color = Color(0xFF8FA0B5), maxLines = 1, overflow = TextOverflow.Ellipsis
                     )
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                    MiniBtn("建卡") { showNewCardFor = p }
-                    MiniBtn("选卡") { showPickFor = p }
+                    MiniBtn("Criar card") { showNewCardFor = p }
+                    MiniBtn("Escolher card") { showPickFor = p }
                     if (inserted) {
-                        MiniBtn("弹卡") { act(p, "eject") }
+                        MiniBtn("Ejetar card") { act(p, "eject") }
                     } else {
-                        MiniBtn("插卡") {
+                        MiniBtn("Inserir card") {
                             val e = engine.insertCard(p)
-                            info = e ?: "已插卡（P${p + 1}）"
+                            info = e ?: "Card inserido (P${p + 1})"
                             if (e == null) engine.persistCardChoice(p, engine.cardPath(p))
                             tick++
                         }
                     }
-                    MiniBtn("存卡") { act(p, "save") }
+                    MiniBtn("Salvar card") { act(p, "save") }
                 }
             }
             Spacer(Modifier.padding(2.dp))
@@ -1668,7 +1668,7 @@ private fun Pgm3CardsContent(engine: Pgm3Engine) {
         MsgLine(info)
 
         if (cards.isNotEmpty()) {
-            Text("记忆卡目录现有 ${cards.size} 个卡文件（选卡见各玩家\"选卡\"按钮）", fontSize = 11.sp, color = Color(0xFF8FA0B5))
+            Text("O diretório de memory cards tem ${cards.size} arquivo(s) de card (para escolher um card, veja o botão «Escolher card» de cada jogador)", fontSize = 11.sp, color = Color(0xFF8FA0B5))
         }
 
         // 新建卡
@@ -1683,28 +1683,28 @@ private fun Pgm3CardsContent(engine: Pgm3Engine) {
             AlertDialog(
                 onDismissRequest = { showNewCardFor = null },
                 confirmButton = {
-                    MiniBtn("创建", filled = true) {
+                    MiniBtn("Criar", filled = true) {
                         val err = engine.createCard(p, name)
-                        info = err ?: ("已创建并选卡（P${p + 1}）：" +
+                        info = err ?: ("Card criado e escolhido (P${p + 1}):" +
                             (engine.cardPath(p)?.let { File(it).name } ?: "") +
-                            " —— 点\"插卡\"启用")
+                            " — toque em «Inserir card» para ativar")
                         if (err == null) engine.persistCardChoice(p, engine.cardPath(p))
                         showNewCardFor = null
                         tick++
                     }
                 },
-                dismissButton = { MiniBtn("取消") { showNewCardFor = null } },
-                title = { Text("新建 P${p + 1} 记忆卡", fontSize = 14.sp) },
+                dismissButton = { MiniBtn("Cancelar") { showNewCardFor = null } },
+                title = { Text("Criar memory card P${p + 1}", fontSize = 14.sp) },
                 text = {
                     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         OutlinedTextField(
                             value = name,
                             onValueChange = { name = it },
-                            label = { Text("卡名（自动补 .bin 与 1p_/2p_ 玩家标记）") },
+                            label = { Text("Nome do card (adiciona .bin e a marca de jogador 1p_/2p_ automaticamente)") },
                             singleLine = true
                         )
                         Text(
-                            "已有的任意扩展名卡文件（.bin / .memcard / .sav…）放进上方记忆卡目录，\"选卡\"即可看到并使用。",
+                            "Arquivos de card já existentes, com qualquer extensão (.bin / .memcard / .sav…), colocados no diretório de memory cards acima aparecem em «Escolher card» e podem ser usados.",
                             fontSize = 11.sp, color = Color(0xFF8FA0B5), lineHeight = 15.sp
                         )
                     }
@@ -1716,18 +1716,18 @@ private fun Pgm3CardsContent(engine: Pgm3Engine) {
         showPickFor?.let { p ->
             AlertDialog(
                 onDismissRequest = { showPickFor = null },
-                confirmButton = { MiniBtn("关闭", filled = true) { showPickFor = null } },
-                title = { Text("选择 P${p + 1} 记忆卡", fontSize = 14.sp) },
+                confirmButton = { MiniBtn("Fechar", filled = true) { showPickFor = null } },
+                title = { Text("Escolher memory card P${p + 1}", fontSize = 14.sp) },
                 text = {
                     if (cards.isEmpty()) {
-                        Text("记忆卡目录还没有卡文件 —— 先\"建卡\"，或把已有卡文件放进记忆卡目录。", fontSize = 13.sp)
+                        Text("Ainda não há arquivos de card no diretório de memory cards — primeiro «Criar card» ou coloque arquivos de card existentes no diretório de memory cards.", fontSize = 13.sp)
                     } else {
                         LazyColumn(Modifier.heightIn(max = dlgPickMax())) {
                             itemsIndexed(cards) { _, f ->
                                 Row(
                                     Modifier.fillMaxWidth().clickable {
                                         val err = engine.selectCard(p, f)
-                                        info = err ?: "已选卡（P${p + 1}）：${f.name} —— 点\"插卡\"启用"
+                                        info = err ?: "Card escolhido (P${p + 1}): ${f.name} — toque em «Inserir card» para ativar"
                                         if (err == null) engine.persistCardChoice(p, f.absolutePath)
                                         showPickFor = null
                                         tick++
@@ -1772,16 +1772,16 @@ private fun CemuCheatsContent(engine: CemuEngine) {
             enabled = (0 until n).map { NativeCheats.isCheatEnabled(it) }
         } catch (t: Throwable) {
             count = -1
-            msg = "读取失败：${t.message}"
+            msg = "Falha ao ler: ${t.message}"
         }
     }
     LaunchedEffect(Unit) { reload() }
 
     when {
-        count < 0 -> Text(msg ?: "金手指引擎未就绪。", fontSize = 13.sp)
+        count < 0 -> Text(msg ?: "Motor de cheats não pronto.", fontSize = 13.sp)
         count == 0 -> Text(
-            "当前游戏没有可用金手指。\n\nCemu 金手指 = 游戏规则 txt（Cemu-AZ 格式），放在：" +
-                "\n<应用数据>/cemu/gameProfiles/\n（按游戏 titleId 命名，重启游戏后重新打开本面板）",
+            "O jogo atual não tem cheats disponíveis.\n\nCheats do Cemu = txt de regras do jogo (formato Cemu-AZ), em:" +
+                "\n<dados do app>/cemu/gameProfiles/\n(nomeado pelo titleId do jogo; reabra este painel após reiniciar o jogo)",
             fontSize = 13.sp, lineHeight = 19.sp
         )
         else -> LazyColumn(
@@ -1789,7 +1789,7 @@ private fun CemuCheatsContent(engine: CemuEngine) {
             verticalArrangement = Arrangement.spacedBy(2.dp)
         ) {
             itemsIndexed(enabled) { i, on ->
-                val name = try { NativeCheats.getCheatName(i) } catch (_: Throwable) { null } ?: "条目 $i"
+                val name = try { NativeCheats.getCheatName(i) } catch (_: Throwable) { null } ?: "Item $i"
                 val comment = try { NativeCheats.getCheatComment(i) } catch (_: Throwable) { null }
                 Row(
                     Modifier.fillMaxWidth()
@@ -1812,7 +1812,7 @@ private fun CemuCheatsContent(engine: CemuEngine) {
         }
     }
     Spacer(Modifier.padding(2.dp))
-    MiniBtn("重新加载金手指") { reload() }
+    MiniBtn("Recarregar cheats") { reload() }
     MsgLine(msg)
 }
 
@@ -1864,7 +1864,7 @@ fun parseRetroArchCht(file: File): List<RamCheat> {
     }
     return rows.keys.sorted().mapNotNull { i ->
         val f = rows[i] ?: return@mapNotNull null
-        val desc = f["desc"]?.removePrefix("\"")?.removeSuffix("\"") ?: "金手指 $i"
+        val desc = f["desc"]?.removePrefix("\"")?.removeSuffix("\"") ?: "Cheat $i"
         val addr = chtNumber(f["address"] ?: return@mapNotNull null)
         if (addr < 0) return@mapNotNull null
         val value = chtNumber(f["value"] ?: "0").toInt()
@@ -2060,30 +2060,30 @@ private fun RamCheatsContent(
     }
 
     Text(
-        "RetroArch 格式 .cht 金手指，每帧自动补丁（热生效，无需重启）。\n" +
-            "把 ${chtFile.name} 放到或导入：\n${chtFile.absolutePath}",
+        "Cheats .cht no formato RetroArch, com patch automático a cada quadro (efeito imediato, sem reiniciar).\n" +
+            "Coloque ou importe ${chtFile.name} em:\n${chtFile.absolutePath}",
         fontSize = 12.sp, color = Color(0xFF8FA0B5), lineHeight = 17.sp
     )
     Spacer(Modifier.padding(3.dp))
 
     if (entries.isEmpty()) {
         Text(
-            "还没有 ${platform.displayName} 的 .cht 金手指文件。\n\n" +
-                "RetroArch 的 cheats 目录、金手指网站的 .cht 都可以直接用；" +
-                "导入后立即生效（地址为游戏总线地址，本核心会自动映射到内存区域）。",
+            "Ainda não há arquivo .cht de cheats de ${platform.displayName}.\n\n" +
+                "Dá para usar direto o diretório de cheats do RetroArch e .cht de sites de cheats;" +
+                "Depois de importar, vale imediatamente (o endereço é o endereço do barramento do jogo; este núcleo mapeia automaticamente para a região de memória).",
             fontSize = 13.sp, lineHeight = 19.sp
         )
         RamImportCheatFileButton(chtFile) { ok ->
-            info = if (ok) "已导入 ${chtFile.name}" else "导入失败"
+            info = if (ok) "${chtFile.name} importado" else "Falha na importação"
             if (ok) reloadTick++
         }
         // ★ v70：没有文件也能直接新建条目（首次创建 .cht）
-        MiniBtn("添加金手指") { showAdd = true }
+        MiniBtn("Adicionar cheat") { showAdd = true }
         MsgLine(info)
         // ★ v70：新建对话框（空文件状态也可用）
         if (showAdd) {
             RamCheatEditDialog(
-                title = "添加金手指",
+                title = "Adicionar cheat",
                 initial = null,
                 onDismiss = { showAdd = false },
                 onSave = { e ->
@@ -2096,9 +2096,9 @@ private fun RamCheatsContent(
                             saveRamCheatEnabled(context, cheatKey, enabled)
                         }
                         reloadTick++
-                        info = "已添加「${e.desc}」并立即生效"
+                        info = "«${e.desc}» adicionado e já em vigor"
                     } catch (t: Throwable) {
-                        info = "写入失败：${t.message}"
+                        info = "Falha ao gravar: ${t.message}"
                     }
                     showAdd = false
                 }
@@ -2127,28 +2127,28 @@ private fun RamCheatsContent(
                     )
                     Text(
                         if (e.supported)
-                            "地址 0x%X · 值 %s · %d 字节".format(
+                            "Endereço 0x%X · valor %s · %d bytes".format(
                                 e.address,
                                 if (e.size == 4) "0x%X".format(e.value.toLong() and 0xFFFFFFFFL) else e.value.toString(),
                                 e.size
                             )
-                        else "该条目类型暂不支持（仅支持标准 RAM 补丁）",
+                        else "Este tipo de item ainda não é suportado (só patches padrão de RAM)",
                         fontSize = 11.sp, color = Color(0xFF8FA0B5),
                         maxLines = 1, overflow = TextOverflow.Ellipsis
                     )
                 }
                 // ★ v70 编辑器：编辑 / 删除（写回 .cht 后立即重放补丁）
-                MiniBtn("编辑") { editTarget = e }
-                MiniBtn("删除", danger = true) {
+                MiniBtn("Editar") { editTarget = e }
+                MiniBtn("Excluir", danger = true) {
                     val list = entries.filterNot { it.index == e.index }
                     try {
                         writeRetroArchCht(chtFile, list)
                         enabled = enabled - e.index
                         saveRamCheatEnabled(context, cheatKey, enabled)
                         reloadTick++
-                        info = "已删除「${e.desc}」"
+                        info = "«${e.desc}» excluído"
                     } catch (t: Throwable) {
-                        info = "删除失败：${t.message}"
+                        info = "Falha ao excluir: ${t.message}"
                     }
                 }
             }
@@ -2156,30 +2156,30 @@ private fun RamCheatsContent(
     }
     Spacer(Modifier.padding(2.dp))
     Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-        MiniBtn("全部关闭") {
+        MiniBtn("Desligar todos") {
             val off = entries.filter { it.supported }.associate { it.index to false }
             enabled = off
             saveRamCheatEnabled(context, cheatKey, off)
             try { engine.pushCheatPatchList(buildRamPatchList(entries, off, platform)) } catch (_: Throwable) {}
-            info = "已全部关闭"
+            info = "Todos desligados"
         }
         // ★ v70：添加金手指条目（内存地址/值自定义）
-        MiniBtn("添加金手指") { showAdd = true }
+        MiniBtn("Adicionar cheat") { showAdd = true }
         RamImportCheatFileButton(chtFile) { ok ->
-            info = if (ok) "已导入 ${chtFile.name}（覆盖旧文件）" else "导入失败"
+            info = if (ok) "${chtFile.name} importado (substituindo o arquivo antigo)" else "Falha na importação"
             if (ok) reloadTick++
         }
     }
     MsgLine(info)
     Text(
-        "地址为游戏总线地址（自动映射到核心内存区域）；编辑/删除/添加立即重放补丁，热生效。",
+        "O endereço é o endereço do barramento do jogo (mapeado automaticamente para a região de memória do núcleo); editar/excluir/adicionar reaplica o patch imediatamente, com efeito imediato.",
         fontSize = 11.sp, color = Color(0xFF8FA0B5), lineHeight = 15.sp
     )
 
     // ★ v70：编辑现有条目对话框
     editTarget?.let { target ->
         RamCheatEditDialog(
-            title = "编辑金手指",
+            title = "Editar cheat",
             initial = target,
             onDismiss = { editTarget = null },
             onSave = { e ->
@@ -2192,9 +2192,9 @@ private fun RamCheatsContent(
                         saveRamCheatEnabled(context, cheatKey, enabled)
                     }
                     reloadTick++
-                    info = "已更新「${e.desc}」并立即生效"
+                    info = "«${e.desc}» atualizado e já em vigor"
                 } catch (t: Throwable) {
-                    info = "写入失败：${t.message}"
+                    info = "Falha ao gravar: ${t.message}"
                 }
                 editTarget = null
             }
@@ -2204,7 +2204,7 @@ private fun RamCheatsContent(
     // ★ v70：新建条目对话框
     if (showAdd) {
         RamCheatEditDialog(
-            title = "添加金手指",
+            title = "Adicionar cheat",
             initial = null,
             onDismiss = { showAdd = false },
             onSave = { e ->
@@ -2216,9 +2216,9 @@ private fun RamCheatsContent(
                         saveRamCheatEnabled(context, cheatKey, enabled)
                     }
                     reloadTick++
-                    info = "已添加「${e.desc}」并立即生效"
+                    info = "«${e.desc}» adicionado e já em vigor"
                 } catch (t: Throwable) {
-                    info = "写入失败：${t.message}"
+                    info = "Falha ao gravar: ${t.message}"
                 }
                 showAdd = false
             }
@@ -2256,16 +2256,16 @@ private fun RamCheatEditDialog(
     AlertDialog(
         onDismissRequest = onDismiss,
         confirmButton = {
-            MiniBtn("保存并生效", filled = true) {
+            MiniBtn("Salvar e aplicar", filled = true) {
                 val a = cheatHexOrDec(addr)
                 val vRaw = cheatHexOrDec(value)
                 val mask = cheatHexOrDec(maskText)
                 val maxVal = when (sizeBytes) { 4 -> 0xFFFFFFFFL; 2 -> 0xFFFFL; else -> 0xFFL }
                 when {
-                    desc.isBlank() -> err = "请填写描述"
-                    a < 0 || a > 0xFFFFFFFFL -> err = "地址无效（范围 0x0–0xFFFFFFFF）"
-                    vRaw < 0 || vRaw > maxVal -> err = "值超出 ${sizeBytes} 字节范围（0–$maxVal）"
-                    mask < 0 || mask > 0xFFFFFFL -> err = "掩码无效（0 = 整段写；或 0x1–0xFFFFFF）"
+                    desc.isBlank() -> err = "Preencha a descrição"
+                    a < 0 || a > 0xFFFFFFFFL -> err = "Endereço inválido (intervalo 0x0–0xFFFFFFFF)"
+                    vRaw < 0 || vRaw > maxVal -> err = "Valor fora do intervalo de ${sizeBytes} bytes (0–$maxVal)"
+                    mask < 0 || mask > 0xFFFFFFL -> err = "Máscara inválida (0 = grava o trecho inteiro; ou 0x1–0xFFFFFF)"
                     else -> {
                         onSave(
                             RamCheat(
@@ -2283,39 +2283,39 @@ private fun RamCheatEditDialog(
                 }
             }
         },
-        dismissButton = { MiniBtn("取消") { onDismiss() } },
+        dismissButton = { MiniBtn("Cancelar") { onDismiss() } },
         title = { Text(title, fontSize = 14.sp) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 OutlinedTextField(
                     value = desc, onValueChange = { desc = it },
-                    label = { Text("描述（如：无限血）") }, singleLine = true
+                    label = { Text("Descrição (ex.: vida infinita)") }, singleLine = true
                 )
                 OutlinedTextField(
                     value = addr, onValueChange = { addr = it },
-                    label = { Text("内存地址（如 0x815D70 / ${'$'}815D70 / 十进制）") }, singleLine = true
+                    label = { Text("Endereço de memória (ex.: 0x815D70 / ${'$'}815D70 / decimal)") }, singleLine = true
                 )
                 OutlinedTextField(
                     value = value, onValueChange = { value = it },
-                    label = { Text("写入值（如 0x64 = 100）") }, singleLine = true
+                    label = { Text("Valor a gravar (ex.: 0x64 = 100)") }, singleLine = true
                 )
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Text("字节数", fontSize = 12.sp, color = Color(0xFF8FA0B5))
-                    listOf("1 字节" to 0, "2 字节" to 1, "4 字节" to 2).forEach { (label, idx) ->
+                    Text("Bytes", fontSize = 12.sp, color = Color(0xFF8FA0B5))
+                    listOf("1 byte" to 0, "2 bytes" to 1, "4 bytes" to 2).forEach { (label, idx) ->
                         MiniBtn(label, active = sizeIdx == idx) { sizeIdx = idx }
                     }
                 }
                 OutlinedTextField(
                     value = maskText, onValueChange = { maskText = it },
-                    label = { Text("位掩码（0 = 整段写；非 0 = 按位，如 0x80 只改最高位）") }, singleLine = true
+                    label = { Text("Máscara de bits (0 = grava o trecho inteiro; diferente de 0 = por bit, ex.: 0x80 só muda o bit mais alto)") }, singleLine = true
                 )
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Checkbox(checked = enabled, onCheckedChange = { enabled = it })
-                    Text("保存后立即启用", fontSize = 12.sp)
+                    Text("Ativa imediatamente após salvar", fontSize = 12.sp)
                 }
                 err?.let { Text(it, color = Color(0xFFE06C5A), fontSize = 12.sp) }
                 Text(
-                    "地址为游戏总线地址（NES 的 ${'$'}0000-${'$'}FFFF、SFC 的 ${'$'}7E0000 段等，会自动映射到核心内存区域）。",
+                    "O endereço é o endereço do barramento do jogo (NES: ${'$'}0000-${'$'}FFFF, SFC: segmento ${'$'}7E0000 etc.; mapeado automaticamente para a região de memória do núcleo).",
                     fontSize = 11.sp, color = Color(0xFF8FA0B5), lineHeight = 15.sp
                 )
             }
@@ -2343,5 +2343,5 @@ private fun RamImportCheatFileButton(dst: File, onResult: (Boolean) -> Unit) {
         }
         onResult(ok)
     }
-    MiniBtn("导入 .cht 文件") { launcher.launch("*/*") }
+    MiniBtn("Importar arquivo .cht") { launcher.launch("*/*") }
 }

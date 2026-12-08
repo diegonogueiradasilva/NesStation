@@ -311,7 +311,7 @@ class Pgm3Engine private constructor() : EmulatorEngine {
         if (loaded.get()) return true
         // 仅 arm64 —— 32 位设备优雅失败（对齐 Cemu/Eden 的 probeAvailability 语义）
         if (Build.SUPPORTED_ABIS.none { it == "arm64-v8a" }) {
-            lastErr = "三国战记3HD 核心仅支持 64 位（arm64-v8a）设备"
+            lastErr = "O núcleo 三国战记3HD só é compatível com dispositivos de 64 bits (arm64-v8a)"
             return false
         }
         return try {
@@ -331,7 +331,7 @@ class Pgm3Engine private constructor() : EmulatorEngine {
             }
             true
         } catch (t: Throwable) {
-            lastErr = "加载 PGM3 核心失败：${t.message}"
+            lastErr = "Falha ao carregar o núcleo PGM3: ${t.message}"
             android.util.Log.e(TAG, "ensureLoaded", t)
             false
         }
@@ -364,7 +364,7 @@ class Pgm3Engine private constructor() : EmulatorEngine {
             cleanup()
 
             val ctx = appContext ?: run {
-                lastErr = "PGM3 引擎未初始化上下文"
+                lastErr = "Contexto do motor PGM3 não inicializado"
                 return false
             }
 
@@ -388,7 +388,7 @@ class Pgm3Engine private constructor() : EmulatorEngine {
                     needsProcessRestart = false
                     android.util.Log.i(TAG, "loadRom: 粘滞停止标志已进程内清零 → 免重启应用直接再开会话")
                 } else {
-                    lastErr = "PGM3 核心需要重启应用后才能再次启动（进程内会话标志为一次性）"
+                    lastErr = "O núcleo PGM3 precisa que o aplicativo seja reiniciado para iniciar novamente (o indicador de sessão no processo é de uso único)"
                     android.util.Log.i(TAG, "loadRom: needsProcessRestart → 交由前端重启应用")
                     return false
                 }
@@ -403,7 +403,7 @@ class Pgm3Engine private constructor() : EmulatorEngine {
             try {
                 prepareRuntime(ctx, root)
             } catch (t: Throwable) {
-                lastErr = "PGM3 运行时固件解包失败：${t.message}"
+                lastErr = "Falha ao descompactar o firmware de execução do PGM3: ${t.message}"
                 android.util.Log.e(TAG, "prepareRuntime", t)
                 return false
             }
@@ -428,23 +428,23 @@ class Pgm3Engine private constructor() : EmulatorEngine {
                 romChd = resolveChdBeside(rom, systemDir)
             }
             if (!romZip.isFile) {
-                lastErr = "缺少 romset：kov3hd.zip（应与 ${rom.name} 放同一目录，" +
-                    "或放在 ${File(systemDir).absolutePath} 目录里）"
+                lastErr = "Falta o romset: kov3hd.zip (deve estar no mesmo diretório que ${rom.name}," +
+                    "ou no diretório ${File(systemDir).absolutePath})"
                 return false
             }
             if (!romChd.isFile) {
-                lastErr = "缺少光盘镜像：${PGM3_CHD_NAME}\n" +
-                    "已查找：\n" +
+                lastErr = "Falta a imagem de disco: ${PGM3_CHD_NAME}\n" +
+                    "Procurado em:\n" +
                     "  1. ${File(romZip.parentFile, "kov3hd").absolutePath}\n" +
                     "  2. ${romZip.parent}\n" +
                     "  3. ${romZip.parentFile?.parentFile}\n" +
-                    "  4. ${File(systemDir, "kov3hd").absolutePath} 与 ${File(systemDir).absolutePath}\n" +
-                    "请把 kov3hd 文件夹（内含 ${PGM3_CHD_NAME}）放到 kov3hd.zip 同一目录，" +
-                    "或把 ${PGM3_CHD_NAME} 直接平铺在同级目录。"
+                    "  4. ${File(systemDir, "kov3hd").absolutePath} e ${File(systemDir).absolutePath}\n" +
+                    "Coloque a pasta kov3hd (contendo ${PGM3_CHD_NAME}) no mesmo diretório que kov3hd.zip," +
+                    "ou coloque ${PGM3_CHD_NAME} diretamente no mesmo diretório."
                 return false
             }
             if (romChd.length() < 124) {
-                lastErr = "CHD 文件不完整：${romChd.absolutePath}"
+                lastErr = "Arquivo CHD incompleto: ${romChd.absolutePath}"
                 return false
             }
 
@@ -496,9 +496,9 @@ class Pgm3Engine private constructor() : EmulatorEngine {
                 false
             }
             if (!cardOk) {
-                lastErr = "记忆卡初始化失败：" + (try {
+                lastErr = "Falha ao inicializar o cartão de memória:" + (try {
                     Pgm3Activity.nativeCardError()
-                } catch (_: Throwable) { null }?.takeIf { it.isNotBlank() } ?: "未知错误")
+                } catch (_: Throwable) { null }?.takeIf { it.isNotBlank() } ?: "Erro desconhecido")
                 android.util.Log.e(TAG, "nativeCardConfigure failed: $lastErr")
                 return false
             }
@@ -571,7 +571,7 @@ class Pgm3Engine private constructor() : EmulatorEngine {
             cancelRequested.set(false)
             lateFailure = null
             firstFrameSeen = false
-            bootProgress = "正在启动三国战记3HD…"
+            bootProgress = "Iniciando 三国战记3HD…"
             runRc = Int.MIN_VALUE
             val workerRoot = root
             val workerZip = romZip.absolutePath
@@ -646,9 +646,9 @@ class Pgm3Engine private constructor() : EmulatorEngine {
                     if (!cancelRequested.get()) {
                         when {
                             runRc != 0 -> lateFailure = buildFailureDetail(
-                                workerRoot, "核心初始化失败（code $runRc）")
+                                workerRoot, "Falha na inicialização do núcleo (código $runRc)")
                             !firstFrameSeen -> lateFailure = buildFailureDetail(
-                                workerRoot, "核心会话在出现画面之前就自己结束了（rc=0，非前端停止）")
+                                workerRoot, "A sessão do núcleo encerrou antes de exibir a imagem (rc=0, não foi parada pelo app)")
                         }
                         // ★ v63 失败时把核心日志全文回显到 logcat（上一版只在
                         //   loadRom 末尾回显一次 —— 那时会话尚未产生日志）
@@ -658,7 +658,7 @@ class Pgm3Engine private constructor() : EmulatorEngine {
                     android.util.Log.e(TAG, "nativeRun worker", t)
                     runRc = -1
                     if (!cancelRequested.get()) {
-                        lateFailure = "PGM3 核心启动异常：${t.message}"
+                        lateFailure = "Exceção ao iniciar o núcleo PGM3: ${t.message}"
                     }
                 } finally {
                     if (!firstFrameSeen) bootProgress = null
@@ -775,7 +775,7 @@ class Pgm3Engine private constructor() : EmulatorEngine {
                 }
                 if (sawRunStatus &&
                     (st.contains("游戏已停止") || st.contains("返回码"))) {
-                    guardFail(root, "核心会话提前结束（状态「$st」）")
+                    guardFail(root, "A sessão do núcleo terminou antes do esperado (estado \"$st\")")
                     return
                 }
             }
@@ -796,10 +796,10 @@ class Pgm3Engine private constructor() : EmulatorEngine {
             // 进度上报（前端轮询 bootProgress 显示；logcat 每 2s 一条）
             if (now - lastProgressLog >= 2_000) {
                 lastProgressLog = now
-                val phase = status?.takeIf { it.isNotBlank() } ?: "（无状态）"
-                bootProgress = "正在启动三国战记3HD：核心状态「$phase」" +
-                    "，已等待 ${waited / 1000}s${if (logSize > 0) "，日志 ${logSize / 1024}KB" else ""}" +
-                    if (sawAnyActivity) "" else "（加载中，请耐心等待）"
+                val phase = status?.takeIf { it.isNotBlank() } ?: "(sem estado)"
+                bootProgress = "Iniciando 三国战记3HD: estado do núcleo \"$phase\"" +
+                    ", aguardando há ${waited / 1000}s${if (logSize > 0) ", log ${logSize / 1024}KB" else ""}" +
+                    if (sawAnyActivity) "" else "(carregando, aguarde)"
                 android.util.Log.i(TAG, "guard: ${bootProgress}")
             }
 
@@ -823,17 +823,17 @@ class Pgm3Engine private constructor() : EmulatorEngine {
             // 静默判死：自最近活动起 150s 三信号全无变化（大 CHD 解压期
             //    可静默 1~2 分钟 —— 30s 会误杀，见常量处注释）
             if (now - lastActivity >= SILENCE_TIMEOUT_MS) {
-                guardFail(root, "核心连续 ${SILENCE_TIMEOUT_MS / 1000}s 无任何活动" +
-                    "（状态「${status ?: "无"}」未变、日志无增长、帧号为 0）")
+                guardFail(root, "Núcleo sem nenhuma atividade por ${SILENCE_TIMEOUT_MS / 1000}s consecutivos" +
+                    "(estado \"${status ?: "nenhum"}\" inalterado, log sem crescimento, nº de quadros 0)")
                 return
             }
 
             // 总限：有活动最多等 480s；完全无活动最多等 300s（首帧上限）
             val limit = if (sawAnyActivity) TOTAL_TIMEOUT_MS else FIRST_FRAME_TIMEOUT_MS
             if (waited >= limit) {
-                guardFail(root, "等待 ${limit / 1000}s 仍未出现画面" +
-                    "（${if (sawAnyActivity) "核心持续有活动" else "核心始终无活动"}" +
-                    "，状态「${status ?: "无"}」）")
+                guardFail(root, "Nenhuma imagem após aguardar ${limit / 1000}s" +
+                    "(${if (sawAnyActivity) "o núcleo continua ativo" else "o núcleo permanece inativo"}" +
+                    ", estado \"${status ?: "nenhum"}\")")
                 return
             }
 
@@ -864,13 +864,13 @@ class Pgm3Engine private constructor() : EmulatorEngine {
         val status = try { Pgm3Activity.nativeStatus() } catch (_: Throwable) { null }
         val logTail = readLogTail(root, 14)
         return buildString {
-            append("三国战记3HD 启动失败：")
+            append("Falha ao iniciar 三国战记3HD:")
             append(reason)
-            status?.takeIf { it.isNotBlank() }?.let { append("；最后核心状态「").append(it).append("」") }
-            if (logTail.isNotBlank()) append("\n核心日志：\n").append(logTail)
-            else append("\n（核心未写出任何诊断日志 —— 请把 logcat 中 Pgm3Engine 全部日志发给我们）")
-            append("\n请检查：CHD 是否为 original kov3hd_m105 版本、ROM 包是否完整、")
-            append("kov3hd.zip 与 kov3hd 文件夹是否同目录。")
+            status?.takeIf { it.isNotBlank() }?.let { append("; último estado do núcleo \"").append(it).append("\"") }
+            if (logTail.isNotBlank()) append("\nLog do núcleo:\n").append(logTail)
+            else append("\n(O núcleo não escreveu nenhum log de diagnóstico — envie todo o log do Pgm3Engine no logcat para nós)")
+            append("\nVerifique: se o CHD é a versão original kov3hd_m105 e se o pacote da ROM está completo,")
+            append("se kov3hd.zip e a pasta kov3hd estão no mesmo diretório.")
         }
     }
 
@@ -975,7 +975,7 @@ class Pgm3Engine private constructor() : EmulatorEngine {
     private fun prepareRuntime(ctx: Context, root: File) {
         val runtimeDir = File(root, "runtime")
         if (!runtimeDir.isDirectory && !runtimeDir.mkdirs()) {
-            throw IllegalStateException("无法创建 ${runtimeDir.absolutePath}")
+            throw IllegalStateException("Não foi possível criar ${runtimeDir.absolutePath}")
         }
         for (name in RUNTIME_ASSETS) {
             val dst = File(runtimeDir, name)
@@ -1006,8 +1006,8 @@ class Pgm3Engine private constructor() : EmulatorEngine {
     private fun readFailure(root: File, rc: Int): String {
         val detail = readFailureDetail(root)
         return buildString {
-            append("三国战记3HD 启动失败（code $rc）")
-            if (detail.isNotBlank()) append("：").append(detail.trim())
+            append("Falha ao iniciar 三国战记3HD (código $rc)")
+            if (detail.isNotBlank()) append(":").append(detail.trim())
         }
     }
 
@@ -1264,12 +1264,12 @@ class Pgm3Engine private constructor() : EmulatorEngine {
     override fun setSampleRate(rate: Int) { /* 音频由核心 OpenSLES 自持 */ }
 
     override fun saveState(slot: Int, dst: File): Boolean {
-        lastErr = "三国战记3HD 核心暂不支持即时存档（进度走核心记忆卡）"
+        lastErr = "O núcleo 三国战记3HD ainda não suporta save state (o progresso fica no cartão de memória do núcleo)"
         return false
     }
 
     override fun loadState(slot: Int, src: File): Boolean {
-        lastErr = "三国战记3HD 核心暂不支持即时读档（进度走核心记忆卡）"
+        lastErr = "O núcleo 三国战记3HD ainda não suporta load state (o progresso fica no cartão de memória do núcleo)"
         return false
     }
 
@@ -1348,18 +1348,18 @@ class Pgm3Engine private constructor() : EmulatorEngine {
      *  2) selectVirtualCard 以 realpath 校验卡文件（失败报"记忆卡文件不存在"）
      *     —— 目录缺失会让 open 虽 O_CREAT 也失败（ENOENT），故建卡前确保
      *     memcard/kov3hd 目录存在；
-     *  3) 失败时透传核心错误串（cardError），不再笼统"新建卡失败"。
+     *  3) 失败时透传核心错误串（cardError），不再笼统"Falha ao criar o cartão"。
      */
     fun createCard(player: Int, name: String): String? {
-        if (!started) return "会话未启动"
-        val dir = memcardDir() ?: return "记忆卡目录未就绪"
+        if (!started) return "Sessão não iniciada"
+        val dir = memcardDir() ?: return "Diretório do cartão de memória não pronto"
         // 卡名净化：仅留常用文件名字符，防路径逃逸（核心侧同样校验）
         // ★ v73 对齐参考实现命名（全部静默完成，不弹任何提示）：
         //   1) 没有扩展名 → 自动补 .bin（参考实现 lambda$show$5 同语义）；
         //   2) 名字不含 1p/2p 玩家标记 → 自动加 "1p_"/"2p_" 前缀（参考
         //      实现 matchesPlayer 直接弹 Toast 拒绝，这里改静默自动纠正）。
         var base = name.trim().replace(Regex("[\\\\/:*?\"<>|]"), "_")
-            .ifBlank { return "卡名不能为空" }
+            .ifBlank { return "O nome do cartão não pode estar vazio" }
         if (!base.contains('.')) base += ".bin"
         val tag = "${player + 1}p"
         val stem = base.substringBeforeLast('.', missingDelimiterValue = base).lowercase()
@@ -1382,48 +1382,48 @@ class Pgm3Engine private constructor() : EmulatorEngine {
                                   else "${base}_$stamp"
                     val f2 = File(dir, renamed)
                     if (Pgm3Activity.nativeCardAction(CARD_CREATE, player, f2.absolutePath)) null
-                    else cardError() ?: nativeErr ?: "新建卡失败（重试仍被核心拒绝）"
+                    else cardError() ?: nativeErr ?: "Falha ao criar o cartão (nova tentativa recusada pelo núcleo)"
                 } else {
-                    nativeErr ?: "新建卡失败"
+                    nativeErr ?: "Falha ao criar o cartão"
                 }
             }
-        } catch (t: Throwable) { "新建卡失败：${t.message}" }
+        } catch (t: Throwable) { "Falha ao criar o cartão: ${t.message}" }
     }
 
     /** 选择已有卡文件为 [player] 的当前卡。返回 null = 成功。 */
     fun selectCard(player: Int, file: File): String? {
-        if (!started) return "会话未启动"
+        if (!started) return "Sessão não iniciada"
         return try {
             if (Pgm3Activity.nativeCardAction(CARD_SELECT, player, file.absolutePath)) null
-            else cardError() ?: "选卡失败"
-        } catch (t: Throwable) { "选卡失败：${t.message}" }
+            else cardError() ?: "Falha ao selecionar o cartão"
+        } catch (t: Throwable) { "Falha ao selecionar o cartão: ${t.message}" }
     }
 
     /** 插卡（启用当前选中卡 —— 游戏开始读写它）。返回 null = 成功。 */
     fun insertCard(player: Int): String? {
-        if (!started) return "会话未启动"
+        if (!started) return "Sessão não iniciada"
         return try {
             if (Pgm3Activity.nativeCardAction(CARD_INSERT, player, null)) null
-            else cardError() ?: "插卡失败"
-        } catch (t: Throwable) { "插卡失败：${t.message}" }
+            else cardError() ?: "Falha ao inserir o cartão"
+        } catch (t: Throwable) { "Falha ao inserir o cartão: ${t.message}" }
     }
 
     /** 弹卡。返回 null = 成功。 */
     fun ejectCard(player: Int): String? {
-        if (!started) return "会话未启动"
+        if (!started) return "Sessão não iniciada"
         return try {
             if (Pgm3Activity.nativeCardAction(CARD_EJECT, player, null)) null
-            else cardError() ?: "弹卡失败"
-        } catch (t: Throwable) { "弹卡失败：${t.message}" }
+            else cardError() ?: "Falha ao ejetar o cartão"
+        } catch (t: Throwable) { "Falha ao ejetar o cartão: ${t.message}" }
     }
 
     /** 立即把当前卡内容落盘（平时由核心自动保存，此为手动兜底）。 */
     fun saveCard(player: Int): String? {
-        if (!started) return "会话未启动"
+        if (!started) return "Sessão não iniciada"
         return try {
             if (Pgm3Activity.nativeCardAction(CARD_SAVE, player, null)) null
-            else cardError() ?: "存卡失败"
-        } catch (t: Throwable) { "存卡失败：${t.message}" }
+            else cardError() ?: "Falha ao salvar o cartão"
+        } catch (t: Throwable) { "Falha ao salvar o cartão: ${t.message}" }
     }
 
     /**

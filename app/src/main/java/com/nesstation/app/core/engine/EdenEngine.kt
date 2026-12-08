@@ -182,14 +182,14 @@ class EdenEngine private constructor() : EmulatorEngine, EdenCoreEngine,
             } else {
                 Availability(
                     false,
-                    "libyuzu-android 加载失败（当前进程非 arm64-v8a、API 低于 28，或模块未构建）\n" +
-                        "Eden 核心由 :eden-core 模块从 core/eden/ 源码构建，仅支持 arm64-v8a + " +
-                        "Android 9(API 28)+。请执行 ./gradlew assembleDebug 完成构建" +
-                        "（首次需联网编译 FFmpeg/OpenSSL 等依赖，之后有缓存）。"
+                    "Falha ao carregar libyuzu-android (o processo atual não é arm64-v8a, API abaixo de 28 ou módulo não compilado)\n" +
+                        "O núcleo Eden é compilado pelo módulo :eden-core a partir do código em core/eden/, só compatível com arm64-v8a + " +
+                        "Android 9 (API 28)+. Execute ./gradlew assembleDebug para concluir a compilação" +
+                        "(na primeira vez é preciso compilar online as dependências FFmpeg/OpenSSL etc.; depois há cache)."
                 )
             }
         } catch (e: Throwable) {
-            Availability(false, "Eden 核心加载异常: ${e.message}")
+            Availability(false, "Exceção ao carregar o núcleo Eden: ${e.message}")
         }
         probedAvailability = result
         return result
@@ -250,8 +250,8 @@ class EdenEngine private constructor() : EmulatorEngine, EdenCoreEngine,
                 unloadLocked()
             }
             if (!NativeLibrary.areKeysPresent()) {
-                lastErrorText = "缺少 Switch 密钥（prod.keys）。\n" +
-                    "请在 设置 → Switch·Eden → 密钥与固件 里选择密钥文件。"
+                lastErrorText = "Falta a chave do Switch (prod.keys).\n" +
+                    "Em Ajustes → Switch·Eden → Chaves e firmware, selecione o arquivo de chave."
                 return false
             }
             // 1. 从固件 NAND 解析 applet NCA —— 未装固件时为空串
@@ -263,9 +263,9 @@ class EdenEngine private constructor() : EmulatorEngine, EdenCoreEngine,
                 ""
             }
             if (appletPath.isEmpty()) {
-                lastErrorText = "固件中未找到该小程序。\n" +
-                    "请到 设置 → Switch·Eden → 密钥与固件 安装官方固件 zip" +
-                    "（小程序内置于固件，重启后生效）。"
+                lastErrorText = "O miniaplicativo não foi encontrado no firmware.\n" +
+                    "Em Ajustes → Switch·Eden → Chaves e firmware, instale o zip do firmware oficial" +
+                    "(o miniaplicativo vem dentro do firmware; entra em vigor após reiniciar)."
                 return false
             }
             // 2. 声明 applet 身份（上游顺序：路径解析成功后才 set）
@@ -341,11 +341,11 @@ class EdenEngine private constructor() : EmulatorEngine, EdenCoreEngine,
     fun coreInitOnce(): Boolean {
         if (coreInitialized) return true
         val ctx = appContext ?: run {
-            lastErrorText = "EdenEngine 未初始化（appContext 为空）"
+            lastErrorText = "EdenEngine não inicializado (appContext vazio)"
             return false
         }
         if (!EdenNative.ensureInitialized()) {
-            lastErrorText = probeAvailability().reason ?: "Eden 核心不可用"
+            lastErrorText = probeAvailability().reason ?: "Núcleo Eden indisponível"
             return false
         }
         try {
@@ -382,7 +382,7 @@ class EdenEngine private constructor() : EmulatorEngine, EdenCoreEngine,
 
             // 7. keys/固件状态探测（System 文件系统已就绪 —— 安全；native 侧
             //    areKeysPresent 已同步加空指针兜底，见 native.cpp v3 修复）
-            refreshKeysState("assets/手动")
+            refreshKeysState("assets/manual")
 
             // 8. 应用当前持久化的设置（PadLayoutStore ed* 门面值）
             applyPersistedSettings()
@@ -391,7 +391,7 @@ class EdenEngine private constructor() : EmulatorEngine, EdenCoreEngine,
             refreshFirmwareState()
             return true
         } catch (t: Throwable) {
-            lastErrorText = "Eden 核心初始化失败: ${t.message ?: t.javaClass.simpleName}"
+            lastErrorText = "Falha ao inicializar o núcleo Eden: ${t.message ?: t.javaClass.simpleName}"
             android.util.Log.e("EdenEngine", "coreInitOnce failed", t)
             return false
         }
@@ -402,7 +402,7 @@ class EdenEngine private constructor() : EmulatorEngine, EdenCoreEngine,
         if (!EdenNative.loaded) return
         try {
             val present = NativeLibrary.areKeysPresent()
-            _keysState.value = KeysState(present, if (present) sourceHint else "缺失")
+            _keysState.value = KeysState(present, if (present) sourceHint else "Ausente")
         } catch (_: Throwable) {
         }
     }
@@ -466,7 +466,7 @@ class EdenEngine private constructor() : EmulatorEngine, EdenCoreEngine,
             val picked = queryDisplayName(ctx, uri)
                 ?: uri.lastPathSegment?.substringAfterLast('/') ?: "prod.keys"
             if (!picked.lowercase().endsWith(".keys")) {
-                return "所选文件不是 .keys 密钥文件（选中：$picked）"
+                return "O arquivo selecionado não é um arquivo de chave .keys (selecionado: $picked)"
             }
             // 规范名：KeyManager 只读 prod.keys / title.keys；非规范命名的
             // 密钥文件按 prod.keys 处理（99% 的场景就是 prod.keys）。
@@ -476,32 +476,32 @@ class EdenEngine private constructor() : EmulatorEngine, EdenCoreEngine,
             val tmp = File(tmpDir, canonical)
             ctx.contentResolver.openInputStream(uri)?.use { input ->
                 tmp.outputStream().use { output -> input.copyTo(output) }
-            } ?: return "无法读取所选文件"
+            } ?: return "Não foi possível ler o arquivo selecionado"
             if (tmp.length() == 0L) {
                 tmp.delete()
-                return "所选文件是空的（0 字节），不是有效的密钥文件"
+                return "O arquivo selecionado está vazio (0 bytes) e não é um arquivo de chave válido"
             }
             val code = NativeLibrary.installKeys(tmp.absolutePath, "keys")
             tmp.delete()
             if (code == 0) {
                 NativeLibrary.reloadKeys()
-                refreshKeysState("手动导入")
+                refreshKeysState("importação manual")
                 refreshFirmwareState()
                 null
             } else {
                 val reason = when (code) {
-                    1 -> "目录无效（核心状态异常，请重启应用再试）"
-                    2 -> "复制进密钥目录失败（存储空间不足？）"
-                    3 -> "文件扩展名不是 .keys"
-                    4 -> "密钥内容校验未通过：文件不是有效的 prod.keys" +
-                        "（缺少 header_key / master_key 等必需密钥），" +
-                        "请确认从真实的密钥 Dump 工具导出"
-                    else -> "未知错误（错误码 $code）"
+                    1 -> "Diretório inválido (estado do núcleo anômalo; reinicie o app e tente novamente)"
+                    2 -> "Falha ao copiar para o diretório de chaves (espaço insuficiente?)"
+                    3 -> "A extensão do arquivo não é .keys"
+                    4 -> "Falha na validação do conteúdo da chave: o arquivo não é um prod.keys válido" +
+                        "(faltam chaves obrigatórias como header_key / master_key)," +
+                        "confirme se foi exportado de uma ferramenta real de dump de chaves"
+                    else -> "Erro desconhecido (código $code)"
                 }
-                "密钥安装失败：$reason"
+                "Falha ao instalar a chave: $reason"
             }
         } catch (t: Throwable) {
-            "密钥安装失败: ${t.message}"
+            "Falha ao instalar a chave: ${t.message}"
         }
     }
 
@@ -563,7 +563,7 @@ class EdenEngine private constructor() : EmulatorEngine, EdenCoreEngine,
             val files = cacheDir.listFiles() ?: emptyArray()
             if (files.isEmpty() || files.any { !it.name.lowercase().endsWith(".nca") }) {
                 cacheDir.deleteRecursively()
-                return "固件包校验失败：请选择官方固件 zip（内含 .nca 文件）"
+                return "Falha na validação do pacote de firmware: selecione o zip do firmware oficial (contendo arquivos .nca)"
             }
             // 落盘 registered/
             firmwareRegisteredDir().deleteRecursively()
@@ -575,7 +575,7 @@ class EdenEngine private constructor() : EmulatorEngine, EdenCoreEngine,
             null
         } catch (t: Throwable) {
             cacheDir.deleteRecursively()
-            "固件安装失败: ${t.message}"
+            "Falha ao instalar o firmware: ${t.message}"
         }
     }
 
@@ -588,7 +588,7 @@ class EdenEngine private constructor() : EmulatorEngine, EdenCoreEngine,
             refreshFirmwareState()
             null
         } catch (t: Throwable) {
-            "固件卸载失败: ${t.message}"
+            "Falha ao desinstalar o firmware: ${t.message}"
         }
     }
 
@@ -719,9 +719,9 @@ class EdenEngine private constructor() : EmulatorEngine, EdenCoreEngine,
             }
             // keys / 固件启动前校验（给出可操作的提示而不是黑屏）
             if (!NativeLibrary.areKeysPresent()) {
-                lastErrorText = "缺少 Switch 密钥（prod.keys）。\n" +
-                    "请在 设置 → Switch·Eden → 密钥与固件 里选择密钥文件，" +
-                    "或由构建者放入 assets/eden/keys/ 自动识别。"
+                lastErrorText = "Falta a chave do Switch (prod.keys).\n" +
+                    "Em Ajustes → Switch·Eden → Chaves e firmware, selecione o arquivo de chave," +
+                    "ou peça ao responsável pela compilação para colocá-lo em assets/eden/keys/ para reconhecimento automático."
                 return false
             }
             romPath = rom.absolutePath
@@ -791,7 +791,7 @@ class EdenEngine private constructor() : EmulatorEngine, EdenCoreEngine,
                 // 正常返回（Success）= 用户停止或程序内退出 —— 不上抛
             } catch (t: Throwable) {
                 android.util.Log.e("EdenEngine", "run crashed", t)
-                failBoot("模拟器运行异常退出：${t.message ?: t.javaClass.simpleName}")
+                failBoot("O emulador saiu com exceção: ${t.message ?: t.javaClass.simpleName}")
             }
         }
     }
@@ -812,17 +812,17 @@ class EdenEngine private constructor() : EmulatorEngine, EdenCoreEngine,
         //   3=ErrorSystemFiles, 4=ErrorSharedFont, 5=ErrorVideoCore,
         //   6=ErrorUnknown，7+ = ErrorLoader 基数 + 具体 Loader 错误。
         val reason = when (result) {
-            1 -> "系统未初始化（核心状态异常，请重启应用再试）"
-            2 -> "无法识别该 ROM（找不到可执行文件：格式不受支持或文件损坏）"
-            3 -> "缺少系统文件（部分游戏需要固件，请在 设置 → Switch·Eden 安装固件）"
-            4 -> "共享字体缺失（需安装官方固件 zip）"
-            5 -> "视频核心初始化失败（GPU/驱动不兼容，可尝试换驱动或改用 Dynarmic 后端）"
-            6 -> "核心未知错误"
-            else -> if (result >= 7) "游戏加载失败（Loader 错误 ${result - 7}：密钥不匹配或 ROM 不完整）"
-                    else "核心错误（代码 $result）"
+            1 -> "Sistema não inicializado (estado do núcleo anômalo; reinicie o app e tente novamente)"
+            2 -> "Não foi possível reconhecer esta ROM (executável não encontrado: formato não suportado ou arquivo danificado)"
+            3 -> "Faltam arquivos de sistema (alguns jogos precisam de firmware; instale-o em Ajustes → Switch·Eden)"
+            4 -> "Fonte compartilhada ausente (é preciso instalar o zip do firmware oficial)"
+            5 -> "Falha ao inicializar o núcleo de vídeo (GPU/driver incompatível; tente trocar o driver ou usar o backend Dynarmic)"
+            6 -> "Erro desconhecido do núcleo"
+            else -> if (result >= 7) "Falha ao carregar o jogo (erro do Loader ${result - 7}: chave incompatível ou ROM incompleta)"
+                    else "Erro do núcleo (código $result)"
         }
         if (!userRequestedStop) {
-            failBoot("启动失败：$reason")
+            failBoot("Falha ao iniciar: $reason")
         }
     }
 
@@ -1089,15 +1089,15 @@ class EdenEngine private constructor() : EmulatorEngine, EdenCoreEngine,
                     true
                 }
                 NativeLibrary.RESULT_ERROR_NOT_RUNNING -> {
-                    lastErrorText = "存档失败：核心未在运行"
+                    lastErrorText = "Falha ao salvar: o núcleo não está em execução"
                     false
                 }
                 NativeLibrary.RESULT_ERROR_NO_SAVE_DATA -> {
-                    lastErrorText = "存档失败：无存档数据"
+                    lastErrorText = "Falha ao salvar: sem dados de save"
                     false
                 }
                 else -> {
-                    lastErrorText = "存档失败（核心返回码 $r）"
+                    lastErrorText = "Falha ao salvar (código de retorno do núcleo $r)"
                     false
                 }
             }
@@ -1138,12 +1138,12 @@ class EdenEngine private constructor() : EmulatorEngine, EdenCoreEngine,
                 lastRestoreWasRestart = false
                 // v9：lastError 存【纯原因】，展示层统一加“读档失败：”前缀
                 // （v8 双重前缀 bug：本层与 EmulatorScreen 各拼一次）
-                lastErrorText = "槽位 $slot 为空"
+                lastErrorText = "O slot $slot está vazio"
                 false
             }
             NativeLibrary.RESULT_ERROR_STATE_RESTORE_FAILED -> {
                 lastRestoreWasRestart = false
-                lastErrorText = "状态恢复失败（游戏仍在运行，可重试或换用其它槽位）"
+                lastErrorText = "Falha ao restaurar o estado (o jogo continua em execução; tente novamente ou use outro slot)"
                 false
             }
             NativeLibrary.RESULT_ERROR_STATE_TOO_OLD -> {
@@ -1151,12 +1151,12 @@ class EdenEngine private constructor() : EmulatorEngine, EdenCoreEngine,
                 // 「核心返回码 8」，用户无从知道该怎么办）。槽位由旧版本
                 // 核心保存（EDSS v≤5），重新存档一次即升级为 v7 格式。
                 lastRestoreWasRestart = false
-                lastErrorText = "存档来自旧版本核心，请在当前版本重新存档一次"
+                lastErrorText = "O save é de uma versão antiga do núcleo; salve novamente nesta versão"
                 false
             }
             else -> {
                 lastRestoreWasRestart = false
-                lastErrorText = "核心返回码 $r"
+                lastErrorText = "Código de retorno do núcleo $r"
                 false
             }
         }
@@ -1296,7 +1296,7 @@ class EdenEngine private constructor() : EmulatorEngine, EdenCoreEngine,
                 } else {
                     // 无法自动回落（无存档数据/IO 失败）—— 如实上抛
                     lastErrorText =
-                        "读档后核心无响应，且槽位 $nativeSlot 无存档数据可自动恢复（请手动重启游戏）"
+                        "O núcleo não respondeu após o carregamento e o slot $nativeSlot não tem dados de save para recuperação automática (reinicie o jogo manualmente)"
                     try { onPrematureExit?.invoke(lastErrorText) } catch (_: Throwable) {}
                 }
             } catch (_: InterruptedException) {
@@ -1326,7 +1326,7 @@ class EdenEngine private constructor() : EmulatorEngine, EdenCoreEngine,
                     // 期间用户退出/另有重启 → 放弃
                     if (!isLoaded || romPath == null) return@synchronized
                     if (emuThread?.isAlive == true) {
-                        lastErrorText = "读档后重启游戏失败（旧模拟线程未退出）"
+                        lastErrorText = "Falha ao reiniciar o jogo após o carregamento (a thread antiga de emulação não saiu)"
                         return@synchronized
                     }
                     pendingBoot = false
@@ -1338,7 +1338,7 @@ class EdenEngine private constructor() : EmulatorEngine, EdenCoreEngine,
                 }
             } catch (t: Throwable) {
                 android.util.Log.e("EdenEngine", "relaunchGame failed", t)
-                lastErrorText = "读档后重启游戏异常：${t.message ?: t.javaClass.simpleName}"
+                lastErrorText = "Exceção ao reiniciar o jogo após o carregamento: ${t.message ?: t.javaClass.simpleName}"
                 try { onPrematureExit?.invoke(lastErrorText) } catch (_: Throwable) {}
             }
         }
@@ -1523,17 +1523,17 @@ class EdenEngine private constructor() : EmulatorEngine, EdenCoreEngine,
 
     /** 当前生效 GPU 驱动名（设置页显示）。 */
     fun currentGpuDriver(): String =
-        try { NativeLibrary.getGpuDriver() } catch (_: Throwable) { "未知" }
+        try { NativeLibrary.getGpuDriver() } catch (_: Throwable) { "Desconhecido" }
 
     /** Vulkan 信息（设置页显示）。 */
     fun vulkanInfo(): String =
         try {
             "Vulkan ${NativeLibrary.getVulkanApiVersion()} · ${NativeLibrary.getGpuModel()}"
-        } catch (_: Throwable) { "未知" }
+        } catch (_: Throwable) { "Desconhecido" }
 
     /** CPU 后端（设置页显示：NCE = ARM 原生执行）。 */
     fun cpuBackend(): String =
-        try { NativeLibrary.getCpuBackend() } catch (_: Throwable) { "未知" }
+        try { NativeLibrary.getCpuBackend() } catch (_: Throwable) { "Desconhecido" }
 
     // ------------------------------------------------------------------
     // 单例

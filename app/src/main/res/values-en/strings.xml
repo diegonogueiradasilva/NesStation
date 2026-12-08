@@ -1,0 +1,985 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">NesStation</string>
+    <string name="app_subtitle">High-quality FC / NES emulator</string>
+    <string name="search">Search</string>
+    <string name="library">Game Library</string>
+    <string name="favorites">Favorites</string>
+    <string name="recent">Recently Played</string>
+    <string name="settings">Settings</string>
+    <string name="help">Help</string>
+    <string name="exit">Exit</string>
+    <string name="import_rom">Import ROM</string>
+    <string name="play">Play</string>
+    <string name="pause">Pause</string>
+    <string name="save_state">Save State</string>
+    <string name="load_state">Load State</string>
+    <string name="fast_forward">Fast Forward</string>
+    <string name="screenshot">Screenshot</string>
+    <string name="reset">Reset</string>
+    <string name="back">Back</string>
+    <string name="a_button">A</string>
+    <string name="b_button">B</string>
+    <string name="select_button">SELECT</string>
+    <string name="start_button">START</string>
+    <string name="tv_mode">TV Mode</string>
+    <string name="filter">Filter</string>
+    <string name="region_ntsc">NTSC</string>
+    <string name="region_pal">PAL</string>
+    <string name="engine_running">Emulator running</string>
+    <string name="notification_channel">NesStation running</string>
+    <string name="cover_art_desc">Cover</string>
+
+    <!-- Merged from J2ME-Loader -->
+    <string name="navigation_drawer_open" translatable="false">Open navigation drawer</string>
+    <string name="navigation_drawer_close" translatable="false">Close navigation drawer</string>
+    <string name="close">Close</string>
+    <string name="about">About</string>
+    <string name="more">More</string>
+    <string name="licenses">Licenses</string>
+    <string name="profiles">Profiles</string>
+    <string name="save_log">Save log</string>
+    <string name="about_message">This app allows you to launch J2ME apps and games on Android. It supports most 2D and 3D games (including Mascot Capsule 3D ones).&lt;BR></string>
+    <string name="help_message">&#8226; Enabling filtering in some cases can greatly reduce performance. Disable this option if game is too slow.&lt;BR>&#8226; Image flickering issues can be fixed by enabling the "Immediate processing mode" option.</string>
+    <string name="about_email" translatable="false">&lt;BR>Email: &lt;a href="mailto:j2me.loader@mail.ru">j2me.loader@mail.ru&lt;/a></string>
+    <string name="about_github" translatable="false">&lt;BR>GitHub: &lt;a href="https://github.com/nikita36078/J2ME-Loader">github.com/nikita36078/J2ME-Loader&lt;/a></string>
+    <string name="about_emugen_wiki" translatable="false">&lt;BR>EmuGen Wiki: &lt;a href="https://emulation.gametechwiki.com/index.php/J2ME_Loader">emulation.gametechwiki.com/index.php/J2ME_Loader&lt;/a></string>
+    <string name="about_4pda" translatable="false">&lt;BR>4PDA: &lt;a href="https://4pda.to/forum/index.php?showtopic=824201">4pda.to/forum/index.php?showtopic=824201&lt;/a></string>
+    <string name="about_xda" translatable="false">&lt;BR>XDA: &lt;a href="https://forum.xda-developers.com/android/apps-games/app-j2me-loader-t3777889">forum.xda-developers.com/android/apps-games/app-j2me-loader-t3777889&lt;/a></string>
+    <string name="about_crowdin" translatable="false">&lt;BR>Crowdin(translation): &lt;a href="https://crowdin.com/project/j2me-loader">crowdin.com/project/j2me-loader&lt;/a></string>
+    <string name="about_copyright" translatable="false">&lt;BR>&lt;BR>Copyright 2017-2024 Nikita Shakarun</string>
+    <string name="author">Author: </string>
+    <string name="version">Version: </string>
+    <string name="no_data_for_display">No data</string>
+    <string name="message_delete">Do you really want to delete this app?</string>
+    <string name="permission_request_failed">This app requires storage write permission</string>
+    <string name="external_storage_not_mounted">This app requires external storage</string>
+    <string name="create">create</string>
+    <string name="alert_msg_workdir_not_exists">Working directory does not exist at path:\n\'%1$s\'.\nDo you want to create it or choose another one?</string>
+    <string name="action_context_shortcut">Add shortcut</string>
+    <string name="action_reinstall">Reinstall</string>
+    <string name="action_settings">Settings</string>
+    <string name="action_context_delete">Delete</string>
+    <string name="action_context_rename">Rename</string>
+    <string name="retry">retry</string>
+    <string name="err_missing_app">Application not found.\nPlease check storage device %savailability or re-create shortcut.</string>
+    <string name="error_disk_io">Storage error: check disk space</string>
+    <string name="create_apps_dir_failed">Failed to create a folder in the path:\n\'%s\'\nselect another.</string>
+    <string name="change">Change</string>
+    <string name="choose">Choose</string>
+    <string name="warning">Warning</string>
+    <string name="scoped_storage_warning">Your user data is stored in a location which <b>will be deleted</b> when you uninstall the app:\n</string>
+    <string name="error_no_picker">Please install a file picker app</string>
+    <string name="midlet_name"><b>Name: </b></string>
+    <string name="midlet_size"><b>Size: </b></string>
+    <string name="midlet_source"><b>Source: </b></string>
+    <string name="midlet_vendor"><b>Vendor: </b></string>
+    <string name="midlet_version"><b>Version: </b></string>
+    <string name="converting_wait">Converting JAR...</string>
+    <string name="install">install</string>
+    <string name="install_done">Application successfully installed!</string>
+    <string name="install_jar_non_matched_jad">This app differs from that described in JAD.\nIgnore JAD and install anyway?</string>
+    <string name="install_jar_needed">Select the JAR file</string>
+    <string name="invalid_resolution_not_saved">Invalid resolutions: not saved!</string>
+    <string name="warn_install_from_net">File will be downloaded from Internet</string>
+    <string name="reinstall">App already installed.\n\nDo you want to reinstall it?\nAll data will be saved.</string>
+    <string name="reinstall_newest">Update this app to version %1$s?\n\nCurrently installed: %2$s\nAll data will be saved.</string>
+    <string name="reinstall_older">Replace this app with version %1$s?\n\nCurrently installed: %2$s\nOlder version may not working correctly with recorded data.</string>
+    <string name="loading_info">loading info…</string>
+    <string name="START_CMD">Start</string>
+    <string name="CANCEL_CMD">Cancel</string>
+    <string name="CLEAR_DATA_CMD">Clear data</string>
+    <string name="RESET_SETTINGS_CMD">Reset settings</string>
+    <string name="RESET_LAYOUT_CMD">Reset keylayout</string>
+    <string name="load_profile">Load profile</string>
+    <string name="save_profile">Save profile</string>
+    <string name="PREF_SCREEN_OPTIONS">Screen options</string>
+    <string name="PREF_SCALE_RATIO">Scale(%)</string>
+    <string name="PREF_SCALE_TO_FIT">Scale to fit</string>
+    <string name="PREF_KEEP_ASPECT_RATIO">Keep aspect ratio</string>
+    <string name="PREF_FILTER">Filter</string>
+    <string name="PREF_IMMEDIATE">Immediate processing mode</string>
+    <string name="PREF_SHOW_FPS">Show FPS</string>
+    <string name="PREF_FORCE_FULLSCREEN">Force fullscreen</string>
+    <string name="PREF_LIMIT_FPS">Limit FPS</string>
+    <string name="PREF_FONT_OPTIONS">Font options</string>
+    <string name="PREF_WIDTH">Width</string>
+    <string name="PREF_HEIGHT">Height</string>
+    <string name="PREF_FONT_SMALL">Small</string>
+    <string name="PREF_FONT_MEDIUM">Medium</string>
+    <string name="PREF_FONT_LARGE">Large</string>
+    <string name="PREF_FONT_SIZE_IN_SP">Values are in Scaled Pixels</string>
+    <string name="PREF_BACKGROUND">Background</string>
+    <string name="PREF_VIRTUAL_KEYBOARD_OPTIONS">Virtual keyboard</string>
+    <string name="PREF_VK_SHOW">Show keyboard</string>
+    <string name="PREF_VK_FEEDBACK">Haptic feedback</string>
+    <string name="PREF_VK_FORCE_OPACITY">Force opacity for off-screen keys</string>
+    <string name="PREF_TOUCH_INPUT">Touch input</string>
+    <string name="PREF_HW_ACCELERATION">HW acceleration (unstable)</string>
+    <string name="pref_graphics_software">Software</string>
+    <string name="pref_graphics_hw_gles">HW acceleration (OpenGL ES)</string>
+    <string name="pref_graphics_hw_view">HW acceleration (window)</string>
+    <string name="pref_graphics_hw_surface">HW acceleration (surface)</string>
+    <string name="PREF_VK_BACK">Buttons</string>
+    <string name="PREF_VK_FORE">Labels</string>
+    <string name="PREF_VK_OUTLINE">Outline</string>
+    <string name="PREF_COLOR_HINT" translatable="false">RGB</string>
+    <string name="PREF_VK_ALPHA">Opacity: </string>
+    <string name="PREF_VK_HIDE_DELAY">Hide delay: </string>
+    <string name="PREF_UNIT_MS">ms</string>
+    <string name="PREF_VK_SEL_FORE">Labels (P)</string>
+    <string name="PREF_VK_SEL_BACK">Buttons (P)</string>
+    <string name="PREF_VK_KEY_SIZES">Key sizes</string>
+    <string name="PREF_VK_NAV_KEYS">Joystick: </string>
+    <string name="PREF_VK_SOFT_KEYS">Soft keys: </string>
+    <string name="PREF_VK_NUM_KEYS">Digits: </string>
+    <string name="PREF_VK_FIRE_KEY">Fire: </string>
+    <string name="PREF_VK_SIZE_HINT">Size</string>
+    <string name="SIZE_PRESETS">Presets</string>
+    <string name="SWAP_SIZES">Swap sizes</string>
+    <string name="PREF_SYS_PROPS">System properties</string>
+    <string name="PREF_SYS_PROPS_HINT" translatable="false">microedition.platform: Sony Ericsson C510i\nmicroedition.profiles: MIDP2.0</string>
+    <string name="PREF_ORIENTATION">Screen orientation</string>
+    <string name="pref_orientation_default">Default</string>
+    <string name="pref_orientation_auto">Auto</string>
+    <string name="pref_orientation_port">Portrait</string>
+    <string name="pref_orientation_land">Landscape</string>
+    <string name="error">Error</string>
+    <string name="message_clear_data">Do you really want to clear app data?</string>
+    <string name="PREF_VK_TYPE">Keyboard type</string>
+    <string name="pref_vk_type_arrows">Arrows</string>
+    <string name="pref_vk_type_arrows_numbers">Arrows &amp; numbers</string>
+    <string name="pref_vk_type_custom">Custom</string>
+    <string name="pref_vk_type_numbers">Numbers</string>
+    <string name="pref_vk_type_numbers_arrows">Numbers &amp; arrows</string>
+    <string name="pref_vk_type_phone">Phone</string>
+    <string name="pref_vk_type_phone_arrows">Phone (arrows)</string>
+    <string name="PREF_LAYOUT">Layout</string>
+    <string name="PREF_SHADER_FILTER">Shader:</string>
+    <string name="identity_filter">Fast (no filter)</string>
+    <string name="shader_tuning">Shader Tuning</string>
+    <string name="shader_setting" translatable="false">%s: %s</string>
+    <string name="pref_input_devices_title">Input devices</string>
+    <string name="pref_graphics_mode_title">Graphics mode:</string>
+    <string name="PREF_FONT_ANTI_ALIASING">Anti-Aliasing</string>
+    <string name="pref_screen_gravity">Screen gravity</string>
+    <string name="pref_screen_gravity_bottom">Bottom</string>
+    <string name="pref_screen_gravity_center">Center</string>
+    <string name="pref_screen_gravity_left">Left</string>
+    <string name="pref_screen_gravity_right">Right</string>
+    <string name="pref_screen_gravity_top">Top</string>
+    <string name="pref_screen_scale_type">Scale type</string>
+    <string name="pref_screen_scale_type_fill">Fill window (ignore aspect ratio)</string>
+    <string name="pref_screen_scale_type_fit">Fit to window</string>
+    <string name="pref_screen_scale_type_none">As is</string>
+    <string name="pref_vk_hide_hint">disabled</string>
+    <string name="unlimited">unlimited</string>
+    <string name="parallel_screen_redrawing">Parallel screen redrawing</string>
+    <string name="saved">Saved</string>
+    <string name="FORCE_CLOSE_CONFIRMATION">Force-closing the application may result in data loss or even break it completely!\nProceed?</string>
+    <string name="CONFIRMATION_REQUIRED">Confirmation required</string>
+    <string name="select_dialog_title">Select MIDlet</string>
+    <string name="crash_dialog_message">Do you want to send error report to the developer?</string>
+    <string name="crash_dialog_title">Error detected</string>
+    <string name="report_crash">Send</string>
+    <string name="layout_edit_finished">Edit mode finished</string>
+    <string name="layout_edit_finish">Finish edit mode</string>
+    <string name="layout_edit_mode">Keylayout edit mode</string>
+    <string name="layout_scale_mode">Keylayout resize mode</string>
+    <string name="layout_switch">Switch keylayout</string>
+    <string name="hide_buttons">Hide buttons</string>
+    <string name="take_screenshot">Take screenshot</string>
+    <string name="screenshot_saved">Screenshot has been saved to</string>
+    <string name="log_saved">Log has been saved</string>
+    <string name="action_keyboard_ime">Keyboard (IME)</string>
+    <string name="action_lock_orientation">Lock screen rotate</string>
+    <string name="pref_vk_save_alert">Custom keyboard will be replaced by current\nSave?</string>
+    <string name="opt_save_screen_params">save screen params</string>
+    <string name="cmd_menu">Menu</string>
+    <string name="dismiss">Dismiss</string>
+    <string name="show">Show</string>
+    <string name="pref_theme_auto_battery">Auto, by Battery Saver</string>
+    <string name="pref_theme_auto_time">Auto, by time of day</string>
+    <string name="pref_theme_default" translatable="false">light</string>
+    <string name="pref_theme_light">Light</string>
+    <string name="pref_theme_night">Dark</string>
+    <string name="pref_theme_system">Follow system settings</string>
+    <string name="pref_theme_title">Theme</string>
+    <string name="pref_requires_restart_summary">Requires restart</string>
+    <string name="pref_enable_actionbar_title">Enable ActionBar</string>
+    <string name="pref_enable_actionbar_summary">In fullscreen applications</string>
+    <string name="pref_black_background_title">Black background</string>
+    <string name="pref_black_background_summary">For the dark theme</string>
+    <string name="pref_enable_statusbar_title">Enable statusbar</string>
+    <string name="pref_add_cutout_area_title">Add cutout area</string>
+    <string name="pref_wakelock_title">Keep screen on</string>
+    <string name="pref_vibration_title">Enable vibration</string>
+    <string name="pref_button_shape_title">Button shape</string>
+    <string name="pref_button_shape_oval">Oval</string>
+    <string name="pref_button_shape_rect">Rectangle</string>
+    <string name="pref_button_shape_round">Rounded rectangle</string>
+    <string name="pref_app_sort_title">App sort order</string>
+    <string name="pref_app_sort_name">Name</string>
+    <string name="pref_app_sort_date">Date</string>
+    <string name="pref_app_sort_vendor">Vendor</string>
+    <string name="pref_map_keys">Key mappings</string>
+    <string name="pref_encoding_title">Encoding</string>
+    <string name="pref_default_settings">Default settings</string>
+    <string name="pref_emulator_dir">Working directory</string>
+    <string name="pref_screenshot_summary">Disable scaling and filtering for screenshots</string>
+    <string name="pref_screenshot_title">Raw screenshot</string>
+    <string name="pref_category_experimental">Experimental/temporary options</string>
+    <string name="pref_mascot_summary">Show message when using</string>
+    <string name="pref_mascot_title">Detect Mascot Capsule 3D</string>
+    <string name="_RESOLUTION_SEPARATOR" translatable="false">x</string>
+    <string name="_FONT_SEPARATOR" translatable="false">-</string>
+    <string name="_MINUS_ONE" translatable="false">-1</string>
+    <string name="virtual_key_left_soft" translatable="false">L</string>
+    <string name="virtual_key_right_soft" translatable="false">R</string>
+    <string name="virtual_key_menu" translatable="false">M</string>
+    <string name="virtual_key_d" translatable="false">D</string>
+    <string name="virtual_key_c" translatable="false">C</string>
+    <string name="virtual_key_left" translatable="false">←</string>
+    <string name="virtual_key_right" translatable="false">→</string>
+    <string name="virtual_key_up" translatable="false">↑</string>
+    <string name="virtual_key_down" translatable="false">↓</string>
+    <string name="virtual_key_f" translatable="false">F</string>
+    <string name="virtual_key_a" translatable="false" >A</string>
+    <string name="virtual_key_b" translatable="false">B</string>
+    <string name="virtual_key_1" translatable="false">1</string>
+    <string name="virtual_key_2" translatable="false">2</string>
+    <string name="virtual_key_3" translatable="false">3</string>
+    <string name="virtual_key_4" translatable="false">4</string>
+    <string name="virtual_key_5" translatable="false">5</string>
+    <string name="virtual_key_6" translatable="false">6</string>
+    <string name="virtual_key_7" translatable="false">7</string>
+    <string name="virtual_key_8" translatable="false">8</string>
+    <string name="virtual_key_9" translatable="false">9</string>
+    <string name="virtual_key_0" translatable="false">0</string>
+    <string name="virtual_key_star" translatable="false">*</string>
+    <string name="virtual_key_pound" translatable="false">#</string>
+    <string name="mapping_dialog_message">Current mapping: %1$s</string>
+    <string name="mapping_dialog_key_not_specified">not specified</string>
+    <string name="mapping_dialog_title">Press a key</string>
+    <string name="reset_mapping">Reset</string>
+    <string name="alert_map_menu">Menu key (M) is not assigned!\nThis may make it impossible to access the emulator options</string>
+    <string name="save">Save</string>
+    <string name="error_name">Enter name!</string>
+    <string name="set_as_default">Set as default</string>
+    <string name="edit">Edit</string>
+    <string name="add">Add</string>
+    <string name="add_profile_description">Create new profile</string>
+    <string name="enter_name">Enter name</string>
+    <string name="enter_new_name">Enter new name</string>
+    <string name="set_default_profile_description">Select this profile as a standard settings for all apps that will be installed later</string>
+    <string name="error_name_exists">Already exists, enter other name</string>
+    <string name="default_label">"%s (default)"</string>
+    <string name="not_saved_exists">Already exists</string>
+    <string name="alert_rewrite_profile">A profile named \"%1$s\" already exists.\nDo you want to overwrite it?</string>
+
+    <!-- DC (Dreamcast/NAOMI) 已改为 libretro Flycast 核心集成（DcNative），
+         原独立核心宿主层引用的 flycast_* 字符串已随 com/flycast Java 树移除。 -->
+    <string name="gamepad_connected">Controller connected: %1$s</string>
+
+    <string name="gamepad_hint">Connect a Bluetooth or USB-C controller to play with physical buttons. Each button can be remapped under “Key mapping”.</string>
+
+    <string name="gamepad_none">No controller connected</string>
+
+    <string name="gamepad_title">Controller / Gamepad</string>
+
+    <string name="key_label_confirm">Confirm</string>
+
+    <string name="key_label_down">Down</string>
+
+    <string name="key_label_gc_down">GC/Wii down</string>
+
+    <string name="key_label_gc_left">GC/Wii left</string>
+
+    <string name="key_label_gc_right">GC/Wii right</string>
+
+    <string name="key_label_gc_up">GC/Wii up</string>
+
+    <string name="key_label_l1">L1</string>
+
+    <string name="key_label_l2">L2</string>
+
+    <string name="key_label_left">Left</string>
+
+    <string name="key_label_left_alt">Left Alt</string>
+
+    <string name="key_label_left_ctrl">Left Ctrl</string>
+
+    <string name="key_label_left_shift">Left Shift</string>
+
+    <string name="key_label_lstick">Left stick</string>
+
+    <string name="key_label_mode">Mode</string>
+
+    <string name="key_label_pad_a">Pad A</string>
+
+    <string name="key_label_pad_b">Pad B</string>
+
+    <string name="key_label_pad_x">Pad X</string>
+
+    <string name="key_label_pad_y">Pad Y</string>
+
+    <string name="key_label_psp_ff">PPSSPP fast forward (R2)</string>
+
+    <string name="key_label_psp_menu">PPSSPP menu (L2)</string>
+
+    <string name="key_label_r1">R1</string>
+
+    <string name="key_label_r2">R2</string>
+
+    <string name="key_label_right">Right</string>
+
+    <string name="key_label_right_alt">Right Alt</string>
+
+    <string name="key_label_right_ctrl">Right Ctrl</string>
+
+    <string name="key_label_right_shift">Right Shift</string>
+
+    <string name="key_label_rstick">Right stick</string>
+
+    <string name="key_label_select">Select</string>
+
+    <string name="key_label_start">Start</string>
+
+    <string name="key_label_up">Up</string>
+
+    <string name="key_label_wii_tilt_back">Wii tilt back</string>
+
+    <string name="key_label_wii_tilt_forward">Wii tilt forward</string>
+
+    <string name="key_label_wii_tilt_left">Wii tilt left</string>
+
+    <string name="key_label_wii_tilt_right">Wii tilt right</string>
+
+    <string name="key_name_a">A</string>
+
+    <string name="key_name_a_confirm">A / confirm</string>
+
+    <string name="key_name_a_enter">A / Enter</string>
+
+    <string name="key_name_a_weak_punch">A / weak punch</string>
+
+    <string name="key_name_b">B</string>
+
+    <string name="key_name_b_back">B / back</string>
+
+    <string name="key_name_b_esc">B / Esc</string>
+
+    <string name="key_name_b_mid_punch">B / medium punch</string>
+
+    <string name="key_name_c_strong_punch">C / strong punch</string>
+
+    <string name="key_name_cstick_down">C-stick · down</string>
+
+    <string name="key_name_cstick_left">C-stick · left</string>
+
+    <string name="key_name_cstick_right">C-stick · right</string>
+
+    <string name="key_name_cstick_up">C-stick · up</string>
+
+    <string name="key_name_d_weak_kick">D / weak kick</string>
+
+    <string name="key_name_directions">Directions (up/down/left/right)</string>
+
+    <string name="key_name_down">Down</string>
+
+    <string name="key_name_dpad_down">D-pad (disc) · down</string>
+
+    <string name="key_name_dpad_left">D-pad (disc) · left</string>
+
+    <string name="key_name_dpad_right">D-pad (disc) · right</string>
+
+    <string name="key_name_dpad_up">D-pad (disc) · up</string>
+
+    <string name="key_name_fast_forward">Fast forward</string>
+
+    <string name="key_name_gc_l">GC L trigger / shake X</string>
+
+    <string name="key_name_gc_r">GC R trigger / shake Z</string>
+
+    <string name="key_name_gc_z">GC Z / hide Wii IR</string>
+
+    <string name="key_name_l">L</string>
+
+    <string name="key_name_l2_coin">L2 / insert coin</string>
+
+    <string name="key_name_l2_mouse_mid">L2 / mouse middle</string>
+
+    <string name="key_name_l3_keyboard">L3 / toggle keyboard</string>
+
+    <string name="key_name_l_mid_kick">L / medium kick</string>
+
+    <string name="key_name_l_mouse_left">L / mouse left</string>
+
+    <string name="key_name_l_trigger">L trigger</string>
+
+    <string name="key_name_left">Left</string>
+
+    <string name="key_name_left_soft">Left soft key</string>
+
+    <string name="key_name_lstick_down">Left stick · down</string>
+
+    <string name="key_name_lstick_left">Left stick · left</string>
+
+    <string name="key_name_lstick_press">Left stick (press)</string>
+
+    <string name="key_name_lstick_right">Left stick · right</string>
+
+    <string name="key_name_lstick_up">Left stick · up</string>
+
+    <string name="key_name_main_stick_down">Main stick · down</string>
+
+    <string name="key_name_main_stick_left">Main stick · left</string>
+
+    <string name="key_name_main_stick_right">Main stick · right</string>
+
+    <string name="key_name_main_stick_up">Main stick · up</string>
+
+    <string name="key_name_menu">Menu</string>
+
+    <string name="key_name_mode_menu">Mode / menu</string>
+
+    <string name="key_name_nunchuk_c">Nunchuk C</string>
+
+    <string name="key_name_nunchuk_z">Nunchuk Z</string>
+
+    <string name="key_name_pce3">PCE III (bit9, 6-button pad)</string>
+
+    <string name="key_name_pce4">PCE IV (bit8, 6-button pad)</string>
+
+    <string name="key_name_pce5">PCE V (bit10, 6-button pad)</string>
+
+    <string name="key_name_pce6">PCE VI (bit11, 6-button pad)</string>
+
+    <string name="key_name_pce_turbo1">Toggle I turbo (bit13)</string>
+
+    <string name="key_name_pce_turbo2">Toggle II turbo (bit12)</string>
+
+    <string name="key_name_r">R</string>
+
+    <string name="key_name_r2_start">R2 / start</string>
+
+    <string name="key_name_r3_menu">R3 / menu</string>
+
+    <string name="key_name_r_mouse_right">R / mouse right</string>
+
+    <string name="key_name_r_strong_kick">R / strong kick</string>
+
+    <string name="key_name_r_trigger">R trigger</string>
+
+    <string name="key_name_right">Right</string>
+
+    <string name="key_name_right_soft">Right soft key</string>
+
+    <string name="key_name_rstick_axis">Right stick axis</string>
+
+    <string name="key_name_rstick_down">Right stick · down</string>
+
+    <string name="key_name_rstick_left">Right stick · left</string>
+
+    <string name="key_name_rstick_press">Right stick (press)</string>
+
+    <string name="key_name_rstick_right">Right stick · right</string>
+
+    <string name="key_name_rstick_up">Right stick · up</string>
+
+    <string name="key_name_select">Select</string>
+
+    <string name="key_name_select_coin">Select / insert coin</string>
+
+    <string name="key_name_start">Start</string>
+
+    <string name="key_name_start_start">Start / start</string>
+
+    <string name="key_name_stick_down">Stick · down</string>
+
+    <string name="key_name_stick_left">Stick · left</string>
+
+    <string name="key_name_stick_right">Stick · right</string>
+
+    <string name="key_name_stick_up">Stick · up</string>
+
+    <string name="key_name_tilt_back">Tilt · back</string>
+
+    <string name="key_name_tilt_forward">Tilt · forward</string>
+
+    <string name="key_name_tilt_left">Tilt · left</string>
+
+    <string name="key_name_tilt_right">Tilt · right</string>
+
+    <string name="key_name_turbo_a">Turbo A</string>
+
+    <string name="key_name_turbo_b">Turbo B</string>
+
+    <string name="key_name_up">Up</string>
+
+    <string name="key_name_x">X</string>
+
+    <string name="key_name_x_space">X / Space</string>
+
+    <string name="key_name_y">Y</string>
+
+    <string name="key_name_y_tab">Y / Tab</string>
+
+    <string name="language_auto">Automatic (phone language)</string>
+
+    <string name="language_english">English</string>
+
+    <string name="language_note">Your choice applies now and on next launches.</string>
+
+    <string name="language_portuguese">Português (Brasil)</string>
+
+    <string name="language_spanish">Español</string>
+
+    <string name="language_title">Language</string>
+
+    <string name="preset_applied">Preset applied: %1$s</string>
+
+    <string name="preset_default">Default</string>
+
+    <string name="preset_fighting">Fighting</string>
+
+    <string name="preset_fighting_hint">Strikes on the shoulder buttons</string>
+
+    <string name="preset_platform">Platform</string>
+
+    <string name="preset_platform_hint">Jump on the main button (A and B swapped)</string>
+
+    <string name="preset_racing">Racing</string>
+
+    <string name="preset_racing_hint">Accelerate on R2, brake on L2</string>
+
+    <string name="preset_title">Controller presets</string>
+
+    <string name="ui_about">About</string>
+
+    <string name="ui_all_files_granted">Already has all-files access</string>
+
+    <string name="ui_app_background">App background</string>
+
+    <string name="ui_app_details">App details</string>
+
+    <string name="ui_appearance">Appearance</string>
+
+    <string name="ui_arcade">Arcade</string>
+
+    <string name="ui_back">Back</string>
+
+    <string name="ui_bg_already_default">Background is already the default</string>
+
+    <string name="ui_bg_custom_image">Custom image</string>
+
+    <string name="ui_bg_custom_video">Custom video</string>
+
+    <string name="ui_bg_default">Default dark-blue wallpaper</string>
+
+    <string name="ui_bg_restored">Default background restored</string>
+
+    <string name="ui_bg_updated_image">Home background updated (image)</string>
+
+    <string name="ui_bg_updated_video">Home background updated (video, looping muted)</string>
+
+    <string name="ui_cancel">Cancel</string>
+
+    <string name="ui_clear">Clear</string>
+
+    <string name="ui_close">Close</string>
+
+    <string name="ui_core_arcade">FBNeo core · rotation/frame skip/NeoGeo</string>
+
+    <string name="ui_core_dc">Flycast core · resolution/widescreen/sorting/host region/GD-ROM</string>
+
+    <string name="ui_core_dos">DOSBox-Pure core · audio/CPU/memory/video</string>
+
+    <string name="ui_core_gb">mGBA core · model/colors/frame skip</string>
+
+    <string name="ui_core_java">J2ME virtual machine · resolution/scaling/key mapping/numeric keypad</string>
+
+    <string name="ui_core_md">Genesis-Plus-GX core · region/video/gamepad</string>
+
+    <string name="ui_core_n3ds">Azahar core · graphics backend/resolution/screen layout/3D/system</string>
+
+    <string name="ui_core_nds">melonDS core · screen/OpenGL/JIT/touch</string>
+
+    <string name="ui_core_nes">FCEUmm core · palette/filter/region/overclock</string>
+
+    <string name="ui_core_ngc">Ishiiruka (Dolphin) core · backend/EFB resolution/CPU/control mode</string>
+
+    <string name="ui_core_pce">Geargrafx core · console/video/CD</string>
+
+    <string name="ui_core_ps2">PCSX2 (PCEE2) core · renderer/resolution multiplier/dual sticks/shoulder buttons</string>
+
+    <string name="ui_core_psp">PPSSPP core · backend/resolution/textures/CPU/netplay + separate settings entry</string>
+
+    <string name="ui_core_psx">PCSX-ReARMed core · DRC/GPU threads/overclock/SPU/gamepad</string>
+
+    <string name="ui_core_settings">Core settings</string>
+
+    <string name="ui_core_settings_of">%1$s core settings</string>
+
+    <string name="ui_core_sfc">Snes9x core · video/layers/audio/overclock</string>
+
+    <string name="ui_core_switch">Eden source core · keys/firmware/driver management/video performance/host mode</string>
+
+    <string name="ui_core_wiiu">Cemu-AZ source core · vsync/filter/audio/host language/game speed</string>
+
+    <string name="ui_cores">Cores</string>
+
+    <string name="ui_cores_count">16 emulator cores</string>
+
+    <string name="ui_custom_icon">Custom icon</string>
+
+    <string name="ui_default">Default</string>
+
+    <string name="ui_delete">Delete</string>
+
+    <string name="ui_delete_game">Delete game</string>
+
+    <string name="ui_display">Display</string>
+
+    <string name="ui_favorite">Favorite</string>
+
+    <string name="ui_file_not_found">File not found</string>
+
+    <string name="ui_filter_4xbr_dot">4XBR + dot matrix</string>
+
+    <string name="ui_filter_dot">Dot matrix</string>
+
+    <string name="ui_filter_hq4x_dot">HQ4X + dot matrix</string>
+
+    <string name="ui_filter_scanline">Scanlines</string>
+
+    <string name="ui_filter_xbr_dot">XBR + dot matrix</string>
+
+    <string name="ui_game_settings">Game settings</string>
+
+    <string name="ui_go_library_hint">In the game library, tap “Import ROM” or “Import folder” to import game files.</string>
+
+    <string name="ui_go_library_import">Import in the game library</string>
+
+    <string name="ui_hide">Hide</string>
+
+    <string name="ui_home">Home</string>
+
+    <string name="ui_home_style">Home screen style</string>
+
+    <string name="ui_hq_off">Fast (recommended on TV)</string>
+
+    <string name="ui_hq_on">Sharp (recommended on phones)</string>
+
+    <string name="ui_hq_scaling">High-quality scaling</string>
+
+    <string name="ui_image">Image</string>
+
+    <string name="ui_import_folder">Import folder</string>
+
+    <string name="ui_import_rom">Import ROM</string>
+
+    <string name="ui_importing">Importing…</string>
+
+    <string name="ui_input">Input</string>
+
+    <string name="ui_keymap">Key mapping</string>
+
+    <string name="ui_keymap_hint">keys · tap the key box on the right to remap</string>
+
+    <string name="ui_keymap_hint_args">%1$s · %2$dP keys · tap the key box on the right to remap</string>
+
+    <string name="ui_keymap_sub">Customize per core</string>
+
+    <string name="ui_keymap_tv">Customize per core · TV</string>
+
+    <string name="ui_keymap_tv_hint">TV mode · pick a core and player, then press OK to remap</string>
+
+    <string name="ui_launch">Launch</string>
+
+    <string name="ui_library">Game Library</string>
+
+    <string name="ui_license">Open-source license</string>
+
+    <string name="ui_license_text">GameBox is built on the FCEUmm (NES), Snes9x (SFC), mGBA (GB/GBC/GBA), Genesis-Plus-GX (MD), Geargrafx (PCE), DOSBox-Pure (DOS), FBNeo (Arcade), melonDS (NDS), PCSX-ReARMed (PSX), PCEE2 / PCSX2 (PS2), Flycast (DC/NAOMI), PPSSPP (PSP), Azahar / AzaharPlus (3DS), Ishiiruka / Dolphin (NGC/WII) and Cemu-AZ (Wii U) cores, under their respective open-source licenses.</string>
+
+    <string name="ui_no_games_platform">No games on this platform yet</string>
+
+    <string name="ui_no_match_games">No games match “%1$s”</string>
+
+    <string name="ui_off">Off</string>
+
+    <string name="ui_ok">OK</string>
+
+    <string name="ui_on">On</string>
+
+    <string name="ui_onscreen_pad">On-screen gamepad</string>
+
+    <string name="ui_open_file_failed">Failed to open file</string>
+
+    <string name="ui_open_picker_failed">Could not open picker: %1$s</string>
+
+    <string name="ui_options">Options</string>
+
+    <string name="ui_orientation">Screen orientation</string>
+
+    <string name="ui_orientation_auto">Auto (sensor)</string>
+
+    <string name="ui_orientation_landscape">Force landscape</string>
+
+    <string name="ui_orientation_portrait">Force portrait</string>
+
+    <string name="ui_performance">Performance</string>
+
+    <string name="ui_permission_denied">Permission denied. Use the “Import ROM” button to import via the system file picker — no storage permission needed.</string>
+
+    <string name="ui_pick_cover">Pick cover</string>
+
+    <string name="ui_player_switch">Player switch button</string>
+
+    <string name="ui_press_back_cancel">Press Back to cancel</string>
+
+    <string name="ui_press_key">Press the key you want to bind…</string>
+
+    <string name="ui_refresh">Refresh</string>
+
+    <string name="ui_rename">Rename</string>
+
+    <string name="ui_reset_core_keys">Reset this core to default keys</string>
+
+    <string name="ui_restore_bg">Restore default background</string>
+
+    <string name="ui_restore_bg_hint">Back to the FSD dark-blue wallpaper.</string>
+
+    <string name="ui_save">Save</string>
+
+    <string name="ui_save_mode">Save mode</string>
+
+    <string name="ui_save_romdir">Next to ROM, same name (.srm/.sav)</string>
+
+    <string name="ui_save_romdir_hint">“Next to ROM” reads/writes the same-named save next to the ROM (like the official melonDS APK / RetroArch, handy for swapping saves with a PC). Re-enter the game after switching.</string>
+
+    <string name="ui_save_unified">Unified save folder (recommended)</string>
+
+    <string name="ui_save_unified_hint">“Unified save folder” puts saves in the app\'s internal saves folder (NDS: &lt;game ID&gt;.sav, other cores: .srm). Games imported via content:// don\'t interfere with each other.</string>
+
+    <string name="ui_scale_3_2">3:2 (GBA native)</string>
+
+    <string name="ui_scale_8_7">8:7 (NES pixel ratio)</string>
+
+    <string name="ui_scale_custom">Custom (drag corners)</string>
+
+    <string name="ui_scale_stretch">Stretch to fullscreen (default)</string>
+
+    <string name="ui_scan_rom">Scan ROMs</string>
+
+    <string name="ui_search">Search</string>
+
+    <string name="ui_search_games_hint">Search game name…</string>
+
+    <string name="ui_set_bg_image">Set background image</string>
+
+    <string name="ui_set_bg_image_hint">Pick an image file as the global wallpaper.</string>
+
+    <string name="ui_set_bg_video">Set background video</string>
+
+    <string name="ui_set_bg_video_hint">A looping muted video as the global wallpaper.</string>
+
+    <string name="ui_settings">Settings</string>
+
+    <string name="ui_show">Show</string>
+
+    <string name="ui_show_fps">Show FPS</string>
+
+    <string name="ui_start_game">Start game</string>
+
+    <string name="ui_storage">Storage</string>
+
+    <string name="ui_storage_granted">Storage permission granted</string>
+
+    <string name="ui_storage_perm">Storage permission</string>
+
+    <string name="ui_style_fsd">FSD classic (Xbox 360 tile desktop)</string>
+
+    <string name="ui_style_neon">Neon 3D Game Station (new UI)</string>
+
+    <string name="ui_success">Success</string>
+
+    <string name="ui_system_settings">System settings</string>
+
+    <string name="ui_tap_to_grant">Tap to grant</string>
+
+    <string name="ui_tile_icon_hint">Custom tile icon: on the home screen, long-press any tile (or press Y) to set its own icon. Applies immediately and stays saved.</string>
+
+    <string name="ui_tv_autohide">Auto-hidden in TV mode</string>
+
+    <string name="ui_unfavorite">Remove from favorites</string>
+
+    <string name="ui_up_to_date">Already up to date</string>
+
+    <string name="ui_version">Version</string>
+
+    <string name="ui_video">Video</string>
+
+    <string name="ui_video_filter">Video filter</string>
+
+    <string name="ui_video_scale">Video scaling</string>
+
+    <string name="ui_waiting_key">Waiting for key…</string>
+
+    <string name="key_label_circle">○ Circle</string>
+
+    <string name="key_label_cross">× Cross</string>
+
+    <string name="key_label_gp_home">GamePad HOME</string>
+
+    <string name="key_label_gp_minus">GamePad −</string>
+
+    <string name="key_label_gp_plus">GamePad +</string>
+
+    <string name="key_label_gp_zl">GamePad ZL</string>
+
+    <string name="key_label_gp_zr">GamePad ZR</string>
+
+    <string name="key_label_l1_z">L1 / Z</string>
+
+    <string name="key_label_pce_i">PCE I (bit0)</string>
+
+    <string name="key_label_pce_ii">PCE II (bit1)</string>
+
+    <string name="key_label_r1_c">R1 / C</string>
+
+    <string name="key_label_run_start">Run (Start)</string>
+
+    <string name="key_label_square">□ Square</string>
+
+    <string name="key_label_triangle">△ Triangle</string>
+
+    <string name="key_label_wii_1">Wii 1</string>
+
+    <string name="key_label_wii_2">Wii 2</string>
+
+    <string name="key_label_wii_home">Wii HOME</string>
+
+    <string name="key_label_wii_minus">Wii −</string>
+
+    <string name="key_label_wii_plus">Wii +</string>
+
+    <string name="key_label_zl_new3ds">ZL (New3DS)</string>
+
+    <string name="key_label_zr_new3ds">ZR (New3DS)</string>
+
+    <string name="key_name_c">C</string>
+
+    <string name="key_name_circle">○</string>
+
+    <string name="key_name_cross">×</string>
+
+    <string name="key_name_home">HOME</string>
+
+    <string name="key_name_i">I</string>
+
+    <string name="key_name_ii">II</string>
+
+    <string name="key_name_minus">−</string>
+
+    <string name="key_name_plus">+</string>
+
+    <string name="key_name_run">Run</string>
+
+    <string name="key_name_square">□</string>
+
+    <string name="key_name_triangle">△</string>
+
+    <string name="key_name_wii_1">Wii 1</string>
+
+    <string name="key_name_wii_2">Wii 2</string>
+
+    <string name="key_name_wii_home">Wii HOME</string>
+
+    <string name="key_name_wii_minus">Wii −</string>
+
+    <string name="key_name_wii_plus">Wii +</string>
+
+    <string name="key_name_z">Z</string>
+
+    <string name="key_name_zl">ZL</string>
+
+    <string name="key_name_zr">ZR</string>
+
+    <string name="key_label_a">A</string>
+
+    <string name="key_label_b">B</string>
+
+    <string name="key_label_gc_a">GC A / Wii A</string>
+
+    <string name="key_label_gc_b">GC B / Wii B</string>
+
+    <string name="key_label_gc_start">GC Start</string>
+
+    <string name="key_label_gc_x">GC X</string>
+
+    <string name="key_label_gc_y">GC Y</string>
+
+    <string name="key_label_gp_a">GamePad A</string>
+
+    <string name="key_label_gp_b">GamePad B</string>
+
+    <string name="key_label_gp_l">GamePad L</string>
+
+    <string name="key_label_gp_r">GamePad R</string>
+
+    <string name="key_label_gp_x">GamePad X</string>
+
+    <string name="key_label_gp_y">GamePad Y</string>
+
+    <string name="key_label_home">HOME</string>
+
+    <string name="key_label_l">L</string>
+
+    <string name="key_label_l_l1">L (L1)</string>
+
+    <string name="key_label_minus">−</string>
+
+    <string name="key_label_plus">+</string>
+
+    <string name="key_label_r">R</string>
+
+    <string name="key_label_r_r1">R (R1)</string>
+
+    <string name="key_label_x">X</string>
+
+    <string name="key_label_y">Y</string>
+
+    <string name="key_label_zl">ZL</string>
+
+    <string name="key_label_zr">ZR</string>
+
+    <string name="key_name_iii">III</string>
+
+    <string name="key_name_iv">IV</string>
+
+    <string name="key_name_l1">L1</string>
+
+    <string name="key_name_l2">L2</string>
+
+    <string name="key_name_l3">L3</string>
+
+    <string name="key_name_mode">Mode</string>
+
+    <string name="key_name_r1">R1</string>
+
+    <string name="key_name_r2">R2</string>
+
+    <string name="key_name_r3">R3</string>
+
+    <string name="key_name_turbo_i">TURBO I</string>
+
+    <string name="key_name_turbo_ii">TURBO II</string>
+
+    <string name="key_name_v">V</string>
+
+    <string name="key_name_vi">VI</string>
+
+    <string name="key_label_select_d">Select (\"D\")</string>
+</resources>

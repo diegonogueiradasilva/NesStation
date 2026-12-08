@@ -130,7 +130,7 @@ class AfbnEngine private constructor() : EmulatorEngine {
     override fun ensureLoaded(): Boolean {
         if (loaded.get()) return true
         if (Build.SUPPORTED_ABIS.none { it == "arm64-v8a" }) {
-            lastErr = "afbn 核心仅支持 64 位（arm64-v8a）设备"
+            lastErr = "O núcleo afbn só é compatível com dispositivos de 64 bits (arm64-v8a)"
             return false
         }
         return try {
@@ -138,7 +138,7 @@ class AfbnEngine private constructor() : EmulatorEngine {
             loaded.set(true)
             true
         } catch (t: Throwable) {
-            lastErr = "加载 afbn 核心失败：${t.message}"
+            lastErr = "Falha ao carregar o núcleo afbn: ${t.message}"
             android.util.Log.e(TAG, "ensureLoaded", t)
             false
         }
@@ -183,24 +183,24 @@ class AfbnEngine private constructor() : EmulatorEngine {
             cleanup()
 
             val ctx = appContext ?: run {
-                lastErr = "afbn 引擎未初始化上下文"
+                lastErr = "Contexto do motor afbn não inicializado"
                 return false
             }
 
             // 1. 驱动名 = zip 基名（afbn 驱动按 romset 名匹配）
             val driverName = rom.nameWithoutExtension.lowercase()
             if (driverName.isBlank()) {
-                lastErr = "无法从 ${rom.name} 解析驱动名"
+                lastErr = "Não foi possível determinar o driver a partir de ${rom.name}"
                 return false
             }
             if (!loadDriverNames().contains(driverName)) {
-                lastErr = "afbn 核心无此驱动：$driverName"
+                lastErr = "O núcleo afbn não tem este driver: $driverName"
                 return false
             }
 
             // 2. ROM 目录 = 所选 zip 的所在目录（核心 getRomsPath 内按驱动名找 zip）
             val romDir = rom.parentFile ?: run {
-                lastErr = "无法解析 ROM 所在目录"
+                lastErr = "Não foi possível determinar o diretório da ROM"
                 return false
             }
             val romDirFile = if (romDir.isDirectory) romDir else romDir.parentFile ?: romDir
@@ -251,7 +251,7 @@ class AfbnEngine private constructor() : EmulatorEngine {
                     SDLActivity.nativeInitWithArgs(arrayOf(driverName))
                 } catch (e: Throwable) {
                     android.util.Log.e(TAG, "nativeInitWithArgs", e)
-                    if (started) lastErr = "afbn 核心异常退出：${e.message}"
+                    if (started) lastErr = "O núcleo afbn saiu com exceção: ${e.message}"
                 } finally {
                     started = false
                 }
@@ -265,7 +265,7 @@ class AfbnEngine private constructor() : EmulatorEngine {
             while (System.currentTimeMillis() - t0 < 12_000) {
                 Thread.sleep(120)
                 if (!t.isAlive) {
-                    lastErr = if (lastErr.isNotBlank()) lastErr else "afbn 核心启动失败（主循环提前退出）"
+                    lastErr = if (lastErr.isNotBlank()) lastErr else "Falha ao iniciar o núcleo afbn (o loop principal saiu antes do esperado)"
                     android.util.Log.e(TAG, "core exited early: $lastErr")
                     return false
                 }
@@ -481,29 +481,29 @@ class AfbnEngine private constructor() : EmulatorEngine {
     /** 建卡（核心自产时间戳卡文件并选为当前卡）。返回 null = 成功。 */
     fun pgm2CreateCard(slot: Int): String? = try {
         if (started && SDLActivity.nativePgm2CreateCard(slot)) null
-        else "建卡失败（核心拒绝 —— 请确认游戏已进入可插卡状态后重试）"
-    } catch (t: Throwable) { "建卡失败：${t.message}" }
+        else "Falha ao criar o cartão (núcleo recusou — confirme se o jogo já está no estado em que aceita cartão e tente novamente)"
+    } catch (t: Throwable) { "Falha ao criar o cartão: ${t.message}" }
 
     /** 插卡。返回 null = 成功。 */
     fun pgm2InsertCard(slot: Int): String? = try {
-        if (started && SDLActivity.nativePgm2InsertCard(slot)) null else "插卡失败（请先建卡或选卡）"
-    } catch (t: Throwable) { "插卡失败：${t.message}" }
+        if (started && SDLActivity.nativePgm2InsertCard(slot)) null else "Falha ao inserir o cartão (crie ou selecione um cartão primeiro)"
+    } catch (t: Throwable) { "Falha ao inserir o cartão: ${t.message}" }
 
     /** 弹卡。返回 null = 成功。 */
     fun pgm2EjectCard(slot: Int): String? = try {
-        if (started && SDLActivity.nativePgm2EjectCard(slot)) null else "弹卡失败"
-    } catch (t: Throwable) { "弹卡失败：${t.message}" }
+        if (started && SDLActivity.nativePgm2EjectCard(slot)) null else "Falha ao ejetar o cartão"
+    } catch (t: Throwable) { "Falha ao ejetar o cartão: ${t.message}" }
 
     /** 存卡（立即落盘）。返回 null = 成功。 */
     fun pgm2SaveCard(slot: Int): String? = try {
-        if (started && SDLActivity.nativePgm2SaveCard(slot)) null else "存卡失败"
-    } catch (t: Throwable) { "存卡失败：${t.message}" }
+        if (started && SDLActivity.nativePgm2SaveCard(slot)) null else "Falha ao salvar o cartão"
+    } catch (t: Throwable) { "Falha ao salvar o cartão: ${t.message}" }
 
     /** 选卡（路径须经核心 realpath 校验）。返回 null = 成功。 */
     fun pgm2SelectCardPath(slot: Int, path: String): String? = try {
         if (started && SDLActivity.nativePgm2SelectCardPath(slot, path)) null
-        else "选卡失败（核心拒绝该路径）"
-    } catch (t: Throwable) { "选卡失败：${t.message}" }
+        else "Falha ao selecionar o cartão (o núcleo recusou este caminho)"
+    } catch (t: Throwable) { "Falha ao selecionar o cartão: ${t.message}" }
 
     /** 卡文件清单 JSON（null = 会话未启动 / 核心未返回）。 */
     fun pgm2ListCardFilesJson(slot: Int): String? = try {
@@ -513,12 +513,12 @@ class AfbnEngine private constructor() : EmulatorEngine {
     }
 
     override fun saveState(slot: Int, dst: File): Boolean {
-        lastErr = "afbn 引擎暂不支持即时存档（进度走核心内部存档）"
+        lastErr = "O motor afbn ainda não suporta save state (o progresso fica no save interno do núcleo)"
         return false
     }
 
     override fun loadState(slot: Int, src: File): Boolean {
-        lastErr = "afbn 引擎暂不支持即时读档（进度走核心内部存档）"
+        lastErr = "O motor afbn ainda não suporta load state (o progresso fica no save interno do núcleo)"
         return false
     }
 

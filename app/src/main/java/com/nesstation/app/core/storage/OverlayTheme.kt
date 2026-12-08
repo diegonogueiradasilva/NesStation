@@ -140,18 +140,18 @@ fun themeButtonsFor(platform: GamePlatform): List<Pair<String, String>> = when (
     // 未单独配置则回退读取，见 EmulatorScreen）。GBA 比 GB 多 L/R 肩键，
     // 这里把 L/R 也列出来供自定义（GB 游戏不渲染 L/R，配置无副作用）。
     GamePlatform.GB -> listOf(
-        "dpad" to "十字键", "a" to "A 键", "b" to "B 键",
-        "ta" to "连射A", "tb" to "连射B",
-        "l" to "L 键（仅GBA）", "r" to "R 键（仅GBA）",
+        "dpad" to "Direcional", "a" to "Botão A", "b" to "Botão B",
+        "ta" to "Tiro contínuo A", "tb" to "Tiro contínuo B",
+        "l" to "Botão L (só GBA)", "r" to "Botão R (só GBA)",
         "start" to "START", "select" to "SELECT"
     )
     GamePlatform.DOS -> listOf(
-        "dpad" to "十字键", "a" to "A 键", "b" to "B 键",
+        "dpad" to "Direcional", "a" to "Botão A", "b" to "Botão B",
         "start" to "START", "select" to "SELECT"
     )
     GamePlatform.JAVA -> listOf(
-        "dpad" to "十字键", "a" to "A 键", "b" to "B 键",
-        "x" to "X 键", "y" to "Y 键",
+        "dpad" to "Direcional", "a" to "Botão A", "b" to "Botão B",
+        "x" to "Botão X", "y" to "Botão Y",
         "start" to "START", "select" to "SELECT"
     )
     else -> PadLayoutStore.getAvailableButtons(platform)

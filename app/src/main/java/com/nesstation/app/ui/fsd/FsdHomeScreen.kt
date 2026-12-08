@@ -1,6 +1,7 @@
 package com.nesstation.app.ui.fsd
 
 import androidx.compose.animation.core.animateFloatAsState
+import com.nesstation.app.R
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.layout.Box
@@ -190,7 +191,7 @@ fun FsdHomeScreen(
     val tiles = remember(games, countByPlatform, tileIcons, tileAlphas) {
         fun alpha(key: String) = tileAlphas[key] ?: 1f
         buildList {
-            add(FsdTileItem("all", "全部游戏", Icons.Rounded.GridView,
+            add(FsdTileItem("all", "Todos os jogos", Icons.Rounded.GridView,
                 badge = games.size.toString(), iconPath = tileIcons["all"], iconAlpha = alpha("all")))
             platformOrder.forEach { p ->
                 val n = countByPlatform[p] ?: 0
@@ -200,17 +201,17 @@ fun FsdHomeScreen(
                         iconAlpha = alpha("platform:${p.name}")))
                 }
             }
-            add(FsdTileItem("online", "在线游戏", Icons.Rounded.Public,
+            add(FsdTileItem("online", "Jogos online", Icons.Rounded.Public,
                 iconPath = tileIcons["online"], iconAlpha = alpha("online")))
-            add(FsdTileItem("battle", "对战平台", Icons.Rounded.SportsEsports,
+            add(FsdTileItem("battle", "Plataforma de batalha", Icons.Rounded.SportsEsports,
                 iconPath = tileIcons["battle"], iconAlpha = alpha("battle")))
             add(FsdTileItem("swf", "SWF/Flash", Icons.Rounded.PlayArrow,
                 iconPath = tileIcons["swf"], iconAlpha = alpha("swf")))
-            add(FsdTileItem("settings", "设置", Icons.Rounded.Settings,
+            add(FsdTileItem("settings", context.getString(R.string.ui_settings), Icons.Rounded.Settings,
                 iconPath = tileIcons["settings"], iconAlpha = alpha("settings")))
-            add(FsdTileItem("about", "关于", Icons.AutoMirrored.Rounded.HelpOutline,
+            add(FsdTileItem("about", context.getString(R.string.ui_about), Icons.AutoMirrored.Rounded.HelpOutline,
                 iconPath = tileIcons["about"], iconAlpha = alpha("about")))
-            add(FsdTileItem("exit", "退出", Icons.AutoMirrored.Rounded.Logout,
+            add(FsdTileItem("exit", "Sair", Icons.AutoMirrored.Rounded.Logout,
                 iconPath = tileIcons["exit"], iconAlpha = alpha("exit")))
         }
     }
@@ -240,19 +241,19 @@ fun FsdHomeScreen(
         listOf(
             FsdMenuSection(
                 key = "library",
-                title = "游戏库",
+                title = context.getString(R.string.ui_library),
                 items = tiles.filter { it.key == "all" || it.key.startsWith("platform:") }
             ),
             FsdMenuSection(
                 key = "online",
-                title = "在线 · 对战 · SWF",
+                title = "Online · Batalha · SWF",
                 items = tiles.filter {
                     it.key == "online" || it.key == "battle" || it.key == "swf"
                 }
             ),
             FsdMenuSection(
                 key = "system",
-                title = "设置 · 关于 · 退出",
+                title = "Configurações · Sobre · Sair",
                 items = tiles.filter {
                     it.key == "settings" || it.key == "about" || it.key == "exit"
                 }
@@ -288,7 +289,7 @@ fun FsdHomeScreen(
             val dest = File(iconsDir, "tile_${tile.key.replace(':', '_')}_${System.currentTimeMillis()}.png")
             context.contentResolver.openInputStream(uri)?.use { input ->
                 dest.outputStream().use { output -> input.copyTo(output) }
-            } ?: throw IllegalStateException("无法读取所选图片")
+            } ?: throw IllegalStateException("Não foi possível ler a imagem selecionada")
             val newMap = LinkedHashMap<String, String>(tileIcons)
             newMap[tile.key] = dest.absolutePath
             val json = JSONObject().apply { newMap.forEach { (k, v) -> put(k, v) } }.toString()
@@ -386,14 +387,14 @@ fun FsdHomeScreen(
             // 底部按键提示 + 状态条
             FsdButtonHints(
                 hints = listOf(
-                    FsdButtonHint("A", "选择", Fsd.BtnA),
-                    FsdButtonHint("B", "返回", Fsd.BtnB)
+                    FsdButtonHint("A", "Selecionar", Fsd.BtnA),
+                    FsdButtonHint("B", context.getString(R.string.ui_back), Fsd.BtnB)
                 ),
                 modifier = Modifier
                     .align(Alignment.CenterHorizontally)
                     .padding(bottom = 8.dp)
             )
-            FsdBottomBar(status = "主菜单")
+            FsdBottomBar(status = "Menu principal")
         }
     }
 
@@ -407,7 +408,7 @@ fun FsdHomeScreen(
                 onDismissRequest = { tileMenuKey = null },
                 title = {
                     Text(
-                        "磁贴选项 · ${tile.label}",
+                        "Opções do bloco · ${tile.label}",
                         fontSize = 16.sp,
                         fontWeight = FontWeight.Bold
                     )
@@ -415,7 +416,7 @@ fun FsdHomeScreen(
                 text = {
                     Column {
                         Text(
-                            "可为本磁贴设置自定义图标（支持图片）。图标立即生效并持久保存。",
+                            "Você pode definir um ícone personalizado para este bloco (com imagem). O ícone entra em vigor na hora e fica salvo.",
                             fontSize = 13.sp,
                             color = Color(0xFF4A5568)
                         )
@@ -423,7 +424,7 @@ fun FsdHomeScreen(
                         Spacer(Modifier.height(10.dp))
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Text(
-                                "卡片透明度",
+                                "Transparência do cartão",
                                 fontSize = 13.sp,
                                 fontWeight = FontWeight.Bold,
                                 color = Color(0xFF1E2A3A),
@@ -473,7 +474,7 @@ fun FsdHomeScreen(
                             }
                         ) {
                             Text(
-                                "将此透明度应用到所有卡片",
+                                "Aplicar esta transparência a todos os cartões",
                                 fontSize = 12.sp,
                                 color = Color(0xFF2E86E0)
                             )
@@ -485,7 +486,7 @@ fun FsdHomeScreen(
                         pendingTileKey = tile.key
                         tileMenuKey = null
                         runCatching { tileIconPicker.launch(arrayOf("image/*")) }
-                    }) { Text("自定义图标") }
+                    }) { Text(context.getString(R.string.ui_custom_icon)) }
                 },
                 dismissButton = {
                     if (tile.iconPath != null) {
@@ -497,9 +498,9 @@ fun FsdHomeScreen(
                             PadLayoutStore.save(context, layout.copy { homeTileIcons = json })
                             tileIconsJson = json
                             tileMenuKey = null
-                        }) { Text("恢复默认") }
+                        }) { Text("Restaurar padrão") }
                     } else {
-                        TextButton(onClick = { tileMenuKey = null }) { Text("取消") }
+                        TextButton(onClick = { tileMenuKey = null }) { Text(context.getString(R.string.ui_cancel)) }
                     }
                 }
             )

@@ -115,11 +115,11 @@ class PspEngine private constructor() : EmulatorEngine, PspCoreEngine {
             } else {
                 Availability(
                     false,
-                    "libpspcore 加载失败（当前进程 ABI 无对应 libppsspp_libretro_android.so，或库缺失）"
+                    "Falha ao carregar libpspcore (a ABI do processo atual não tem libppsspp_libretro_android.so correspondente ou a biblioteca está ausente)"
                 )
             }
         } catch (e: Throwable) {
-            Availability(false, "PPSSPP 核心加载异常: ${e.message}")
+            Availability(false, "Exceção ao carregar o núcleo PPSSPP: ${e.message}")
         }
         probedAvailability = result
         return result
@@ -171,7 +171,7 @@ class PspEngine private constructor() : EmulatorEngine, PspCoreEngine {
         onFrame: () -> Unit
     ): Boolean = synchronized(lifecycleLock) {
         if (!probeAvailability().available) {
-            lastErrorText = probeAvailability().reason ?: "核心不可用"
+            lastErrorText = probeAvailability().reason ?: "Núcleo indisponível"
             return false
         }
 
@@ -197,7 +197,7 @@ class PspEngine private constructor() : EmulatorEngine, PspCoreEngine {
 
             // 4) retro_load_game（.iso/.cso/.pbp/.chd 按路径流式读取）。
             if (!PspNative.loadRom(rom.absolutePath)) {
-                lastErrorText = PspNative.lastError().ifBlank { "PSP 镜像加载失败" }
+                lastErrorText = PspNative.lastError().ifBlank { "Falha ao carregar a imagem do PSP" }
                 return false
             }
             isLoaded = true

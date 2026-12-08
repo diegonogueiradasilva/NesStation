@@ -1,6 +1,7 @@
 package com.nesstation.app.ui.neon
 
 import android.content.Intent
+import com.nesstation.app.R
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -167,10 +168,10 @@ fun NeonLibraryScreen(
     val coreEntries = remember(modeGames, countByCore, coreOrder, searching) {
         if (searching) {
             // 搜索态：核心列表退位为单一「搜索结果」伪核心
-            listOf(NeonCoreEntry(null, "搜索结果", displayGames.size))
+            listOf(NeonCoreEntry(null, "Resultados da busca", displayGames.size))
         } else {
             buildList {
-                add(NeonCoreEntry(null, "全部", modeGames.size))
+                add(NeonCoreEntry(null, "Todos", modeGames.size))
                 coreOrder.forEach { p ->
                     val n = countByCore[p] ?: 0
                     // ★★★ 本轮修复（回应"neon的ui在没有导入游戏时没有显示对应
@@ -240,7 +241,7 @@ fun NeonLibraryScreen(
         }
         val added = RomStore.importGames(context, items)
         withContext(Dispatchers.Main) { onGamesChanged() }
-        if (added.isNotEmpty()) "已导入 ${added.size} 个ROM文件" else "没有新增（可能已导入过）"
+        if (added.isNotEmpty()) "${added.size} arquivos ROM importados" else "Nada novo (talvez já importado)"
     }
 
     /** SAF 文件夹导入（DOS 找启动器 / 其他平台递归扫描）。 */
@@ -249,7 +250,7 @@ fun NeonLibraryScreen(
         if (hint == GamePlatform.DOS) {
             val launcher = findDosLauncherInSafTree(context, uri)
             if (launcher == null) {
-                "所选文件夹未找到 DOS 启动文件（.bat / .exe / .com）\n建议命名：play.bat / run.bat / START.BAT"
+                "A pasta selecionada não contém arquivo de inicialização do DOS (.bat / .exe / .com)\nSugestão de nome: play.bat / run.bat / START.BAT"
             } else {
                 val launcherName = neonQueryDisplayName(launcher) ?: "dos_game.bat"
                 val execName = launcherName.substringBeforeLast('.')
@@ -257,7 +258,7 @@ fun NeonLibraryScreen(
                 val title = if (folderName.isNotEmpty()) "$folderName($execName)" else execName
                 RomStore.add(context, title, launcher.toString(), GamePlatform.DOS)
                 withContext(Dispatchers.Main) { onGamesChanged() }
-                "已导入 DOS 游戏：$title"
+                "Jogo DOS importado: $title"
             }
         } else {
             // ★ Switch（Eden）扫描修复：只收 xci/nsp/nca/nro 直连格式 ——
@@ -268,10 +269,10 @@ fun NeonLibraryScreen(
             val romFiles = scanUriForRomsRecursive(context, uri, uri, maxDepth = 5, restrictExts = restrictExts)
             if (romFiles.isEmpty()) {
                 if (hint == GamePlatform.NSWITCH) {
-                    "所选文件夹未找到 Switch 游戏文件（支持 .xci / .nsp / .nca / .nro）\n" +
-                        "Switch 核心不支持直接运行压缩包内的游戏（zip/7z 请先解压）"
+                    "A pasta selecionada não contém jogos de Switch (compatível com .xci / .nsp / .nca / .nro)\n" +
+                        "O núcleo do Switch não executa jogos dentro de arquivos compactados (extraia zip/7z primeiro)"
                 } else {
-                    "所选文件夹未找到ROM文件（支持 ${ROM_EXTENSIONS.joinToString().take(80)}…）"
+                    "A pasta selecionada não contém arquivos ROM (compatível com ${ROM_EXTENSIONS.joinToString().take(80)}…)"
                 }
             } else {
                 RomStore.setLastImportFolder(context, uri.toString(), hint)
@@ -292,7 +293,7 @@ fun NeonLibraryScreen(
                 }
                 val added = RomStore.importGames(context, items)
                 withContext(Dispatchers.Main) { onGamesChanged() }
-                "从文件夹导入 ${added.size} 个ROM文件"
+                "${added.size} arquivos ROM importados da pasta"
             }
         }
     }
@@ -317,9 +318,9 @@ fun NeonLibraryScreen(
         if (folders.isEmpty()) {
             if (nandAdded > 0) {
                 withContext(Dispatchers.Main) { onGamesChanged() }
-                "刷新完成：NAND 已安装标题补入 $nandAdded 个（游戏/更新/DLC）"
+                "Atualização concluída: $nandAdded títulos instalados da NAND adicionados (jogos/atualizações/DLC)"
             } else {
-                "没有已导入的文件夹记录（导入文件夹后刷新才有意义）"
+                "Não há registro de pastas importadas (atualizar só faz sentido após importar uma pasta)"
             }
         } else {
             val snapshot = RomStore.loadAll(context)
@@ -383,9 +384,9 @@ fun NeonLibraryScreen(
             val added = if (addItems.isNotEmpty()) RomStore.importGames(context, addItems).size else 0
             withContext(Dispatchers.Main) { onGamesChanged() }
             when {
-                lostAccess -> "部分文件夹授权已失效，请重新「导入文件夹」"
-                nandAdded > 0 -> "刷新完成：新增 $added，移除 $removed，\nNAND 已安装标题补入 $nandAdded 个（游戏/更新/DLC）"
-                else -> "刷新完成：新增 $added，移除 $removed"
+                lostAccess -> "A permissão de algumas pastas expirou. Importe a pasta novamente."
+                nandAdded > 0 -> "Atualização concluída: $added adicionados, $removed removidos,\n$nandAdded títulos instalados da NAND adicionados (jogos/atualizações/DLC)"
+                else -> "Atualização concluída: $added adicionados, $removed removidos"
             }
         }
     }
@@ -394,11 +395,11 @@ fun NeonLibraryScreen(
         ActivityResultContracts.OpenMultipleDocuments()
     ) { uris ->
         if (uris.isEmpty()) return@rememberLauncherForActivityResult
-        if (importing) { statusMsg = "上一次导入还在进行中"; return@rememberLauncherForActivityResult }
+        if (importing) { statusMsg = "A importação anterior ainda está em andamento"; return@rememberLauncherForActivityResult }
         importing = true
         scope.launch {
             try { statusMsg = importPickedFiles(uris) }
-            catch (e: Exception) { statusMsg = "导入失败：${e.message}" }
+            catch (e: Exception) { statusMsg = "Falha na importação: ${e.message}" }
             finally { importing = false }
         }
     }
@@ -412,12 +413,12 @@ fun NeonLibraryScreen(
                 uri, Intent.FLAG_GRANT_READ_URI_PERMISSION
             )
         } catch (_: Exception) { }
-        if (importing) { statusMsg = "上一次导入还在进行中"; return@rememberLauncherForActivityResult }
+        if (importing) { statusMsg = "A importação anterior ainda está em andamento"; return@rememberLauncherForActivityResult }
         importing = true
         scope.launch {
             try { statusMsg = importFolder(uri) }
-            catch (e: SecurityException) { statusMsg = "没有权限访问所选文件夹，请重试" }
-            catch (e: Exception) { statusMsg = "导入文件夹失败：${e.message}" }
+            catch (e: SecurityException) { statusMsg = "Sem permissão para acessar a pasta selecionada. Tente novamente." }
+            catch (e: Exception) { statusMsg = "Falha ao importar a pasta: ${e.message}" }
             finally { importing = false }
         }
     }
@@ -434,20 +435,20 @@ fun NeonLibraryScreen(
         ActivityResultContracts.OpenMultipleDocuments()
     ) { uris ->
         if (uris.isEmpty()) return@rememberLauncherForActivityResult
-        if (importing) { statusMsg = "上一次导入还在进行中，请稍候再试"; return@rememberLauncherForActivityResult }
+        if (importing) { statusMsg = "A importação anterior ainda está em andamento. Tente novamente em instantes."; return@rememberLauncherForActivityResult }
         importing = true
         scope.launch(Dispatchers.IO) {
             try {
                 statusMsg = com.nesstation.app.core.storage.CiaInstaller.installCias(
                     context, uris,
                     onProgress = { name, max, progress ->
-                        ciaInstallMsg = "正在安装 $name…\n$progress / $max"
+                        ciaInstallMsg = "Instalando $name…\n$progress / $max"
                     }
                 )
                 // ★ 安装后立即刷新界面（onGamesChanged 重载游戏列表）
                 withContext(Dispatchers.Main) { onGamesChanged() }
             } catch (e: Exception) {
-                withContext(Dispatchers.Main) { statusMsg = "CIA 安装失败：${e.message}" }
+                withContext(Dispatchers.Main) { statusMsg = "Falha na instalação do CIA: ${e.message}" }
             } finally {
                 ciaInstallMsg = null
                 importing = false
@@ -499,9 +500,9 @@ fun NeonLibraryScreen(
             }
             RomStore.setCustomIcon(context, game.id, iconFile.absolutePath)
             onGamesChanged()
-            statusMsg = "已设置自定义图标"
+            statusMsg = "Ícone personalizado definido"
         } catch (e: Exception) {
-            statusMsg = "图标设置失败：${e.message}"
+            statusMsg = "Falha ao definir o ícone: ${e.message}"
         }
         pendingIconGame = null
     }
@@ -520,24 +521,24 @@ fun NeonLibraryScreen(
                 )
                 if (fetched > 0) {
                     withContext(Dispatchers.Main) {
-                        statusMsg = "已获取 $fetched 个游戏封面"
+                        statusMsg = "$fetched capas de jogos obtidas"
                         onGamesChanged()
                     }
                 } else {
                     val s = CoverFetcher.lastBatchStats
                     withContext(Dispatchers.Main) {
                         statusMsg = if (s.attempted == 0) {
-                            "没有需要下载封面的游戏\n\n" + CoverFetcher.lastPendingInfo +
-                                "\n（已有封面/自定义图标的条目不重复下载）"
+                            "Não há jogos precisando baixar capa\n\n" + CoverFetcher.lastPendingInfo +
+                                "\n(itens que já têm capa ou ícone personalizado não são baixados de novo)"
                         } else {
-                            "未下载到新封面\n\n" + s.summary() +
-                                "\n\n完整诊断已写入：\nAndroid/data/com.nesstation.app/files/cover_debug.log"
+                            "Nenhuma capa nova foi baixada\n\n" + s.summary() +
+                                "\n\nDiagnóstico completo gravado em:\nAndroid/data/com.nesstation.app/files/cover_debug.log"
                         }
                     }
                 }
             } catch (t: Throwable) {
                 if (t is kotlinx.coroutines.CancellationException) throw t
-                withContext(Dispatchers.Main) { statusMsg = "封面获取失败：${t.message}" }
+                withContext(Dispatchers.Main) { statusMsg = "Falha ao obter as capas: ${t.message}" }
             } finally {
                 coverFetching = false
                 coverProgress = null
@@ -571,7 +572,7 @@ fun NeonLibraryScreen(
     // ---- 布局 ----
     val isPortrait = LocalConfiguration.current.orientation ==
         android.content.res.Configuration.ORIENTATION_PORTRAIT
-    val modeTitle = when (mode) { "fav" -> "收藏游戏"; "recent" -> "最近游玩"; else -> "游戏库" }
+    val modeTitle = when (mode) { "fav" -> "Jogos favoritos"; "recent" -> "Jogados recentemente"; else -> context.getString(R.string.ui_library) }
     val modeSub = when (mode) { "fav" -> "FAVORITES"; "recent" -> "RECENT"; else -> "GAME LIBRARY" }
 
     Box(modifier = modifier.fillMaxSize()) {
@@ -587,7 +588,7 @@ fun NeonLibraryScreen(
             val toolbarContent: @Composable () -> Unit = {
                 NeonToolbarButton(
                     icon = Icons.Rounded.Search,
-                    label = "搜索",
+                    label = context.getString(R.string.ui_search),
                     tint = if (searchActive) Neon.Accent else Neon.Text
                 ) {
                     searchActive = !searchActive
@@ -602,23 +603,23 @@ fun NeonLibraryScreen(
                 //   - 其它平台：导入ROM/导入文件夹（不显示安装按钮 ——
                 //     旧版无条件显示「安装CIA」属于平台错配）
                 if (selectedCore == GamePlatform.JAVA) {
-                    NeonToolbarButton(Icons.Rounded.Add, "安装JAR") {
+                    NeonToolbarButton(Icons.Rounded.Add, "Instalar JAR") {
                         try {
                             jarPickerLauncher.launch(
                                 arrayOf("application/java-archive", "application/java", "*/*")
                             )
                         } catch (_: android.content.ActivityNotFoundException) {
-                            statusMsg = "系统文件选择器不可用"
+                            statusMsg = "O seletor de arquivos do sistema não está disponível"
                         } catch (e: Exception) {
-                            statusMsg = "无法打开文件选择器：${e.message}"
+                            statusMsg = "Não foi possível abrir o seletor de arquivos: ${e.message}"
                         }
                     }
                 } else {
-                    NeonToolbarButton(Icons.Rounded.UploadFile, "导入ROM") {
+                    NeonToolbarButton(Icons.Rounded.UploadFile, context.getString(R.string.ui_import_rom)) {
                         runCatching { filePickerLauncher.launch(arrayOf("*/*")) }
                     }
                     Spacer(Modifier.width(7.dp))
-                    NeonToolbarButton(Icons.Rounded.CreateNewFolder, "导入文件夹") {
+                    NeonToolbarButton(Icons.Rounded.CreateNewFolder, context.getString(R.string.ui_import_folder)) {
                         runCatching { folderPickerLauncher.launch(null) }
                     }
                     if (selectedCore == GamePlatform.N3DS) {
@@ -627,7 +628,7 @@ fun NeonLibraryScreen(
                         //   安装包（.cia）不能像普通 ROM 直接导入 —— 必须装进
                         //   Azahar NAND 后以「已安装标题」形式入库。安装后自动
                         //   枚举 NAND 补入库并刷新（见 ciaPickerLauncher）。
-                        NeonToolbarButton(Icons.Rounded.Download, "安装CIA") {
+                        NeonToolbarButton(Icons.Rounded.Download, "Instalar CIA") {
                             runCatching { ciaPickerLauncher.launch(arrayOf("*/*")) }
                         }
                     }
@@ -637,18 +638,18 @@ fun NeonLibraryScreen(
                     //   上方的悬浮按钮已移除，见右侧 Box 内墓碑）。
                     if (selectedCore == GamePlatform.NSWITCH) {
                         Spacer(Modifier.width(7.dp))
-                        NeonToolbarButton(Icons.Rounded.Apps, "小程序") {
+                        NeonToolbarButton(Icons.Rounded.Apps, "Miniprograma") {
                             showAppletLauncher = true
                         }
                     }
                 }
                 Spacer(Modifier.width(7.dp))
-                NeonToolbarButton(Icons.Rounded.Refresh, "刷新") {
+                NeonToolbarButton(Icons.Rounded.Refresh, context.getString(R.string.ui_refresh)) {
                     if (!refreshing) {
                         refreshing = true
                         scope.launch {
                             try { statusMsg = refreshCurrent() }
-                            catch (e: Exception) { statusMsg = "刷新失败：${e.message}" }
+                            catch (e: Exception) { statusMsg = "Falha na atualização: ${e.message}" }
                             finally { refreshing = false }
                         }
                     }
@@ -658,12 +659,12 @@ fun NeonLibraryScreen(
                 NeonToolbarButton(
                     icon = Icons.Rounded.Image,
                     label = if (coverFetching) {
-                        "封面 ${coverProgress?.first ?: 0}/${coverProgress?.second ?: 0}"
-                    } else "获取封面",
+                        "Capas ${coverProgress?.first ?: 0}/${coverProgress?.second ?: 0}"
+                    } else "Obter capas",
                     tint = if (coverFetching) Neon.Accent else Neon.Text
                 ) { fetchCoversManual() }
                 Spacer(Modifier.width(7.dp))
-                NeonToolbarButton(Icons.Rounded.Home, "主页", tint = Neon.Accent, onClick = onHome)
+                NeonToolbarButton(Icons.Rounded.Home, context.getString(R.string.ui_home), tint = Neon.Accent, onClick = onHome)
             }
             Row(
                 modifier = Modifier
@@ -682,7 +683,7 @@ fun NeonLibraryScreen(
                 Column {
                     Text(modeTitle, color = Neon.TextHi, fontSize = 19.sp, fontWeight = FontWeight.ExtraBold)
                     Text(
-                        "$modeSub · ${if (searching) "${displayGames.size} 结果" else "${modeGames.size} GAMES"}",
+                        "$modeSub · ${if (searching) "${displayGames.size} resultados" else "${modeGames.size} GAMES"}",
                         color = Neon.Accent, fontSize = 9.sp, fontWeight = FontWeight.Bold, letterSpacing = 2.sp
                     )
                 }
@@ -743,14 +744,14 @@ fun NeonLibraryScreen(
                             horizontalAlignment = Alignment.CenterHorizontally
                         ) {
                             Text(
-                                if (searching) "未找到匹配「$searchQuery」的游戏"
-                                else "该分类还没有游戏",
+                                if (searching) "Nenhum jogo correspondente a "$searchQuery""
+                                else "Ainda não há jogos nesta categoria",
                                 color = Neon.TextHi, fontSize = 16.sp, fontWeight = FontWeight.SemiBold
                             )
                             Spacer(Modifier.height(8.dp))
                             Text(
-                                if (searching) "换个关键词试试，或点击 X 关闭搜索"
-                                else "点击右上角「导入ROM / 导入文件夹」添加游戏",
+                                if (searching) "Tente outra palavra-chave ou toque no X para fechar a busca"
+                                else "Toque em "Importar ROM / Importar pasta" no canto superior direito para adicionar jogos",
                                 color = Neon.TextDim, fontSize = 12.sp
                             )
                         }
@@ -801,10 +802,10 @@ fun NeonLibraryScreen(
             // ===== 底部按键提示 =====
             NeonHintsBar(
                 hints = listOf(
-                    Triple("A", "启动", Neon.BtnA),
-                    Triple("B", "返回", Neon.BtnB),
-                    Triple("Y", "选项", Neon.BtnY),
-                    Triple("X", "搜索", Neon.BtnX)
+                    Triple("A", context.getString(R.string.ui_launch), Neon.BtnA),
+                    Triple("B", context.getString(R.string.ui_back), Neon.BtnB),
+                    Triple("Y", context.getString(R.string.ui_options), Neon.BtnY),
+                    Triple("X", context.getString(R.string.ui_search), Neon.BtnX)
                 ),
                 modifier = Modifier
                     .align(Alignment.CenterHorizontally)
@@ -818,7 +819,7 @@ fun NeonLibraryScreen(
         AlertDialog(
             onDismissRequest = { },
             confirmButton = { },
-            title = { Text("正在导入…", fontSize = 16.sp, fontWeight = FontWeight.Bold) },
+            title = { Text("Importando…", fontSize = 16.sp, fontWeight = FontWeight.Bold) },
             text = {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     CircularProgressIndicator(
@@ -826,7 +827,7 @@ fun NeonLibraryScreen(
                         modifier = Modifier.size(22.dp)
                     )
                     Spacer(Modifier.width(14.dp))
-                    Text("正在扫描/判定平台并写入游戏库，大目录请稍候", fontSize = 13.sp)
+                    Text("Verificando/detectando a plataforma e gravando na biblioteca. Pastas grandes podem demorar.", fontSize = 13.sp)
                 }
             }
         )
@@ -835,7 +836,7 @@ fun NeonLibraryScreen(
         AlertDialog(
             onDismissRequest = { },
             confirmButton = { },
-            title = { Text("正在刷新…", fontSize = 16.sp, fontWeight = FontWeight.Bold) },
+            title = { Text("Atualizando…", fontSize = 16.sp, fontWeight = FontWeight.Bold) },
             text = {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     CircularProgressIndicator(
@@ -843,7 +844,7 @@ fun NeonLibraryScreen(
                         modifier = Modifier.size(22.dp)
                     )
                     Spacer(Modifier.width(14.dp))
-                    Text("正在重扫已导入的文件夹", fontSize = 13.sp)
+                    Text("Verificando novamente as pastas importadas", fontSize = 13.sp)
                 }
             }
         )
@@ -853,7 +854,7 @@ fun NeonLibraryScreen(
         AlertDialog(
             onDismissRequest = { },
             confirmButton = { },
-            title = { Text("正在安装 CIA…", fontSize = 16.sp, fontWeight = FontWeight.Bold) },
+            title = { Text("Instalando CIA…", fontSize = 16.sp, fontWeight = FontWeight.Bold) },
             text = {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     CircularProgressIndicator(
@@ -870,7 +871,7 @@ fun NeonLibraryScreen(
         AlertDialog(
             onDismissRequest = { statusMsg = null },
             confirmButton = {
-                TextButton(onClick = { statusMsg = null }) { Text("确定") }
+                TextButton(onClick = { statusMsg = null }) { Text(context.getString(R.string.ui_ok)) }
             },
             text = { Text(msg) }
         )
@@ -950,7 +951,7 @@ fun NeonLibraryScreen(
             onPicked = {
                 pendingCoverGame = null
                 onGamesChanged()
-                statusMsg = "封面已更新"
+                statusMsg = "Capa atualizada"
             },
             onError = { pendingCoverGame = null }
         )
@@ -960,14 +961,14 @@ fun NeonLibraryScreen(
     pendingClearSaveGame?.let { game ->
         AlertDialog(
             onDismissRequest = { pendingClearSaveGame = null },
-            title = { Text("清除 3DS 存档", fontWeight = FontWeight.Bold) },
+            title = { Text("Apagar save do 3DS", fontWeight = FontWeight.Bold) },
             text = {
                 Text(
-                    "删除「${game.customTitle?.takeIf { it.isNotBlank() } ?: game.title}」的 3DS 存档数据？\n\n" +
-                        "· 只删除 Azahar sdmc 里该游戏的存档（title/…/data），" +
-                        "游戏本体与其它游戏不受影响；\n" +
-                        "· 下次进入该游戏会重新建档（部分游戏建档卡死时的急救手段）；\n" +
-                        "· 此操作不可撤销，现有存档进度将丢失。"
+                    "Apagar os dados de save do 3DS de "${game.customTitle?.takeIf { it.isNotBlank() } ?: game.title}"?\n\n" +
+                        "· Apaga apenas o save deste jogo no sdmc do Azahar (title/…/data)," +
+                        "O jogo e os outros jogos não são afetados;\n" +
+                        "· Na próxima vez que entrar no jogo, o save será criado novamente (resgate para jogos que travam ao criar o save);\n" +
+                        "· Esta ação não pode ser desfeita e o progresso do save atual será perdido."
                 )
             },
             confirmButton = {
@@ -981,20 +982,20 @@ fun NeonLibraryScreen(
                         val ok = tid != null && repair.clearGameSaveData(context, tid)
                         withContext(Dispatchers.Main) {
                             statusMsg = if (tid == null) {
-                                "未能从该游戏文件解析 Title ID（${g.romPath?.substringAfterLast('/') ?: "?"}），" +
-                                    "无法定位存档目录。"
+                                "Não foi possível determinar o Title ID deste jogo (${g.romPath?.substringAfterLast('/') ?: "?"}），" +
+                                    "Não foi possível localizar o diretório do save."
                             } else if (ok) {
-                                "已清除「${g.customTitle?.takeIf { it.isNotBlank() } ?: g.title}」的 3DS 存档" +
-                                    "（Title ID $tid）。下次进入将重新建档。"
+                                "Save do 3DS de "${g.customTitle?.takeIf { it.isNotBlank() } ?: g.title}" apagado" +
+                                    "(Title ID $tid). O save será criado novamente na próxima entrada."
                             } else {
-                                "该游戏当前没有可清除的存档数据（Title ID $tid）。"
+                                "Este jogo não tem dados de save para apagar no momento (Title ID $tid)."
                             }
                         }
                     }
-                }) { Text("清除", color = Neon.Red) }
+                }) { Text("Limpar", color = Neon.Red) }
             },
             dismissButton = {
-                TextButton(onClick = { pendingClearSaveGame = null }) { Text("取消") }
+                TextButton(onClick = { pendingClearSaveGame = null }) { Text(context.getString(R.string.ui_cancel)) }
             }
         )
     }
@@ -1003,16 +1004,16 @@ fun NeonLibraryScreen(
     pendingRenameGame?.let { game ->
         AlertDialog(
             onDismissRequest = { pendingRenameGame = null },
-            title = { Text("重命名游戏", fontWeight = FontWeight.Bold) },
+            title = { Text("Renomear jogo", fontWeight = FontWeight.Bold) },
             text = {
                 Column {
-                    Text("仅修改显示名，ROM 文件本身不会被改动。", fontSize = 12.sp, color = Color(0xFF666666))
+                    Text("Só o nome de exibição será alterado; o arquivo ROM não será modificado.", fontSize = 12.sp, color = Color(0xFF666666))
                     Spacer(Modifier.height(8.dp))
                     androidx.compose.material3.OutlinedTextField(
                         value = renameText,
                         onValueChange = { renameText = it },
                         singleLine = true,
-                        label = { Text("显示名称") }
+                        label = { Text("Nome de exibição") }
                     )
                 }
             },
@@ -1025,10 +1026,10 @@ fun NeonLibraryScreen(
                         onGamesChanged()
                     } catch (_: Exception) { }
                     pendingRenameGame = null
-                }) { Text("保存") }
+                }) { Text(context.getString(R.string.ui_save)) }
             },
             dismissButton = {
-                TextButton(onClick = { pendingRenameGame = null }) { Text("取消") }
+                TextButton(onClick = { pendingRenameGame = null }) { Text(context.getString(R.string.ui_cancel)) }
             }
         )
     }
@@ -1037,9 +1038,9 @@ fun NeonLibraryScreen(
     pendingDeleteGame?.let { game ->
         AlertDialog(
             onDismissRequest = { pendingDeleteGame = null },
-            title = { Text("删除游戏？", fontWeight = FontWeight.Bold) },
+            title = { Text("Excluir o jogo?", fontWeight = FontWeight.Bold) },
             text = {
-                Text("将从游戏库移除「${game.customTitle?.takeIf { it.isNotBlank() } ?: game.title}」。\n（ROM 文件本身不会被删除，可随时重新导入）")
+                Text(""${game.customTitle?.takeIf { it.isNotBlank() } ?: game.title}" será removido da biblioteca.\n(O arquivo ROM não será excluído e pode ser importado novamente a qualquer momento.)")
             },
             confirmButton = {
                 TextButton(onClick = {
@@ -1054,10 +1055,10 @@ fun NeonLibraryScreen(
                         onGamesChanged()
                     } catch (_: Exception) { }
                     pendingDeleteGame = null
-                }) { Text("删除", color = Neon.Red) }
+                }) { Text(context.getString(R.string.ui_delete), color = Neon.Red) }
             },
             dismissButton = {
-                TextButton(onClick = { pendingDeleteGame = null }) { Text("取消") }
+                TextButton(onClick = { pendingDeleteGame = null }) { Text(context.getString(R.string.ui_cancel)) }
             }
         )
     }
@@ -1251,21 +1252,21 @@ private fun NeonGameOptionsMenu(
                         .verticalScroll(rememberScrollState())
                         .weight(1f, fill = false)
                 ) {
-                    NeonMenuOption("开始游戏") { onDismiss(); onPlay() }
-                    NeonMenuOption("游戏设置") { onDismiss(); onGameSettings() }
-                    NeonMenuOption("自定义图标") { onDismiss(); onCustomIcon() }
+                    NeonMenuOption(context.getString(R.string.ui_start_game)) { onDismiss(); onPlay() }
+                    NeonMenuOption(context.getString(R.string.ui_game_settings)) { onDismiss(); onGameSettings() }
+                    NeonMenuOption(context.getString(R.string.ui_custom_icon)) { onDismiss(); onCustomIcon() }
                     // 封面候选选择：中文名/模糊命名搜不到满意封面时手动搜索指定
-                    NeonMenuOption("选择封面") { onDismiss(); onPickCover() }
-                    NeonMenuOption(if (game.isFavorite) "取消收藏" else "收藏") { onDismiss(); onToggleFavorite() }
-                    NeonMenuOption("重命名") { onDismiss(); onRename() }
+                    NeonMenuOption(context.getString(R.string.ui_pick_cover)) { onDismiss(); onPickCover() }
+                    NeonMenuOption(if (game.isFavorite) context.getString(R.string.ui_unfavorite) else context.getString(R.string.ui_favorite)) { onDismiss(); onToggleFavorite() }
+                    NeonMenuOption(context.getString(R.string.ui_rename)) { onDismiss(); onRename() }
                     // 3DS 存档急救（建档卡死兑底）：删除 Azahar sdmc 里该游戏的
                     // title 存档目录，下次进游戏重新完整建档
                     if (game.platform == GamePlatform.N3DS) {
-                        NeonMenuOption("清除3DS存档（建档卡死急救）", danger = true) {
+                        NeonMenuOption("Apagar save do 3DS (resgate para travamento na criação do save)", danger = true) {
                             onDismiss(); onClear3dsSave()
                         }
                     }
-                    NeonMenuOption("删除游戏", danger = true) { onDismiss(); onDelete() }
+                    NeonMenuOption(context.getString(R.string.ui_delete_game), danger = true) { onDismiss(); onDelete() }
                 }
                 Box(
                     modifier = Modifier
@@ -1273,7 +1274,7 @@ private fun NeonGameOptionsMenu(
                         .padding(horizontal = 12.dp, vertical = 4.dp),
                     contentAlignment = Alignment.CenterEnd
                 ) {
-                    TextButton(onClick = onDismiss) { Text("关闭", color = Neon.TextDim) }
+                    TextButton(onClick = onDismiss) { Text(context.getString(R.string.ui_close), color = Neon.TextDim) }
                 }
             }
         }

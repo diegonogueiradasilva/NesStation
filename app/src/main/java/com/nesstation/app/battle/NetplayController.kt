@@ -376,7 +376,7 @@ class NetplayController(
         } else {
             android.util.Log.w("NetplayController",
                 "restart_req dropped: server proto=$serverProtoVersion (<47)")
-            dispatch { it.onNetplayLost("$reason（服务器版本过旧，无法自动重开）—— 请退出后重新加入房间") }
+            dispatch { it.onNetplayLost("$reason (versão do servidor muito antiga, não é possível reiniciar automaticamente) — saia e entre na sala novamente") }
         }
     }
 
@@ -546,13 +546,13 @@ class NetplayController(
             if (started) {
                 syncPaused = true
                 rbRequestReset(-1L)
-                dispatch { it.onSyncStatus("有玩家接入：暂停等待同步…") }
+                dispatch { it.onSyncStatus("Novo jogador entrou: pausado aguardando sincronização…") }
             }
         }
 
         override fun onStateRequest() {
             // 房主：等待自身暂停 → 存档 → 上报（engine 线程挂在 syncGate 上）
-            dispatch { it.onSyncStatus("新玩家接入：生成同步画面…") }
+            dispatch { it.onSyncStatus("Novo jogador entrou: gerando tela de sincronização…") }
             Thread({
                 try {
                     hostProduceState()
@@ -570,14 +570,14 @@ class NetplayController(
             if (catchup) {
                 // ★★ v52 追赶模式存档（不暂停流 —— 只有接入者会收到，原玩家全程不暂停）：
                 //   后台线程装档 → 帧号对齐 → 种输入历史 → 开门进入离屏快放追赶。
-                dispatch { it.onSyncStatus("同步画面已就绪（帧 #$frame），准备快进追赶…") }
+                dispatch { it.onSyncStatus("Tela de sincronização pronta (quadro #$frame), preparando avanço rápido…") }
                 Thread({
                     try {
                         beginCatchup(frame, dataBase64, hist, histEnd)
                     } catch (t: Throwable) {
                         android.util.Log.w("NetplayController", "catchup begin failed", t)
-                        dispatch { it.onSyncStatus("追赶装载失败，已请求全员重新同步…") }
-                        requestRestartOrReport("同步画面装载失败")
+                        dispatch { it.onSyncStatus("Falha ao carregar a perseguição; solicitada nova sincronização de todos…") }
+                        requestRestartOrReport("Falha ao carregar a tela de sincronização")
                     }
                 }, "battle-catchup").apply { isDaemon = true }.start()
                 return
@@ -590,10 +590,10 @@ class NetplayController(
             if (!started && n != null) {
                 // 新玩家（还没开跑）：确认收到 → 服务器收到后广播全员 resume
                 n.sendStateOk()
-                dispatch { it.onSyncStatus("同步画面已就绪（帧 #$frame），等待全员恢复…") }
+                dispatch { it.onSyncStatus("Tela de sincronização pronta (quadro #$frame), aguardando todos se recuperarem…") }
             } else {
                 // 运行中的成员：等 resume 一起装载
-                dispatch { it.onSyncStatus("新玩家接入：等待全员装载恢复…") }
+                dispatch { it.onSyncStatus("Novo jogador entrou: aguardando todos carregarem a recuperação…") }
             }
         }
 
@@ -619,7 +619,7 @@ class NetplayController(
                 }
             }
             // 全员恢复：按同一存档帧对齐、同一延迟继续
-            dispatch { it.onSyncStatus("玩家接入完成，继续对战！") }
+            dispatch { it.onSyncStatus("Entrada de jogador concluída, continuando a batalha!") }
             Thread({
                 try {
                     resumeInternal(dataBase64, inputDelay, players, frame, hist, histEnd)
@@ -637,7 +637,7 @@ class NetplayController(
             //   retro_reset，无并发）→ 复位完成由 applyRestartOnEngineThread 直接触发
             //   重新探测 + 发 ready → 服务器收齐全员 ready 广播 start → 全员从
             //   帧 0（开机状态）同步开跑。
-            dispatch { it.onSyncStatus("新玩家接入：全员同时重开一局，回到开局状态…") }
+            dispatch { it.onSyncStatus("Novo jogador entrou: todos reiniciam a partida juntos, voltando ao início…") }
             android.util.Log.i("NetplayController", "restart: 全员重开（players=$players delay=$inputDelay）")
             // ★★ v52：重开 = 全新时间线 —— 追赶/座位激活簿记清零
             catchupMode = false
@@ -684,7 +684,7 @@ class NetplayController(
             }
             pendingSlots.remove(slot)
             deadSlotLastFrame.remove(slot)
-            dispatch { it.onSyncStatus(if (slot == mySlot) "${slot}P 座位已激活 —— 对战中！" else "${slot}P 已接入对战（无缝加入）") }
+            dispatch { it.onSyncStatus(if (slot == mySlot) "Assento ${slot}P ativado — em batalha!" else "${slot}P entrou na batalha (entrada contínua)") }
         }
 
         override fun onSeatGranted(frame: Long, slot: Int, players: List<Int>) {
@@ -707,7 +707,7 @@ class NetplayController(
             //   —— 不补会误用当前手柄状态跑旧帧 → 单端发散；只补空缺口，
             //   不覆盖离队前辈的真实在途输入）
             seedOwnZeroWindow(netFrameCounter, overwrite = false)
-            dispatch { it.onSyncStatus("已入座 ${slot}P —— 继续对战！") }
+            dispatch { it.onSyncStatus("Você sentou em ${slot}P — continuando a batalha!") }
             dispatch { it.onSeatChanged(slot) }
         }
 
@@ -789,7 +789,7 @@ class NetplayController(
 
         override fun onDisconnected() {
             if (started) {
-                dispatch { it.onNetplayLost("与对战服务器的连接已断开") }
+                dispatch { it.onNetplayLost("Conexão com o servidor de batalha perdida") }
             }
             pendingOwnActivation = false   // ★★ v56 卫生清理（断连后不再有激活广播）
             synchronized(startGate) { started = true; startGate.notifyAll() }
@@ -805,7 +805,7 @@ class NetplayController(
         val io = stateIo
         val n = net
         if (io == null || n == null) {
-            dispatch { it.onSyncStatus("同步失败：无存档通道") }
+            dispatch { it.onSyncStatus("Falha na sincronização: sem canal de save") }
             try { n?.sendStateFail() } catch (_: Throwable) {}
             resumeInternal(null, inputDelay, activeSlots.toList())
             return
@@ -823,7 +823,7 @@ class NetplayController(
         val parkedLocal = parkedLocalFrame
         if (parkedLocal < 0) {
             // 引擎 5s 未暂停（异常）：上报失败 + 本地解除暂停
-            dispatch { it.onSyncStatus("同步超时：继续对战") }
+            dispatch { it.onSyncStatus("Tempo de sincronização esgotado: continuando a batalha") }
             try { n.sendStateFail() } catch (_: Throwable) {}
             resumeInternal(null, inputDelay, activeSlots.toList())
             return
@@ -834,14 +834,14 @@ class NetplayController(
         // 2. 即时存档（引擎线程挂在门上，安全）
         val file = File(io.stateDir(), "battle_join_sync.state")
         if (!io.saveStateTo(file)) {
-            dispatch { it.onSyncStatus("同步失败：存档失败") }
+            dispatch { it.onSyncStatus("Falha na sincronização: falha ao salvar") }
             try { n.sendStateFail() } catch (_: Throwable) {}
             resumeInternal(null, inputDelay, activeSlots.toList())
             return
         }
         val bytes = try { file.readBytes() } catch (_: Throwable) { null }
         if (bytes == null || bytes.isEmpty()) {
-            dispatch { it.onSyncStatus("同步失败：存档为空") }
+            dispatch { it.onSyncStatus("Falha na sincronização: save vazio") }
             try { n.sendStateFail() } catch (_: Throwable) {}
             resumeInternal(null, inputDelay, activeSlots.toList())
             return
@@ -851,7 +851,7 @@ class NetplayController(
         // 4. 上报（base64 单行 JSON；FBNeo 街机存档一般几十~几百 KB）
         val b64 = android.util.Base64.encodeToString(bytes, android.util.Base64.NO_WRAP)
         n.sendState(stateFrame, b64, hist)
-        dispatch { it.onSyncStatus("已发送同步画面（${bytes.size / 1024}KB），等待装载…") }
+        dispatch { it.onSyncStatus("Tela de sincronização enviada (${bytes.size / 1024}KB), aguardando carregamento…") }
     }
 
     /** 槽位 -> 近 16 帧 pad 序列（止于 stateFrame 前；缺帧按 0 —— 全员一致即可）。
@@ -937,7 +937,7 @@ class NetplayController(
                 //   并发 = 核心状态损坏（3-4 人房“全部卡死/一人永久不同步”根源之一）。
                 //   最多等 2s：超时放弃装载（各端从各自暂停帧继续，暂停前本就同帧）。
                 if (!waitForEngineParked(2000)) {
-                    dispatch { it.onSyncStatus("同步装载等待引擎超时，按当前进度恢复…") }
+                    dispatch { it.onSyncStatus("Tempo de espera do carregamento de sincronização esgotado; retomando com o progresso atual…") }
                     android.util.Log.w("NetplayController", "resume: engine not parked in 2s, skip state load")
                 } else {
                 val file = File(io.stateDir(), "battle_join_sync.state")
@@ -949,8 +949,8 @@ class NetplayController(
                     //   （回开机态、从帧 0 同步重跑 —— 接入者留下一起重开）。
                     //   本端先从各自暂停帧裸恢复（不装载），等 restart 到达接管；
                     //   混合旧客户端的房间服务器会回 error 说明 —— 也不卡死。
-                    dispatch { it.onSyncStatus("同步画面装载失败，已请求全员重新开局…") }
-                    requestRestartOrReport("同步画面装载失败")
+                    dispatch { it.onSyncStatus("Falha ao carregar a tela de sincronização; solicitada nova partida para todos…") }
+                    requestRestartOrReport("Falha ao carregar a tela de sincronização")
                 } else {
                     // ★★ v4.7 内部帧号计数器 = 存档帧：全员下一个发出的网络帧号
                     //   严格一致（引擎此刻挂在门上，无并发消费 —— 改写安全）
@@ -1050,7 +1050,7 @@ class NetplayController(
         catchupLatestSeen = histEnd
         catchupMode = true
         catchupProgressText = ""
-        dispatch { it.onSyncStatus("黑屏快速追赶中…") }
+        dispatch { it.onSyncStatus("Perseguição rápida em tela preta…") }
         // 开门（只开启动门 —— 同步门若因竞态已暂停则保持暂停，交给暂停流程收尾）
         synchronized(startGate) { started = true; startGate.notifyAll() }
         parkedLocalFrame = -1
@@ -1147,7 +1147,7 @@ class NetplayController(
                 //   ready，本端离开后对局照常继续（v4.7 服务器在等待阶段有人
                 //   离开时会重算开局）。此为防御性兑底，优先保证"绝不静默发散"。
                 restartFailed = true
-                dispatch { it.onSyncStatus("核心复位失败：无法全员重开，请退出后重新开局") }
+                dispatch { it.onSyncStatus("Falha ao reiniciar o núcleo: não foi possível reiniciar para todos; saia e comece uma nova partida") }
                 return
             }
         }
@@ -1166,7 +1166,7 @@ class NetplayController(
         rbRequestReset(-1L)   // 回滚簿记全部作废（rbApplyReset(-1)：清 inputLog + 检查点 + 置 rbLastExecuted=-1）
         rbCount = 0L
         rbMaxDepth = 0
-        dispatch { it.onSyncStatus("已重开：等待全员就绪同步开跑…") }
+        dispatch { it.onSyncStatus("Reiniciado: aguardando todos prontos para sincronizar e começar…") }
         android.util.Log.i("NetplayController", "restart applied on engine thread")
         // ★★ v4.7 复位成功后由引擎线程直接重新就绪（此刻核心刚复位、本线程
         //   就在现场 —— 探测/出档天然安全；替代旧版"网络线程等 5 秒"方案，
@@ -1545,14 +1545,14 @@ class NetplayController(
                                     now - gateLastEscalateMs >= 8000) {
                                     gateLastEscalateMs = now
                                     dispatch {
-                                        it.onNetplayLost("同步画面获取超时（${gateWaited / 1000} 秒）—— 请退出后重新加入房间；若反复出现，请确认双方 APP 与服务器均为最新版本")
+                                        it.onNetplayLost("Tempo esgotado ao obter a tela de sincronização (${gateWaited / 1000} s) — saia e entre na sala novamente; se persistir, confirme se ambos os apps e o servidor estão na versão mais recente")
                                     }
                                 }
                             }
                             dispatch {
                                 it.onNetplayWait(if (inPlayingRoom)
-                                    "已加入对战，正在获取同步画面…（${gateWaited / 1000}s）"
-                                else "等待同步开始（全员就绪后自动开跑）…")
+                                    "Você entrou na batalha, obtendo a tela de sincronização… (${gateWaited / 1000}s)"
+                                else "Aguardando o início da sincronização (começa automaticamente quando todos estiverem prontos)…")
                             }
                         }
                         try { startGate.wait(500) } catch (_: InterruptedException) { return IntArray(4) }
@@ -1567,7 +1567,7 @@ class NetplayController(
                         val now = System.currentTimeMillis()
                         if (now - lastSyncNoticeMs > 1500) {
                             lastSyncNoticeMs = now
-                            dispatch { it.onSyncStatus("新玩家接入：画面同步中…") }
+                            dispatch { it.onSyncStatus("Novo jogador entrou: sincronizando a tela…") }
                         }
                         try { syncGate.wait(500) } catch (_: InterruptedException) { return IntArray(4) }
                     }
@@ -1607,8 +1607,8 @@ class NetplayController(
                     // 引擎不支持快放（不该到这 —— ready 能力上报门控过）：自救重开
                     catchupMode = false
                     catchupProgressText = ""
-                    dispatch { it.onSyncStatus("追赶不可用，请求全员重新同步…") }
-                    requestRestartOrReport("追赶不可用")
+                    dispatch { it.onSyncStatus("Perseguição indisponível; solicitada nova sincronização de todos…") }
+                    requestRestartOrReport("Perseguição indisponível")
                     zeroPadFrame = true
                     return IntArray(4)
                 }
@@ -1638,8 +1638,8 @@ class NetplayController(
                             //   重开（绝不无限黑屏挂起；旧版这里会永久卡死追赶）
                             catchupMode = false
                             catchupProgressText = ""
-                            dispatch { it.onSyncStatus("追赶失败（输入历史缺口），已请求全员重新同步…") }
-                            requestRestartOrReport("追赶失败（输入历史缺口）")
+                            dispatch { it.onSyncStatus("Falha na perseguição (lacuna no histórico de entradas); solicitada nova sincronização de todos…") }
+                            requestRestartOrReport("Falha na perseguição (lacuna no histórico de entradas)")
                             zeroPadFrame = true
                             return IntArray(4)
                         }
@@ -1664,8 +1664,8 @@ class NetplayController(
                     if (!io.runFrameDirect(pads)) {
                         catchupMode = false
                         catchupProgressText = ""
-                        dispatch { it.onSyncStatus("追赶重放失败，请求全员重新同步…") }
-                        requestRestartOrReport("追赶重放失败")
+                        dispatch { it.onSyncStatus("Falha ao reproduzir a perseguição; solicitada nova sincronização de todos…") }
+                        requestRestartOrReport("Falha ao reproduzir a perseguição")
                         zeroPadFrame = true
                         return IntArray(4)
                     }
@@ -1684,8 +1684,8 @@ class NetplayController(
                         lastReportDone = done
                         val remain = (total - done).coerceAtLeast(0L)
                         val eta = if (rate > 0) "${remain / rate}s" else "…"
-                        catchupProgressText = "$done/$total · ${rate}f/s · 剩$eta"
-                        dispatch { it.onSyncStatus("极速追赶中… $done/$total 帧（${rate} 帧/秒，剩 $eta）") }
+                        catchupProgressText = "$done/$total · ${rate}f/s · faltam $eta"
+                        dispatch { it.onSyncStatus("Perseguição ultrarrápida… $done/$total quadros (${rate} quadros/s, faltam $eta)") }
                     }
                 }
                 // 追平：自己槽位 inputDelay 预热窗归零（追赶期间
@@ -1703,7 +1703,7 @@ class NetplayController(
                 //   单端永久发散。采样与发送不受影响（上方照常发 input）。
                 if (mySlot in 1..4 && !isSpectator) pendingOwnActivation = true
                 try { n0.sendStateOk() } catch (_: Throwable) {}
-                dispatch { it.onSyncStatus("画面已追平，接入完成 —— 对战中！") }
+                dispatch { it.onSyncStatus("Tela alcançada, entrada concluída — em batalha!") }
                 android.util.Log.i("NetplayController", "catchup done at frame $netFrameCounter")
             }
 
@@ -1903,10 +1903,10 @@ class NetplayController(
             if (waitedMs >= AWAIT_STALL_NOTICE_MS &&
                 (lastNotice == 0L || now - lastNotice >= AWAIT_STALL_REPEAT_MS)) {
                 lastNotice = now
-                dispatch { it.onNetplayLost("对手已 ${waitedMs / 1000} 秒无响应 —— 画面暂停等待恢复；持续无响应请对手检查网络或退出重进") }
+                dispatch { it.onNetplayLost("O oponente não responde há ${waitedMs / 1000} s — tela pausada aguardando recuperação; se continuar sem resposta, peça ao oponente para verificar a rede ou sair e entrar novamente") }
             } else if (now - lastNotice >= 1000) {
                 lastNotice = now
-                dispatch { it.onNetplayWait("网络抖动：等待 ${slot}P 输入中…（${waitedMs / 1000}s，短暂停顿属正常）") }
+                dispatch { it.onNetplayWait("Instabilidade de rede: aguardando entrada de ${slot}P… (${waitedMs / 1000}s; pausas curtas são normais)") }
             }
             try { Thread.sleep(2) } catch (_: InterruptedException) { return null }
         }
@@ -1939,7 +1939,7 @@ class NetplayController(
             }
             if (now - lastNotice >= 1000) {
                 lastNotice = now
-                dispatch { it.onNetplayWait("追赶：等待 ${slot}P 输入中…") }
+                dispatch { it.onNetplayWait("Perseguição: aguardando entrada de ${slot}P…") }
             }
             try { Thread.sleep(2) } catch (_: InterruptedException) { return null }
         }
@@ -2229,7 +2229,7 @@ class NetplayController(
             try { io.discardPendingAudio() } catch (_: Throwable) {}
             android.util.Log.i("NetplayController",
                 "lag catch-up burst: ${done}f (lag $startLag → ${activeLag()})")
-            dispatch { it.onNetplayWait("正在追帧…（落后 ${activeLag().coerceAtLeast(0)} 帧，快进中）") }
+            dispatch { it.onNetplayWait("Alcançando quadros… (${activeLag().coerceAtLeast(0)} quadros atrás, avançando rápido)") }
         }
     }
 
@@ -2306,7 +2306,7 @@ class NetplayController(
             //   打断整局对齐。
             android.util.Log.w("NetplayController", "replay too deep (${lastExec - base}f) — skip correction")
             rbPendingFrom.set(Long.MAX_VALUE)
-            dispatch { it.onNetplayWait("网络深度抖动：已跳过本次纠正，可能短暂不同步…") }
+            dispatch { it.onNetplayWait("Instabilidade profunda de rede: esta correção foi ignorada, pode haver breve dessincronização…") }
             return true // 已处置（本帧继续跑）
         }
         // 1) 丢掉预测帧产生的待播音频（防重复音效；重放的新样本随后入环）

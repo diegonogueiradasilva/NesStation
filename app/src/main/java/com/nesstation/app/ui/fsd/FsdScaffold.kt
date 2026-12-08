@@ -526,12 +526,12 @@ fun FsdTopBar(modifier: Modifier = Modifier) {
     ) {
         SysStatChip("CPU", "%d%%".format((stats.cpuLoad * 100).toInt()), stats.cpuLoad,
             barWidth = if (compact) 44.dp else 86.dp, compact = compact)
-        SysStatChip("内存", abbrev(stats.memText), stats.memUsedFraction,
+        SysStatChip("Memória", abbrev(stats.memText), stats.memUsedFraction,
             barWidth = if (compact) 44.dp else 86.dp, compact = compact)
-        SysStatChip("存储", abbrev(stats.intText), stats.intUsedFraction,
+        SysStatChip("Armazenamento", abbrev(stats.intText), stats.intUsedFraction,
             barWidth = if (compact) 44.dp else 86.dp, compact = compact)
         if (stats.extUsedFraction >= 0f && (!compact || stats.extText != stats.intText)) {
-            SysStatChip("外置", abbrev(stats.extText), stats.extUsedFraction,
+            SysStatChip("Externo", abbrev(stats.extText), stats.extUsedFraction,
                 barWidth = if (compact) 44.dp else 86.dp, compact = compact)
         }
         Spacer(Modifier.weight(1f))
@@ -599,7 +599,7 @@ fun FsdToolButton(
 
 @Composable
 fun FsdBottomBar(
-    status: String = "空闲",
+    status: String = "Ocioso",
     modifier: Modifier = Modifier
 ) {
     var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
@@ -630,14 +630,14 @@ fun FsdBottomBar(
             modifier = Modifier.size(14.dp)
         )
         Text(
-            text = ip.ifEmpty { "未联网" },
+            text = ip.ifEmpty { "Sem rede" },
             color = Fsd.BarText,
             fontSize = 11.sp,
             fontWeight = FontWeight.Medium,
             fontFamily = FontFamily.Monospace
         )
         Text(
-            text = "状态: $status",
+            text = "Status: $status",
             color = Fsd.BarTextDim,
             fontSize = 11.sp
         )

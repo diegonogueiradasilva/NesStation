@@ -27,13 +27,13 @@ object CiaInstaller {
     /** InstallStatus → 用户可读文案。 */
     fun statusText(s: org.citra.citra_emu.NativeLibrary.InstallStatus): String =
         when (s) {
-            org.citra.citra_emu.NativeLibrary.InstallStatus.Success -> "成功"
-            org.citra.citra_emu.NativeLibrary.InstallStatus.ErrorFailedToOpenFile -> "打开文件失败"
-            org.citra.citra_emu.NativeLibrary.InstallStatus.ErrorFileNotFound -> "文件不存在"
-            org.citra.citra_emu.NativeLibrary.InstallStatus.ErrorAborted -> "安装被中止"
-            org.citra.citra_emu.NativeLibrary.InstallStatus.ErrorInvalid -> "CIA 无效或损坏"
+            org.citra.citra_emu.NativeLibrary.InstallStatus.Success -> "Sucesso"
+            org.citra.citra_emu.NativeLibrary.InstallStatus.ErrorFailedToOpenFile -> "Falha ao abrir o arquivo"
+            org.citra.citra_emu.NativeLibrary.InstallStatus.ErrorFileNotFound -> "Arquivo não existe"
+            org.citra.citra_emu.NativeLibrary.InstallStatus.ErrorAborted -> "Instalação cancelada"
+            org.citra.citra_emu.NativeLibrary.InstallStatus.ErrorInvalid -> "CIA inválido ou corrompido"
             org.citra.citra_emu.NativeLibrary.InstallStatus.ErrorEncrypted ->
-                "CIA 已加密（需在 3DS 系统目录放置 aes_keys.txt 密钥文件）"
+                "CIA criptografado (coloque o arquivo de chaves aes_keys.txt no diretório do sistema do 3DS)"
         }
 
     /** 1 字节探测读：File.exists()/canRead() 为 true 不代表核心 native fopen
@@ -100,7 +100,7 @@ object CiaInstaller {
         uris.forEach { uri ->
             val name = queryDisplayName(context, uri) ?: "cia_${System.currentTimeMillis()}.cia"
             if (!name.endsWith(".cia", ignoreCase = true)) {
-                failures += "$name：不是 .cia 文件"
+                failures += "$name: não é um arquivo .cia"
                 return@forEach
             }
             // ★ 大文件安装：优先真实路径直读（对齐参考 APK getNativePath 语义），
@@ -119,12 +119,12 @@ object CiaInstaller {
                 if (tmp != null) {
                     val opened = context.contentResolver.openInputStream(uri)
                     if (opened == null) {
-                        failures += "$name：无法读取所选文件（文件可能已被移动或权限被收回）"
+                        failures += "$name: não foi possível ler o arquivo selecionado (ele pode ter sido movido ou a permissão foi revogada)"
                         return@forEach
                     }
                     opened.use { input -> tmp.outputStream().use { input.copyTo(it) } }
                     if (!probeReadable(tmp)) {
-                        failures += "$name：临时副本写入后不可读（存储空间不足？）"
+                        failures += "$name: a cópia temporária não pode ser lida após a gravação (espaço de armazenamento insuficiente?)"
                         return@forEach
                     }
                 }
@@ -164,7 +164,7 @@ object CiaInstaller {
                                     val now = System.currentTimeMillis()
                                     if (now - lastUi > 300) {
                                         lastUi = now
-                                        onProgress("$name（重试）", max, progress)
+                                        onProgress("$name (nova tentativa)", max, progress)
                                     }
                                 }
                                 try {
@@ -195,14 +195,14 @@ object CiaInstaller {
         val addedTitles = importInstalledTitles(context, userDir)
 
         return buildString {
-            append("CIA 安装完成：成功 $successCount 个")
+            append("Instalação de CIA concluída: $successCount com sucesso")
             if (failures.isNotEmpty()) {
-                append("，失败 ${failures.size} 个（${failures.joinToString("；")}）")
+                append(", ${failures.size} com falha（${failures.joinToString("；")}）")
             }
             if (addedTitles > 0) {
-                append("\n已加入 $addedTitles 个数字版标题（游戏/更新/DLC）到 3DS 游戏库")
+                append("\n$addedTitles títulos digitais (jogos/atualizações/DLC) foram adicionados à biblioteca do 3DS")
             } else if (successCount > 0) {
-                append("\n（数字版标题已在此前入库）")
+                append("\n(títulos digitais já estavam na biblioteca)")
             }
         }
     }
@@ -251,7 +251,7 @@ object CiaInstaller {
                 val lowId = path.substringBeforeLast("/content/", "")
                     .substringAfterLast('/')
                     .uppercase().padStart(8, '0')
-                val title = if (lowId.length == 8) "已安装标题 $lowId"
+                val title = if (lowId.length == 8) "Título instalado $lowId"
                     else java.io.File(path).nameWithoutExtension
                 Triple(title, fileUri, GamePlatform.N3DS)
             }

@@ -286,7 +286,7 @@ open class GameWebViewClient(
         return try {
             android.util.Log.d("GameWebViewClient", "local.swf 代理: 读取 $uri")
             val data = readLocalSwfBytes(view, uri)
-                ?: throw java.io.IOException("无法打开文件流")
+                ?: throw java.io.IOException("Não foi possível abrir o fluxo do arquivo")
             android.util.Log.d("GameWebViewClient", "local.swf 读取完成: ${data.size} bytes")
             WebResourceResponse(
                 "application/x-shockwave-flash", null, 200, "OK",
@@ -433,7 +433,7 @@ open class GameWebViewClient(
         return try {
             android.util.Log.d("GameWebViewClient", "读取本地文件: $url")
             val data = readLocalSwfBytes(view, url)
-                ?: throw java.io.IOException("无法打开文件流")
+                ?: throw java.io.IOException("Não foi possível abrir o fluxo do arquivo")
             android.util.Log.d("GameWebViewClient", "本地文件读取完成: ${data.size} bytes")
             WebResourceResponse(
                 "application/x-shockwave-flash", null,

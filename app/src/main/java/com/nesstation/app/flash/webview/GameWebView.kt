@@ -154,15 +154,15 @@ open class GameWebView @JvmOverloads constructor(
                     try {
                         val bytes = android.util.Base64.decode(base64, android.util.Base64.DEFAULT)
                         val saved = saveBytesToDownloads(name, mime, bytes)
-                        post { android.widget.Toast.makeText(context, "已保存：$saved", android.widget.Toast.LENGTH_LONG).show() }
+                        post { android.widget.Toast.makeText(context, "Salvo: $saved", android.widget.Toast.LENGTH_LONG).show() }
                     } catch (e: Exception) {
-                        post { android.widget.Toast.makeText(context, "下载失败：${e.message ?: "保存文件失败"}", android.widget.Toast.LENGTH_SHORT).show() }
+                        post { android.widget.Toast.makeText(context, "Falha no download: ${e.message ?: "falha ao salvar o arquivo"}", android.widget.Toast.LENGTH_SHORT).show() }
                     }
                 }.start()
             }
             @JavascriptInterface
             fun fail(reason: String) {
-                post { android.widget.Toast.makeText(context, "下载失败：$reason", android.widget.Toast.LENGTH_SHORT).show() }
+                post { android.widget.Toast.makeText(context, "Falha no download: $reason", android.widget.Toast.LENGTH_SHORT).show() }
             }
         }, "NativeDownload")
     }
@@ -236,7 +236,7 @@ open class GameWebView @JvmOverloads constructor(
             android.util.Log.e("GameWebView", "handleExternalDownload 兑底异常", e)
             post {
                 try {
-                    android.widget.Toast.makeText(context, "下载失败：${e.message ?: "未知错误"}", android.widget.Toast.LENGTH_SHORT).show()
+                    android.widget.Toast.makeText(context, "Falha no download: ${e.message ?: "erro desconhecido"}", android.widget.Toast.LENGTH_SHORT).show()
                 } catch (_: Exception) {
                 }
             }
@@ -276,16 +276,16 @@ open class GameWebView @JvmOverloads constructor(
                     }
                     val dm = context.getSystemService(Context.DOWNLOAD_SERVICE) as android.app.DownloadManager
                     dm.enqueue(request)
-                    post { android.widget.Toast.makeText(context, "开始下载：$fileName", android.widget.Toast.LENGTH_SHORT).show() }
+                    post { android.widget.Toast.makeText(context, "Iniciando download: $fileName", android.widget.Toast.LENGTH_SHORT).show() }
                 } catch (e: Exception) {
                     // ★ v19: DownloadManager 建任务失败的最后一搏 —— 转交系统应用处理
                     try {
                         val intent = android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(url))
                         intent.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
                         context.startActivity(intent)
-                        post { android.widget.Toast.makeText(context, "已转交系统下载：$fileName", android.widget.Toast.LENGTH_SHORT).show() }
+                        post { android.widget.Toast.makeText(context, "Download entregue ao sistema: $fileName", android.widget.Toast.LENGTH_SHORT).show() }
                     } catch (e2: Exception) {
-                        post { android.widget.Toast.makeText(context, "下载失败：${e2.message ?: e.message ?: "无法创建下载"}", android.widget.Toast.LENGTH_SHORT).show() }
+                        post { android.widget.Toast.makeText(context, "Falha no download: ${e2.message ?: e.message ?: "não foi possível criar o download"}", android.widget.Toast.LENGTH_SHORT).show() }
                     }
                 }
             }
@@ -301,12 +301,12 @@ open class GameWebView @JvmOverloads constructor(
                                     else java.net.URLDecoder.decode(payload, "UTF-8").toByteArray(Charsets.UTF_8)
                         val mime = header.substringBefore(';').ifBlank { mimetype ?: "application/octet-stream" }
                         val saved = saveBytesToDownloads(fileName, mime, bytes)
-                        post { android.widget.Toast.makeText(context, "已保存：$saved", android.widget.Toast.LENGTH_LONG).show() }
+                        post { android.widget.Toast.makeText(context, "Salvo: $saved", android.widget.Toast.LENGTH_LONG).show() }
                     } else {
-                        post { android.widget.Toast.makeText(context, "下载失败：data 链接格式无效", android.widget.Toast.LENGTH_SHORT).show() }
+                        post { android.widget.Toast.makeText(context, "Falha no download: formato do link data inválido", android.widget.Toast.LENGTH_SHORT).show() }
                     }
                 } catch (e: Exception) {
-                    post { android.widget.Toast.makeText(context, "下载失败：${e.message ?: "data 解码失败"}", android.widget.Toast.LENGTH_SHORT).show() }
+                    post { android.widget.Toast.makeText(context, "Falha no download: ${e.message ?: "falha ao decodificar data"}", android.widget.Toast.LENGTH_SHORT).show() }
                 }
             }
             "blob" -> {
@@ -318,7 +318,7 @@ open class GameWebView @JvmOverloads constructor(
                 //   JSONException(Value blob of type String cannot be converted
                 //   to JSONObject) → 应用闪退。改用 JSONArray 包裹截取的正确
                 //   转义方式，输出 "…" 形式的 JSON 字符串字面量供 JS 内嵌。
-                post { android.widget.Toast.makeText(context, "正在获取下载内容…", android.widget.Toast.LENGTH_SHORT).show() }
+                post { android.widget.Toast.makeText(context, "Obtendo o conteúdo do download…", android.widget.Toast.LENGTH_SHORT).show() }
                 val urlJson = jsonQuote(url)
                 val nameJson = jsonQuote(fileName)
                 val script = """
@@ -346,7 +346,7 @@ open class GameWebView @JvmOverloads constructor(
                 evaluateJavascript(script, null)
             }
             else -> {
-                post { android.widget.Toast.makeText(context, "暂不支持该类型下载链接（$scheme）", android.widget.Toast.LENGTH_SHORT).show() }
+                post { android.widget.Toast.makeText(context, "Links de download desse tipo ainda não são suportados ($scheme)", android.widget.Toast.LENGTH_SHORT).show() }
             }
         }
     }
@@ -387,9 +387,9 @@ open class GameWebView @JvmOverloads constructor(
                     put(android.provider.MediaStore.Downloads.RELATIVE_PATH, android.os.Environment.DIRECTORY_DOWNLOADS)
                 }
                 val uri = context.contentResolver.insert(android.provider.MediaStore.Downloads.EXTERNAL_CONTENT_URI, values)
-                    ?: throw java.io.IOException("MediaStore 写入失败")
+                    ?: throw java.io.IOException("Falha ao gravar no MediaStore")
                 context.contentResolver.openOutputStream(uri)?.use { it.write(data) }
-                    ?: throw java.io.IOException("打开输出流失败")
+                    ?: throw java.io.IOException("Falha ao abrir o fluxo de saída")
                 "Download/$fileName"
             } else {
                 val dir = context.getExternalFilesDir(android.os.Environment.DIRECTORY_DOWNLOADS) ?: context.filesDir

@@ -137,7 +137,7 @@ class FloatingMenuView @JvmOverloads constructor(
             elevation = dp(6).toFloat()
             // ★ v21: 常态半透明（0.96 → 0.55），按下时暂时全实方便看清
             alpha = BALL_ALPHA_NORMAL
-            contentDescription = "菜单"
+            contentDescription = "Menu"
         }
         addView(triggerBtn, LayoutParams(dp(38), dp(38)).apply { gravity = Gravity.CENTER })
         setupDrag()
@@ -325,28 +325,28 @@ class FloatingMenuView @JvmOverloads constructor(
      * 横屏 2×2 分区并排（高度反比旧版矮）、竖屏四节堆叠 —— 任意方向都不出孤行。
      */
     private fun menuSections(): List<MenuSection> = listOf(
-        MenuSection("网页", listOf(
-            MenuItem("主页", "主") { callbacks?.onGoHome() },
-            MenuItem("刷新", "刷") { callbacks?.onRefresh() },
-            MenuItem("返回", "退") { callbacks?.onBack() },
-            MenuItem("关闭", "关") { callbacks?.onClose() }
+        MenuSection("Página da web", listOf(
+            MenuItem("Página inicial", "In") { callbacks?.onGoHome() },
+            MenuItem("Atualizar", "At") { callbacks?.onRefresh() },
+            MenuItem("Voltar", "Vo") { callbacks?.onBack() },
+            MenuItem("Fechar", "Fe") { callbacks?.onClose() }
         )),
-        MenuSection("显示", listOf(
-            MenuItem("全屏切换", "全") { callbacks?.onToggleFullscreen() },
-            MenuItem("横竖屏", "转") { callbacks?.onToggleOrientation() },
-            MenuItem("画面比例", "比") { callbacks?.onOpenAspectRatio() },
-            MenuItem("页面缩放", "缩") { callbacks?.onOpenPageZoom() }
+        MenuSection("Exibir", listOf(
+            MenuItem("Alternar tela cheia", "Te") { callbacks?.onToggleFullscreen() },
+            MenuItem("Girar tela", "Gi") { callbacks?.onToggleOrientation() },
+            MenuItem("Proporção da tela", "Pr") { callbacks?.onOpenAspectRatio() },
+            MenuItem("Zoom da página", "Zo") { callbacks?.onOpenPageZoom() }
         )),
-        MenuSection("输入", listOf(
-            MenuItem("手柄", "柄") { callbacks?.onToggleGamepad() },
-            MenuItem("鼠标", "鼠") { callbacks?.onToggleMouse() },
-            MenuItem("按键映射", "键") { callbacks?.onOpenKeyMapping() }
+        MenuSection("Entrada", listOf(
+            MenuItem("Controle", "Co") { callbacks?.onToggleGamepad() },
+            MenuItem("Mouse", "Mo") { callbacks?.onToggleMouse() },
+            MenuItem("Mapeamento de botões", "Tc") { callbacks?.onOpenKeyMapping() }
         )),
-        MenuSection("引擎", listOf(
-            MenuItem("Flash引擎", "F") { callbacks?.onOpenFlashSettings() },
-            MenuItem("兼容模式", "UA") { callbacks?.onOpenUaMode() },
-            MenuItem("提取SWF", "取") { callbacks?.onExtractSwf() },
-            MenuItem("视角旋转", "视") { callbacks?.onToggleCameraRotation() }
+        MenuSection("Motor", listOf(
+            MenuItem("Motor Flash", "F") { callbacks?.onOpenFlashSettings() },
+            MenuItem("Modo de compatibilidade", "UA") { callbacks?.onOpenUaMode() },
+            MenuItem("Extrair SWF", "Ex") { callbacks?.onExtractSwf() },
+            MenuItem("Rotação da câmera", "Vi") { callbacks?.onToggleCameraRotation() }
         ))
     )
 

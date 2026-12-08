@@ -52,10 +52,10 @@ object AzaharSystemData {
         val seed = File(File(userDir, "sysdata"), "seeddb.bin")
         return buildString {
             append("sysdata/shared_font.bin: ")
-            append(if (font.isFile && font.length() > 0) "已就绪(${font.length()}B)" else "缺失")
+            append(if (font.isFile && font.length() > 0) "Pronto (${font.length()}B)" else "Ausente")
             append("\nsysdata/seeddb.bin: ")
-            append(if (seed.isFile && seed.length() > 0) "已就绪(${seed.length()}B)" else "缺失")
-            append("\n（系统数据由内置参考包自动解压，无需手动放置）")
+            append(if (seed.isFile && seed.length() > 0) "Pronto (${seed.length()}B)" else "Ausente")
+            append("\n(Os dados do sistema são extraídos automaticamente do pacote de referência interno; não é preciso colocá-los manualmente)")
         }
     }
 

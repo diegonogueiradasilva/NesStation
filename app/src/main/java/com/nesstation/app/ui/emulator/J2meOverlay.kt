@@ -1279,41 +1279,41 @@ fun J2meMenuOverlay(
                 //   需求："每个按钮下方应该加入文本以免很多人不知道按钮的作用"。
                 // Pause / Resume
                 J2meMenuButton(
-                    label = if (running) "暂停" else "继续",
+                    label = if (running) "Pausar" else "Continuar",
                     onClick = onTogglePause
                 ) {
                     Icon(
                         if (running) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
-                        "暂停/继续",
+                        "Pausar/Continuar",
                         tint = Color.White
                     )
                 }
                 // Overlay mode toggle (gamepad ↔ phone)
                 J2meMenuButton(
-                    label = if (isPhoneMode) "切手柄" else "切手机",
+                    label = if (isPhoneMode) "Trocar p/ controle" else "Trocar p/ celular",
                     onClick = onToggleOverlayMode
                 ) {
                     Icon(
                         Icons.Rounded.SwapHoriz,
-                        if (isPhoneMode) "切换到手柄" else "切换到手机键盘",
+                        if (isPhoneMode) "Trocar para o controle" else "Trocar para o teclado do celular",
                         tint = if (isPhoneMode) Color(0xFFFFD66B) else Color.White
                     )
                 }
                 // Virtual keypad layout editor — same as other cores' 手柄布局
-                J2meMenuButton(label = "手柄布局", onClick = onLayoutEditor) {
-                    Icon(Icons.Rounded.Tune, "虚拟按键布局", tint = Color.White)
+                J2meMenuButton(label = "Layout do controle", onClick = onLayoutEditor) {
+                    Icon(Icons.Rounded.Tune, "Layout dos botões virtuais", tint = Color.White)
                 }
                 // Engine-specific settings (输入模式/屏幕缩放/J2ME帧率/即时绘制)
-                J2meMenuButton(label = "设置", onClick = onSettings) {
-                    Icon(Icons.Rounded.Settings, "设置", tint = Color.White)
+                J2meMenuButton(label = "Configurações", onClick = onSettings) {
+                    Icon(Icons.Rounded.Settings, "Configurações", tint = Color.White)
                 }
                 // Close menu
-                J2meMenuButton(label = "隐藏菜单", onClick = onClose) {
-                    Icon(Icons.Rounded.Fullscreen, "隐藏菜单", tint = Color(0xFF4A90D9))
+                J2meMenuButton(label = "Ocultar menu", onClick = onClose) {
+                    Icon(Icons.Rounded.Fullscreen, "Ocultar menu", tint = Color(0xFF4A90D9))
                 }
                 // Exit
-                J2meMenuButton(label = "退出", onClick = onExit) {
-                    Icon(Icons.Rounded.Close, "退出", tint = Color(0xFFFF6B6B))
+                J2meMenuButton(label = "Sair", onClick = onExit) {
+                    Icon(Icons.Rounded.Close, "Sair", tint = Color(0xFFFF6B6B))
                 }
             }
         }
@@ -1363,7 +1363,7 @@ private fun J2meMenuButton(
 // ===========================================================================
 
 private enum class J2mePhoneEditTarget(val label: String) {
-    GRID("数字键盘"), TOP("功能键 L/F/R/C")
+    GRID("Teclado numérico"), TOP("Teclas de função L/F/R/C")
 }
 
 @Composable
@@ -1543,21 +1543,21 @@ fun J2mePhoneLayoutEditor(
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
-                    if (selected == J2mePhoneEditTarget.GRID) "手机键盘布局 · 数字键盘" else "手机键盘布局 · 功能键行",
+                    if (selected == J2mePhoneEditTarget.GRID) "Layout do teclado do celular · Teclado numérico" else "Layout do teclado do celular · Linha de teclas de função",
                     color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Bold,
                     modifier = Modifier.weight(1f)
                 )
                 Text(
-                    "拖动调整位置",
+                    "Arraste para ajustar a posição",
                     color = Color(0xFF8899AA), fontSize = 11.sp,
                     modifier = Modifier.padding(end = 8.dp)
                 )
                 IconButton(onClick = onClose) {
-                    Icon(Icons.Rounded.Close, "完成", tint = Color.White)
+                    Icon(Icons.Rounded.Close, "Concluir", tint = Color.White)
                 }
             }
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text("大小", color = Color(0xFF8899AA), fontSize = 12.sp)
+                Text("Tamanho", color = Color(0xFF8899AA), fontSize = 12.sp)
                 Spacer(Modifier.width(8.dp))
                 androidx.compose.material3.Slider(
                     value = when (selected) {
@@ -1586,7 +1586,7 @@ fun J2mePhoneLayoutEditor(
             // 透明度调节 —— J2ME 专属（javaOpacity），与其他核心的全局
             // 透明度互不影响。拖动即时生效，随布局一起持久化。
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text("透明度", color = Color(0xFF8899AA), fontSize = 12.sp)
+                Text("Transparência", color = Color(0xFF8899AA), fontSize = 12.sp)
                 Spacer(Modifier.width(8.dp))
                 androidx.compose.material3.Slider(
                     value = padLayout.javaOpacity.coerceIn(0.3f, 1f),

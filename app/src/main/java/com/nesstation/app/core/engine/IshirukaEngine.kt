@@ -142,13 +142,13 @@ class IshirukaEngine private constructor() : EmulatorEngine, NgcWiiCoreEngine {
             } else {
                 Availability(
                     false,
-                    "libishiiruka 加载失败（当前进程非 ARM64，或库缺失）\n" +
-                        "Ishiiruka 核心仅提供 arm64-v8a；请运行 " +
-                        "scripts/fetch_azahar_ishiruka_libs.sh 从 Ishiiruka APK 提取核心库。"
+                    "Falha ao carregar libishiiruka (o processo atual não é ARM64 ou a biblioteca está ausente)\n" +
+                        "O núcleo Ishiiruka só oferece arm64-v8a; execute " +
+                        "scripts/fetch_azahar_ishiruka_libs.sh para extrair as bibliotecas do núcleo do APK do Ishiiruka."
                 )
             }
         } catch (e: Throwable) {
-            Availability(false, "Ishiiruka 核心加载异常: ${e.message}")
+            Availability(false, "Exceção ao carregar o núcleo Ishiiruka: ${e.message}")
         }
         probedAvailability = result
         return result
@@ -920,7 +920,7 @@ class IshirukaEngine private constructor() : EmulatorEngine, NgcWiiCoreEngine {
         onFrame: () -> Unit
     ): Boolean = synchronized(lifecycleLock) {
         if (!ensureLoaded()) {
-            lastErrorText = probeAvailability().reason ?: "Ishiiruka 核心不可用"
+            lastErrorText = probeAvailability().reason ?: "Núcleo Ishiiruka indisponível"
             return false
         }
         cleanupLocked()

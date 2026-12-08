@@ -102,9 +102,9 @@ fun BattleMatchScreen(
     var roleText by remember {
         mutableStateOf(
             when {
-                args.spectate -> "观战 · 正在连接…"
-                args.isHost -> "房主 · 等待对手加入"
-                else -> "挑战者 · 正在进入"
+                args.spectate -> "Assistindo · conectando…"
+                args.isHost -> "Anfitrião · aguardando o oponente entrar"
+                else -> "Desafiante · entrando"
             }
         )
     }
@@ -144,9 +144,9 @@ fun BattleMatchScreen(
             override fun onReady(role: String, inputDelay: Int) {
                 netReady = true
                 roleText = if (args.isHost) {
-                    "房主 · 等待对手加入…（基础延迟 ${inputDelay}f）"
+                    "Anfitrião · aguardando o oponente entrar… (atraso base de ${inputDelay}f)"
                 } else {
-                    "挑战者 · 已与房主连线（基础延迟 ${inputDelay}f）"
+                    "Desafiante · conectado ao anfitrião (atraso base de ${inputDelay}f)"
                 }
                 // ★ 新协议：双方都在 onReady 就进入 EmulatorScreen（提前加载
                 //   ROM/BIOS，帧被同步启动门挡住），不再等对方就绪才加载 ——
@@ -155,23 +155,23 @@ fun BattleMatchScreen(
             }
             override fun onStart(inputDelay: Int) {
                 // 双方都 ready，服务器同时广播了 start：门已放行
-                roleText = "对战开始！双方延迟 ${inputDelay}f（同步开跑）"
+                roleText = "A batalha começou! Atraso de ${inputDelay}f para ambos (início sincronizado)"
             }
             override fun onPeerReady(username: String) {
-                roleText = "对手 $username 已就绪，等待同步开跑…"
+                roleText = "O oponente $username está pronto. Aguardando o início sincronizado…"
             }
             override fun onFrameInfo(frame: Long, inputDelay: Int, desyncCount: Int) {}
             override fun onPeerJoined(username: String) {
-                roleText = if (args.isHost) "房主 · 对手 $username 已加入，等其加载完成…" else "挑战者 · 已与 $username 对战"
+                roleText = if (args.isHost) "Anfitrião · o oponente $username entrou. Aguardando o carregamento…" else "Desafiante · em batalha com $username"
             }
-            override fun onPeerLeft(username: String) { errorMsg = "对手 $username 已离开，对战结束" }
+            override fun onPeerLeft(username: String) { errorMsg = "O oponente $username saiu. A batalha terminou." }
             override fun onError(message: String) {
                 // ★ v64 服务器报 token 无效/过期 → 转成人话并引导重新登录
                 errorMsg = if (message.contains("token", ignoreCase = true)) {
-                    "登录已过期，请返回大厅重新登录"
+                    "Sessão expirada. Volte ao lobby e faça login novamente."
                 } else message
             }
-            override fun onDisconnected() { if (errorMsg == null) errorMsg = "与对战服务器断开连接" }
+            override fun onDisconnected() { if (errorMsg == null) errorMsg = "Conexão com o servidor de batalha perdida" }
             override fun onNetplayWait(reason: String) { roleText = reason }
             override fun onNetplayLost(reason: String) { errorMsg = reason }
             // ★★ v4.3 后加入（1P 单机即开 + 2P/3P/4P 中途接入）状态展示
@@ -181,37 +181,37 @@ fun BattleMatchScreen(
                 //   不再无声落座（用户现象："选 3P 还是落在 2P 位置"看不出来为什么）。
                 val seatNote = if (!args.spectate && role != "spectator" &&
                     args.wantSlot in 2..4 && slot in 1..4 && slot != args.wantSlot
-                ) "（所选 ${args.wantSlot}P 刚被占用，本次为 ${slot}P）" else ""
+                ) "(o ${args.wantSlot}P escolhido acabou de ser ocupado; desta vez você é o ${slot}P)" else ""
                 roleText = when {
                     args.spectate || role == "spectator" ->
-                        if (playing) "观战 · 房间对战中 —— 正在同步画面…"
-                        else "观战 · 已连线（延迟 ${inputDelay}f · 在线 ${players.size} 人）"
-                    playing -> "${slot}P · 房间对战中 —— 正在同步 1P 画面…$seatNote"
-                    else -> "${slot}P · 已连线（基础延迟 ${inputDelay}f · 在线 ${players.size} 人）$seatNote"
+                        if (playing) "Assistindo · batalha em andamento na sala — sincronizando a tela…"
+                        else "Assistindo · conectado (atraso de ${inputDelay}f · ${players.size} jogadores online)"
+                    playing -> "${slot}P · batalha em andamento na sala — sincronizando a tela do 1P…$seatNote"
+                    else -> "${slot}P · conectado (atraso base de ${inputDelay}f · ${players.size} jogadores online)$seatNote"
                 }
             }
             override fun onStartDetail(inputDelay: Int, players: List<Int>) {
                 roleText = when {
                     args.spectate || controller.isSpectator ->
-                        if (players.size <= 1) "观战 · 1P 单机开跑中"
-                        else "观战 · ${players.size} 人同场对战（延迟 ${inputDelay}f）"
-                    players.size <= 1 -> "1P · 已单机开跑，其他玩家可随时加入（延迟 ${inputDelay}f）"
-                    else -> "${players.size} 人同场对战 · 延迟 ${inputDelay}f（同步开跑）"
+                        if (players.size <= 1) "Assistindo · 1P jogando sozinho"
+                        else "Assistindo · ${players.size} jogadores na mesma batalha (atraso de ${inputDelay}f)"
+                    players.size <= 1 -> "1P · já começou sozinho; outros jogadores podem entrar a qualquer momento (atraso de ${inputDelay}f)"
+                    else -> "${players.size} jogadores na mesma batalha · atraso de ${inputDelay}f (início sincronizado)"
                 }
             }
             override fun onPeerJoinedSlot(username: String, slot: Int) {
-                roleText = "$username 以 ${slot}P 接入 —— 同步画面中…"
+                roleText = "$username entrou como ${slot}P — sincronizando a tela…"
             }
             override fun onSyncStatus(text: String) { roleText = text }
             // ★★ v4.4：观战者加入/离开 + 回滚统计
             override fun onSpectatorJoined(username: String) {
-                roleText = "$username 开始观战"
+                roleText = "$username começou a assistir"
             }
             override fun onSpectatorLeft(username: String) {
-                roleText = "观战者 $username 已离开"
+                roleText = "O espectador $username saiu"
             }
             override fun onNetplayStats(frame: Long, delayFrames: Int, rollbacks: Int, maxReplayDepth: Int) {
-                roleText = "对战中 · 帧 #$frame · 延迟 ${delayFrames}f · 回滚 $rollbacks 次（最深 $maxReplayDepth 帧）"
+                roleText = "Em batalha · quadro #$frame · atraso de ${delayFrames}f · rollback $rollbacks vezes (máx. de $maxReplayDepth quadros)"
             }
         })
         onDispose { controller.setUiListener(null) }
@@ -223,7 +223,7 @@ fun BattleMatchScreen(
         val token = BattleSession.getToken(context) ?: ""
 
         if (token.isBlank()) {
-            errorMsg = "未登录，请先返回大厅登录"
+            errorMsg = "Você não está logado. Volte ao lobby e faça login primeiro."
             return@DisposableEffect onDispose { }
         }
 
@@ -232,7 +232,7 @@ fun BattleMatchScreen(
         //   返回大厅后会自动回到登录界面。
         if (BattleSession.isTokenExpired(context)) {
             BattleSession.logout(context)
-            errorMsg = "登录已过期，请返回大厅重新登录"
+            errorMsg = "Sessão expirada. Volte ao lobby e faça login novamente."
             return@DisposableEffect onDispose { }
         }
 
@@ -240,7 +240,7 @@ fun BattleMatchScreen(
         try {
             controller.connect(host, port, token, args.roomId)
         } catch (e: Exception) {
-            errorMsg = "无法连接对战服务器: ${e.message}"
+            errorMsg = "Não foi possível conectar ao servidor de batalha: ${e.message}"
             return@DisposableEffect onDispose { }
         }
 
@@ -250,7 +250,7 @@ fun BattleMatchScreen(
             args.fileName.ifBlank { "${args.gameId}.zip" }
         )
         if (!rom.exists() || rom.length() <= 0) {
-            errorMsg = "ROM 尚未下载，请先返回大厅下载"
+            errorMsg = "A ROM ainda não foi baixada. Volte ao lobby e baixe primeiro."
             return@DisposableEffect onDispose { }
         }
 
@@ -294,7 +294,7 @@ fun BattleMatchScreen(
             val game = remember(rom, args.gameId, args.roomId, platform) {
                 GameEntry(
                     id = battleGameId,
-                    title = "对战 · ${args.gameId}",
+                    title = "Batalha · ${args.gameId}",
                     romPath = rom.absolutePath,
                     platform = platform
                 )
@@ -312,11 +312,11 @@ fun BattleMatchScreen(
         //  - 通用：ROM 还没下好 → "正在准备…"
         else -> {
             val text = when {
-                rom == null -> "正在准备 ROM…"
-                args.spectate -> "观战 · 正在接入画面…"
-                netReady && args.isHost -> "等待对手加入…"
-                netReady && !args.isHost -> "正在进入对战…"
-                else -> "正在连接对战服务器…"
+                rom == null -> "Preparando a ROM…"
+                args.spectate -> "Assistindo · conectando à tela…"
+                netReady && args.isHost -> "Aguardando o oponente entrar…"
+                netReady && !args.isHost -> "Entrando na batalha…"
+                else -> "Conectando ao servidor de batalha…"
             }
             LoadingScreen(
                 text = text,
@@ -330,8 +330,8 @@ fun BattleMatchScreen(
     if (showExitConfirm) {
         AlertDialog(
             onDismissRequest = { showExitConfirm = false },
-            title = { Text("退出对战？", color = PrimaryText) },
-            text = { Text("退出后本局将结束，房间会被关闭。", color = SecondaryText) },
+            title = { Text("Sair da batalha?", color = PrimaryText) },
+            text = { Text("Se você sair, a partida terminará e a sala será fechada.", color = SecondaryText) },
             containerColor = Color.White,
             titleContentColor = PrimaryText,
             textContentColor = SecondaryText,
@@ -340,11 +340,11 @@ fun BattleMatchScreen(
                     showExitConfirm = false
                     try { controller.stop() } catch (_: Throwable) {}
                     onExit()
-                }) { Text("退出", color = DeleteColor) }
+                }) { Text("Sair", color = DeleteColor) }
             },
             dismissButton = {
                 TextButton(onClick = { showExitConfirm = false }) {
-                    Text("继续对战", color = SecondaryText)
+                    Text("Continuar a batalha", color = SecondaryText)
                 }
             }
         )
@@ -408,7 +408,7 @@ private fun LoadingScreen(
                 .padding(horizontal = 12.dp, vertical = 6.dp)
         ) {
             androidx.compose.material3.TextButton(onClick = onExit) {
-                Text("退出", color = Color.White, fontSize = 12.sp)
+                Text("Sair", color = Color.White, fontSize = 12.sp)
             }
         }
     }

@@ -87,13 +87,13 @@ class BattleApi(private val ctx: Context) {
         if (code == 401) {
             // ★ v64 登录凭证过期/无效：不再甩服务端原文（"token 已过期"），
             //   统一转成人话 —— 调用方收到 401 会清登录态并弹登录框。
-            throw ApiException(code, "登录已过期，请重新登录")
+            throw ApiException(code, "Login expirado; faça login novamente")
         }
         if (code !in 200..299) {
             val msg = try {
                 JSONObject(text).optString("error")
             } catch (_: Exception) { "" }
-            throw ApiException(code, if (msg.isNotBlank()) msg else "服务器错误 ($code)")
+            throw ApiException(code, if (msg.isNotBlank()) msg else "Erro do servidor ($code)")
         }
         return try {
             JSONObject(text)
@@ -184,7 +184,7 @@ class BattleApi(private val ctx: Context) {
             val code = conn.responseCode
             if (code !in 200..299) {
                 val msg = conn.errorStream?.bufferedReader()?.use { it.readText() } ?: ""
-                throw ApiException(code, if (msg.isNotBlank()) msg else "下载失败 ($code)")
+                throw ApiException(code, if (msg.isNotBlank()) msg else "Falha no download ($code)")
             }
             val total = conn.contentLengthLong
             dest.parentFile?.mkdirs()

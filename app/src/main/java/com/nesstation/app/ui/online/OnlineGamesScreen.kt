@@ -143,12 +143,12 @@ fun OnlineGamesScreen(
                 "web_${System.currentTimeMillis()}_${uri.lastPathSegment?.substringAfterLast('/') ?: "icon"}.png")
             context.contentResolver.openInputStream(uri)?.use { input ->
                 dest.outputStream().use { output -> input.copyTo(output) }
-            } ?: throw IllegalStateException("无法读取所选图片")
+            } ?: throw IllegalStateException("Não foi possível ler a imagem selecionada")
             WebGameStore.setCustomIcon(context, game.url, dest.absolutePath)
             refresh()
-            snackbarMsg = "已设置自定义图标：${game.title}"
+            snackbarMsg = "Ícone personalizado definido: ${game.title}"
         } catch (_: Exception) {
-            snackbarMsg = "图标设置失败"
+            snackbarMsg = "Falha ao definir o ícone"
         }
     }
 
@@ -184,12 +184,12 @@ fun OnlineGamesScreen(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 SecBreadcrumb(
-                    listOf("在线游戏", "${games.size} 个站点"),
+                    listOf("Jogos online", "${games.size} sites"),
                     modifier = Modifier.weight(1f)
                 )
-                SecToolButton(Icons.Rounded.Add, "添加") { showAddDialog = true }
-                SecToolButton(Icons.Rounded.Refresh, "刷新") { refresh() }
-                SecToolButton(Icons.Rounded.Home, "主页") { onHome() }
+                SecToolButton(Icons.Rounded.Add, "Adicionar") { showAddDialog = true }
+                SecToolButton(Icons.Rounded.Refresh, "Atualizar") { refresh() }
+                SecToolButton(Icons.Rounded.Home, "Página inicial") { onHome() }
             }
 
             // ===== 封面流主体（与游戏库同款） =====
@@ -209,14 +209,14 @@ fun OnlineGamesScreen(
                         verticalArrangement = Arrangement.Center
                     ) {
                         Text(
-                            "还没有在线游戏站点",
+                            "Ainda não há sites de jogos online",
                             color = Color(0xFFE8F1FF),
                             fontSize = 17.sp,
                             fontWeight = FontWeight.SemiBold
                         )
                         Spacer(Modifier.size(8.dp))
                         Text(
-                            "点击右上角「添加」收藏你喜欢的网页游戏网站",
+                            "Toque em "Adicionar" no canto superior direito para favoritar seus sites de jogos da web",
                             color = Color(0xFF9FB6D4),
                             fontSize = 13.sp
                         )
@@ -239,7 +239,7 @@ fun OnlineGamesScreen(
                             title = displayTitle,
                             icon = Icons.Rounded.Public,
                             accent = AccentPalette[i % AccentPalette.size],
-                            badge = if (g.uaMode == "mobile") "手机" else "PC",
+                            badge = if (g.uaMode == "mobile") "Celular" else "PC",
                             subtitle = g.url,
                             iconPath = g.iconPath
                         )
@@ -248,9 +248,9 @@ fun OnlineGamesScreen(
                     // 底部左：按键提示
                     SecButtonHints(
                         hints = listOf(
-                            FsdButtonHint("A", "启动", com.nesstation.app.ui.fsd.Fsd.BtnA),
-                            FsdButtonHint("B", "主页", com.nesstation.app.ui.fsd.Fsd.BtnB),
-                            FsdButtonHint("Y", "选项", com.nesstation.app.ui.fsd.Fsd.BtnY)
+                            FsdButtonHint("A", "Iniciar", com.nesstation.app.ui.fsd.Fsd.BtnA),
+                            FsdButtonHint("B", "Página inicial", com.nesstation.app.ui.fsd.Fsd.BtnB),
+                            FsdButtonHint("Y", "Opções", com.nesstation.app.ui.fsd.Fsd.BtnY)
                         ),
                         modifier = Modifier
                             .align(Alignment.BottomStart)
@@ -261,7 +261,7 @@ fun OnlineGamesScreen(
                     games.getOrNull(selIdx)?.let { g ->
                         val displayTitle = g.customTitle?.takeIf { it.isNotBlank() } ?: g.title
                         SecTitleBanner(
-                            text = "${if (g.uaMode == "mobile") "手机端" else "PC端"}  $displayTitle",
+                            text = "${if (g.uaMode == "mobile") "Celular" else "PC"}  $displayTitle",
                             modifier = Modifier
                                 .align(Alignment.BottomCenter)
                                 .padding(bottom = 38.dp)
@@ -279,7 +279,7 @@ fun OnlineGamesScreen(
                 }
             }
 
-            SecBottomBar(status = if (games.isEmpty()) "空" else "在线游戏")
+            SecBottomBar(status = if (games.isEmpty()) "Vazio" else "Jogos online")
         }
 
         // ---- Snackbar ----
@@ -312,35 +312,35 @@ fun OnlineGamesScreen(
                         .heightIn(max = 320.dp)
                         .verticalScroll(rememberScrollState())
                 ) {
-                    MenuOption("开始游戏") {
+                    MenuOption("Iniciar jogo") {
                         menuGame = null
                         onOpenGame(game)
                     }
-                    MenuOption("自定义图标") {
+                    MenuOption("Ícone personalizado") {
                         menuGame = null
                         pendingIconGame = game
                         iconPickerLauncher.launch(arrayOf("image/*"))
                     }
                     if (!game.iconPath.isNullOrBlank()) {
-                        MenuOption("恢复默认图标") {
+                        MenuOption("Restaurar ícone padrão") {
                             menuGame = null
                             WebGameStore.setCustomIcon(context, game.url, null)
                             refresh()
-                            snackbarMsg = "已恢复默认图标：${game.title}"
+                            snackbarMsg = "Ícone padrão restaurado: ${game.title}"
                         }
                     }
-                    MenuOption("重命名") {
+                    MenuOption("Renomear") {
                         menuGame = null
                         pendingRenameGame = game
                     }
                     if (!game.isBuiltin) {
-                        MenuOption("删除游戏", danger = true) {
+                        MenuOption("Excluir jogo", danger = true) {
                             menuGame = null
                             pendingDelete = game
                         }
                     } else {
                         Text(
-                            "内置站点不可删除",
+                            "Sites integrados não podem ser excluídos",
                             color = SecondaryText,
                             fontSize = 12.sp,
                             modifier = Modifier.padding(vertical = 8.dp)
@@ -349,7 +349,7 @@ fun OnlineGamesScreen(
                 }
             },
             confirmButton = {
-                TextButton(onClick = { menuGame = null }) { Text("关闭") }
+                TextButton(onClick = { menuGame = null }) { Text("Fechar") }
             }
         )
     }
@@ -362,7 +362,7 @@ fun OnlineGamesScreen(
                 WebGameStore.save(context, entry)
                 showAddDialog = false
                 refresh()
-                snackbarMsg = "已添加：${entry.title}"
+                snackbarMsg = "Adicionado: ${entry.title}"
             }
         )
     }
@@ -371,10 +371,10 @@ fun OnlineGamesScreen(
     pendingDelete?.let { target ->
         AlertDialog(
             onDismissRequest = { pendingDelete = null },
-            title = { Text("删除游戏", color = PrimaryText) },
+            title = { Text("Excluir jogo", color = PrimaryText) },
             text = {
                 Text(
-                    "确定要删除「${target.title}」吗？\n（仅从自定义列表移除，内置游戏不受影响）",
+                    "Tem certeza de que deseja excluir "${target.title}"?\n(Será removido apenas da lista personalizada; os jogos integrados não são afetados.)",
                     color = SecondaryText
                 )
             },
@@ -386,12 +386,12 @@ fun OnlineGamesScreen(
                     WebGameStore.delete(context, target.url)
                     pendingDelete = null
                     refresh()
-                    snackbarMsg = "已删除：${target.title}"
-                }) { Text("删除", color = DeleteColor) }
+                    snackbarMsg = "Excluído: ${target.title}"
+                }) { Text("Excluir", color = DeleteColor) }
             },
             dismissButton = {
                 TextButton(onClick = { pendingDelete = null }) {
-                    Text("取消", color = SecondaryText)
+                    Text("Cancelar", color = SecondaryText)
                 }
             }
         )
@@ -403,20 +403,20 @@ fun OnlineGamesScreen(
         var name by remember { mutableStateOf(displayTitle) }
         AlertDialog(
             onDismissRequest = { pendingRenameGame = null },
-            title = { Text("重命名游戏", color = PrimaryText) },
+            title = { Text("Renomear jogo", color = PrimaryText) },
             text = {
                 Column {
                     OutlinedTextField(
                         value = name,
                         onValueChange = { name = it },
-                        label = { Text("自定义名称") },
+                        label = { Text("Nome personalizado") },
                         singleLine = true,
                         colors = lightFieldColors(),
                         modifier = Modifier.fillMaxWidth()
                     )
                     Spacer(Modifier.size(8.dp))
                     Text(
-                        "留空则恢复原始名称",
+                        "Deixe em branco para restaurar o nome original",
                         color = SecondaryTextLight,
                         fontSize = 11.sp
                     )
@@ -433,12 +433,12 @@ fun OnlineGamesScreen(
                     )
                     pendingRenameGame = null
                     refresh()
-                    snackbarMsg = "已重命名：${game.title}"
-                }) { Text("保存", color = Accent) }
+                    snackbarMsg = "Renomeado para: ${game.title}"
+                }) { Text("Salvar", color = Accent) }
             },
             dismissButton = {
                 TextButton(onClick = { pendingRenameGame = null }) {
-                    Text("取消", color = SecondaryText)
+                    Text("Cancelar", color = SecondaryText)
                 }
             }
         )
@@ -477,13 +477,13 @@ private fun AddGameDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("添加在线游戏", color = PrimaryText) },
+        title = { Text("Adicionar jogo online", color = PrimaryText) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 OutlinedTextField(
                     value = title,
                     onValueChange = { title = it },
-                    label = { Text("游戏名称") },
+                    label = { Text("Nome do jogo") },
                     singleLine = true,
                     isError = title.isBlank(),
                     colors = lightFieldColors(),
@@ -494,7 +494,7 @@ private fun AddGameDialog(
                 OutlinedTextField(
                     value = url,
                     onValueChange = { url = it },
-                    label = { Text("网址 URL") },
+                    label = { Text("URL do site") },
                     singleLine = true,
                     isError = url.isBlank(),
                     placeholder = {
@@ -508,17 +508,17 @@ private fun AddGameDialog(
                     modifier = Modifier.fillMaxWidth()
                 )
 
-                Text("UA 模式", color = SecondaryText, fontSize = 12.sp)
+                Text("Modo UA", color = SecondaryText, fontSize = 12.sp)
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     UaToggleOption(
-                        label = "PC（桌面端）",
+                        label = "PC (desktop)",
                         selected = !isMobile,
                         accent = Accent,
                         onClick = { isMobile = false },
                         modifier = Modifier.weight(1f)
                     )
                     UaToggleOption(
-                        label = "手机端",
+                        label = "Celular",
                         selected = isMobile,
                         accent = Accent,
                         onClick = { isMobile = true },
@@ -549,10 +549,10 @@ private fun AddGameDialog(
                         )
                     )
                 }
-            ) { Text("添加", color = if (canSubmit) Accent else SecondaryTextLight) }
+            ) { Text("Adicionar", color = if (canSubmit) Accent else SecondaryTextLight) }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text("取消", color = SecondaryText) }
+            TextButton(onClick = onDismiss) { Text("Cancelar", color = SecondaryText) }
         }
     )
 }

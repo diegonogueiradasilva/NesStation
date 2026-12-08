@@ -101,11 +101,11 @@ object CoverFetcher {
         var noSource: Int = 0
     ) {
         fun summary(): String = buildString {
-            append("尝试 $attempted，成功 $succeeded")
-            if (noSource > 0) append("；无封面源跳过 $noSource 个（该平台无匹配源或无名可搜）")
-            if (indexFailed > 0) append("${if (noSource > 0) "" else "；"}封面索引不可用 $indexFailed 次（网络受限）")
-            if (notFound > 0) append("；未匹配到 $notFound 个")
-            if (succeeded > 0) append("。")
+            append("Tentativas: $attempted; sucesso: $succeeded")
+            if (noSource > 0) append("; $noSource ignorados sem fonte de capa (plataforma sem fonte correspondente ou sem nome para buscar)")
+            if (indexFailed > 0) append("${if (noSource > 0) "" else "; "}índice de capas indisponível $indexFailed vezes (rede limitada)")
+            if (notFound > 0) append("; $notFound sem correspondência")
+            if (succeeded > 0) append(".")
         }
     }
 
@@ -122,7 +122,7 @@ object CoverFetcher {
         var connFailed: Int = 0   // DNS/拒连/超时
         var skippedDead: Int = 0  // 本批判死后被跳过的请求（不再吃超时）
         override fun toString(): String =
-            "试$attempted/成功$httpOk/404:$http404/其它:$httpOther/连接失败:$connFailed/批内跳过:$skippedDead"
+            "tentativas $attempted/sucesso $httpOk/404:$http404/outros:$httpOther/falha de conexão:$connFailed/ignorados no lote:$skippedDead"
     }
     private val channelStats = java.util.concurrent.ConcurrentHashMap<String, ChannelStat>()
     private fun statFor(ch: String): ChannelStat = channelStats.getOrPut(ch) { ChannelStat() }
@@ -635,7 +635,7 @@ object CoverFetcher {
         if (game.platform == GamePlatform.NDS || game.platform == GamePlatform.N3DS) {
             val dest0 = File(coversDir(context), "${game.id}.png")
             if (GameIconExtractor.extractRomBannerTo(context, game, dest0)) {
-                logAttempt("[ROM-BANNER] '${game.title.take(40)}' 内置封面已提取（免联网）")
+                logAttempt("[ROM-BANNER] '${game.title.take(40)}' capa interna extraída (sem internet)")
                 return dest0
             }
         }
@@ -1828,8 +1828,8 @@ object CoverFetcher {
         // ★ 批开始即落盘诊断头（旧版只在批结束写 → 排队/长批期间
         //   cover_debug.log 永远是空的，误导"压根没跑"）+ 拆解
         //   "为什么 pending=0"（自定义图标/封面已在库），弹窗直接展示。
-        lastPendingInfo = "候选 ${games.size} 个：待下载 ${pending.size} 个，" +
-                "已有封面 $hasCover 个，自定义图标 $hasCustomIcon 个"
+        lastPendingInfo = "Candidatos: ${games.size}; para baixar: ${pending.size}," +
+                "com capa: $hasCover; com ícone personalizado: $hasCustomIcon"
         val dbgFile = try { File(context.filesDir, "cover_debug.log") } catch (_: Throwable) { null }
         if (dbgFile != null) {
             debugLogFile = dbgFile
@@ -1856,17 +1856,17 @@ object CoverFetcher {
             val cnErr = CnGameNameMapper.lastInitError
             val cnHit = CnGameNameMapper.resolve("超级玛丽")
             logAttempt(if (cnErr == null)
-                "[MAPPER] CnGameNameMapper: OK (探针 '超级玛丽' -> '$cnHit')"
+                "[MAPPER] CnGameNameMapper: OK (sonda '超级玛丽' -> '$cnHit')"
             else
-                "[MAPPER] CnGameNameMapper: DEGRADED, 本批中文名将按原名兜底搜索: $cnErr")
+                "[MAPPER] CnGameNameMapper: DEGRADED; neste lote, os nomes chineses serão buscados pelo nome original: $cnErr")
             val acErr = ArcadeCoverNames.lastInitError
             val acHit = ArcadeCoverNames.lookup("kof97")
             logAttempt(if (acErr == null)
-                "[MAPPER] ArcadeCoverNames: OK (探针 'kof97' -> '$acHit')"
+                "[MAPPER] ArcadeCoverNames: OK (sonda 'kof97' -> '$acHit')"
             else
-                "[MAPPER] ArcadeCoverNames: DEGRADED, 本批街机驱动名将按原名兜底搜索: $acErr")
+                "[MAPPER] ArcadeCoverNames: DEGRADED; neste lote, os nomes de driver de arcade serão buscados pelo nome original: $acErr")
         } catch (t: Throwable) {
-            logAttempt("[MAPPER] 健康预检自身异常: ${t.javaClass.name}: ${t.message}")
+            logAttempt("[MAPPER] Erro interno na pré-verificação de saúde: ${t.javaClass.name}: ${t.message}")
         }
         if (pending.isEmpty()) {
             // 统计归零并标注全部已有封面（UI 提示更准确）
@@ -2044,7 +2044,7 @@ object CoverFetcher {
         // 通道已在本批判死（连续 3 次连接级失败）→ 直接跳过（不再吃超时）
         if (channel != null && !channelAlive(channel)) {
             st.skippedDead++
-            logAttempt("[SKIP-DEAD] $ch（本批已判死） <- ${urlStr.take(110)}")
+            logAttempt("[SKIP-DEAD] $ch (marcado como inativo neste lote) <- ${urlStr.take(110)}")
             return false
         }
         var conn: HttpURLConnection? = null

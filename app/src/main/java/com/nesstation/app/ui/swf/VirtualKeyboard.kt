@@ -671,13 +671,13 @@ private fun EditToolbar(
         horizontalArrangement = Arrangement.spacedBy(4.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        ToolButton(Icons.Rounded.Add, "添加", AccentColor, onAdd)
+        ToolButton(Icons.Rounded.Add, "Adicionar", AccentColor, onAdd)
         ToolButton(
-            Icons.Rounded.Delete, "删除",
+            Icons.Rounded.Delete, "Excluir",
             if (hasSelection) DeleteColor else Color.Gray,
             onDelete
         )
-        ToolButton(Icons.Rounded.Refresh, "重置", Color(0xFFFFD66B), onReset)
+        ToolButton(Icons.Rounded.Refresh, "Redefinir", Color(0xFFFFD66B), onReset)
     }
 }
 
@@ -718,7 +718,7 @@ private fun SizeSlider(
             .padding(horizontal = 12.dp, vertical = 4.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Text("大小", color = Color(0xFF8899AA), fontSize = 11.sp)
+        Text("Tamanho", color = Color(0xFF8899AA), fontSize = 11.sp)
         Spacer(Modifier.size(8.dp))
         Slider(
             value = size,
@@ -748,13 +748,13 @@ private fun AddButtonDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("添加按键") },
+        title = { Text("Adicionar botão") },
         text = {
             Column {
                 OutlinedTextField(
                     value = label,
                     onValueChange = { label = it },
-                    label = { Text("显示名称") },
+                    label = { Text("Nome de exibição") },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth()
                 )
@@ -762,7 +762,7 @@ private fun AddButtonDialog(
                 OutlinedTextField(
                     value = key,
                     onValueChange = { key = it.lowercase() },
-                    label = { Text("按键 (如 a, b, 1, shift)") },
+                    label = { Text("Botão (ex.: a, b, 1, shift)") },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth()
                 )
@@ -775,8 +775,8 @@ private fun AddButtonDialog(
                     val k = if (key.isBlank()) label.lowercase() else key
                     if (k.isNotBlank()) onAdd(l, k)
                 }
-            ) { Text("添加") }
+            ) { Text("Adicionar") }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("取消") } }
+        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancelar") } }
     )
 }

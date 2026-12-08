@@ -31,18 +31,18 @@ object WebGameStore {
     private const val KEY_ICONS = "custom_icons_json"
 
     fun getBuiltinGames(): List<WebGameEntry> = listOf(
-        WebGameEntry("4399电脑版", "https://www.4399.com/", true, "desktop"),
-        WebGameEntry("4399手机版", "https://h.4399.com/wap/", true, "mobile"),
-        WebGameEntry("灵动游戏", "https://www.mhhf.com/", true, "desktop"),
-        WebGameEntry("瑾龙游戏", "https://www.jlgames.cn/", true, "desktop"),
-        WebGameEntry("小霸王其乐无穷", "https://www.yikm.net/", true, "desktop"),
-        WebGameEntry("7k7k游戏", "https://www.7k7k.com/", true, "desktop"),
-        WebGameEntry("37游戏", "https://www.37.com/", true, "desktop"),
-        WebGameEntry("Poki游戏", "https://poki.com/zh", true, "desktop"),
-        WebGameEntry("233乐园", "https://www.233leyuan.com/game-detail-h5", true, "mobile"),
-        WebGameEntry("y8游戏", "https://zh.y8.com/", true, "desktop"),
-        WebGameEntry("FC在线", "https://www.playfc.cn/", true, "desktop"),
-        WebGameEntry("Flash游戏", "http://www.flashgame.com.cn/", true, "desktop")
+        WebGameEntry("4399 (PC)", "https://www.4399.com/", true, "desktop"),
+        WebGameEntry("4399 (celular)", "https://h.4399.com/wap/", true, "mobile"),
+        WebGameEntry("Jogos Lingdong", "https://www.mhhf.com/", true, "desktop"),
+        WebGameEntry("Jogos Jinlong", "https://www.jlgames.cn/", true, "desktop"),
+        WebGameEntry("Xiaobawang — Diversão sem fim", "https://www.yikm.net/", true, "desktop"),
+        WebGameEntry("Jogos 7k7k", "https://www.7k7k.com/", true, "desktop"),
+        WebGameEntry("Jogos 37", "https://www.37.com/", true, "desktop"),
+        WebGameEntry("Jogos Poki", "https://poki.com/zh", true, "desktop"),
+        WebGameEntry("Parque 233", "https://www.233leyuan.com/game-detail-h5", true, "mobile"),
+        WebGameEntry("Jogos Y8", "https://zh.y8.com/", true, "desktop"),
+        WebGameEntry("FC Online", "https://www.playfc.cn/", true, "desktop"),
+        WebGameEntry("Jogos Flash", "http://www.flashgame.com.cn/", true, "desktop")
     )
 
     /** url → 自定义标题；空/缺失 = 用原始标题。 */

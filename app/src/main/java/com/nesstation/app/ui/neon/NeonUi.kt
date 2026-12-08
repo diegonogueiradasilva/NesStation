@@ -148,16 +148,16 @@ fun platformEra(p: GamePlatform): String = when (p) {
 /** 格式化游戏时长（playTimeMs → "3.2小时" / "42分钟" / "—")。 */
 fun neonFormatPlayTime(ms: Long): String = when {
     ms <= 0L -> "—"
-    ms < 60 * 60 * 1000L -> "${ms / 60_000L}分钟"
-    else -> String.format("%.1f小时", ms / 3_600_000.0)
+    ms < 60 * 60 * 1000L -> "${ms / 60_000L} min"
+    else -> String.format("%.1f h", ms / 3_600_000.0)
 }
 
 /** 格式化「最近游玩」相对时间。 */
 fun neonFormatLastPlayed(ts: Long, now: Long = System.currentTimeMillis()): String = when {
-    ts <= 0L -> "未游玩"
-    now - ts < 60_000L -> "刚刚"
-    now - ts < 3_600_000L -> "${(now - ts) / 60_000L}分钟前"
-    now - ts < 86_400_000L -> "${(now - ts) / 3_600_000L}小时前"
-    now - ts < 30L * 86_400_000L -> "${(now - ts) / 86_400_000L}天前"
-    else -> "很久以前"
+    ts <= 0L -> "Nunca jogado"
+    now - ts < 60_000L -> "Agora mesmo"
+    now - ts < 3_600_000L -> "${(now - ts) / 60_000L} min atrás"
+    now - ts < 86_400_000L -> "${(now - ts) / 3_600_000L} h atrás"
+    now - ts < 30L * 86_400_000L -> "${(now - ts) / 86_400_000L} dias atrás"
+    else -> "Há muito tempo"
 }

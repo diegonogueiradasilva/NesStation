@@ -299,20 +299,20 @@ class DraSticEngine private constructor() : EmulatorEngine, NdsCoreEngine {
             if (DraSticJNI.JniStartupError) {
                 Availability(
                     false,
-                    "libdrastic 加载失败（当前进程非 ARM，或库缺失）\n" +
-                        "DraStic 仅提供 ARM 库（32 位 + 64 位）；" +
-                        "x86 / x86_64 设备不可用。"
+                    "Falha ao carregar libdrastic (o processo atual não é ARM ou a biblioteca está ausente)\n" +
+                        "O DraStic só oferece bibliotecas ARM (32 bits + 64 bits);" +
+                        "Dispositivos x86 / x86_64 não são compatíveis."
                 )
             } else if (DraSticJNI.JniCpuType != DraSticJNI.CPU_TYPE_ARMv7a_NEON &&
                 DraSticJNI.JniCpuType != DraSticJNI.CPU_TYPE_ARMv7a_TEGRA2 &&
                 DraSticJNI.JniCpuType != DraSticJNI.CPU_TYPE_ARMv8a
             ) {
-                Availability(false, "设备 CPU 不受支持 (cpuType=${DraSticJNI.JniCpuType})")
+                Availability(false, "CPU do dispositivo não suportada (cpuType=${DraSticJNI.JniCpuType})")
             } else {
                 Availability(true, null)
             }
         } catch (e: Throwable) {
-            Availability(false, "DraStic 核心加载异常: ${e.message}")
+            Availability(false, "Exceção ao carregar o núcleo DraStic: ${e.message}")
         }
         probedAvailability = result
         return result
@@ -778,20 +778,20 @@ class DraSticEngine private constructor() : EmulatorEngine, NdsCoreEngine {
         onFrame: () -> Unit
     ): Boolean = synchronized(lifecycleLock) {
         if (nativePoisoned) {
-            lastErrorMsg = "DraStic 原生在上一次会话中未响应退出，当前进程已禁用。请重启应用后再试。"
+            lastErrorMsg = "O DraStic nativo não respondeu ao sair na última sessão; o processo atual foi desativado. Reinicie o app e tente novamente."
             return false
         }
         val availability = probeAvailability()
         if (!availability.available) {
-            lastErrorMsg = availability.reason ?: "DraStic 不可用"
+            lastErrorMsg = availability.reason ?: "DraStic indisponível"
             return false
         }
         if (!rom.isFile || rom.length() < 0x200) {
-            lastErrorMsg = "ROM 文件不存在或太小: ${rom.absolutePath}"
+            lastErrorMsg = "Arquivo da ROM ausente ou muito pequeno: ${rom.absolutePath}"
             return false
         }
         if (!ensureNativeInit()) {
-            lastErrorMsg = "DraStic 原生初始化失败"
+            lastErrorMsg = "Falha na inicialização nativa do DraStic"
             return false
         }
 
@@ -800,7 +800,7 @@ class DraSticEngine private constructor() : EmulatorEngine, NdsCoreEngine {
         // DraStic 私有目录（与 melonDS 的 <filesDir>/nds 系统目录互不干扰）
         val ctx = appContext
         if (ctx == null) {
-            lastErrorMsg = "未设置 appContext（NesApp 启动时注册）"
+            lastErrorMsg = "appContext não definido (registrado na inicialização do NesApp)"
             return false
         }
         val drasticRoot = File(ctx.filesDir, "drastic").apply { mkdirs() }
@@ -812,7 +812,7 @@ class DraSticEngine private constructor() : EmulatorEngine, NdsCoreEngine {
         // 缺失时 startGame 会走入原生错误分支 —— 以未初始化的 jmp_buf 调
         // longjmp → siglongjmp 处 SIGSEGV 闪退（64 位设备实测复现）。
         if (!ensureDrasticSystemFiles(ctx, sysDir, usrDir)) {
-            lastErrorMsg = "DraStic 系统文件安装失败（存储空间不足或 APK 资产缺失）"
+            lastErrorMsg = "Falha ao instalar os arquivos de sistema do DraStic (espaço insuficiente ou assets ausentes no APK)"
             android.util.Log.e(TAG, "ensureDrasticSystemFiles failed")
             return false
         }
@@ -884,7 +884,7 @@ class DraSticEngine private constructor() : EmulatorEngine, NdsCoreEngine {
             DraSticJNI.setAutosaveInterval(optAutosaveInterval.coerceIn(0, 1800))
             DraSticJNI.applyConfig(currentConfig(fastForward = false))
         } catch (e: Throwable) {
-            lastErrorMsg = "DraStic 启动异常: ${e.message}"
+            lastErrorMsg = "Exceção ao iniciar o DraStic: ${e.message}"
             android.util.Log.e("DraSticEngine", "pre-start config failed", e)
             return false
         }
@@ -1078,7 +1078,7 @@ class DraSticEngine private constructor() : EmulatorEngine, NdsCoreEngine {
                 android.util.Log.i(TAG, "startGame returned=$ok after ${System.currentTimeMillis() - startT0}ms（游戏会话结束）")
             } catch (e: Throwable) {
                 android.util.Log.e("DraSticEngine", "startGame failed", e)
-                lastErrorMsg = "DraStic 启动异常: ${e.message}"
+                lastErrorMsg = "Exceção ao iniciar o DraStic: ${e.message}"
             }
             // ★ 原生会话已结束：startGame 内部 teardown 已销毁帧同步 mutex。
             // 第一时间置结束标志（此后 signalScreenIfSessionAlive 永远拒绝
@@ -1089,7 +1089,7 @@ class DraSticEngine private constructor() : EmulatorEngine, NdsCoreEngine {
             running.set(false)
             gameResult.set(ok)
             if (!ok && lastErrorMsg.isEmpty()) {
-                lastErrorMsg = "DraStic 无法加载 ROM（文件损坏或不受支持）"
+                lastErrorMsg = "O DraStic não conseguiu carregar a ROM (arquivo danificado ou não suportado)"
             }
             gameEnded.set(true)
             // 会话在运行中意外结束（模拟线程没了）：撤下 loaded 让视图停止
@@ -1113,8 +1113,8 @@ class DraSticEngine private constructor() : EmulatorEngine, NdsCoreEngine {
                 wakeAndJoinRender(500)
                 gameThread = null
                 lastErrorMsg = lastErrorMsg.ifBlank {
-                    if (gameResult.get()) "DraStic 会话提前结束（未产出画面）"
-                    else "DraStic 无法加载 ROM（文件损坏或不受支持）"
+                    if (gameResult.get()) "A sessão do DraStic terminou antes do esperado (sem imagem produzida)"
+                    else "O DraStic não conseguiu carregar a ROM (arquivo danificado ou não suportado)"
                 }
                 return false
             }
@@ -1147,13 +1147,13 @@ class DraSticEngine private constructor() : EmulatorEngine, NdsCoreEngine {
                 gameThread = null
                 if (emuDied) {
                     try { DraSticJNI.releaseSystem() } catch (_: Throwable) {}
-                    lastErrorMsg = "DraStic 启动超时（${BOOT_TIMEOUT_MS / 1000} 秒内未产生画面）。" +
-                        "已自动恢复，可重试或改用 melonDS 核心。"
+                    lastErrorMsg = "Tempo esgotado ao iniciar o DraStic (sem imagem em ${BOOT_TIMEOUT_MS / 1000} s)." +
+                        "Recuperado automaticamente; tente novamente ou use o núcleo melonDS."
                 } else {
                     // 原生未响应退出请求 —— 绝不能 releaseSystem（会释放仍在
                     // 使用的核心状态），本进程内禁用激烈核心防止二次踩踏。
                     nativePoisoned = true
-                    lastErrorMsg = "DraStic 启动超时且原生未响应退出，请重启应用后再试。"
+                    lastErrorMsg = "Tempo esgotado ao iniciar o DraStic e o nativo não respondeu ao sair; reinicie o app e tente novamente."
                 }
                 return false
             }

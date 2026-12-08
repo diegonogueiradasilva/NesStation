@@ -1,6 +1,7 @@
 package com.nesstation.app.ui.swf
 
 import android.annotation.SuppressLint
+import com.nesstation.app.R
 import android.app.Activity
 import android.content.pm.ActivityInfo
 import android.content.Context
@@ -196,12 +197,12 @@ fun SwfPlayerScreen(
         if (wv != null) {
             if (isMouseEnabled) {
                 wv.evaluateJavascript(GameWebViewClient.MOUSE_CURSOR_SCRIPT, null)
-                Toast.makeText(context, "鼠标光标已开启", Toast.LENGTH_SHORT).show()
+                Toast.makeText(context, "Cursor do mouse ativado", Toast.LENGTH_SHORT).show()
             } else {
                 wv.evaluateJavascript(
                     "(function(){var c=document.getElementById('__mouseCursor');if(c)c.remove();window.__mouseEnabled=false;})();", null
                 )
-                Toast.makeText(context, "鼠标光标已关闭", Toast.LENGTH_SHORT).show()
+                Toast.makeText(context, "Cursor do mouse desativado", Toast.LENGTH_SHORT).show()
             }
         }
     }
@@ -214,12 +215,12 @@ fun SwfPlayerScreen(
             wv.cameraRotationEnabled = enabled
             if (enabled) {
                 wv.evaluateJavascript(GameWebViewClient.CAMERA_ROTATION_SCRIPT, null)
-                Toast.makeText(context, "视角旋转已开启，拖动屏幕旋转视角", Toast.LENGTH_LONG).show()
+                Toast.makeText(context, "Rotação da câmera ativada. Arraste na tela para girar a câmera.", Toast.LENGTH_LONG).show()
             } else {
                 wv.evaluateJavascript(
                     "(function(){window.__cameraRotation=false;var s=document.getElementById('__cameraRotateStyle');if(s)s.remove();})();", null
                 )
-                Toast.makeText(context, "视角旋转已关闭", Toast.LENGTH_SHORT).show()
+                Toast.makeText(context, "Rotação da câmera desativada", Toast.LENGTH_SHORT).show()
             }
         }
     }
@@ -338,11 +339,11 @@ fun SwfPlayerScreen(
             }
         }
         val modeText = when (ratio) {
-            "auto" -> "全屏自适应（保持原比例）"
-            "stretch" -> "全屏拉伸（无黑边铺满，已重载生效）"
-            else -> "按 $ratio 拉伸显示（已重载生效）"
+            "auto" -> "Tela cheia adaptável (mantém a proporção original)"
+            "stretch" -> "Esticar em tela cheia (preenche sem bordas pretas; já recarregado e em vigor)"
+            else -> "Exibir esticado em $ratio (já recarregado e em vigor)"
         }
-        Toast.makeText(context, "画面比例：$modeText", Toast.LENGTH_SHORT).show()
+        Toast.makeText(context, "Proporção da tela: $modeText", Toast.LENGTH_SHORT).show()
     }
 
     fun applyZoom(mode: String, manual: Int) {
@@ -378,12 +379,12 @@ fun SwfPlayerScreen(
     }
 
     fun extractSwfFromPage() {
-        Toast.makeText(context, "正在扫描页面中的 SWF...", Toast.LENGTH_SHORT).show()
+        Toast.makeText(context, "Procurando SWF na página...", Toast.LENGTH_SHORT).show()
         val iface = webAppInterfaceRef.value
         if (iface != null) {
             iface.swfExtractCallback = { json ->
                 if (json.isNullOrEmpty()) {
-                    Toast.makeText(context, "未发现 SWF", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(context, "Nenhum SWF encontrado", Toast.LENGTH_SHORT).show()
                 } else {
                     // 弹出 SwfExtractDialog(支持多选+下载+全选,同 WebGameScreen)
                     swfExtractDialog.value = json
@@ -469,7 +470,7 @@ fun SwfPlayerScreen(
                     .maxByOrNull { it.progress }?.progress ?: 0
                 Column {
                     Text(
-                        "下载进度: $completed/$total" + if (currentPercent > 0) " (当前: $currentPercent%)" else "",
+                        "Progresso do download: $completed/$total" + if (currentPercent > 0) " (atual: $currentPercent%)" else "",
                         color = Color.White, fontSize = 12.sp
                     )
                     LinearProgressIndicator(
@@ -480,10 +481,10 @@ fun SwfPlayerScreen(
                     items.filter { it.status != DownloadStatus.COMPLETED }.forEach { item ->
                         Text(
                             "${item.title}: ${when (item.status) {
-                                DownloadStatus.DOWNLOADING -> "下载中 ${item.progress}%"
-                                DownloadStatus.FAILED -> "失败(重试${item.retryCount})"
-                                DownloadStatus.PENDING -> "等待中"
-                                DownloadStatus.CANCELLED -> "已取消"
+                                DownloadStatus.DOWNLOADING -> "Baixando ${item.progress}%"
+                                DownloadStatus.FAILED -> "Falha (tentativa ${item.retryCount})"
+                                DownloadStatus.PENDING -> "Aguardando"
+                                DownloadStatus.CANCELLED -> "Cancelado"
                                 else -> ""
                             }}",
                             color = Color.White, fontSize = 10.sp
@@ -508,8 +509,8 @@ fun SwfPlayerScreen(
                             val success = list.count { it.status == DownloadStatus.COMPLETED }
                             val failed = list.count { it.status == DownloadStatus.FAILED }
                             android.widget.Toast.makeText(
-                                context, "下载完成: $success 个成功" +
-                                        if (failed > 0) ", $failed 个失败" else "",
+                                context, "Download concluído: $success com sucesso" +
+                                        if (failed > 0) ", $failed com falha" else "",
                                 android.widget.Toast.LENGTH_LONG
                             ).show()
                         }
@@ -531,7 +532,7 @@ fun SwfPlayerScreen(
                         // 关键:dismiss dialog,用户回到游戏画面看到顶部 progress overlay
                         swfExtractDialog.value = null
                     } else {
-                        android.widget.Toast.makeText(context, "正在下载中，请等待",
+                        android.widget.Toast.makeText(context, "Download em andamento. Aguarde.",
                             android.widget.Toast.LENGTH_SHORT).show()
                     }
                 }
@@ -828,9 +829,9 @@ fun SwfPlayerScreen(
         if (!enginePickerShown.value) {
             enginePickerShown.value = true
             android.app.AlertDialog.Builder(context)
-                .setTitle("选择 Flash 引擎")
-                .setMessage("本地 SWF 文件需要选择播放引擎")
-                .setPositiveButton("Ruffle (推荐)") { dlg, _ ->
+                .setTitle("Escolher o motor Flash")
+                .setMessage("Arquivos SWF locais precisam de um motor de reprodução")
+                .setPositiveButton("Ruffle (recomendado)") { dlg, _ ->
                     applyEngineAndReload("ruffle")
                     dlg.dismiss()
                 }
@@ -848,29 +849,29 @@ fun SwfPlayerScreen(
         // ★ Flash 引擎 + 悬浮菜单排列（用户反馈「菜单不能一直横着放」）：
         //   引擎选择保持原单选行为；新增菜单排列选择（跟随屏幕/竖排/横排），
         //   写入 floating_menu_layout 偏好，FloatingMenuView.showMenu 读取。
-        val engines = arrayOf("Ruffle", "WAFlash", "关闭 Flash", "悬浮菜单排列…")
+        val engines = arrayOf("Ruffle", "WAFlash", "Desativar Flash", "Layout do menu flutuante…")
         val values = arrayOf("ruffle", "waflash", "off", "__menu_layout__")
         val current = if (PrefsManager.isFlashEnabled) PrefsManager.flashEngine else "off"
         val checked = values.indexOf(current).coerceAtLeast(0)
         android.app.AlertDialog.Builder(context)
-            .setTitle("Flash 引擎")
+            .setTitle("Motor Flash")
             .setSingleChoiceItems(engines, checked) { dlg, which ->
                 if (values[which] == "__menu_layout__") {
                     // 悬浮菜单排列子选择（不关闭引擎对话框选择态）
-                    val layouts = arrayOf("跟随屏幕 (默认)", "竖排 (横屏看图推荐)", "横排 (2×2 并排)")
+                    val layouts = arrayOf("Seguir a tela (padrão)", "Vertical (recomendado para ver imagens na horizontal)", "Horizontal (2×2 lado a lado)")
                     val layoutValues = arrayOf("auto", "portrait", "landscape")
                     android.app.AlertDialog.Builder(context)
-                        .setTitle("悬浮菜单排列")
+                        .setTitle("Layout do menu flutuante")
                         .setSingleChoiceItems(layouts,
                             layoutValues.indexOf(PrefsManager.floatingMenuLayout).coerceAtLeast(0)
                         ) { dlg2, w2 ->
                             PrefsManager.sp.edit().putString("floating_menu_layout", layoutValues[w2]).apply()
                             Toast.makeText(context,
-                                "菜单排列：${layouts[w2]}（下次打开菜单生效）",
+                                "Layout do menu: ${layouts[w2]} (vale na próxima vez que abrir o menu)",
                                 Toast.LENGTH_SHORT).show()
                             dlg2.dismiss()
                         }
-                        .setNegativeButton("取消", null)
+                        .setNegativeButton(context.getString(R.string.ui_cancel), null)
                         .show()
                 } else if (values[which] == "off") {
                     PrefsManager.sp.edit().putBoolean("flash_enabled", false).apply()
@@ -880,7 +881,7 @@ fun SwfPlayerScreen(
                 dlg.dismiss()
                 showFlashDialog.value = false
             }
-            .setNegativeButton("取消", null)
+            .setNegativeButton(context.getString(R.string.ui_cancel), null)
             .setOnDismissListener { showFlashDialog.value = false }
             .show()
     }
@@ -895,44 +896,44 @@ fun SwfPlayerScreen(
             "0", "1", "2", "3", "4", "5", "6", "7", "8", "9"
         )
         val items = arrayOf(
-            "按键映射 (选择按键修改)",
-            "添加按键",
-            "删除按键",
-            "Start/Select 映射",
-            "方向键模式 (摇杆WASD/DPAD/WASD)",
-            "摇杆 WASD 映射 (四向改键)",
-            "方向键大小",
-            "动作按键大小",
-            "显示/隐藏按键",
-            "添加/隐藏鼠标按钮",
-            "位置编辑模式 (拖动调整)",
-            "视角旋转 (3D游戏)",
-            "恢复默认"
+            "Mapeamento de botões (escolha o botão a modificar)",
+            "Adicionar botão",
+            "Excluir botão",
+            "Mapeamento de Start/Select",
+            "Modo do direcional (analógico WASD/DPAD/WASD)",
+            "Mapeamento WASD do analógico (quatro direções personalizáveis)",
+            "Tamanho do direcional",
+            "Tamanho dos botões de ação",
+            "Exibir/ocultar botões",
+            "Adicionar/ocultar botões do mouse",
+            "Modo de edição de posição (arraste para ajustar)",
+            "Rotação da câmera (jogos 3D)",
+            "Restaurar padrão"
         )
         android.app.AlertDialog.Builder(context)
-            .setTitle("按键映射 (共 ${PrefsManager.gamepadKeyCount} 个)")
+            .setTitle("Mapeamento de botões (total de ${PrefsManager.gamepadKeyCount})")
             .setItems(items) { _, which ->
                 when (which) {
                     // 0: 按键映射 - 选择某个按键修改其映射
                     0 -> {
                         val keys = PrefsManager.gamepadKeys
-                        val labels = keys.mapIndexed { i, k -> "按键 ${i + 1} ($k)" }.toTypedArray()
+                        val labels = keys.mapIndexed { i, k -> "Botão ${i + 1} ($k)" }.toTypedArray()
                         android.app.AlertDialog.Builder(context)
-                            .setTitle("选择要修改的按键")
+                            .setTitle("Escolha o botão a modificar")
                             .setItems(labels) { _, idx ->
                                 val cur = PrefsManager.gamepadKeys.getOrElse(idx) { "J" }
                                 android.app.AlertDialog.Builder(context)
-                                    .setTitle("按键 ${idx + 1} 映射")
+                                    .setTitle("Mapeamento do botão ${idx + 1}")
                                     .setSingleChoiceItems(allKeys, allKeys.indexOf(cur).coerceAtLeast(0)) { dlg, w ->
                                         PrefsManager.sp.edit().putString("gamepad_key_${idx + 1}", allKeys[w]).apply()
                                         dlg.dismiss()
                                         rebuildGamepad()
-                                        Toast.makeText(context, "按键 ${idx + 1} 已设为 ${allKeys[w]}", Toast.LENGTH_SHORT).show()
+                                        Toast.makeText(context, "Botão ${idx + 1} definido como ${allKeys[w]}", Toast.LENGTH_SHORT).show()
                                     }
-                                    .setNegativeButton("取消", null)
+                                    .setNegativeButton(context.getString(R.string.ui_cancel), null)
                                     .show()
                             }
-                            .setNegativeButton("取消", null)
+                            .setNegativeButton(context.getString(R.string.ui_cancel), null)
                             .show()
                     }
                     // 1: 添加按键（最多 18 个）
@@ -941,9 +942,9 @@ fun SwfPlayerScreen(
                         if (c < 18) {
                             PrefsManager.sp.edit().putInt("gamepad_key_count", c + 1).apply()
                             rebuildGamepad()
-                            Toast.makeText(context, "已添加按键，当前 ${c + 1} 个", Toast.LENGTH_SHORT).show()
+                            Toast.makeText(context, "Botão adicionado. Total atual: ${c + 1}", Toast.LENGTH_SHORT).show()
                         } else {
-                            Toast.makeText(context, "已达最大按键数 18", Toast.LENGTH_SHORT).show()
+                            Toast.makeText(context, "Já atingiu o máximo de 18 botões", Toast.LENGTH_SHORT).show()
                         }
                     }
                     // 2: 删除按键（最少 2 个）
@@ -952,21 +953,21 @@ fun SwfPlayerScreen(
                         if (c > 2) {
                             PrefsManager.sp.edit().putInt("gamepad_key_count", c - 1).apply()
                             rebuildGamepad()
-                            Toast.makeText(context, "已删除按键，当前 ${c - 1} 个", Toast.LENGTH_SHORT).show()
+                            Toast.makeText(context, "Botão excluído. Total atual: ${c - 1}", Toast.LENGTH_SHORT).show()
                         } else {
-                            Toast.makeText(context, "已达最小按键数 2", Toast.LENGTH_SHORT).show()
+                            Toast.makeText(context, "Já atingiu o mínimo de 2 botões", Toast.LENGTH_SHORT).show()
                         }
                     }
                     // 3: Start/Select 映射
                     3 -> {
                         val sysItems = arrayOf(
-                            "Start 键 (${PrefsManager.startKey})",
-                            "Select 键 (${PrefsManager.selectKey})"
+                            "Tecla Start (${PrefsManager.startKey})",
+                            "Tecla Select (${PrefsManager.selectKey})"
                         )
                         android.app.AlertDialog.Builder(context)
-                            .setTitle("Start/Select 映射")
+                            .setTitle("Mapeamento de Start/Select")
                             .setItems(sysItems) { _, idx ->
-                                val title = if (idx == 0) "Start 键映射" else "Select 键映射"
+                                val title = if (idx == 0) "Mapeamento da tecla Start" else "Mapeamento da tecla Select"
                                 val current = if (idx == 0) PrefsManager.startKey else PrefsManager.selectKey
                                 android.app.AlertDialog.Builder(context)
                                     .setTitle(title)
@@ -975,12 +976,12 @@ fun SwfPlayerScreen(
                                         PrefsManager.sp.edit().putString(prefKey, allKeys[w]).apply()
                                         dlg.dismiss()
                                         rebuildGamepad()
-                                        Toast.makeText(context, "$title 已设为 ${allKeys[w]}", Toast.LENGTH_SHORT).show()
+                                        Toast.makeText(context, "$title definido como ${allKeys[w]}", Toast.LENGTH_SHORT).show()
                                     }
-                                    .setNegativeButton("取消", null)
+                                    .setNegativeButton(context.getString(R.string.ui_cancel), null)
                                     .show()
                             }
-                            .setNegativeButton("取消", null)
+                            .setNegativeButton(context.getString(R.string.ui_cancel), null)
                             .show()
                     }
                     // 4: 方向键模式（摇杆WASD/摇杆/十字键/十字键WASD）
@@ -989,82 +990,82 @@ fun SwfPlayerScreen(
                         //   斜向 = 双键并按（如 W+D），四向可改键（摇杆 WASD 映射），
                         //   与在线游戏同款 —— 补齐"方向键模式缺少摇杆的 WASD 选项"。
                         val modes = arrayOf(
-                            "摇杆 WASD（推荐 · 斜向双键 · 四向可改键）",
-                            "摇杆 (joystick)",
-                            "十字键 (dpad)",
-                            "WASD (十字键发出 W/A/S/D)"
+                            "Analógico WASD (recomendado · duas teclas na diagonal · quatro direções personalizáveis)",
+                            "Analógico (joystick)",
+                            "Direcional (dpad)",
+                            "WASD (o direcional envia W/A/S/D)"
                         )
                         val values = arrayOf("stick_wasd", "joystick", "dpad", "wasd")
                         val checked = values.indexOf(PrefsManager.dpadMode).coerceAtLeast(0)
                         android.app.AlertDialog.Builder(context)
-                            .setTitle("方向键模式")
+                            .setTitle("Modo do direcional")
                             .setSingleChoiceItems(modes, checked) { dlg, w ->
                                 PrefsManager.sp.edit().putString("dpad_mode", values[w]).apply()
                                 dlg.dismiss()
                                 rebuildGamepad()
-                                Toast.makeText(context, "方向键模式已设为 ${modes[w]}", Toast.LENGTH_SHORT).show()
+                                Toast.makeText(context, "Modo do direcional definido como ${modes[w]}", Toast.LENGTH_SHORT).show()
                             }
-                            .setNegativeButton("取消", null)
+                            .setNegativeButton(context.getString(R.string.ui_cancel), null)
                             .show()
                     }
                     // ★★ v49：摇杆 WASD 四向改键（web_stick_key_*，默认 W/S/A/D；
                     //   摇杆 WASD 模式下把四向改成方向键（UP/DOWN/LEFT/RIGHT）
                     //   即得"摇杆发方向键"的组合）
                     5 -> {
-                        val dirNames = arrayOf("上", "下", "左", "右")
+                        val dirNames = arrayOf("Cima", "Baixo", "Esquerda", "Direita")
                         val dirPrefKeys = arrayOf("web_stick_key_up", "web_stick_key_down", "web_stick_key_left", "web_stick_key_right")
                         val dirDefaults = arrayOf("W", "S", "A", "D")
                         val dirKeys = dirPrefKeys.mapIndexed { i, k ->
                             PrefsManager.sp.getString(k, dirDefaults[i]) ?: dirDefaults[i]
                         }
                         android.app.AlertDialog.Builder(context)
-                            .setTitle("摇杆 WASD 映射")
-                            .setItems(dirNames.mapIndexed { i, d -> "${d}方向 (当前: ${dirKeys[i]})" }.toTypedArray()) { _, idx ->
+                            .setTitle("Mapeamento WASD do analógico")
+                            .setItems(dirNames.mapIndexed { i, d -> "Direção ${d} (atual: ${dirKeys[i]})" }.toTypedArray()) { _, idx ->
                                 android.app.AlertDialog.Builder(context)
-                                    .setTitle("摇杆「${dirNames[idx]}」方向映射")
+                                    .setTitle("Mapeamento da direção "${dirNames[idx]}" do analógico")
                                     .setSingleChoiceItems(allKeys, allKeys.indexOf(dirKeys[idx]).coerceAtLeast(0)) { dlg2, w2 ->
                                         PrefsManager.sp.edit().putString(dirPrefKeys[idx], allKeys[w2]).apply()
                                         dlg2.dismiss()
                                         rebuildGamepad()
                                     }
-                                    .setNegativeButton("取消", null)
+                                    .setNegativeButton(context.getString(R.string.ui_cancel), null)
                                     .show()
                             }
-                            .setNegativeButton("取消", null)
+                            .setNegativeButton(context.getString(R.string.ui_cancel), null)
                             .show()
                     }
                     // 6: 方向键大小
                     6 -> {
-                        val sizes = arrayOf("小 (80%)", "中 (100%)", "大 (120%)", "超大 (150%)")
+                        val sizes = arrayOf("Pequeno (80%)", "Médio (100%)", "Grande (120%)", "Muito grande (150%)")
                         val values = intArrayOf(80, 100, 120, 150)
                         val current = PrefsManager.sp.getInt("dpad_scale", 100)
                         val checked = values.indexOf(current).coerceAtLeast(0)
                         android.app.AlertDialog.Builder(context)
-                            .setTitle("方向键大小")
+                            .setTitle("Tamanho do direcional")
                             .setSingleChoiceItems(sizes, checked) { dlg, w ->
                                 PrefsManager.sp.edit().putInt("dpad_scale", values[w]).apply()
                                 dlg.dismiss()
                                 rebuildGamepad()
-                                Toast.makeText(context, "方向键大小已设为 ${sizes[w]}", Toast.LENGTH_SHORT).show()
+                                Toast.makeText(context, "Tamanho do direcional definido como ${sizes[w]}", Toast.LENGTH_SHORT).show()
                             }
-                            .setNegativeButton("取消", null)
+                            .setNegativeButton(context.getString(R.string.ui_cancel), null)
                             .show()
                     }
                     // 7: 动作按键大小
                     7 -> {
-                        val sizes = arrayOf("小 (80%)", "中 (100%)", "大 (120%)", "超大 (150%)")
+                        val sizes = arrayOf("Pequeno (80%)", "Médio (100%)", "Grande (120%)", "Muito grande (150%)")
                         val values = intArrayOf(80, 100, 120, 150)
                         val current = PrefsManager.sp.getInt("gamepad_scale", 100)
                         val checked = values.indexOf(current).coerceAtLeast(0)
                         android.app.AlertDialog.Builder(context)
-                            .setTitle("动作按键大小")
+                            .setTitle("Tamanho dos botões de ação")
                             .setSingleChoiceItems(sizes, checked) { dlg, w ->
                                 PrefsManager.sp.edit().putInt("gamepad_scale", values[w]).apply()
                                 dlg.dismiss()
                                 rebuildGamepad()
-                                Toast.makeText(context, "动作按键大小已设为 ${sizes[w]}", Toast.LENGTH_SHORT).show()
+                                Toast.makeText(context, "Tamanho dos botões de ação definido como ${sizes[w]}", Toast.LENGTH_SHORT).show()
                             }
-                            .setNegativeButton("取消", null)
+                            .setNegativeButton(context.getString(R.string.ui_cancel), null)
                             .show()
                     }
                     // 8: 显示/隐藏按键（多选）
@@ -1075,11 +1076,11 @@ fun SwfPlayerScreen(
                         val prefKeys = ArrayList<String>()
                         val checkedArr = ArrayList<Boolean>()
                         keys.forEachIndexed { i, k ->
-                            labels.add("按键 ${i + 1} ($k)")
+                            labels.add("Botão ${i + 1} ($k)")
                             prefKeys.add("gamepad_key_${i + 1}_visible")
                             checkedArr.add(keyVisible.getOrElse(i) { true })
                         }
-                        labels.add("方向键")
+                        labels.add("Direcional")
                         prefKeys.add("dpad_visible")
                         checkedArr.add(PrefsManager.isDpadVisible)
                         labels.add("Start/Select")
@@ -1087,19 +1088,19 @@ fun SwfPlayerScreen(
                         checkedArr.add(PrefsManager.isSystemButtonsVisible)
                         val checkedBooleans = checkedArr.toBooleanArray()
                         android.app.AlertDialog.Builder(context)
-                            .setTitle("显示/隐藏按键")
+                            .setTitle("Exibir/ocultar botões")
                             .setMultiChoiceItems(labels.toTypedArray(), checkedBooleans) { _, whichItem, isChecked ->
                                 checkedBooleans[whichItem] = isChecked
                             }
-                            .setPositiveButton("确定") { dlg, _ ->
+                            .setPositiveButton(context.getString(R.string.ui_ok)) { dlg, _ ->
                                 val editor = PrefsManager.sp.edit()
                                 prefKeys.forEachIndexed { i, pk -> editor.putBoolean(pk, checkedBooleans[i]) }
                                 editor.apply()
                                 dlg.dismiss()
                                 rebuildGamepad()
-                                Toast.makeText(context, "按键显示设置已保存", Toast.LENGTH_SHORT).show()
+                                Toast.makeText(context, "Configurações de exibição dos botões salvas", Toast.LENGTH_SHORT).show()
                             }
-                            .setNegativeButton("取消", null)
+                            .setNegativeButton(context.getString(R.string.ui_cancel), null)
                             .show()
                     }
                     // 9: 添加/隐藏鼠标按钮
@@ -1121,7 +1122,7 @@ fun SwfPlayerScreen(
                                 )
                             }
                         }
-                        Toast.makeText(context, if (visible) "鼠标按钮已显示" else "鼠标按钮已隐藏", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(context, if (visible) "Botões do mouse exibidos" else "Botões do mouse ocultos", Toast.LENGTH_SHORT).show()
                     }
                     // 10: 位置编辑模式（拖动调整）
                     10 -> {
@@ -1131,7 +1132,7 @@ fun SwfPlayerScreen(
                         mouseRef.value?.isDragMode = isPositionEditMode
                         Toast.makeText(
                             context,
-                            if (isPositionEditMode) "位置编辑模式已开启" else "位置编辑模式已关闭",
+                            if (isPositionEditMode) "Modo de edição de posição ativado" else "Modo de edição de posição desativado",
                             Toast.LENGTH_SHORT
                         ).show()
                     }
@@ -1171,11 +1172,11 @@ fun SwfPlayerScreen(
                             .putFloat("system_pos_y", -1f)
                             .apply()
                         rebuildGamepad()
-                        Toast.makeText(context, "已恢复默认按键设置", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(context, "Configurações de botões padrão restauradas", Toast.LENGTH_SHORT).show()
                     }
                 }
             }
-            .setNegativeButton("关闭", null)
+            .setNegativeButton(context.getString(R.string.ui_close), null)
             .setOnDismissListener { showKeyDialog.value = false }
             .show()
     }
@@ -1190,7 +1191,7 @@ fun SwfPlayerScreen(
             setPadding(48, 32, 48, 16)
         }
         val currentText = android.widget.TextView(context).apply {
-            text = if (mode == "auto") "模式：自动" else "缩放：$manual%"
+            text = if (mode == "auto") "Modo: automático" else "Zoom: $manual%"
             textSize = 16f
             gravity = android.view.Gravity.CENTER
         }
@@ -1200,7 +1201,7 @@ fun SwfPlayerScreen(
             progress = (manual - 25).coerceIn(0, 175)
             setOnSeekBarChangeListener(object : android.widget.SeekBar.OnSeekBarChangeListener {
                 override fun onProgressChanged(sb: android.widget.SeekBar?, p: Int, fromUser: Boolean) {
-                    currentText.text = "缩放：${p + 25}%"
+                    currentText.text = "Zoom: ${p + 25}%"
                 }
                 override fun onStartTrackingTouch(sb: android.widget.SeekBar?) {}
                 override fun onStopTrackingTouch(sb: android.widget.SeekBar?) {}
@@ -1212,7 +1213,7 @@ fun SwfPlayerScreen(
         )
         container.addView(seekBar)
         val hint = android.widget.TextView(context).apply {
-            text = "范围：25% — 200%"
+            text = "Intervalo: 25% — 200%"
             textSize = 12f
             gravity = android.view.Gravity.CENTER
             setTextColor(android.graphics.Color.GRAY)
@@ -1220,29 +1221,29 @@ fun SwfPlayerScreen(
         container.addView(hint)
 
         android.app.AlertDialog.Builder(context)
-            .setTitle("页面缩放")
+            .setTitle("Zoom da página")
             .setView(container)
-            .setPositiveButton("应用") { _, _ -> applyZoom("manual", seekBar.progress + 25); showZoomDialog.value = false }
-            .setNegativeButton("自动") { _, _ -> applyZoom("auto", manual); showZoomDialog.value = false }
-            .setNeutralButton("取消") { _, _ -> showZoomDialog.value = false }
+            .setPositiveButton("Aplicar") { _, _ -> applyZoom("manual", seekBar.progress + 25); showZoomDialog.value = false }
+            .setNegativeButton("Automático") { _, _ -> applyZoom("auto", manual); showZoomDialog.value = false }
+            .setNeutralButton(context.getString(R.string.ui_cancel)) { _, _ -> showZoomDialog.value = false }
             .setOnDismissListener { showZoomDialog.value = false }
             .show()
     }
 
     // ========== 兼容模式（UA）弹窗 ==========
     if (showUaDialog.value) {
-        val modes = arrayOf("桌面模式 (Chrome)", "兼容模式 (IE11)", "移动模式")
+        val modes = arrayOf("Modo desktop (Chrome)", "Modo de compatibilidade (IE11)", "Modo celular")
         val values = arrayOf("desktop", "ie_compat", "mobile")
         val current = PrefsManager.uaMode
         val checked = values.indexOf(current).coerceAtLeast(0)
         android.app.AlertDialog.Builder(context)
-            .setTitle("浏览器兼容模式")
+            .setTitle("Modo de compatibilidade do navegador")
             .setSingleChoiceItems(modes, checked) { dlg, which ->
                 applyUa(values[which])
                 dlg.dismiss()
                 showUaDialog.value = false
             }
-            .setNegativeButton("取消", null)
+            .setNegativeButton(context.getString(R.string.ui_cancel), null)
             .setOnDismissListener { showUaDialog.value = false }
             .show()
     }
@@ -1252,14 +1253,14 @@ fun SwfPlayerScreen(
         // ★ 新增「全屏拉伸 (stretch)」：exactFit 无黑边铺满 —— 看图类 SWF
         //   （自管 Stage.scaleMode、原生比例定死）此前任何设置都不变形的
         //   唯一出路。选择后自动重载播放页立即生效（见 applyAspectRatio）。
-        val ratios = arrayOf("全屏拉伸 (无黑边)", "全屏自适应 (auto)", "4:3", "16:9", "16:10", "5:4", "自定义(拖动四角)")
+        val ratios = arrayOf("Esticar em tela cheia (sem bordas pretas)", "Tela cheia adaptável (auto)", "4:3", "16:9", "16:10", "5:4", context.getString(R.string.ui_scale_custom))
         val values = arrayOf("stretch", "auto", "4:3", "16:9", "16:10", "5:4", "__custom__")
         val current = PrefsManager.gameAspectRatio
         // 如果当前是自定义布局,把"自定义"标为选中（★ 索引随 stretch 项加入后移到 6）
         val checked = if (PrefsManager.isCustomLayoutEnabled) 6
                        else values.indexOf(current).coerceAtLeast(0)
         android.app.AlertDialog.Builder(context)
-            .setTitle("画面比例")
+            .setTitle("Proporção da tela")
             .setSingleChoiceItems(ratios, checked) { dlg, which ->
                 if (values[which] == "__custom__") {
                     // 进入自定义布局编辑模式:显示 ScreenPositionEditor overlay(参考 eden-an)
@@ -1272,7 +1273,7 @@ fun SwfPlayerScreen(
                 dlg.dismiss()
                 showAspectRatioDialog.value = false
             }
-            .setNegativeButton("取消", null)
+            .setNegativeButton(context.getString(R.string.ui_cancel), null)
             .setOnDismissListener { showAspectRatioDialog.value = false }
             .show()
     }
@@ -1291,7 +1292,7 @@ fun SwfPlayerScreen(
                     .padding(8.dp)
             ) {
                 Text(
-                    "自由布局:拖动 4 角或矩形内部,边拖边看效果",
+                    "Layout livre: arraste os 4 cantos ou a parte interna do retângulo e veja o efeito enquanto arrasta",
                     color = Color.White,
                     fontSize = 13.sp
                 )
@@ -1303,7 +1304,7 @@ fun SwfPlayerScreen(
                     .align(androidx.compose.ui.Alignment.BottomEnd)
                     .padding(16.dp)
             ) {
-                Text("完成")
+                Text("Concluir")
             }
             // 左下角重置按钮
             androidx.compose.material3.OutlinedButton(
@@ -1316,7 +1317,7 @@ fun SwfPlayerScreen(
                     .align(androidx.compose.ui.Alignment.BottomStart)
                     .padding(16.dp)
             ) {
-                Text("重置")
+                Text("Redefinir")
             }
         }
     }  // if (customLayoutEditState.value) 关闭
@@ -1457,27 +1458,27 @@ private fun showExtractResultDialog(context: Context, json: String) {
             val type = o.optString("type", "swf")
             if (type == "resource") {
                 resCount++
-                lines.add("[资源] $t\n  $u")
+                lines.add("[Recurso] $t\n  $u")
             } else {
                 swfCount++
                 lines.add("[SWF] $t\n  $u")
             }
         }
         val msg = buildString {
-            append("发现 $swfCount 个 SWF" + if (resCount > 0) " + $resCount 个资源" else "")
+            append("$swfCount SWF encontrados" + if (resCount > 0) " + $resCount recursos" else "")
             if (lines.isNotEmpty()) {
                 append("\n\n")
                 append(lines.joinToString("\n\n").take(1500))
-                if (lines.size > 8) append("\n\n... (共 ${lines.size} 条)")
+                if (lines.size > 8) append("\n\n... (total de ${lines.size} itens)")
             }
         }
         android.app.AlertDialog.Builder(context)
-            .setTitle("提取 SWF")
+            .setTitle("Extrair SWF")
             .setMessage(msg)
-            .setPositiveButton("好") { d, _ -> d.dismiss() }
+            .setPositiveButton("OK") { d, _ -> d.dismiss() }
             .show()
     } catch (e: Exception) {
-        Toast.makeText(context, "解析失败: ${e.message}", Toast.LENGTH_SHORT).show()
+        Toast.makeText(context, "Falha ao analisar: ${e.message}", Toast.LENGTH_SHORT).show()
     }
 }
 
@@ -1525,7 +1526,7 @@ private const val SWF_SNIFFER_SCRIPT = """
     if(arr.length > 0 && window.Android && window.Android.onSwfFound){
       window.Android.onSwfFound(JSON.stringify(arr));
     } else if (window.Android && window.Android.toast) {
-      window.Android.toast('未发现 SWF 或资源');
+      window.Android.toast('SWF ou recurso não encontrado');
     }
   }
   function scanDOM(){

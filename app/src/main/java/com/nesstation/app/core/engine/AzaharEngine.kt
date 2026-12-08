@@ -181,13 +181,13 @@ class AzaharEngine private constructor() : EmulatorEngine, AzaharCoreEngine {
             } else {
                 Availability(
                     false,
-                    "libazahar 加载失败（当前进程非 ARM64，或库缺失）\n" +
-                        "Azahar 核心仅提供 arm64-v8a；请运行 " +
-                        "scripts/fetch_azahar_ishiruka_libs.sh 从 AzaharPlus APK 提取核心库。"
+                    "Falha ao carregar libazahar (o processo atual não é ARM64 ou a biblioteca está ausente)\n" +
+                        "O núcleo Azahar só oferece arm64-v8a; execute " +
+                        "scripts/fetch_azahar_ishiruka_libs.sh para extrair as bibliotecas do núcleo do APK do AzaharPlus."
                 )
             }
         } catch (e: Throwable) {
-            Availability(false, "Azahar 核心加载异常: ${e.message}")
+            Availability(false, "Exceção ao carregar o núcleo Azahar: ${e.message}")
         }
         probedAvailability = result
         return result
@@ -285,22 +285,22 @@ class AzaharEngine private constructor() : EmulatorEngine, AzaharCoreEngine {
      * 建档命名类操作卡死。此处读合并写入后的最终值，一眼确认 HLE 生效。
      */
     fun lleAppletsEffective(): String {
-        val userDir = try { userDir() } catch (_: Throwable) { return "userDir 不可用" }
+        val userDir = try { userDir() } catch (_: Throwable) { return "userDir indisponível" }
         return try {
             val ini = configFile(userDir)
             if (!ini.isFile) {
-                "config.ini 不存在 → lle_applets 走核心默认 true（LLE，需完整 NAND）"
+                "config.ini ausente → lle_applets usa o padrão do núcleo true (LLE, requer NAND completa)"
             } else {
                 val m = Regex("(?im)^\\s*lle_applets\\s*=\\s*(\\S+)").find(ini.readText())
                 val v = m?.groupValues?.get(1)
                 when {
-                    v == null -> "lle_applets 未写入 → 核心默认 true（LLE，需完整 NAND）"
+                    v == null -> "lle_applets não gravado → padrão do núcleo true (LLE, requer NAND completa)"
                     v.equals("false", true) || v == "0" ->
-                        "lle_applets = $v（HLE —— 建档命名走应用内键盘对话框）"
-                    else -> "lle_applets = $v（LLE —— 无完整 NAND 时建档类操作会卡死）"
+                        "lle_applets = $v (HLE — a nomeação de saves usa o diálogo de teclado do app)"
+                    else -> "lle_applets = $v (LLE — operações de criação de save travam sem NAND completa)"
                 }
             }
-        } catch (t: Throwable) { "config.ini 读取失败: ${t.message}" }
+        } catch (t: Throwable) { "Falha ao ler config.ini: ${t.message}" }
     }
 
     /** 3DS 环境自检摘要（密钥/引导文件/系统数据种子状态，用于错误诊断文本）。 */
@@ -309,7 +309,7 @@ class AzaharEngine private constructor() : EmulatorEngine, AzaharCoreEngine {
         val sysdata = File(userDir, "sysdata")
         fun st(name: String): String {
             val f = File(sysdata, name)
-            return if (f.isFile && f.length() > 0) "已存在(${f.length()}B)" else "缺失"
+            return if (f.isFile && f.length() > 0) "Presente (${f.length()}B)" else "Ausente"
         }
         // ★ 文案纠偏（用户实测 + 参考 APK 行为）：
         //   参考 APK 内部不带 boot9.bin，也能正常运行绝大多数游戏
@@ -317,18 +317,18 @@ class AzaharEngine private constructor() : EmulatorEngine, AzaharCoreEngine {
         //   仅少数场景（LLE 引导/系统应用/区域种子）才用。未加密的
         //   .app/.3ds/.cci 依赖的共享字体/系统 title 已由内置参考包自动解压。
         return buildString {
-            append("未加密 ROM（.app/.3ds/.cci 大多数）：无需任何密钥/引导文件")
+            append("ROMs não criptografadas (maioria .app/.3ds/.cci): não precisam de nenhuma chave/arquivo de boot")
             append("\naes_keys.txt: ").append(st("aes_keys.txt"))
-            append("（仅**已加密** ROM 需要 → 放入 ")
+            append("(só ROMs **criptografadas** precisam → coloque em ")
             append(sysdata.absolutePath)
-            append("/，或放 azahar 目录由应用自动归位）")
+            append("/, ou na pasta azahar para o app mover automaticamente)")
             append("\nboot9.bin: ").append(st("boot9.bin"))
-            append("（**通常不需要**，参考 APK 也不内置，仅 LLE/系统应用场景用）")
-            append("\nseeddb.bin: ").append(st("seeddb.bin")).append("（可选，区域种子）")
+            append("(**geralmente não é necessário**; o APK de referência também não o inclui, só para cenários LLE/apps do sistema)")
+            append("\nseeddb.bin: ").append(st("seeddb.bin")).append("(opcional, sementes de região)")
             try {
                 val ctx = appContext
                 if (ctx != null) {
-                    append("\n\n—— 参考环境系统数据 ——\n")
+                    append("\n\n—— Dados de sistema do ambiente de referência ——\n")
                     append(com.nesstation.app.core.storage.AzaharSystemData.diag(ctx, File(userDir)))
                 }
             } catch (_: Throwable) {}
@@ -513,7 +513,7 @@ class AzaharEngine private constructor() : EmulatorEngine, AzaharCoreEngine {
         onFrame: () -> Unit
     ): Boolean = synchronized(lifecycleLock) {
         if (!ensureLoaded()) {
-            lastErrorText = probeAvailability().reason ?: "Azahar 核心不可用"
+            lastErrorText = probeAvailability().reason ?: "Núcleo Azahar indisponível"
             return false
         }
         cleanupLocked()
@@ -575,16 +575,16 @@ class AzaharEngine private constructor() : EmulatorEngine, AzaharCoreEngine {
                 override fun onEmulationExited(result: Int) {
                     // ★ 黑屏修复：非用户请求的退出 → 上报给 UI（见 onPrematureExit）。
                     if (!userRequestedStop && isLoaded) {
-                        val msg = "Azahar 核心提前退出（status=$result）" +
+                        val msg = "O núcleo Azahar encerrou antes do esperado (status=$result)" +
                             (lastErrorText.takeIf { it.isNotBlank() }?.let { "\n$it" } ?: "") +
-                            "\n常见原因：未加密 ROM 无需任何密钥/引导文件；仅**已加密**卡带需 " +
-                            "aes_keys.txt（放入 azahar/sysdata/ 目录，或放 azahar 目录由应用" +
-                            "自动归位）；镜像损坏或不完整；存储空间不足。" +
+                            "\nCausas comuns: ROMs não criptografadas não precisam de chave/arquivo de boot; só cartuchos **criptografados** precisam de " +
+                            "aes_keys.txt (coloque no diretório azahar/sysdata/ ou na pasta azahar para o app" +
+                            "mover automaticamente); imagem danificada ou incompleta; espaço de armazenamento insuficiente." +
                             (sysDataDiag().let { "\n\n$it" }) +
-                            (nativeLogTail()?.let { "\n\n—— 核心日志尾部 ——\n$it" } ?: "")
+                            (nativeLogTail()?.let { "\n\n—— Fim do log do núcleo ——\n$it" } ?: "")
                         onPrematureExit?.invoke(msg)
                     } else {
-                        lastErrorText = "Azahar 退出（status=$result）"
+                        lastErrorText = "Azahar encerrado (status=$result)"
                     }
                 }
 
@@ -594,7 +594,7 @@ class AzaharEngine private constructor() : EmulatorEngine, AzaharCoreEngine {
                 // 原因写入 lastErrorText 并立即通过 onPrematureExit 弹窗展示，
                 // 与参考 APK 的 CoreErrorDialogFragment 行为对齐。
                 override fun onCoreErrorReport(errorName: String, details: String) {
-                    lastErrorText = "核心错误 $errorName${
+                    lastErrorText = "Erro do núcleo $errorName${
                         details.takeIf { it.isNotBlank() }?.let { ": $it" } ?: ""
                     }"
                     try { onPrematureExit?.invoke(lastErrorText) } catch (_: Throwable) {}
@@ -692,13 +692,13 @@ class AzaharEngine private constructor() : EmulatorEngine, AzaharCoreEngine {
         try {
             val nativeOk = lib.nativeFileExists("!$path")
             if (!nativeOk) {
-                val msg = "无法从核心侧读取游戏文件（nativeFileExists=false）：\n$path" +
-                    "\n\n请检查：1) 文件是否已被移动/删除；" +
-                    "2) 系统设置 → 应用 → NesStation →『所有文件访问』权限是否开启；" +
-                    "3) 若文件在外置存储/网盘，请先拷入本机存储。"
+                val msg = "Não foi possível ler o arquivo do jogo pelo núcleo (nativeFileExists=false):\n$path" +
+                    "\n\nVerifique: 1) se o arquivo foi movido/excluído;" +
+                    "2) se a permissão “Acesso a todos os arquivos” está ativada em Configurações do sistema → Apps → NesStation;" +
+                    "3) se o arquivo estiver em armazenamento externo/nuvem, copie-o para o armazenamento do aparelho."
                 lastErrorText = msg
                 if (!userRequestedStop && isLoaded) {
-                    try { onPrematureExit?.invoke("Azahar 模拟已结束\n\n$msg") } catch (_: Throwable) {}
+                    try { onPrematureExit?.invoke("Emulação do Azahar encerrada\n\n$msg") } catch (_: Throwable) {}
                 }
                 return
             }
@@ -748,8 +748,8 @@ class AzaharEngine private constructor() : EmulatorEngine, AzaharCoreEngine {
                     flushConfig()
                     try { lib.reloadSettings() } catch (_: Throwable) {}
                     // 仅记录说明（不弹窗打断游戏 —— 本局以 GL 继续启动）
-                    lastErrorText = "检测到上次 Vulkan 启动崩溃，已自动回落 OpenGL 渲染" +
-                        "（如需重试 Vulkan：设置 → 3DS (Azahar) → 图形后端）"
+                    lastErrorText = "Detectada falha na última inicialização com Vulkan; revertido automaticamente para renderização OpenGL" +
+                        "(para tentar o Vulkan novamente: Ajustes → 3DS (Azahar) → Backend gráfico)"
                 } else {
                     vkMarker.writeText("vk-booting")
                     // 稳定运行 20s 后清除标记（渲染器已过初始化窗口）；
@@ -833,12 +833,12 @@ class AzaharEngine private constructor() : EmulatorEngine, AzaharCoreEngine {
                     //   这里放弃本次启动并上报；SurfaceView 重建后 setSurface()
                     //   会重新拉起 startEmulationLocked，不会卡死。
                     nativeBooting = false
-                    lastErrorText = "启动时 Surface 尚未就绪（视图重建中），已放弃本次启动；\n画面恢复后将自动重启。"
+                    lastErrorText = "A Surface ainda não estava pronta ao iniciar (reconstrução de vista); esta inicialização foi abandonada;\nela será reiniciada automaticamente quando a imagem voltar."
                     try {
                         onPrematureExit?.invoke(
-                            "Azahar 启动等待 Surface 超时\n\n$lastErrorText\n" +
-                                "\n常见原因：横竖屏切换/布局切换与游戏启动同时发生。\n" +
-                                "返回后重进游戏即可。")
+                            "Tempo esgotado aguardando a Surface na inicialização do Azahar\n\n$lastErrorText\n" +
+                                "\nCausas comuns: troca de orientação/layout ao mesmo tempo que o início do jogo.\n" +
+                                "Basta voltar e entrar no jogo novamente.")
                     } catch (_: Throwable) {}
                     return@thread
                 }
@@ -875,15 +875,15 @@ class AzaharEngine private constructor() : EmulatorEngine, AzaharCoreEngine {
             if (!userRequestedStop && isLoaded && emuThread === Thread.currentThread()) {
                 // ★ 增强错误诊断：检查启动时 surface 状态、密钥文件存在性
                 val diag = buildString {
-                    append("Azahar 模拟已结束")
-                    lastErrorText.takeIf { it.isNotBlank() }?.let { append("\n错误: ").append(it) }
+                    append("Emulação do Azahar encerrada")
+                    lastErrorText.takeIf { it.isNotBlank() }?.let { append("\nErro: ").append(it) }
                     val surf = surface
-                    append("\n启动时 surface 状态: ")
-                    if (surf == null) append("null（已被 setSurface(null) 销毁）")
-                    else if (!surf.isValid) append("invalid（已释放）")
+                    append("\nEstado da surface ao iniciar: ")
+                    if (surf == null) append("null (destruída por setSurface(null))")
+                    else if (!surf.isValid) append("invalid (liberada)")
                     else append("valid (${surf})")
                     val attempted = attemptedSurface
-                    append("\nemuThread 内 attempted surface: ")
+                    append("\nSurface tentada dentro da emuThread: ")
                     if (attempted == null) append("null")
                     else if (!attempted.isValid) append("invalid")
                     else append("valid")
@@ -891,16 +891,16 @@ class AzaharEngine private constructor() : EmulatorEngine, AzaharCoreEngine {
                     //   KeyManager::LoadKeys 的读取路径一致）
                     append("\n\n")
                     append(sysDataDiag())
-                    append("\n\n若非预期退出，常见原因：")
-                    append("\n1) 加密卡带需 aes_keys.txt + seeddb.bin（放入 azahar/sysdata/，")
-                    append("或放 azahar 目录 / 应用外置 files 目录由应用自动归位）")
-                    append("\n2) ROM 文件损坏或不完整")
-                    append("\n3) Surface 在核心启动期间被销毁（已被本修复加固）")
+                    append("\n\nSe a saída não foi esperada, causas comuns:")
+                    append("\n1) Cartuchos criptografados precisam de aes_keys.txt + seeddb.bin (coloque em azahar/sysdata/,")
+                    append("ou na pasta azahar / no diretório files externo do app para mover automaticamente)")
+                    append("\n2) Arquivo da ROM danificado ou incompleto")
+                    append("\n3) Surface destruída durante a inicialização do núcleo (já reforçado por esta correção)")
                     // ★★★ 核心真实日志尾部：run() 失败时 native 会在
                     //   azahar_log.txt 留下 "Failed to load ROM (Error N)!" 等
                     //   真实原因 —— 没有它一切诊断都是猜测。
                     nativeLogTail()?.let {
-                        append("\n\n—— 核心日志尾部（azahar_log.txt）——\n")
+                        append("\n\n—— Fim do log do núcleo (azahar_log.txt) ——\n")
                         append(it)
                     }
                 }
@@ -1431,7 +1431,7 @@ class AzaharEngine private constructor() : EmulatorEngine, AzaharCoreEngine {
             }
             if (real == null || !real.exists() || real.length() == 0L) {
                 android.util.Log.w("AzaharEngine", "saveState($slot): 核心未落盘真实 .cst（可能暂停中或 LLE 开启）")
-                lastErrorText = "存档失败：核心未写入状态文件"
+                lastErrorText = "Falha ao salvar: o núcleo não escreveu o arquivo de estado"
                 return false
             }
             // 标记文件 = 真实 .cst 的完整字节拷贝（UI 的槽位列表/大小/时间
@@ -1496,7 +1496,7 @@ class AzaharEngine private constructor() : EmulatorEngine, AzaharCoreEngine {
                     }
                 }
                 if (real == null || !real.exists() || real.length() == 0L) {
-                    lastErrorText = "读档失败：槽位 $slot 无核心状态文件"
+                    lastErrorText = "Falha ao carregar: o slot $slot não tem arquivo de estado do núcleo"
                     android.util.Log.w("AzaharEngine", "loadState($slot): 无真实 .cst")
                     return false
                 }

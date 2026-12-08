@@ -134,7 +134,7 @@ fun FileListScreen(
                 IconButton(onClick = onBack) {
                     Icon(
                         imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
-                        contentDescription = "返回",
+                        contentDescription = "Voltar",
                         tint = PrimaryText
                     )
                 }
@@ -144,7 +144,7 @@ fun FileListScreen(
                         .padding(horizontal = 4.dp)
                 ) {
                     Text(
-                        text = if (currentDir == rootDir) "内部存储" else currentDir.name,
+                        text = if (currentDir == rootDir) "Armazenamento interno" else currentDir.name,
                         color = PrimaryText,
                         fontSize = 16.sp,
                         fontWeight = FontWeight.Bold,
@@ -165,7 +165,7 @@ fun FileListScreen(
                 ) {
                     Icon(
                         imageVector = Icons.Rounded.ArrowUpward,
-                        contentDescription = "上一级",
+                        contentDescription = "Voltar",
                         tint = if (canGoUp) AccentColor else SecondaryText
                     )
                 }
@@ -186,7 +186,7 @@ fun FileListScreen(
                             contentAlignment = Alignment.Center
                         ) {
                             Text(
-                                text = "此目录下没有 SWF 文件",
+                                text = "Não há arquivos SWF neste diretório",
                                 color = SecondaryText,
                                 fontSize = 13.sp
                             )
@@ -195,7 +195,7 @@ fun FileListScreen(
                 } else {
                     item {
                         Text(
-                            text = "$folderCount 个文件夹 · $swfCount 个 SWF",
+                            text = "$folderCount pastas · $swfCount SWF",
                             color = SecondaryText,
                             fontSize = 11.sp,
                             modifier = Modifier.padding(start = 4.dp, bottom = 4.dp)
@@ -255,7 +255,7 @@ private fun FileEntryRow(
                 overflow = TextOverflow.Ellipsis
             )
             Text(
-                text = if (file.isFile) formatFileSize(file.length()) else "文件夹",
+                text = if (file.isFile) formatFileSize(file.length()) else "Pasta",
                 color = SecondaryText,
                 fontSize = 11.sp
             )

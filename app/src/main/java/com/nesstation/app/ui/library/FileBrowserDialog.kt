@@ -137,13 +137,13 @@ fun FileBrowserDialog(
                     IconButton(onClick = onDismiss) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
-                            contentDescription = "关闭",
+                            contentDescription = "Fechar",
                             tint = PrimaryText
                         )
                     }
                     Column(modifier = Modifier.weight(1f).padding(horizontal = 4.dp)) {
                         Text(
-                            text = "选择文件夹",
+                            text = "Escolher pasta",
                             color = PrimaryText,
                             fontSize = 16.sp,
                             fontWeight = FontWeight.Bold,
@@ -170,7 +170,7 @@ fun FileBrowserDialog(
                     ) {
                         Icon(
                             imageVector = Icons.Rounded.ArrowUpward,
-                            contentDescription = "上一级",
+                            contentDescription = "Voltar",
                             tint = if (canGoUp) AccentColor else SecondaryText
                         )
                     }
@@ -185,7 +185,7 @@ fun FileBrowserDialog(
                         .fillMaxWidth()
                         .padding(horizontal = 12.dp, vertical = 4.dp),
                     singleLine = true,
-                    placeholder = { Text("输入或粘贴绝对路径", color = SecondaryText, fontSize = 12.sp) },
+                    placeholder = { Text("Digite ou cole o caminho absoluto", color = SecondaryText, fontSize = 12.sp) },
                     textStyle = androidx.compose.ui.text.TextStyle(
                         color = PrimaryText,
                         fontSize = 13.sp
@@ -200,7 +200,7 @@ fun FileBrowserDialog(
                         }) {
                             Icon(
                                 imageVector = Icons.Rounded.Check,
-                                contentDescription = "跳转",
+                                contentDescription = "Ir",
                                 tint = AccentColor
                             )
                         }
@@ -239,7 +239,7 @@ fun FileBrowserDialog(
                 ) {
                     item {
                         Text(
-                            text = "${folders.size} 个子文件夹 · 当前文件夹内含 $romCount 个 ROM 文件",
+                            text = "${folders.size} subpastas · a pasta atual contém $romCount arquivos ROM",
                             color = SecondaryText,
                             fontSize = 11.sp,
                             modifier = Modifier.padding(start = 4.dp, bottom = 4.dp)
@@ -254,7 +254,7 @@ fun FileBrowserDialog(
                                 contentAlignment = Alignment.Center
                             ) {
                                 Text(
-                                    "此目录下没有子文件夹",
+                                    "Não há subpastas neste diretório",
                                     color = SecondaryText,
                                     fontSize = 13.sp
                                 )
@@ -284,11 +284,11 @@ fun FileBrowserDialog(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     TextButton(onClick = onDismiss) {
-                        Text("取消", color = SecondaryText)
+                        Text("Cancelar", color = SecondaryText)
                     }
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(
-                            text = if (romCount > 0) "含 $romCount 个 ROM" else "",
+                            text = if (romCount > 0) "Contém $romCount ROMs" else "",
                             color = AccentColor,
                             fontSize = 12.sp,
                             fontWeight = FontWeight.SemiBold,
@@ -306,7 +306,7 @@ fun FileBrowserDialog(
                             )
                             Spacer(Modifier.size(4.dp))
                             Text(
-                                "选择此文件夹",
+                                "Escolher esta pasta",
                                 color = if (romCount > 0) AccentColor else SecondaryText,
                                 fontWeight = FontWeight.SemiBold
                             )
@@ -362,7 +362,7 @@ private fun FolderRow(
                 overflow = TextOverflow.Ellipsis
             )
             Text(
-                text = if (romCount > 0) "含 $romCount 个 ROM 文件" else "空",
+                text = if (romCount > 0) "Contém $romCount arquivos ROM" else "Vazio",
                 color = if (romCount > 0) AccentColor else SecondaryText,
                 fontSize = 11.sp
             )

@@ -142,12 +142,12 @@ fun SwfListScreen(
                 "swf_${System.currentTimeMillis()}_${uri.lastPathSegment?.substringAfterLast('/') ?: "icon"}.png")
             context.contentResolver.openInputStream(uri)?.use { input ->
                 dest.outputStream().use { output -> input.copyTo(output) }
-            } ?: throw IllegalStateException("无法读取所选图片")
+            } ?: throw IllegalStateException("Não foi possível ler a imagem selecionada")
             SwfStore.setCustomIcon(context, entry.path, dest.absolutePath)
             refreshList()
-            snackbarMsg = "已设置自定义图标：${entry.title}"
+            snackbarMsg = "Ícone personalizado definido: ${entry.title}"
         } catch (_: Exception) {
-            snackbarMsg = "图标设置失败"
+            snackbarMsg = "Falha ao definir o ícone"
         }
     }
 
@@ -215,23 +215,23 @@ fun SwfListScreen(
             ) {
                 SecBreadcrumb(
                     listOf(
-                        "SWF 游戏",
-                        if (currentTab == 1) "浏览文件" else "我的游戏 ${swfList.size}"
+                        "Jogos SWF",
+                        if (currentTab == 1) "Procurar arquivos" else "Meus jogos ${swfList.size}"
                     ),
                     modifier = Modifier.weight(1f)
                 )
                 if (currentTab == 1) {
-                    SecToolButton(Icons.Rounded.Search, "扫描此文件夹") {
+                    SecToolButton(Icons.Rounded.Search, "Verificar esta pasta") {
                         val count = SwfStore.scanFolder(context, currentDir.absolutePath)
                         if (count > 0) {
                             refreshList()
-                            snackbarMsg = "已扫描添加 $count 个 SWF 文件"
+                            snackbarMsg = "$count arquivos SWF adicionados na verificação"
                         } else {
-                            snackbarMsg = "此文件夹没有 SWF 文件"
+                            snackbarMsg = "Não há arquivos SWF nesta pasta"
                         }
                     }
                 }
-                SecToolButton(Icons.Rounded.Home, "主页") { onHome() }
+                SecToolButton(Icons.Rounded.Home, "Página inicial") { onHome() }
             }
 
             // ===== Tab 切换行（FSD 风格胶囊，与游戏库平台标签一致） =====
@@ -241,8 +241,8 @@ fun SwfListScreen(
                     .padding(horizontal = 34.dp, vertical = 2.dp),
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                FsdTabChip("我的游戏", currentTab == 0) { currentTab = 0 }
-                FsdTabChip("浏览文件", currentTab == 1) { currentTab = 1 }
+                FsdTabChip("Meus jogos", currentTab == 0) { currentTab = 0 }
+                FsdTabChip("Procurar arquivos", currentTab == 1) { currentTab = 1 }
             }
 
             // ===== 内容区 =====
@@ -270,14 +270,14 @@ fun SwfListScreen(
                             )
                             Spacer(Modifier.size(16.dp))
                             Text(
-                                "还没有添加 SWF 游戏",
+                                "Nenhum jogo SWF adicionado ainda",
                                 color = Fsd.BarText,
                                 fontSize = 17.sp,
                                 fontWeight = FontWeight.SemiBold
                             )
                             Spacer(Modifier.size(6.dp))
                             Text(
-                                "切换到「浏览文件」添加本地 SWF 文件",
+                                "Vá para "Procurar arquivos" para adicionar arquivos SWF locais",
                                 color = Fsd.BarTextDim,
                                 fontSize = 13.sp
                             )
@@ -310,9 +310,9 @@ fun SwfListScreen(
                         // 底部左：按键提示
                         SecButtonHints(
                             hints = listOf(
-                                FsdButtonHint("A", "启动", Fsd.BtnA),
-                                FsdButtonHint("B", "返回", Fsd.BtnB),
-                                FsdButtonHint("Y", "选项", Fsd.BtnY)
+                                FsdButtonHint("A", "Iniciar", Fsd.BtnA),
+                                FsdButtonHint("B", "Voltar", Fsd.BtnB),
+                                FsdButtonHint("Y", "Opções", Fsd.BtnY)
                             ),
                             modifier = Modifier
                                 .align(Alignment.BottomStart)
@@ -351,7 +351,7 @@ fun SwfListScreen(
                     // 当前目录信息
                     item {
                         Text(
-                            "${subDirs.size} 文件夹 · ${swfFiles.size} SWF · ${currentDir.absolutePath}",
+                            "${subDirs.size} pastas · ${swfFiles.size} SWF · ${currentDir.absolutePath}",
                             color = Fsd.BarTextDim,
                             fontSize = 11.sp,
                             maxLines = 1,
@@ -388,7 +388,7 @@ fun SwfListScreen(
                             trailing = {
                                 Icon(
                                     Icons.Rounded.PlayArrow,
-                                    contentDescription = "播放",
+                                    contentDescription = "Reproduzir",
                                     tint = Fsd.BarText,
                                     modifier = Modifier.size(20.dp)
                                 )
@@ -408,7 +408,7 @@ fun SwfListScreen(
                                 contentAlignment = Alignment.Center
                             ) {
                                 Text(
-                                    "此目录没有 SWF 文件",
+                                    "Não há arquivos SWF neste diretório",
                                     color = Fsd.BarTextDim,
                                     fontSize = 13.sp
                                 )
@@ -418,7 +418,7 @@ fun SwfListScreen(
                 }
             }
 
-            SecBottomBar(status = "SWF 游戏")
+            SecBottomBar(status = "Jogos SWF")
         }
 
         // Snackbar
@@ -431,7 +431,7 @@ fun SwfListScreen(
                 contentColor = Color.White,
                 action = {
                     TextButton(onClick = { snackbarMsg = null }) {
-                        Text("确定", color = Color(0xFFF7B500))
+                        Text("OK", color = Color(0xFFF7B500))
                     }
                 }
             ) {
@@ -447,18 +447,18 @@ fun SwfListScreen(
     pendingRemove?.let { entry ->
         AlertDialog(
             onDismissRequest = { pendingRemove = null },
-            title = { Text("移除游戏") },
-            text = { Text("确定要从列表中移除「${entry.title}」吗？\n（不会删除原文件）") },
+            title = { Text("Remover jogo") },
+            text = { Text("Tem certeza de que deseja remover "${entry.title}" da lista?\n(O arquivo original não será excluído.)") },
             confirmButton = {
                 TextButton(onClick = {
                     SwfStore.remove(context, entry.path)
                     pendingRemove = null
                     refreshList()
-                    snackbarMsg = "已移除: ${entry.title}"
-                }) { Text("移除", color = DeleteColor) }
+                    snackbarMsg = "Removido: ${entry.title}"
+                }) { Text("Remover", color = DeleteColor) }
             },
             dismissButton = {
-                TextButton(onClick = { pendingRemove = null }) { Text("取消") }
+                TextButton(onClick = { pendingRemove = null }) { Text("Cancelar") }
             }
         )
     }
@@ -470,35 +470,35 @@ fun SwfListScreen(
             title = { Text(SwfStore.displayTitle(entry), fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis) },
             text = {
                 Column {
-                    MenuRow("开始游戏") {
+                    MenuRow("Iniciar jogo") {
                         menuEntry = null
                         onOpenSwf(entry.path)
                     }
-                    MenuRow("自定义图标") {
+                    MenuRow("Ícone personalizado") {
                         menuEntry = null
                         pendingIconEntry = entry
                         iconPickerLauncher.launch(arrayOf("image/*"))
                     }
                     if (!entry.iconPath.isNullOrBlank()) {
-                        MenuRow("恢复默认图标") {
+                        MenuRow("Restaurar ícone padrão") {
                             menuEntry = null
                             SwfStore.setCustomIcon(context, entry.path, null)
                             refreshList()
-                            snackbarMsg = "已恢复默认图标：${entry.title}"
+                            snackbarMsg = "Ícone padrão restaurado: ${entry.title}"
                         }
                     }
-                    MenuRow("重命名") {
+                    MenuRow("Renomear") {
                         menuEntry = null
                         pendingRenameEntry = entry
                     }
-                    MenuRow("移除", danger = true) {
+                    MenuRow("Remover", danger = true) {
                         menuEntry = null
                         pendingRemove = entry
                     }
                 }
             },
             confirmButton = {
-                TextButton(onClick = { menuEntry = null }) { Text("关闭") }
+                TextButton(onClick = { menuEntry = null }) { Text("Fechar") }
             }
         )
     }
@@ -508,19 +508,19 @@ fun SwfListScreen(
         var name by remember(entry.path) { mutableStateOf(SwfStore.displayTitle(entry)) }
         AlertDialog(
             onDismissRequest = { pendingRenameEntry = null },
-            title = { Text("重命名游戏", color = Color(0xFF1E2A3A)) },
+            title = { Text("Renomear jogo", color = Color(0xFF1E2A3A)) },
             text = {
                 Column {
                     OutlinedTextField(
                         value = name,
                         onValueChange = { name = it },
-                        label = { Text("自定义名称") },
+                        label = { Text("Nome personalizado") },
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth()
                     )
                     Spacer(Modifier.size(8.dp))
                     Text(
-                        "留空则恢复原始名称",
+                        "Deixe em branco para restaurar o nome original",
                         color = Color.Gray,
                         fontSize = 11.sp
                     )
@@ -536,11 +536,11 @@ fun SwfListScreen(
                     )
                     pendingRenameEntry = null
                     refreshList()
-                    snackbarMsg = "已重命名：${entry.title}"
-                }) { Text("保存", color = Color(0xFF1976D2)) }
+                    snackbarMsg = "Renomeado para: ${entry.title}"
+                }) { Text("Salvar", color = Color(0xFF1976D2)) }
             },
             dismissButton = {
-                TextButton(onClick = { pendingRenameEntry = null }) { Text("取消") }
+                TextButton(onClick = { pendingRenameEntry = null }) { Text("Cancelar") }
             }
         )
     }

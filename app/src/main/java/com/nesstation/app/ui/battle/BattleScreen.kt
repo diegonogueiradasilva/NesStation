@@ -227,7 +227,7 @@ fun BattleScreen(
         val targetGame = selectedGame ?: return
         val has = BattleRomStore.hasRom(context, targetGame.fileName)
         if (!has) {
-            statusMsg = "正在下载 ${targetGame.title}，完成后自动进入房间…"
+            statusMsg = "Baixando ${targetGame.title}. Ao concluir, você entrará na sala automaticamente…"
             downloading = DownloadTask(targetGame.id, targetGame.fileName, 0f)
         }
         scope.launch(Dispatchers.IO) {
@@ -276,7 +276,7 @@ fun BattleScreen(
                         BattleSession.logout(context)
                         loggedIn = false
                         username = ""
-                        statusMsg = "登录已过期，请重新登录"
+                        statusMsg = "Sessão expirada. Faça login novamente."
                         showLoginDialog = true
                     } else {
                         statusMsg = e.message
@@ -308,7 +308,7 @@ fun BattleScreen(
                 IconButton(onClick = {
                     if (selectedGame != null) selectedGame = null else onBack()
                 }) {
-                    Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "返回", tint = PrimaryText)
+                    Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "Voltar", tint = PrimaryText)
                 }
                 HomePill(onClick = onHome, modifier = Modifier.padding(start = 2.dp))
                 Column(
@@ -317,7 +317,7 @@ fun BattleScreen(
                         .padding(start = 8.dp)
                 ) {
                     Text(
-                        if (selectedGame == null) "对战平台" else "${selectedGame!!.title} · 街机厅",
+                        if (selectedGame == null) "Plataforma de batalha" else "${selectedGame!!.title} · Fliperama",
                         color = PrimaryText,
                         fontSize = 18.sp,
                         fontWeight = FontWeight.ExtraBold,
@@ -326,10 +326,10 @@ fun BattleScreen(
                     )
                     Text(
                         if (selectedGame == null) {
-                            if (loggedIn) "已登录：$username" else "虚拟账号 · 实时联机"
+                            if (loggedIn) "Logado como: $username" else "Conta virtual · jogo online em tempo real"
                         } else {
                             // ★★ v4.7 按本作人数上限动态显示（读取 /api/games 的 maxPlayers）
-                            "选桌入座 · 本作最多 ${selectedGame!!.maxPlayers} 人同玩 · 满员可观战"
+                            "Escolha uma mesa e sente-se · este jogo suporta até ${selectedGame!!.maxPlayers} jogadores · quando lotar, dá para assistir"
                         },
                         color = SecondaryText,
                         fontSize = 10.sp
@@ -337,7 +337,7 @@ fun BattleScreen(
                 }
                 // 服务器设置入口
                 IconButton(onClick = { showServerDialog = true }) {
-                    Icon(Icons.Rounded.Groups, contentDescription = "服务器设置", tint = Accent2)
+                    Icon(Icons.Rounded.Groups, contentDescription = "Configurações do servidor", tint = Accent2)
                 }
             }
 
@@ -402,7 +402,7 @@ fun BattleScreen(
             onDismiss = { showServerDialog = false },
             onSaved = {
                 showServerDialog = false
-                statusMsg = "服务器地址已保存"
+                statusMsg = "Endereço do servidor salvo"
             }
         )
     }
@@ -481,7 +481,7 @@ private fun GameLibraryGrid(
             ) {
                 item {
                     BattleFilterChip(
-                        text = "全部 ${games.size}",
+                        text = "Todos (${games.size})",
                         selected = selectedPlatform == null,
                         onClick = { onPlatformChange(null) }
                     )
@@ -500,7 +500,7 @@ private fun GameLibraryGrid(
         }
 
         Text(
-            if (selectedPlatform == null) "全部游戏" else "${selectedPlatform.displayName} 游戏",
+            if (selectedPlatform == null) "Todos os jogos" else "Jogos de ${selectedPlatform.displayName}",
             color = PrimaryText,
             fontSize = 13.sp,
             fontWeight = FontWeight.SemiBold,
@@ -518,16 +518,16 @@ private fun GameLibraryGrid(
                     Icon(Icons.Rounded.SportsEsports, contentDescription = null, tint = SecondaryTextLight, modifier = Modifier.size(40.dp))
                     Spacer(Modifier.height(10.dp))
                     Text(
-                        if (games.isEmpty()) "服务器未返回游戏"
-                        else "该平台暂无游戏",
+                        if (games.isEmpty()) "O servidor não retornou jogos"
+                        else "Não há jogos nesta plataforma",
                         color = PrimaryText, fontSize = 14.sp, fontWeight = FontWeight.SemiBold
                     )
                     Spacer(Modifier.height(4.dp))
                     Text(
                         if (games.isEmpty())
-                            "请确认服务器 config.json 已配置 games 列表（如拳皇97 kof97）。"
+                            "Verifique se o config.json do servidor tem a lista de games configurada (ex.: The King of Fighters 97, kof97)."
                         else
-                            "试试切换到其它平台 chip。",
+                            "Tente mudar para o chip de outra plataforma.",
                         color = SecondaryText,
                         fontSize = 11.sp,
                         textAlign = TextAlign.Center
@@ -660,7 +660,7 @@ private fun BattleGameCard(
                         .background(Success.copy(alpha = 0.9f))
                         .padding(horizontal = 6.dp, vertical = 2.dp)
                 ) {
-                    Text("✓ 就绪", color = Color.White, fontSize = 9.sp, fontWeight = FontWeight.Bold)
+                    Text("✓ Pronto", color = Color.White, fontSize = 9.sp, fontWeight = FontWeight.Bold)
                 }
             }
         }
@@ -690,16 +690,16 @@ private fun BattleGameCard(
                     )
                     Spacer(Modifier.height(3.dp))
                     Text(
-                        "下载中 ${(downloadTask.progress * 100).toInt()}%",
+                        "Baixando ${(downloadTask.progress * 100).toInt()}%",
                         color = SecondaryText,
                         fontSize = 10.sp
                     )
                 }
                 downloaded -> {
-                    Text("点击进入街机厅", color = Success, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
+                    Text("Toque para entrar no fliperama", color = Success, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
                 }
                 else -> {
-                    Text("点击进入街机厅", color = SecondaryText, fontSize = 11.sp)
+                    Text("Toque para entrar no fliperama", color = SecondaryText, fontSize = 11.sp)
                 }
             }
         }
@@ -757,11 +757,11 @@ private fun ArcadeHallGrid(
             TextButton(onClick = onBackToLibrary) {
                 Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = null, tint = Accent, modifier = Modifier.size(16.dp))
                 Spacer(Modifier.width(4.dp))
-                Text("返回游戏库", color = Accent, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                Text("Voltar à biblioteca de jogos", color = Accent, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
             }
             Spacer(Modifier.weight(1f))
             Text(
-                "${gameRooms.size} / $TABLE_COUNT 桌占用",
+                "${gameRooms.size} / $TABLE_COUNT mesas ocupadas",
                 color = SecondaryText,
                 fontSize = 11.sp
             )
@@ -866,17 +866,17 @@ private fun ArcadeTableCard(
                 verticalArrangement = Arrangement.Center
             ) {
                 Text(
-                    "桌 $tableNo",
+                    "Mesa $tableNo",
                     color = Color.White,
                     fontSize = 16.sp,
                     fontWeight = FontWeight.ExtraBold
                 )
                 Text(
                     when {
-                        isFull -> if (specCount > 0) "${maxP}人满员·${specCount}人观战" else "${maxP}人满员·仅观战"
-                        playingJoinable -> "对战中·可加入"
-                        occupied1P -> "等待 ${slots.size + 1}P"
-                        else -> "空桌"
+                        isFull -> if (specCount > 0) "${maxP} jogadores (lotado) · ${specCount} assistindo" else "${maxP} jogadores (lotado) · só assistir"
+                        playingJoinable -> "Em batalha · pode entrar"
+                        occupied1P -> "Aguardando ${slots.size + 1}P"
+                        else -> "Mesa livre"
                     },
                     color = if (isFull) Success else if (playingJoinable) Color(0xFF64B5F6) else if (occupied1P) Warn else Color.White.copy(alpha = 0.6f),
                     fontSize = 10.sp,
@@ -885,7 +885,7 @@ private fun ArcadeTableCard(
                 // ★★ v4.4：未满员但有观战者时也提示（满员行已并入上行文案）
                 if (!isFull && specCount > 0) {
                     Text(
-                        "${specCount} 人观战中",
+                        "${specCount} assistindo",
                         color = Color.White.copy(alpha = 0.75f),
                         fontSize = 9.sp
                     )
@@ -956,7 +956,7 @@ private fun SeatBadge(
         )
         Spacer(Modifier.width(4.dp))
         Text(
-            name?.take(6) ?: "空",
+            name?.take(6) ?: "Vazio",
             color = if (occupied) PrimaryText else SecondaryTextLight,
             fontSize = 10.sp,
             maxLines = 1,
@@ -993,18 +993,18 @@ private fun JoinSeatDialog(
     val isFull = slots.size >= maxP
     val statusText = when (room.status) {
         // ★★ v4.7：街机（快照可用）接入 = 自动同步画面；其他核心 = 全员同时重开
-        "playing", "syncing" -> "对战中 · 接入后自动同步画面/全员重开"
-        else -> "等待中 · 同步开跑"
+        "playing", "syncing" -> "Em batalha · ao entrar, a tela sincroniza automaticamente / todos reiniciam"
+        else -> "Aguardando · início sincronizado"
     }
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("加入 · 桌 $tableNo", color = PrimaryText, fontWeight = FontWeight.ExtraBold) },
+        title = { Text("Entrar · mesa $tableNo", color = PrimaryText, fontWeight = FontWeight.ExtraBold) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(
-                    "${room.gameTitle} · $statusText · 在线 ${room.players}/${maxP} 人" +
-                        if (room.spectators > 0) " · 观战 ${room.spectators} 人" else "",
+                    "${room.gameTitle} · $statusText · ${room.players}/${maxP} jogadores online" +
+                        if (room.spectators > 0) " · ${room.spectators} assistindo" else "",
                     color = SecondaryText, fontSize = 11.sp
                 )
                 // 1P（房主座位，只展示不可选）
@@ -1012,7 +1012,7 @@ private fun JoinSeatDialog(
                 SeatPickRow(
                     label = "1P",
                     name = room.slotNames[1]?.takeIf { it.isNotBlank() }
-                        ?: room.host.ifBlank { "房主" },
+                        ?: room.host.ifBlank { "Anfitrião" },
                     occupied = true,
                     enabled = false,
                     onClick = {}
@@ -1026,8 +1026,8 @@ private fun JoinSeatDialog(
                         name = when {
                             // ★★ v51 座位名单优先（旧 guest 字段在 3/4 人房对不上座位）
                             room.slotNames[slot]?.takeIf { it.isNotBlank() } != null -> room.slotNames[slot] ?: ""
-                            !occupied -> "空闲 · 点击入座"
-                            else -> "占用中"
+                            !occupied -> "Livre · toque para sentar"
+                            else -> "Ocupada"
                         },
                         occupied = occupied,
                         enabled = !occupied,
@@ -1041,7 +1041,7 @@ private fun JoinSeatDialog(
                     modifier = Modifier.fillMaxWidth().height(44.dp)
                 ) {
                     Text(
-                        if (isFull) "👁 观战（${maxP}人已满）" else "👁 观战",
+                        if (isFull) "👁 Assistir (${maxP} jogadores, lotado)" else "👁 Assistir",
                         fontWeight = FontWeight.Bold
                     )
                 }
@@ -1052,7 +1052,7 @@ private fun JoinSeatDialog(
         textContentColor = PrimaryText,
         confirmButton = {},
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text("取消", color = SecondaryText) }
+            TextButton(onClick = onDismiss) { Text("Cancelar", color = SecondaryText) }
         }
     )
 }
@@ -1121,7 +1121,7 @@ private fun LoginDialog(
         onDismissRequest = onDismiss,
         title = {
             Text(
-                if (mode == "login") "登录对战平台" else "注册虚拟账号",
+                if (mode == "login") "Entrar na plataforma de batalha" else "Criar conta virtual",
                 color = PrimaryText,
                 fontWeight = FontWeight.ExtraBold
             )
@@ -1134,7 +1134,7 @@ private fun LoginDialog(
                 verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
                 Text(
-                    "开始对战前需要登录。虚拟账号由服务器统一管理，不涉及真实手机号。",
+                    "Você precisa fazer login antes de batalhar. A conta virtual é gerenciada pelo servidor e não usa número de celular real.",
                     color = SecondaryText,
                     fontSize = 11.sp
                 )
@@ -1142,7 +1142,7 @@ private fun LoginDialog(
                 OutlinedTextField(
                     value = username,
                     onValueChange = { username = it },
-                    label = { Text("用户名（2-20 字符）") },
+                    label = { Text("Nome de usuário (2–20 caracteres)") },
                     singleLine = true,
                     colors = lightFieldColors(),
                     modifier = Modifier.fillMaxWidth()
@@ -1150,7 +1150,7 @@ private fun LoginDialog(
                 OutlinedTextField(
                     value = password,
                     onValueChange = { password = it },
-                    label = { Text("密码（至少 4 位）") },
+                    label = { Text("Senha (mínimo de 4 caracteres)") },
                     singleLine = true,
                     visualTransformation = PasswordVisualTransformation(),
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
@@ -1165,7 +1165,7 @@ private fun LoginDialog(
                 Button(
                     onClick = {
                         if (username.isBlank() || password.isBlank()) {
-                            errorMsg = "请输入用户名和密码"
+                            errorMsg = "Digite o nome de usuário e a senha"
                             return@Button
                         }
                         busy = true
@@ -1210,7 +1210,7 @@ private fun LoginDialog(
                             contentDescription = null
                         )
                         Spacer(Modifier.width(6.dp))
-                        Text(if (mode == "login") "登录" else "注册并登录", fontWeight = FontWeight.Bold)
+                        Text(if (mode == "login") "Entrar" else "Criar conta e entrar", fontWeight = FontWeight.Bold)
                     }
                 }
 
@@ -1222,7 +1222,7 @@ private fun LoginDialog(
                     modifier = Modifier.align(Alignment.CenterHorizontally)
                 ) {
                     Text(
-                        if (mode == "login") "没有账号？立即注册" else "已有账号？去登录",
+                        if (mode == "login") "Não tem conta? Crie uma agora" else "Já tem conta? Faça login",
                         color = Accent,
                         fontSize = 12.sp
                     )
@@ -1234,7 +1234,7 @@ private fun LoginDialog(
         textContentColor = PrimaryText,
         confirmButton = {},
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text("取消", color = SecondaryText) }
+            TextButton(onClick = onDismiss) { Text("Cancelar", color = SecondaryText) }
         }
     )
 }
@@ -1255,20 +1255,20 @@ private fun ServerConfigDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("对战服务器设置", color = PrimaryText) },
+        title = { Text("Configurações do servidor de batalha", color = PrimaryText) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text(
-                    "填写你的服务器公网 IP 或域名。HTTP 端口用于账号/房间/ROM，TCP 端口用于实时对战。",
+                    "Informe o IP público ou domínio do seu servidor. A porta HTTP serve para conta/salas/ROM e a porta TCP para as batalhas em tempo real.",
                     color = SecondaryText,
                     fontSize = 11.sp
                 )
                 OutlinedTextField(
                     value = host,
                     onValueChange = { host = it },
-                    label = { Text("服务器 IP / 域名") },
+                    label = { Text("IP / domínio do servidor") },
                     singleLine = true,
-                    placeholder = { Text("例：203.0.113.5", color = SecondaryTextLight) },
+                    placeholder = { Text("Ex.: 203.0.113.5", color = SecondaryTextLight) },
                     colors = lightFieldColors(),
                     modifier = Modifier.fillMaxWidth()
                 )
@@ -1276,7 +1276,7 @@ private fun ServerConfigDialog(
                     OutlinedTextField(
                         value = httpPort,
                         onValueChange = { httpPort = it },
-                        label = { Text("HTTP 端口") },
+                        label = { Text("Porta HTTP") },
                         singleLine = true,
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                         colors = lightFieldColors(),
@@ -1285,7 +1285,7 @@ private fun ServerConfigDialog(
                     OutlinedTextField(
                         value = tcpPort,
                         onValueChange = { tcpPort = it },
-                        label = { Text("TCP 端口") },
+                        label = { Text("Porta TCP") },
                         singleLine = true,
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                         colors = lightFieldColors(),
@@ -1303,10 +1303,10 @@ private fun ServerConfigDialog(
                     BattleSession.saveServer(context, host, httpPort, tcpPort)
                     onSaved()
                 }
-            }) { Text("保存", color = Accent) }
+            }) { Text("Salvar", color = Accent) }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text("取消", color = SecondaryText) }
+            TextButton(onClick = onDismiss) { Text("Cancelar", color = SecondaryText) }
         }
     )
 }
@@ -1325,9 +1325,9 @@ private fun HomePill(onClick: () -> Unit, modifier: Modifier = Modifier) {
             .clickable(onClick = onClick)
             .padding(horizontal = 10.dp, vertical = 5.dp)
     ) {
-        Icon(Icons.Rounded.Home, contentDescription = "返回主页", tint = PrimaryText, modifier = Modifier.size(14.dp))
+        Icon(Icons.Rounded.Home, contentDescription = "Voltar à página inicial", tint = PrimaryText, modifier = Modifier.size(14.dp))
         Spacer(Modifier.width(4.dp))
-        Text("主页", color = PrimaryText, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
+        Text("Página inicial", color = PrimaryText, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
     }
 }
 

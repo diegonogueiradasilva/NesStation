@@ -24,8 +24,8 @@ object FlashPrefs {
 
     /** 引擎类型 */
     enum class Engine(val value: String, val displayName: String) {
-        RUFFLE("ruffle", "Ruffle (AS1/2/3, 内置中文字体)"),
-        WAFLASH("waflash", "WAFlash (AS2/AS3, Canvas渲染)");
+        RUFFLE("ruffle", "Ruffle (AS1/2/3, com fonte chinesa integrada)"),
+        WAFLASH("waflash", "WAFlash (AS2/AS3, renderização em Canvas)");
 
         companion object {
             fun fromValue(v: String?): Engine = values().firstOrNull { it.value == v } ?: RUFFLE

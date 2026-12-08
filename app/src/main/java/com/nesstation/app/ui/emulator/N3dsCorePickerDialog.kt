@@ -64,7 +64,7 @@ fun N3dsCorePickerDialog(
         onDismissRequest = onCancel,
         title = {
             Column {
-                Text("选择 3DS 模拟核心")
+                Text("Escolher núcleo de 3DS")
                 Text(
                     text = gameTitle,
                     fontSize = 12.sp,
@@ -81,31 +81,31 @@ fun N3dsCorePickerDialog(
                 verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
                 Text(
-                    "本次游戏使用哪个核心运行？",
+                    "Com qual núcleo rodar este jogo?",
                     fontSize = 12.sp,
                     color = Color.Gray
                 )
 
                 N3dsCoreOptionCard(
                     title = "Azahar",
-                    subtitle = "现代核心 · 推荐",
-                    description = "全功能：即时存档、GPU 驱动管理、自定义布局、" +
-                        "联机对战；设置面板支持全部选项。",
+                    subtitle = "Núcleo moderno · Recomendado",
+                    description = "Completo: save states, gerenciamento de drivers GPU, layouts personalizados, " +
+                        "multiplayer online; o painel de configurações suporta todas as opções.",
                     enabled = true,
                     onClick = { onSelect("azahar") }
                 )
 
                 N3dsCoreOptionCard(
                     title = "Citra MMJ",
-                    subtitle = "高性能老核心",
+                    subtitle = "Núcleo antigo de alto desempenho",
                     description = if (mmjAvailable) {
-                        "老设备性能与兼容性表现出色；MMJ 专属设置" +
-                            "（分辨率/帧率/着色器/Hack 等）已全部接入；" +
-                            "即时存档以存档数据快照实现（游戏内存档点回滚）；" +
-                            "不支持联机。"
+                        "Excelente desempenho e compatibilidade em dispositivos antigos; configurações exclusivas do MMJ " +
+                            "(resolução/quadros/shaders/hacks etc.) já integradas; " +
+                            "save states implementados como snapshots dos dados de save (reversão ao ponto de save dentro do jogo); " +
+                            "sem suporte a multiplayer online."
                     } else {
-                        "Citra MMJ 核心库不可用（仅提供 arm64 库；" +
-                            "x86 / 32 位设备无法使用）。\n（选 Azahar 继续游戏）"
+                        "Biblioteca do núcleo Citra MMJ indisponível (só há bibliotecas arm64; " +
+                            "dispositivos x86 / 32 bits não podem usá-la).\n(Escolha Azahar para continuar o jogo)"
                     },
                     enabled = mmjAvailable,
                     onClick = { if (mmjAvailable) onSelect("citra_mmj") }
@@ -114,7 +114,7 @@ fun N3dsCorePickerDialog(
         },
         confirmButton = {},
         dismissButton = {
-            TextButton(onClick = onCancel) { Text("取消") }
+            TextButton(onClick = onCancel) { Text("Cancelar") }
         }
     )
 }

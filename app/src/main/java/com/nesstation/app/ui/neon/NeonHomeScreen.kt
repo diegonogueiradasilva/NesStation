@@ -122,15 +122,15 @@ fun NeonHomeScreen(
             // ===== 菜单行（各类菜单补全）=====
             NeonMenuRow(
                 items = listOf(
-                    NeonChip("游戏库", Icons.Rounded.GridView, Neon.Red, onOpenLibrary),
-                    NeonChip("收藏", Icons.Rounded.Favorite, Neon.Gold, onOpenFavorites),
-                    NeonChip("最近", Icons.Rounded.History, Neon.Blue, onOpenHistory),
-                    NeonChip("在线游戏", Icons.Rounded.Public, Neon.Accent, onOpenOnlineGames),
-                    NeonChip("对战平台", Icons.Rounded.SportsEsports, Neon.Purple, onOpenBattle),
+                    NeonChip("Biblioteca de jogos", Icons.Rounded.GridView, Neon.Red, onOpenLibrary),
+                    NeonChip("Favoritos", Icons.Rounded.Favorite, Neon.Gold, onOpenFavorites),
+                    NeonChip("Recentes", Icons.Rounded.History, Neon.Blue, onOpenHistory),
+                    NeonChip("Jogos online", Icons.Rounded.Public, Neon.Accent, onOpenOnlineGames),
+                    NeonChip("Plataforma de batalha", Icons.Rounded.SportsEsports, Neon.Purple, onOpenBattle),
                     NeonChip("SWF", Icons.Rounded.Bolt, Neon.Gold, onOpenSwf),
-                    NeonChip("设置", Icons.Rounded.Settings, Neon.Text, onOpenSettings),
-                    NeonChip("关于", Icons.AutoMirrored.Rounded.HelpOutline, Neon.Text, onOpenAbout),
-                    NeonChip("退出", Icons.AutoMirrored.Rounded.Logout, Neon.Red, onExit)
+                    NeonChip("Configurações", Icons.Rounded.Settings, Neon.Text, onOpenSettings),
+                    NeonChip("Sobre", Icons.AutoMirrored.Rounded.HelpOutline, Neon.Text, onOpenAbout),
+                    NeonChip("Sair", Icons.AutoMirrored.Rounded.Logout, Neon.Red, onExit)
                 )
             )
 
@@ -154,11 +154,11 @@ fun NeonHomeScreen(
                             tint = Neon.TextDim, modifier = Modifier.size(64.dp)
                         )
                         Spacer(Modifier.height(14.dp))
-                        Text("还没有游戏", color = Neon.TextHi, fontSize = 20.sp, fontWeight = FontWeight.Bold)
+                        Text("Ainda não há jogos", color = Neon.TextHi, fontSize = 20.sp, fontWeight = FontWeight.Bold)
                         Spacer(Modifier.height(6.dp))
-                        Text("去游戏库导入 ROM 开始游玩", color = Neon.TextDim, fontSize = 12.sp)
+                        Text("Vá à biblioteca de jogos e importe uma ROM para começar a jogar", color = Neon.TextDim, fontSize = 12.sp)
                         Spacer(Modifier.height(18.dp))
-                        NeonPrimaryButton("进入游戏库", Icons.Rounded.GridView, onOpenLibrary)
+                        NeonPrimaryButton("Ir para a biblioteca de jogos", Icons.Rounded.GridView, onOpenLibrary)
                     }
                 } else if (isPortrait) {
                     // ---- 竖屏：封面流铺满 + 信息区叠加底部（透明底不遮封面）----
@@ -241,9 +241,9 @@ fun NeonHomeScreen(
             // ===== 底部按键提示 =====
             NeonHintsBar(
                 hints = listOf(
-                    Triple("A", "启动", Neon.BtnA),
-                    Triple("Y", "收藏", Neon.BtnY),
-                    Triple("X", "游戏库", Neon.BtnX)
+                    Triple("A", "Iniciar", Neon.BtnA),
+                    Triple("Y", "Favoritos", Neon.BtnY),
+                    Triple("X", "Biblioteca de jogos", Neon.BtnX)
                 ),
                 modifier = Modifier
                     .align(Alignment.CenterHorizontally)
@@ -382,24 +382,24 @@ private fun NeonGameInfoPanel(
             }
             Spacer(Modifier.height(9.dp))
             Text(
-                "最近 ${neonFormatLastPlayed(game.lastPlayedAt)}",
+                "Última sessão ${neonFormatLastPlayed(game.lastPlayedAt)}",
                 color = Neon.Text, fontSize = 11.sp, fontWeight = FontWeight.Medium,
                 style = neonShadowTextStyle()
             )
             Spacer(Modifier.height(4.dp))
             Text(
-                "时长 ${neonFormatPlayTime(game.playTimeMs)}",
+                "Tempo de jogo ${neonFormatPlayTime(game.playTimeMs)}",
                 color = Neon.Text, fontSize = 11.sp, fontWeight = FontWeight.Medium,
                 style = neonShadowTextStyle()
             )
             Spacer(Modifier.height(16.dp))
             NeonPrimaryButton(
-                text = if (game.lastPlayedAt > 0L) "继续游戏" else "开始游戏",
+                text = if (game.lastPlayedAt > 0L) "Continuar jogo" else "Iniciar jogo",
                 icon = Icons.Rounded.PlayArrow,
                 onClick = onPlay
             )
             Spacer(Modifier.height(9.dp))
-            NeonGhostButton("游戏库", Icons.Rounded.GridView, onOpenLibrary)
+            NeonGhostButton("Biblioteca de jogos", Icons.Rounded.GridView, onOpenLibrary)
         }
     } else {
         // ---- 竖屏：底部横排（透明底 + 描影，无黑块渐变）----
@@ -436,13 +436,13 @@ private fun NeonGameInfoPanel(
                 }
                 Spacer(Modifier.width(10.dp))
                 Text(
-                    "最近 ${neonFormatLastPlayed(game.lastPlayedAt)}",
+                    "Última sessão ${neonFormatLastPlayed(game.lastPlayedAt)}",
                     color = Neon.Text, fontSize = 11.sp, fontWeight = FontWeight.Medium,
                     style = neonShadowTextStyle()
                 )
                 Spacer(Modifier.width(10.dp))
                 Text(
-                    "时长 ${neonFormatPlayTime(game.playTimeMs)}",
+                    "Tempo de jogo ${neonFormatPlayTime(game.playTimeMs)}",
                     color = Neon.Text, fontSize = 11.sp, fontWeight = FontWeight.Medium,
                     style = neonShadowTextStyle()
                 )
@@ -451,11 +451,11 @@ private fun NeonGameInfoPanel(
             // 操作按钮（自带实底，倒影上也可读）
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 NeonPrimaryButton(
-                    text = if (game.lastPlayedAt > 0L) "继续游戏" else "开始游戏",
+                    text = if (game.lastPlayedAt > 0L) "Continuar jogo" else "Iniciar jogo",
                     icon = Icons.Rounded.PlayArrow,
                     onClick = onPlay
                 )
-                NeonGhostButton("游戏库", Icons.Rounded.GridView, onOpenLibrary)
+                NeonGhostButton("Biblioteca de jogos", Icons.Rounded.GridView, onOpenLibrary)
             }
         }
     }

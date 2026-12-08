@@ -81,13 +81,13 @@ fun AboutScreen(
                 IconButton(onClick = onBack) {
                     Icon(
                         imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
-                        contentDescription = "返回",
+                        contentDescription = "Voltar",
                         tint = PrimaryText
                     )
                 }
                 Spacer(Modifier.width(4.dp))
                 Text(
-                    text = "关于",
+                    text = "Sobre",
                     color = PrimaryText,
                     fontSize = 20.sp,
                     fontWeight = FontWeight.Bold
@@ -134,7 +134,7 @@ fun AboutScreen(
 
                 Spacer(Modifier.height(6.dp))
                 Text(
-                    text = "为复古而生",
+                    text = "Feito para o retrô",
                     color = Accent,
                     fontSize = 16.sp,
                     fontWeight = FontWeight.Medium
@@ -155,7 +155,7 @@ fun AboutScreen(
                         .padding(horizontal = 16.dp, vertical = 6.dp)
                 ) {
                     Text(
-                        text = "版本 4.3",
+                        text = "Versão 4.3",
                         color = PrimaryText,
                         fontSize = 13.sp,
                         fontWeight = FontWeight.SemiBold
@@ -165,19 +165,19 @@ fun AboutScreen(
                 Spacer(Modifier.height(28.dp))
 
                 // ===== Features =====
-                InfoCard(title = "功能特性") {
-                    BulletItem("NES/Famicom 模拟 (FCEUmm core)")
-                    BulletItem("FDS 磁盘系统支持")
-                    BulletItem("SWF/Flash 游戏支持 (Ruffle)")
-                    BulletItem("多种视频滤镜 (XBR, HQ2X, HQ4X, 扫描线, CRT)")
-                    BulletItem("虚拟手柄自定义")
-                    BulletItem("存档/读档")
+                InfoCard(title = "Recursos") {
+                    BulletItem("Emulação de NES/Famicom (núcleo FCEUmm)")
+                    BulletItem("Suporte ao Famicom Disk System (FDS)")
+                    BulletItem("Suporte a jogos SWF/Flash (Ruffle)")
+                    BulletItem("Vários filtros de vídeo (XBR, HQ2X, HQ4X, scanlines, CRT)")
+                    BulletItem("Controle virtual personalizável")
+                    BulletItem("Salvar/carregar")
                 }
 
                 Spacer(Modifier.height(16.dp))
 
                 // ===== Credits =====
-                InfoCard(title = "致谢") {
+                InfoCard(title = "Agradecimentos") {
                     BulletItem("FCEUmm core by libretro")
                     BulletItem("Ruffle by ruffle-rs")
                     BulletItem("HQX by Maxim Stepin")
@@ -187,12 +187,12 @@ fun AboutScreen(
                 Spacer(Modifier.height(16.dp))
 
                 // ===== Open source license notice =====
-                InfoCard(title = "开源许可") {
+                InfoCard(title = "Licença de código aberto") {
                     Text(
-                        text = "NesStation 为开源软件，基于 MIT 协议发布。" +
-                            "所集成的第三方核心与组件（FCEUmm、Ruffle、HQX、2xBR 等）" +
-                            "均保留其原始版权与许可声明，完整许可文本请参阅各项目源码仓库" +
-                            "及应用内的 LICENSE 文件。",
+                        text = "O NesStation é um software de código aberto, publicado sob a licença MIT." +
+                            "Os núcleos e componentes de terceiros integrados (FCEUmm, Ruffle, HQX, 2xBR etc.)" +
+                            "mantêm seus avisos originais de direitos autorais e licença. O texto completo das licenças está nos repositórios de cada projeto" +
+                            "e no arquivo LICENSE dentro do aplicativo.",
                         color = SecondaryText,
                         fontSize = 13.sp,
                         lineHeight = 20.sp
@@ -211,7 +211,7 @@ fun AboutScreen(
                 )
                 Spacer(Modifier.height(12.dp))
                 Text(
-                    text = "感谢使用",
+                    text = "Obrigado por usar!",
                     color = SectionHeader,
                     fontSize = 18.sp,
                     fontWeight = FontWeight.Bold,

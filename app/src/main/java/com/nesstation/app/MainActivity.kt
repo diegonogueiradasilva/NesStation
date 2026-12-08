@@ -1,5 +1,6 @@
 package com.nesstation.app
 
+import android.content.Context
 import android.os.Build
 import android.os.Bundle
 import android.view.WindowManager
@@ -18,12 +19,19 @@ import androidx.core.view.WindowInsetsControllerCompat
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.nesstation.app.ui.Routes
+import com.nesstation.app.core.storage.LocaleHelper
 import com.nesstation.app.ui.components.AppBackgroundState
 import com.nesstation.app.ui.components.AppGlobalBackground
 import com.nesstation.app.ui.components.rememberAppBackgroundState
 import com.nesstation.app.ui.theme.NesTheme
 
 class MainActivity : ComponentActivity() {
+    // Idioma do app: o contexto desta Activity carrega o locale
+    // resolvido (escolha salva ou idioma do celular).
+    override fun attachBaseContext(base: Context) {
+        super.attachBaseContext(LocaleHelper.wrapContext(base))
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         // Edge-to-edge: content draws behind status bar and nav bar.

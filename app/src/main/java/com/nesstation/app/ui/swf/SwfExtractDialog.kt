@@ -68,14 +68,14 @@ fun SwfExtractDialog(
     if (allItems.isEmpty()) {
         AlertDialog(
             onDismissRequest = onDismiss,
-            title = { Text("提取 SWF") },
-            text = { Text("未在页面中发现 SWF 文件") },
-            confirmButton = { TextButton(onClick = onDismiss) { Text("确定") } }
+            title = { Text("Extrair SWF") },
+            text = { Text("Nenhum arquivo SWF encontrado na página") },
+            confirmButton = { TextButton(onClick = onDismiss) { Text("OK") } }
         )
     } else {
         AlertDialog(
             onDismissRequest = onDismiss,
-            title = { Text("发现 ${swfList.size} 个 SWF" + if (resList.isNotEmpty()) " + ${resList.size} 个资源" else "") },
+            title = { Text("${swfList.size} SWF encontrados" + if (resList.isNotEmpty()) " + ${resList.size} recursos" else "") },
             text = {
                 LazyColumn {
                     item {
@@ -90,12 +90,12 @@ fun SwfExtractDialog(
                                         allUrls.forEach { selected[it] = true }
                                     }
                                 }
-                            ) { Text(if (allItems.all { selected[it.url] == true }) "取消全选" else "全选") }
+                            ) { Text(if (allItems.all { selected[it.url] == true }) "Desmarcar todos" else "Selecionar todos") }
                         }
                     }
                     // SWF 文件列表
                     if (swfList.isNotEmpty()) {
-                        item { Text("SWF 文件", color = Color(0xFFFFC107), fontSize = 12.sp,
+                        item { Text("Arquivos SWF", color = Color(0xFFFFC107), fontSize = 12.sp,
                             modifier = Modifier.padding(top = 4.dp)) }
                     }
                     items(count = swfList.size) { idx ->
@@ -113,13 +113,13 @@ fun SwfExtractDialog(
                                 Text(it.url, color = Color.Gray, fontSize = 10.sp)
                             }
                             TextButton(onClick = { onPlay(it.url) }) {
-                                Text("播放")
+                                Text("Reproduzir")
                             }
                         }
                     }
                     // 资源文件列表
                     if (resList.isNotEmpty()) {
-                        item { Text("资源文件 (${resList.size})", color = Color(0xFF4FC3F7), fontSize = 12.sp,
+                        item { Text("Arquivos de recursos (${resList.size})", color = Color(0xFF4FC3F7), fontSize = 12.sp,
                             modifier = Modifier.padding(top = 8.dp)) }
                     }
                     items(count = resList.size) { idx ->
@@ -151,10 +151,10 @@ fun SwfExtractDialog(
                             onDownload(toDownload)
                         }
                     }
-                ) { Text("下载选中") }
+                ) { Text("Baixar selecionados") }
             },
             dismissButton = {
-                TextButton(onClick = onDismiss) { Text("关闭") }
+                TextButton(onClick = onDismiss) { Text("Fechar") }
             }
         )
     }

@@ -42,8 +42,8 @@ class NdsScreenPositionEditor @JvmOverloads constructor(
     var listener: Listener? = null
 
     // ★ 屏幕标签（Wii U 双屏编辑器用「主屏 / GamePad」）
-    private var topLabelText = "上屏"
-    private var bottomLabelText = "下屏"
+    private var topLabelText = "Tela superior"
+    private var bottomLabelText = "Tela inferior"
 
     // ★ 前置矩形（默认 true = 上屏在前）：触摸命中检测前置矩形优先、
     //   绘制前置矩形在后（覆盖在上层）。完全重叠时切换前置即可拖到

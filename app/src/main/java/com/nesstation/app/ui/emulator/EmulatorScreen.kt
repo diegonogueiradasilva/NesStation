@@ -1866,15 +1866,15 @@ private fun normalizePgm3RomLayout(romFile: java.io.File, privateDir: java.io.Fi
         parent.listFiles { f -> f.isFile && f.name.lowercase().endsWith(".chd") }
             ?.firstOrNull()?.let {
                 android.util.Log.w("EmulatorScreen",
-                    "PGM3 布局归一化：未找到 kov3hd/m105 名字的 CHD，兜底采用 ${it.name} " +
-                        "（若游戏启动失败，请把镜像命名为 kov3hd_m105.chd）")
+                    "Layout PGM3 normalizado: nenhum CHD com nome kov3hd/m105 encontrado, usando ${it.name} " +
+                        "(Se o jogo não iniciar, renomeie a imagem para kov3hd_m105.chd)")
                 return it
             }
         for (d in dirs) {
             d.listFiles { f -> f.isFile && f.name.lowercase().endsWith(".chd") }
                 ?.firstOrNull()?.let {
                     android.util.Log.w("EmulatorScreen",
-                        "PGM3 布局归一化：子目录兜底采用 ${d.name}/${it.name}")
+                        "Layout PGM3 normalizado: usando subdiretório de fallback ${d.name}/${it.name}")
                     return it
                 }
         }
@@ -1892,7 +1892,7 @@ private fun normalizePgm3RomLayout(romFile: java.io.File, privateDir: java.io.Fi
                 }
             }
             android.util.Log.i("EmulatorScreen",
-                "PGM3 布局归一化：已从 zip 抽出 CHD → ${outFile.absolutePath}")
+                "Layout PGM3 normalizado: CHD extraído do zip → ${outFile.absolutePath}")
             outFile
         }
     } catch (_: Throwable) { romFile }
@@ -1979,7 +1979,7 @@ private fun buildArcadeAliasCopy(
                     pending.delete()
                 }
                 android.util.Log.i("EmulatorScreen",
-                    "街机别名：已复制父集 ${src.name} → ${parentZip.absolutePath}")
+                    "Alias de arcade: cópia do conjunto pai ${src.name} → ${parentZip.absolutePath}")
             }
         }
         aliasZip
@@ -2169,7 +2169,7 @@ fun EmulatorScreen(
             kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Main) {
                 if (err == null) {
                     Toast.makeText(
-                        context, "密钥安装成功，正在重新启动游戏…",
+                        context, "Chaves instaladas com sucesso, reiniciando o jogo…",
                         Toast.LENGTH_SHORT
                     ).show()
                     errorMsg = null
@@ -2241,8 +2241,8 @@ fun EmulatorScreen(
             //   ::LoadKeys 从 sysdata 读 aes_keys.txt）。应用已把常见位置
             //   （azahar 根目录 / filesDir / 应用外置 files）的密钥自动归位。
             errorMsg = buildString {
-                append("3DS 核心已加载但 20 秒内没有输出任何帧。\n\n")
-                append("启动时 surface 状态: ${if (azEngine.isSurfaceValid()) "有效" else "无效"}\n\n")
+                append("O núcleo 3DS foi carregado, mas não exibiu nenhum quadro em 20 segundos.\n\n")
+                append("Estado da surface na inicialização: ${if (azEngine.isSurfaceValid()) "válido" else "inválido"}\n\n")
                 // 密钥/引导文件状态（sysdata 目录，含自动归位结果）
                 // ★ 文案纠偏：未加密 ROM（.app/.3ds/.cci 大多数）无需任何
                 //   密钥/引导文件 —— 参考 APK 没有 boot9.bin 也正常运行；
@@ -2251,18 +2251,18 @@ fun EmulatorScreen(
                 val sysdata = java.io.File(userDir, "sysdata")
                 val keys = java.io.File(sysdata, "aes_keys.txt")
                 val boot9 = java.io.File(sysdata, "boot9.bin")
-                append("未加密 ROM：无需任何密钥/引导文件（打不开与下列文件无关）\n")
-                append("aes_keys.txt（sysdata/）: ${if (keys.isFile && keys.length() > 0) "已存在" else "缺失（仅已加密卡带需要）"}\n")
-                append("boot9.bin（sysdata/）: ${if (boot9.isFile && boot9.length() > 0) "已存在" else "缺失（通常不需要）"}\n")
+                append("ROM não criptografada: não precisa de chaves nem de arquivos de boot (se não abrir, o problema não está nos arquivos abaixo)\n")
+                append("aes_keys.txt（sysdata/）: ${if (keys.isFile && keys.length() > 0) "Já existe" else "Faltando (só necessário para cartuchos criptografados)"}\n")
+                append("boot9.bin（sysdata/）: ${if (boot9.isFile && boot9.length() > 0) "Já existe" else "Faltando (geralmente não é necessário)"}\n")
                 if (!keys.isFile) {
-                    append("已加密卡带的密钥放置位置（任选其一，应用会自动归位）:\n")
+                    append("Onde colocar as chaves de cartuchos criptografados (escolha uma opção; o app organiza sozinho):\n")
                     append("  1. ${sysdata.absolutePath}/\n")
-                    append("  2. 内置存储 ${userDir}/\n")
-                    append("  3. 应用外置 files 目录（/sdcard/Android/data/com.nesstation.app/files/）\n\n")
+                    append("  2. Armazenamento interno ${userDir}/\n")
+                    append("  3. Pasta files externa do app (/sdcard/Android/data/com.nesstation.app/files/)\n\n")
                 }
-                append("其它可能：ROM 镜像损坏；存储空间不足；核心日志尾部可见具体原因。")
+                append("Outras possibilidades: imagem da ROM corrompida; pouco espaço de armazenamento; o fim do log do núcleo mostra o motivo exato.")
                 // 原生日志尾部 —— 真实失败原因，截图即可进一步定位
-                azEngine.nativeLogTail()?.let { append("\n\n—— 核心日志尾部 ——\n$it") }
+                azEngine.nativeLogTail()?.let { append("\n\n—— Fim do log do núcleo ——\n$it") }
             }
         }
     }
@@ -3041,7 +3041,7 @@ fun EmulatorScreen(
         if (showCustomLayoutEditor) {
             Toast.makeText(
                 context,
-                "自由布局：拖动四角调整大小 · 拖动内部移动位置 · 松手即保存，返回键完成",
+                "Layout livre: arraste os cantos para redimensionar · arraste por dentro para mover · solte para salvar, Voltar para concluir",
                 Toast.LENGTH_LONG
             ).show()
         }
@@ -3052,11 +3052,11 @@ fun EmulatorScreen(
                 context,
                 when (platform) {
                     GamePlatform.N3DS ->
-                        "3DS 双屏自由布局：分别拖动上屏(蓝)/下屏(粉)的四角与内部 · 松手即保存，返回键完成"
+                        "Layout livre de tela dupla 3DS: arraste os cantos e o interior da tela superior (azul) e da inferior (rosa) separadamente · solte para salvar, Voltar para concluir"
                     GamePlatform.WIIU ->
-                        "Wii U 双屏自由布局：分别拖动主屏(蓝)/GamePad(粉)的四角与内部 · 松手即保存，返回键完成"
+                        "Layout livre de tela dupla Wii U: arraste os cantos e o interior da tela principal (azul) e do GamePad (rosa) separadamente · solte para salvar, Voltar para concluir"
                     else ->
-                        "NDS 双屏自由布局：分别拖动上屏(蓝)/下屏(粉)的四角与内部 · 松手即保存，返回键完成"
+                        "Layout livre de tela dupla NDS: arraste os cantos e o interior da tela superior (azul) e da inferior (rosa) separadamente · solte para salvar, Voltar para concluir"
                 },
                 Toast.LENGTH_LONG
             ).show()
@@ -3081,28 +3081,28 @@ fun EmulatorScreen(
     val netplayUiListener = remember {
         object : com.nesstation.app.battle.NetplayController.UiListener {
             override fun onReady(role: String, inputDelay: Int) {
-                netplayStatusText = "已连线（$role · 基础延迟 ${inputDelay}f）"
+                netplayStatusText = "Conectado ($role · atraso base ${inputDelay}f)"
             }
             override fun onStart(inputDelay: Int) {
-                netplayStatusText = "对战开始！延迟 ${inputDelay}f（同步开跑）"
+                netplayStatusText = "A partida começou! Atraso ${inputDelay}f (início sincronizado)"
             }
             override fun onPeerReady(username: String) {
-                netplayStatusText = "对手 $username 已就绪，等同步开跑…"
+                netplayStatusText = "O oponente $username está pronto, aguardando o início sincronizado…"
             }
             override fun onFrameInfo(frame: Long, inputDelay: Int, desyncCount: Int) {
-                netplayStatusText = "对战中 · 帧 #$frame · 延迟 ${inputDelay}f"
+                netplayStatusText = "Em partida · quadro #$frame · atraso ${inputDelay}f"
             }
             override fun onPeerJoined(username: String) {
-                netplayStatusText = "对手 $username 已加入"
+                netplayStatusText = "O oponente $username entrou"
             }
             override fun onPeerLeft(username: String) {
-                netplayStatusText = "对手 $username 已离开"
+                netplayStatusText = "O oponente $username saiu"
             }
             override fun onError(message: String) {
-                netplayStatusText = "对战错误：$message"
+                netplayStatusText = "Erro na partida: $message"
             }
             override fun onDisconnected() {
-                netplayStatusText = "与对战服务器断开连接"
+                netplayStatusText = "Conexão com o servidor de partidas perdida"
             }
             override fun onNetplayWait(reason: String) {
                 netplayStatusText = reason
@@ -3115,40 +3115,40 @@ fun EmulatorScreen(
             // ★★ v4.3 对战平台后加入（1P 单机即开 + 2P/3P/4P 中途接入）
             override fun onReadyDetail(role: String, inputDelay: Int, slot: Int, players: List<Int>, playing: Boolean) {
                 netplayStatusText = if (playing) {
-                    "已连线（${slot}P · 房间对战中）—— 正在同步 1P 画面…"
+                    "Conectado (${slot}P · partida em sala) — sincronizando a tela do 1P…"
                 } else {
-                    "已连线（${slot}P · 延迟 ${inputDelay}f · 在线 ${players.size} 人）"
+                    "Conectado (${slot}P · atraso ${inputDelay}f · ${players.size} online)"
                 }
             }
             override fun onStartDetail(inputDelay: Int, players: List<Int>) {
                 netplayStatusText = if (players.size <= 1) {
-                    "对战开始！你是 1P —— 已单机开跑，其他玩家可随时加入"
+                    "A partida começou! Você é o 1P — já começou no modo solo, outros jogadores podem entrar a qualquer momento"
                 } else {
-                    "对战开始！${players.size} 人同场 · 延迟 ${inputDelay}f"
+                    "A partida começou! ${players.size} jogadores em campo · atraso ${inputDelay}f"
                 }
             }
             override fun onPeerJoinedSlot(username: String, slot: Int) {
-                netplayStatusText = "$username 以 ${slot}P 加入 —— 同步画面中…"
+                netplayStatusText = "$username entrou como ${slot}P — sincronizando a tela…"
             }
             override fun onPeerLeftSlot(username: String, slot: Int) {
-                netplayStatusText = "${slot}P $username 已离开"
+                netplayStatusText = "${slot}P $username saiu"
             }
             override fun onSyncStatus(text: String) {
                 netplayStatusText = text
             }
             // ★★ v4.4：观战者加入/离开 + 回滚统计（FBNeo 对战的手感/纠错可视化）
             override fun onSpectatorJoined(username: String) {
-                netplayStatusText = "$username 开始观战"
+                netplayStatusText = "$username começou a assistir"
             }
             override fun onSpectatorLeft(username: String) {
-                netplayStatusText = "观战者 $username 已离开"
+                netplayStatusText = "O espectador $username saiu"
             }
             override fun onNetplayStats(frame: Long, delayFrames: Int, rollbacks: Int, maxReplayDepth: Int) {
-                netplayStatusText = "对战中 · 帧 #$frame · 延迟 ${delayFrames}f · 回滚 $rollbacks 次（最深 $maxReplayDepth 帧）"
+                netplayStatusText = "Em partida · quadro #$frame · atraso ${delayFrames}f · rollbacks: $rollbacks (máx. $maxReplayDepth quadros)"
             }
             // ★★ v52：本端观战者热转座成功（输入采样已由控制器解锁，虚拟手柄立即生效）
             override fun onSeatChanged(slot: Int) {
-                netplayStatusText = "已入座 ${slot}P —— 继续对战！"
+                netplayStatusText = "Você assumiu o ${slot}P — continue a partida!"
             }
         }
     }
@@ -3235,7 +3235,7 @@ fun EmulatorScreen(
 
         var romPath = game.romPath ?: ""
         if (romPath.isEmpty()) {
-            errorMsg = "该游戏未关联 ROM 文件"
+            errorMsg = "Este jogo não tem arquivo ROM associado"
             return@LaunchedEffect
         }
 
@@ -3253,7 +3253,7 @@ fun EmulatorScreen(
         if (platform == GamePlatform.NSWITCH && romPath.startsWith("eden-applet://")) {
             val parsed = com.nesstation.app.ui.eden.EdenApplets.parse(romPath)
             if (parsed == null) {
-                errorMsg = "无法识别的小程序标识：$romPath"
+                errorMsg = "Identificador de miniaplicativo não reconhecido: $romPath"
                 return@LaunchedEffect
             }
             val (appletId, entryId, cabinetMode) = parsed
@@ -3266,12 +3266,12 @@ fun EmulatorScreen(
                 }
             } catch (t: Throwable) {
                 android.util.Log.e("EmulatorScreen", "applet launch failed", t)
-                launchError = "小程序启动异常：${t.message ?: t.javaClass.simpleName}"
+                launchError = "Erro ao iniciar o miniaplicativo: ${t.message ?: t.javaClass.simpleName}"
                 false
             }
             if (!ok) {
                 errorMsg = launchError
-                    ?: engine.lastError().ifEmpty { "小程序启动失败" }
+                    ?: engine.lastError().ifEmpty { "Falha ao iniciar o miniaplicativo" }
             } else {
                 loaded = true
             }
@@ -3484,10 +3484,10 @@ fun EmulatorScreen(
                                      "bios_CD_E.zip", "bios_CD_J.zip", "bios_CD_U.zip")
                     .any { java.io.File(genesisDir, it).exists() }
                 if (!hasBios) {
-                    errorMsg = "Mega-CD/SEGA-CD 游戏需要 BIOS 文件才能运行（当前未检测到）。\n\n" +
-                               "请先到 设置 → MD/SEGA → Mega-CD BIOS 管理，" +
-                               "导入 bios_CD_E.bin (欧) 或 bios_CD_J.bin (日) 或 bios_CD_U.bin (美)。\n" +
-                               "支持导入 .bin 或 .zip（自动解压）。"
+                    errorMsg = "Jogos de Mega-CD/SEGA-CD precisam de um arquivo BIOS para rodar (nenhum detectado no momento).\n\n" +
+                               "Vá em Ajustes → MD/SEGA → Gerenciar BIOS do Mega-CD e" +
+                               "importe bios_CD_E.bin (Europa), bios_CD_J.bin (Japão) ou bios_CD_U.bin (EUA).\n" +
+                               "É possível importar .bin ou .zip (descompactação automática)."
                     return@LaunchedEffect
                 }
             }
@@ -3515,15 +3515,15 @@ fun EmulatorScreen(
                     // them to rename it to gexpress.pce instead of a generic error.
                     val wrongName = java.io.File(pceDir, "gameexpress.pce")
                     errorMsg = if (wrongName.exists() && wrongName.length() > 0) {
-                        "检测到 gameexpress.pce，但 Geargrafx 只认 gexpress.pce。\n\n" +
-                        "请把文件重命名为 gexpress.pce 后重试。\n" +
-                        "PCE-CD 还需要 syscard1.pce / syscard2.pce / syscard3.pce（推荐）。"
+                        "Detectado gameexpress.pce, mas o Geargrafx só reconhece gexpress.pce.\n\n" +
+                        "Renomeie o arquivo para gexpress.pce e tente novamente.\n" +
+                        "O PCE-CD ainda precisa de syscard1.pce / syscard2.pce / syscard3.pce (recomendado)."
                     } else {
-                        "PCE-CD 游戏需要 System Card BIOS 文件才能运行（当前未检测到）。\n\n" +
-                        "请先到 设置 → PCE → PCE-CD BIOS 管理，" +
-                        "导入 syscard1.pce / syscard2.pce / syscard3.pce (推荐) 或 gexpress.pce。\n" +
-                        "也可以把 BIOS 文件放入 app/src/main/assets/pce/ 重新打包，启动时自动识别。\n" +
-                        "卡带游戏 (.pce/.sgx) 和 HES 音乐文件 (.hes) 不需要 BIOS。"
+                        "Jogos de PCE-CD precisam de um arquivo BIOS System Card para rodar (nenhum detectado no momento).\n\n" +
+                        "Vá em Ajustes → PCE → Gerenciar BIOS do PCE-CD e" +
+                        "importe syscard1.pce / syscard2.pce / syscard3.pce (recomendado) ou gexpress.pce.\n" +
+                        "Você também pode colocar os arquivos BIOS em app/src/main/assets/pce/ e recompilar o app; eles serão reconhecidos na inicialização.\n" +
+                        "Jogos de cartucho (.pce/.sgx) e arquivos de música HES (.hes) não precisam de BIOS."
                     }
                     return@LaunchedEffect
                 }
@@ -3560,7 +3560,7 @@ fun EmulatorScreen(
                 loadDosGameFolder(context, romPath, game.id)
             }
             if (result == null) {
-                errorMsg = "DOS 游戏加载失败：无法读取文件夹内容"
+                errorMsg = "Falha ao carregar o jogo DOS: não foi possível ler o conteúdo da pasta"
             } else {
                 // ★ 全核心统一 IO 线程加载（重开闪退/ANR 防护）：loadRom 内部
                 // 要 join 上一局线程 + 原生卸载，主线程执行会冻结 UI。
@@ -3569,7 +3569,7 @@ fun EmulatorScreen(
                 }
                 if (!ok) {
                     val err = engine.lastError()
-                    errorMsg = err.ifEmpty { "DOS 游戏加载失败" }
+                    errorMsg = err.ifEmpty { "Falha ao carregar o jogo DOS" }
                 } else {
                     loaded = true
                 }
@@ -3615,7 +3615,7 @@ fun EmulatorScreen(
                 arcadeAliasFile?.let { alias ->
                     if (alias.isFile && alias.length() > 0) {
                         android.util.Log.i("EmulatorScreen",
-                            "街机别名副本加载：${alias.name}（原 ${romFile.name}）")
+                            "Cópia do alias de arcade carregada: ${alias.name} (original ${romFile.name})")
                         effectiveRom = alias
                     }
                 }
@@ -3631,13 +3631,13 @@ fun EmulatorScreen(
                     }
                     if (rescued != null) {
                         effectiveRom = rescued
-                        Toast.makeText(context, "已通过系统媒体库恢复文件读取", Toast.LENGTH_LONG).show()
+                        Toast.makeText(context, "A leitura de arquivos foi restaurada pela biblioteca de mídia do sistema", Toast.LENGTH_LONG).show()
                     } else {
-                        errorMsg = "无法读取游戏文件：\n${romFile.absolutePath}\n\n" +
-                            "常见原因：\n" +
-                            "1. 文件已被移动/重命名 —— 请回到游戏库刷新或重新导入；\n" +
-                            "2. 存储权限被系统重置 —— 请到 系统设置 → 应用 → NesStation → 权限，" +
-                            "重新授予『所有文件访问』后再进游戏。"
+                        errorMsg = "Não foi possível ler o arquivo do jogo:\n${romFile.absolutePath}\n\n" +
+                            "Causas comuns:\n" +
+                            "1. O arquivo foi movido ou renomeado — volte à biblioteca e atualize ou importe novamente;\n" +
+                            "2. A permissão de armazenamento foi redefinida pelo sistema — vá em Ajustes do sistema → Apps → NesStation → Permissões," +
+                            "e conceda novamente o acesso a “Todos os arquivos” antes de entrar no jogo."
                         return@LaunchedEffect
                     }
                 }
@@ -3660,7 +3660,7 @@ fun EmulatorScreen(
                     try {
                         Toast.makeText(
                             context,
-                            "已清理 $repaired 个不完整的 3DS 存档目录（建档卡死修复）",
+                            "Foram limpos $repaired diretórios de saves 3DS incompletos (correção de travamento ao criar saves)",
                             Toast.LENGTH_LONG
                         ).show()
                     } catch (_: Throwable) {}
@@ -3680,7 +3680,7 @@ fun EmulatorScreen(
                 //   玩家体验 = 点游戏 → 应用秒重启 → 正常进游戏。
                 if (engine.needsProcessRestart) {
                     android.util.Log.i("EmulatorScreen",
-                        "PGM3 会话标志为一次性（本进程已结束过会话）→ 自动重启应用直达 ${game.title}")
+                        "A flag de sessão PGM3 é de uso único (a sessão já foi encerrada neste processo) → reiniciando o app para abrir ${game.title}")
                     restartAppToOpenGame(context, game.id)
                     return@LaunchedEffect
                 }
@@ -3701,7 +3701,7 @@ fun EmulatorScreen(
                 if (engine is com.nesstation.app.core.engine.Pgm3Engine &&
                     engine.needsProcessRestart) {
                     android.util.Log.i("EmulatorScreen",
-                        "PGM3 loadRom 期间会话标志置位 → 自动重启应用直达 ${game.title}")
+                        "Flag de sessão ativada durante o loadRom do PGM3 → reiniciando o app para abrir ${game.title}")
                     restartAppToOpenGame(context, game.id)
                     return@LaunchedEffect
                 }
@@ -3730,8 +3730,8 @@ fun EmulatorScreen(
                             }
                             if (aliasCopy != null) {
                                 android.util.Log.i("EmulatorScreen",
-                                    "FBNeo 不认识 ${effectiveRom.name}，改用别名 $aliasDriver 重试" +
-                                    "（MAME 命名改版，副本 ${aliasCopy.absolutePath}）")
+                                    "O FBNeo não reconhece ${effectiveRom.name}; tentando com o alias $aliasDriver" +
+                                    "(renomeação do MAME, cópia ${aliasCopy.absolutePath})")
                                 arcadeAliasFile = aliasCopy
                                 return@LaunchedEffect
                             }
@@ -3750,14 +3750,14 @@ fun EmulatorScreen(
                         }
                         if (afbnHasIt) {
                             android.util.Log.i("EmulatorScreen",
-                                "FBNeo 不支持 ${effectiveRom.name}，切换 afbn 核心重试（改版驱动兜底）")
+                                "O FBNeo não é compatível com ${effectiveRom.name}; trocando para o núcleo afbn (fallback de driver renomeado)")
                             afbnFallback++
                             return@LaunchedEffect
                         }
                     }
                 }
                 val err = engine.lastError()
-                errorMsg = err.ifEmpty { "ROM 加载失败" }
+                errorMsg = err.ifEmpty { "Falha ao carregar a ROM" }
             } else {
                 loaded = true
             }
@@ -3777,7 +3777,7 @@ fun EmulatorScreen(
                 loadGameFolder(context, romPath, game.id, "md_cd")
             }
             if (cdFile == null) {
-                errorMsg = "Mega-CD 加载失败：无法读取文件夹内容（.cue/.bin 音轨）"
+                errorMsg = "Falha ao carregar o Mega-CD: não foi possível ler o conteúdo da pasta (faixas .cue/.bin)"
             } else {
                 // ★ 全核心统一 IO 线程加载（重开闪退/ANR 防护）
                 val ok = withContext(Dispatchers.IO) {
@@ -3785,7 +3785,7 @@ fun EmulatorScreen(
                 }
                 if (!ok) {
                     val err = engine.lastError()
-                    errorMsg = err.ifEmpty { "Mega-CD 加载失败" }
+                    errorMsg = err.ifEmpty { "Falha ao carregar o Mega-CD" }
                 } else {
                     loaded = true
                 }
@@ -3805,7 +3805,7 @@ fun EmulatorScreen(
                 loadGameFolder(context, romPath, game.id, "pce_cd")
             }
             if (cdFile == null) {
-                errorMsg = "PCE-CD 加载失败：无法读取文件夹内容（.cue/.bin 音轨）"
+                errorMsg = "Falha ao carregar o PCE-CD: não foi possível ler o conteúdo da pasta (faixas .cue/.bin)"
             } else {
                 // ★ 全核心统一 IO 线程加载（重开闪退/ANR 防护）
                 val ok = withContext(Dispatchers.IO) {
@@ -3813,7 +3813,7 @@ fun EmulatorScreen(
                 }
                 if (!ok) {
                     val err = engine.lastError()
-                    errorMsg = err.ifEmpty { "PCE-CD 加载失败" }
+                    errorMsg = err.ifEmpty { "Falha ao carregar o PCE-CD" }
                 } else {
                     loaded = true
                 }
@@ -3837,8 +3837,8 @@ fun EmulatorScreen(
                 materializeDcGame(context, romPath, game.id)
             }
             if (cdFile == null) {
-                errorMsg = "DC 加载失败：无法读取所选文件（SAF 权限或目录结构）。\n" +
-                    "NAOMI 街机建议用「导入文件夹」选择包含 .zip 与同名 CHD 子文件夹的目录"
+                errorMsg = "Falha ao carregar o DC: não foi possível ler o arquivo selecionado (permissão SAF ou estrutura de diretórios).\n" +
+                    "Para NAOMI arcade, use “Importar pasta” e selecione o diretório com o .zip e a subpasta CHD de mesmo nome"
             } else {
                 // ★ 全核心统一 IO 线程加载（重开闪退/ANR 防护）
                 val ok = withContext(Dispatchers.IO) {
@@ -3846,7 +3846,7 @@ fun EmulatorScreen(
                 }
                 if (!ok) {
                     val err = engine.lastError()
-                    errorMsg = err.ifEmpty { "DC 加载失败" }
+                    errorMsg = err.ifEmpty { "Falha ao carregar o DC" }
                 } else {
                     loaded = true
                 }
@@ -3894,8 +3894,8 @@ fun EmulatorScreen(
                 }
             }
             if (cdFile == null) {
-                errorMsg = if (platform == GamePlatform.PS2) "PS2 加载失败：无法读取所选文件（存储权限或文件已移动）。\n建议：用「导入文件夹」选择包含 .cue 与音轨的目录，或直接导入 .chd/.iso 单文件"
-                           else "PS1 加载失败：无法读取所选文件（存储权限或文件已移动）。\n建议：用「导入文件夹」选择包含 .cue 与音轨的目录，或直接导入 .chd/.iso 单文件"
+                errorMsg = if (platform == GamePlatform.PS2) "Falha ao carregar o PS2: não foi possível ler o arquivo selecionado (permissão de armazenamento ou arquivo movido).\nDica: use “Importar pasta” e selecione o diretório com o .cue e as faixas, ou importe diretamente um arquivo .chd/.iso"
+                           else "Falha ao carregar o PS1: não foi possível ler o arquivo selecionado (permissão de armazenamento ou arquivo movido).\nDica: use “Importar pasta” e selecione o diretório com o .cue e as faixas, ou importe diretamente um arquivo .chd/.iso"
             } else {
                 // ★ 全核心统一 IO 线程加载（重开闪退/ANR 防护）
                 val ok = withContext(Dispatchers.IO) {
@@ -3903,7 +3903,7 @@ fun EmulatorScreen(
                 }
                 if (!ok) {
                     val err = engine.lastError()
-                    errorMsg = err.ifEmpty { if (platform == GamePlatform.PS2) "PS2 加载失败" else "PS1 加载失败" }
+                    errorMsg = err.ifEmpty { if (platform == GamePlatform.PS2) "Falha ao carregar o PS2" else "Falha ao carregar o PS1" }
                 } else {
                     loaded = true
                 }
@@ -3916,9 +3916,9 @@ fun EmulatorScreen(
             //   常见原因：文件被移动/重命名、SD 卡未挂载、导入后未刷新游戏库。
             //   ★ 注意用解析后的 romFile 判断：CIA 安装产物 romPath 带
             //   "file://" 前缀，File(romPath).exists() 永远 false。
-            errorMsg = "游戏文件不存在：\n$romPath\n\n" +
-                "常见原因：文件已被移动/重命名，或存储卡未挂载。\n" +
-                "请回到游戏库点击『刷新』重新扫描，或删除该游戏后重新导入。"
+            errorMsg = "O arquivo do jogo não existe:\n$romPath\n\n" +
+                "Causas comuns: o arquivo foi movido ou renomeado, ou o cartão de memória não está montado.\n" +
+                "Volte à biblioteca e toque em “Atualizar” para escanear novamente, ou exclua o jogo e importe-o de novo."
         } else {
             try {
                 val input = context.contentResolver.openInputStream(android.net.Uri.parse(romPath))
@@ -4155,7 +4155,7 @@ fun EmulatorScreen(
                         arcadeAliasFile?.let { alias ->
                             if (alias.isFile && alias.length() > 0) {
                                 android.util.Log.i("EmulatorScreen",
-                                    "街机别名副本加载（SAF）：${alias.name}（原 ${tempFile.name}）")
+                                    "Cópia do alias de arcade carregada (SAF): ${alias.name} (original ${tempFile.name})")
                                 loadFile = alias
                             }
                         }
@@ -4182,7 +4182,7 @@ fun EmulatorScreen(
                     if (engine is com.nesstation.app.core.engine.Pgm3Engine &&
                         engine.needsProcessRestart) {
                         android.util.Log.i("EmulatorScreen",
-                            "PGM3 会话标志为一次性（SAF 分支）→ 自动重启应用直达 ${game.title}")
+                            "A flag de sessão PGM3 é de uso único (ramo SAF) → reiniciando o app para abrir ${game.title}")
                         restartAppToOpenGame(context, game.id)
                         return@LaunchedEffect
                     }
@@ -4213,7 +4213,7 @@ fun EmulatorScreen(
                                     }
                                     if (aliasCopy != null) {
                                         android.util.Log.i("EmulatorScreen",
-                                            "FBNeo 不认识 ${loadFile.name}（SAF），改用别名 $aliasDriver 重试")
+                                            "O FBNeo não reconhece ${loadFile.name} (SAF); tentando com o alias $aliasDriver")
                                         arcadeAliasFile = aliasCopy
                                         return@LaunchedEffect
                                     }
@@ -4231,22 +4231,22 @@ fun EmulatorScreen(
                                 }
                                 if (afbnHasIt) {
                                     android.util.Log.i("EmulatorScreen",
-                                        "FBNeo 不支持 ${loadFile.name}（SAF），切换 afbn 核心重试")
+                                        "O FBNeo não é compatível com ${loadFile.name} (SAF); trocando para o núcleo afbn")
                                     afbnFallback++
                                     return@LaunchedEffect
                                 }
                             }
                         }
                         val err = engine.lastError()
-                        errorMsg = err.ifEmpty { "ROM 加载失败" }
+                        errorMsg = err.ifEmpty { "Falha ao carregar a ROM" }
                     } else {
                         loaded = true
                     }
                 } else {
-                    errorMsg = "无法读取ROM文件: $romPath"
+                    errorMsg = "Não foi possível ler o arquivo ROM: $romPath"
                 }
             } catch (e: Exception) {
-                errorMsg = "ROM 加载失败: ${e.message}"
+                errorMsg = "Falha ao carregar a ROM: ${e.message}"
             }
         }
 
@@ -4575,7 +4575,7 @@ fun EmulatorScreen(
                             modifier = Modifier.width(8.dp)
                         )
                         Text(
-                            text = "入座",
+                            text = "Entrar",
                             color = androidx.compose.ui.graphics.Color(0xFF6EC8FF),
                             fontSize = 11.sp,
                             fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
@@ -4712,7 +4712,7 @@ fun EmulatorScreen(
                             .padding(16.dp)
                     ) {
                         Text(
-                            text = "ROM 加载失败",
+                            text = "Falha ao carregar a ROM",
                             color = Color(0xFFFF6B6B),
                             fontSize = 15.sp,
                             fontWeight = androidx.compose.ui.text.font.FontWeight.Bold
@@ -4728,20 +4728,20 @@ fun EmulatorScreen(
                         //   可操作按钮（SAF 选 .keys → 安装成功自动重试启动），
                         //   而不是让玩家自己去找设置页。
                         if (platform == GamePlatform.NSWITCH &&
-                            errorMsg!!.contains("密钥")) {
+                            errorMsg!!.contains("密钥") || errorMsg!!.contains("chave")) {
                             Spacer(Modifier.size(10.dp))
                             androidx.compose.material3.Button(
                                 onClick = {
                                     try {
                                         edenKeyPickLauncher.launch(arrayOf("*/*"))
                                     } catch (_: android.content.ActivityNotFoundException) {
-                                        errorMsg = "系统文件选择器不可用，请到 设置 → 核心设置 → Switch 里安装密钥"
+                                        errorMsg = "O seletor de arquivos do sistema não está disponível. Vá em Ajustes → Ajustes do núcleo → Switch e instale as chaves"
                                     } catch (_: Exception) {
-                                        errorMsg = "无法打开文件选择器，请到 设置 → 核心设置 → Switch 里安装密钥"
+                                        errorMsg = "Não foi possível abrir o seletor de arquivos. Vá em Ajustes → Ajustes do núcleo → Switch e instale as chaves"
                                     }
                                 }
                             ) {
-                                Text("选择密钥文件（prod.keys）")
+                                Text("Selecionar arquivo de chaves (prod.keys)")
                             }
                         }
                         if (platform == GamePlatform.ARCADE) {
@@ -4749,7 +4749,7 @@ fun EmulatorScreen(
                             Box(modifier = Modifier.fillMaxWidth().height(1.dp).background(Color(0x33FFFFFF)))
                             Spacer(Modifier.size(8.dp))
                             Text(
-                                text = "提示：街机游戏常见问题请查看 设置 → 街机 → ROM 兼容性帮助",
+                                text = "Dica: problemas comuns de jogos de arcade estão em Ajustes → Arcade → Ajuda de compatibilidade de ROM",
                                 color = Color(0xFFFFD66B),
                                 fontSize = 11.sp,
                                 lineHeight = 15.sp
@@ -4761,7 +4761,7 @@ fun EmulatorScreen(
                         horizontalAlignment = androidx.compose.ui.Alignment.CenterHorizontally
                     ) {
                         Text(
-                            text = errorMsg ?: pgm3BootText ?: "正在加载…",
+                            text = errorMsg ?: pgm3BootText ?: "Carregando…",
                             color = Color.White,
                             fontSize = 16.sp,
                             textAlign = androidx.compose.ui.text.style.TextAlign.Center
@@ -4771,7 +4771,7 @@ fun EmulatorScreen(
                         if (pgm3BootText != null) {
                             Spacer(Modifier.size(8.dp))
                             Text(
-                                text = "三国战记3HD 首次启动需解压光盘镜像（约 1~3 分钟），\n期间可能长时间无画面属正常现象，请耐心等待，勿退出",
+                                text = "Na primeira inicialização, o 三国战记3HD precisa descompactar a imagem do disco (cerca de 1 a 3 minutos).\nÉ normal ficar muito tempo sem imagem durante esse processo; aguarde com paciência e não saia",
                                 color = Color(0xFFFFD66B),
                                 fontSize = 11.sp,
                                 lineHeight = 15.sp,
@@ -4780,20 +4780,20 @@ fun EmulatorScreen(
                         }
                         // ★ Switch（Eden）缺密钥引导（短错误文案分支）
                         if (platform == GamePlatform.NSWITCH &&
-                            errorMsg.orEmpty().contains("密钥")) {
+                            errorMsg.orEmpty().contains("密钥") || errorMsg.orEmpty().contains("chave")) {
                             Spacer(Modifier.size(12.dp))
                             androidx.compose.material3.Button(
                                 onClick = {
                                     try {
                                         edenKeyPickLauncher.launch(arrayOf("*/*"))
                                     } catch (_: android.content.ActivityNotFoundException) {
-                                        errorMsg = "系统文件选择器不可用，请到 设置 → 核心设置 → Switch 里安装密钥"
+                                        errorMsg = "O seletor de arquivos do sistema não está disponível. Vá em Ajustes → Ajustes do núcleo → Switch e instale as chaves"
                                     } catch (_: Exception) {
-                                        errorMsg = "无法打开文件选择器，请到 设置 → 核心设置 → Switch 里安装密钥"
+                                        errorMsg = "Não foi possível abrir o seletor de arquivos. Vá em Ajustes → Ajustes do núcleo → Switch e instale as chaves"
                                     }
                                 }
                             ) {
-                                Text("选择密钥文件（prod.keys）")
+                                Text("Selecionar arquivo de chaves (prod.keys)")
                             }
                         }
                     }
@@ -4821,7 +4821,7 @@ fun EmulatorScreen(
                     )
                     Spacer(Modifier.size(8.dp))
                     Text(
-                        text = "三国战记3HD 首次启动需解压光盘镜像（约 1~3 分钟），\n期间可能长时间无画面属正常现象，请耐心等待，勿退出",
+                        text = "Na primeira inicialização, o 三国战记3HD precisa descompactar a imagem do disco (cerca de 1 a 3 minutos).\nÉ normal ficar muito tempo sem imagem durante esse processo; aguarde com paciência e não saia",
                         color = Color(0xFFFFD66B),
                         fontSize = 11.sp,
                         lineHeight = 15.sp,
@@ -5191,16 +5191,16 @@ fun EmulatorScreen(
                             val cemu = engine as? com.nesstation.app.core.engine.CemuEngine
                             val nSlot = (saveLoadSlot % 6) + 1
                             if (cemu == null) {
-                                Toast.makeText(context, "Cemu 核心未就绪", Toast.LENGTH_SHORT).show()
+                                Toast.makeText(context, "Núcleo Cemu não está pronto", Toast.LENGTH_SHORT).show()
                             } else {
                                 resetScope.launch {
                                     val r = withContext(Dispatchers.IO) { cemu.quickSaveSlotRaw(nSlot) }
                                     if (r == NativeQuickSave.RESULT_OK ||
                                         r == NativeQuickSave.RESULT_OK_RESTORED_IN_PLACE) {
-                                        Toast.makeText(context, "已快速存档 [槽位 $nSlot]", Toast.LENGTH_SHORT).show()
+                                        Toast.makeText(context, "Save rápido feito [slot $nSlot]", Toast.LENGTH_SHORT).show()
                                     } else {
                                         Toast.makeText(context,
-                                            "存档失败：${cemuQuickSaveResultMessage(r) ?: "未知错误"}",
+                                            "Falha ao salvar: ${cemuQuickSaveResultMessage(r) ?: "Erro desconhecido"}",
                                             Toast.LENGTH_LONG).show()
                                     }
                                 }
@@ -5217,16 +5217,16 @@ fun EmulatorScreen(
                             val eden = engine as? com.nesstation.app.core.engine.EdenEngine
                             val nSlot = (saveLoadSlot % 10) + 1
                             if (eden == null) {
-                                Toast.makeText(context, "Eden 核心未就绪", Toast.LENGTH_SHORT).show()
+                                Toast.makeText(context, "Núcleo Eden não está pronto", Toast.LENGTH_SHORT).show()
                             } else {
                                 resetScope.launch {
                                     val r = withContext(Dispatchers.IO) { eden.quickSaveSlotRaw(nSlot) }
                                     if (r == EdenNativeLibrary.RESULT_OK ||
                                         r == EdenNativeLibrary.RESULT_OK_RESTORED_IN_PLACE) {
-                                        Toast.makeText(context, "已快速存档 [槽位 $nSlot]", Toast.LENGTH_SHORT).show()
+                                        Toast.makeText(context, "Save rápido feito [slot $nSlot]", Toast.LENGTH_SHORT).show()
                                     } else {
                                         Toast.makeText(context,
-                                            "存档失败：${edenQuickSaveResultMessage(r) ?: "未知错误"}",
+                                            "Falha ao salvar: ${cemuQuickSaveResultMessage(r) ?: "Erro desconhecido"}",
                                             Toast.LENGTH_LONG).show()
                                     }
                                 }
@@ -5238,13 +5238,13 @@ fun EmulatorScreen(
                             try {
                                 val ok = engine.saveState(slot, stateFile)
                                 if (ok) {
-                                    Toast.makeText(context, "已快速存档 [槽位 $slot]", Toast.LENGTH_SHORT).show()
+                                    Toast.makeText(context, "Save rápido feito [slot $slot]", Toast.LENGTH_SHORT).show()
                                 } else {
-                                    val reason = engine.lastError().takeIf { it.isNotBlank() } ?: "核心未能生成即时存档"
-                                    Toast.makeText(context, "存档失败：$reason", Toast.LENGTH_LONG).show()
+                                    val reason = engine.lastError().takeIf { it.isNotBlank() } ?: "O núcleo não conseguiu gerar o save instantâneo"
+                                    Toast.makeText(context, "Falha ao salvar: $reason", Toast.LENGTH_LONG).show()
                                 }
                             } catch (e: Exception) {
-                                Toast.makeText(context, "存档失败: ${e.message}", Toast.LENGTH_SHORT).show()
+                                Toast.makeText(context, "Falha ao salvar: ${e.message}", Toast.LENGTH_SHORT).show()
                             }
                         }
                     },
@@ -5253,7 +5253,7 @@ fun EmulatorScreen(
                             val cemu = engine as? com.nesstation.app.core.engine.CemuEngine
                             val nSlot = (saveLoadSlot % 6) + 1
                             if (cemu == null) {
-                                Toast.makeText(context, "Cemu 核心未就绪", Toast.LENGTH_SHORT).show()
+                                Toast.makeText(context, "Núcleo Cemu não está pronto", Toast.LENGTH_SHORT).show()
                             } else {
                                 resetScope.launch {
                                     val r = withContext(Dispatchers.IO) {
@@ -5261,20 +5261,20 @@ fun EmulatorScreen(
                                     }
                                     when (r) {
                                         NativeQuickSave.RESULT_OK_RESTORED_IN_PLACE ->
-                                            Toast.makeText(context, "已读取存档 [槽位 $nSlot]", Toast.LENGTH_SHORT).show()
+                                            Toast.makeText(context, "Save carregado [slot $nSlot]", Toast.LENGTH_SHORT).show()
                                         NativeQuickSave.RESULT_OK -> {
                                             // legacy 恢复（只还原了存档数据，游戏已被关闭）
                                             // —— 上游 relaunchGameInProcess：进程内重启
                                             cemu.relaunchTitle()
-                                            Toast.makeText(context, "已恢复存档数据，正在重启游戏…", Toast.LENGTH_SHORT).show()
+                                            Toast.makeText(context, "Dados do save restaurados, reiniciando o jogo…", Toast.LENGTH_SHORT).show()
                                         }
                                         NativeQuickSave.RESULT_ERROR_STATE_RESTORE_FAILED ->
                                             Toast.makeText(context,
-                                                "读档失败：状态恢复失败。可打开菜单 → 读档，用「安全模式」重试",
+                                                "Falha ao carregar: recuperação de estado falhou. Abra o menu → Carregar save e tente novamente com o “Modo seguro”",
                                                 Toast.LENGTH_LONG).show()
                                         else ->
                                             Toast.makeText(context,
-                                                "读档失败：${cemuQuickSaveResultMessage(r) ?: "未知错误"}",
+                                                "Falha ao carregar: ${cemuQuickSaveResultMessage(r) ?: "Erro desconhecido"}",
                                                 Toast.LENGTH_LONG).show()
                                     }
                                 }
@@ -5290,16 +5290,16 @@ fun EmulatorScreen(
                             val eden = engine as? com.nesstation.app.core.engine.EdenEngine
                             val nSlot = (saveLoadSlot % 10) + 1
                             if (eden == null) {
-                                Toast.makeText(context, "Eden 核心未就绪", Toast.LENGTH_SHORT).show()
+                                Toast.makeText(context, "Núcleo Eden não está pronto", Toast.LENGTH_SHORT).show()
                             } else {
                                 resetScope.launch {
                                     val r = withContext(Dispatchers.IO) { eden.quickRestoreSlotRaw(nSlot, 0) }
                                     when (r) {
                                         EdenNativeLibrary.RESULT_OK_RESTORED_IN_PLACE ->
-                                            Toast.makeText(context, "已读取存档 [槽位 $nSlot]，原地恢复", Toast.LENGTH_SHORT).show()
+                                            Toast.makeText(context, "Save carregado [slot $nSlot], restaurado no local", Toast.LENGTH_SHORT).show()
                                         EdenNativeLibrary.RESULT_ERROR_STATE_TOO_OLD ->
                                             Toast.makeText(context,
-                                                "存档来自旧版本核心，请先重新存档一次",
+                                                "O save é de uma versão antiga do núcleo; salve novamente primeiro",
                                                 Toast.LENGTH_LONG).show()
                                         EdenNativeLibrary.RESULT_OK,
                                         EdenNativeLibrary.RESULT_OK_LEGACY_RESTART -> {
@@ -5311,14 +5311,14 @@ fun EmulatorScreen(
                                             eden.relaunchGame()
                                             Toast.makeText(context,
                                                 if (r == EdenNativeLibrary.RESULT_OK_LEGACY_RESTART)
-                                                    "无法原地恢复，已自动重启游戏加载存档数据…"
+                                                    "Não foi possível restaurar no local; o jogo será reiniciado automaticamente para carregar os dados do save…"
                                                 else
-                                                    "已恢复存档数据，正在重启游戏…",
+                                                    "Dados do save restaurados, reiniciando o jogo…",
                                                 Toast.LENGTH_LONG).show()
                                         }
                                         else ->
                                             Toast.makeText(context,
-                                                "读档失败：${edenQuickSaveResultMessage(r) ?: "未知错误"}",
+                                                "Falha ao carregar: ${cemuQuickSaveResultMessage(r) ?: "Erro desconhecido"}",
                                                 Toast.LENGTH_LONG).show()
                                     }
                                 }
@@ -5331,15 +5331,15 @@ fun EmulatorScreen(
                                 try {
                                     val ok = engine.loadState(slot, stateFile)
                                     if (ok) {
-                                        Toast.makeText(context, "已读取存档 [槽位 $slot]", Toast.LENGTH_SHORT).show()
+                                        Toast.makeText(context, "Save carregado [slot $slot]", Toast.LENGTH_SHORT).show()
                                     } else {
-                                        Toast.makeText(context, "读档失败：存档损坏或版本不兼容", Toast.LENGTH_SHORT).show()
+                                        Toast.makeText(context, "Falha ao carregar: save corrompido ou versão incompatível", Toast.LENGTH_SHORT).show()
                                     }
                                 } catch (e: Exception) {
-                                    Toast.makeText(context, "读档失败: ${e.message}", Toast.LENGTH_SHORT).show()
+                                    Toast.makeText(context, "Falha ao carregar: ${e.message}", Toast.LENGTH_SHORT).show()
                                 }
                             } else {
-                                Toast.makeText(context, "当前槽位 ($slot) 无存档", Toast.LENGTH_SHORT).show()
+                                Toast.makeText(context, "O slot atual ($slot) não tem save", Toast.LENGTH_SHORT).show()
                             }
                         }
                     },
@@ -5470,7 +5470,7 @@ fun EmulatorScreen(
                                     ?.supportsRuntimeFastForward() == false) {
                                 Toast.makeText(
                                     context,
-                                    "ngcwii核心不支持运行中变速：已写入不限速配置，重新进入游戏后生效",
+                                    "O núcleo ngcwii não permite mudar a velocidade durante o jogo: a configuração sem limite de velocidade foi salva e vale a partir da próxima vez que você entrar no jogo",
                                     Toast.LENGTH_LONG
                                 ).show()
                             }
@@ -5496,12 +5496,12 @@ fun EmulatorScreen(
                                 val safeTitle = game.title.replace(Regex("[^a-zA-Z0-9_-]"), "_")
                                 val file = java.io.File(screenshotsDir, "${safeTitle}_${timestamp}.png")
                                 file.outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
-                                Toast.makeText(context, "截图已保存: ${file.name}", Toast.LENGTH_SHORT).show()
+                                Toast.makeText(context, "Captura salva: ${file.name}", Toast.LENGTH_SHORT).show()
                             } catch (e: Exception) {
-                                Toast.makeText(context, "截图失败: ${e.message}", Toast.LENGTH_SHORT).show()
+                                Toast.makeText(context, "Falha na captura: ${e.message}", Toast.LENGTH_SHORT).show()
                             }
                         } else {
-                            Toast.makeText(context, "截图失败：无画面数据", Toast.LENGTH_SHORT).show()
+                            Toast.makeText(context, "Falha na captura: sem dados de imagem", Toast.LENGTH_SHORT).show()
                         }
                     },
                     onSaveState = { showSlotPicker = "save" },
@@ -5511,7 +5511,7 @@ fun EmulatorScreen(
                             withContext(Dispatchers.IO) {
                                 engine.reset(hard = false)
                             }
-                            Toast.makeText(context, "已重置", Toast.LENGTH_SHORT).show()
+                            Toast.makeText(context, "Redefinido", Toast.LENGTH_SHORT).show()
                         }
                     },
                     onLayoutEditor = { showLayoutEditor = true },
@@ -5625,10 +5625,10 @@ fun EmulatorScreen(
                                     try { engine.saveState(slot, stateFile) } catch (t: Throwable) { false }
                                 }
                                 if (ok) {
-                                    Toast.makeText(context, "存档已保存 [槽位 $slot]", Toast.LENGTH_SHORT).show()
+                                    Toast.makeText(context, "Save salvo [slot $slot]", Toast.LENGTH_SHORT).show()
                                 } else {
-                                    val reason = engine.lastError().takeIf { it.isNotBlank() } ?: "核心未能生成即时存档"
-                                    Toast.makeText(context, "存档失败：$reason", Toast.LENGTH_LONG).show()
+                                    val reason = engine.lastError().takeIf { it.isNotBlank() } ?: "O núcleo não conseguiu gerar o save instantâneo"
+                                    Toast.makeText(context, "Falha ao salvar: $reason", Toast.LENGTH_LONG).show()
                                 }
                             } else {
                                 // ★ v12：不再以标记文件预判存在性 —— 引擎/
@@ -5648,20 +5648,20 @@ fun EmulatorScreen(
                                         //   保存的槽位）在当前版本重新存档一次，之后
                                         //   即可秒级原地恢复，不再重启。
                                         Toast.makeText(context,
-                                            "存档已读取 [槽位 $slot]——无法原地恢复，已自动重启游戏加载存档数据（在该槽位重新存档一次后即可原地秒读）",
+                                            "Save carregado [slot $slot] — não foi possível restaurar no local; o jogo será reiniciado para carregar os dados do save (depois de salvar novamente nesse slot, o carregamento passa a ser instantâneo no local)",
                                             Toast.LENGTH_LONG).show()
                                     } else if (eden != null) {
                                         Toast.makeText(context,
-                                            "存档已读取 [槽位 $slot]，已原地恢复",
+                                            "Save carregado [slot $slot], restaurado no local",
                                             Toast.LENGTH_SHORT).show()
                                     } else {
                                         Toast.makeText(context,
-                                            "存档已读取 [槽位 $slot]",
+                                            "Save carregado [slot $slot]",
                                             Toast.LENGTH_SHORT).show()
                                     }
                                 } else {
-                                    val reason = engine.lastError().takeIf { it.isNotBlank() } ?: "读档失败"
-                                    Toast.makeText(context, "读档失败：$reason", Toast.LENGTH_LONG).show()
+                                    val reason = engine.lastError().takeIf { it.isNotBlank() } ?: "Falha ao carregar"
+                                    Toast.makeText(context, "Falha ao carregar: $reason", Toast.LENGTH_LONG).show()
                                 }
                             }
                         }
@@ -5671,27 +5671,27 @@ fun EmulatorScreen(
                             // 失败时返回 false（不再产生 35B 假档还提示成功）。
                             val ok = engine.saveState(slot, stateFile)
                             if (ok) {
-                                Toast.makeText(context, "存档已保存 [槽位 $slot]", Toast.LENGTH_SHORT).show()
+                                Toast.makeText(context, "Save salvo [slot $slot]", Toast.LENGTH_SHORT).show()
                             } else {
-                                Toast.makeText(context, "存档失败：核心未能生成即时存档", Toast.LENGTH_SHORT).show()
+                                Toast.makeText(context, "Falha ao salvar: o núcleo não conseguiu gerar o save instantâneo", Toast.LENGTH_SHORT).show()
                             }
                         } catch (e: Exception) {
-                            Toast.makeText(context, "存档失败: ${e.message}", Toast.LENGTH_SHORT).show()
+                            Toast.makeText(context, "Falha ao salvar: ${e.message}", Toast.LENGTH_SHORT).show()
                         }
                     } else {
                         if (stateFile.exists()) {
                             try {
                                 val ok = engine.loadState(slot, stateFile)
                                 if (ok) {
-                                    Toast.makeText(context, "存档已读取 [槽位 $slot]", Toast.LENGTH_SHORT).show()
+                                    Toast.makeText(context, "Save carregado [slot $slot]", Toast.LENGTH_SHORT).show()
                                 } else {
-                                    Toast.makeText(context, "读档失败：存档损坏或版本不兼容，请重新存档", Toast.LENGTH_SHORT).show()
+                                    Toast.makeText(context, "Falha ao carregar: save corrompido ou versão incompatível; salve novamente", Toast.LENGTH_SHORT).show()
                                 }
                             } catch (e: Exception) {
-                                Toast.makeText(context, "读档失败: ${e.message}", Toast.LENGTH_SHORT).show()
+                                Toast.makeText(context, "Falha ao carregar: ${e.message}", Toast.LENGTH_SHORT).show()
                             }
                         } else {
-                            Toast.makeText(context, "槽位 $slot 无存档", Toast.LENGTH_SHORT).show()
+                            Toast.makeText(context, "O slot $slot não tem save", Toast.LENGTH_SHORT).show()
                         }
                     }
                     saveLoadSlot = slot
@@ -5712,7 +5712,7 @@ fun EmulatorScreen(
         if (loaded && errorMsg != null) {
             androidx.compose.material3.AlertDialog(
                 onDismissRequest = { errorMsg = null },
-                title = { Text("核心运行错误") },
+                title = { Text("Erro no núcleo") },
                 text = {
                     Column(
                         modifier = Modifier.verticalScroll(rememberScrollState())
@@ -5729,10 +5729,10 @@ fun EmulatorScreen(
                         errorMsg = null
                         // 核心已提前退出 —— 继续留在黑屏界面没有意义，直接退出模拟器页
                         onExit()
-                    }) { Text("退出游戏") }
+                    }) { Text("Sair do jogo") }
                 },
                 dismissButton = {
-                    androidx.compose.material3.TextButton(onClick = { errorMsg = null }) { Text("继续停留") }
+                    androidx.compose.material3.TextButton(onClick = { errorMsg = null }) { Text("Continuar aqui") }
                 }
             )
         }
@@ -5741,7 +5741,7 @@ fun EmulatorScreen(
         if (showFFSpeedPicker) {
             androidx.compose.material3.AlertDialog(
                 onDismissRequest = { showFFSpeedPicker = false },
-                title = { Text("快进速度") },
+                title = { Text("Velocidade de avanço rápido") },
                 text = {
                     Column {
                         listOf(2, 4, 6, 8, 16).forEach { speed ->
@@ -5756,9 +5756,9 @@ fun EmulatorScreen(
                                     .padding(vertical = 12.dp, horizontal = 4.dp)
                             ) {
                                 Text(
-                                    "$speed 倍速" + when (speed) {
-                                        6 -> " (默认)"
-                                        16 -> " (极速，需高性能设备)"
+                                    "$speed×" + when (speed) {
+                                        6 -> " (padrão)"
+                                        16 -> " (extremo; exige um aparelho potente)"
                                         else -> ""
                                     },
                                     color = if (fastForwardSpeed == speed) Color(0xFFFFD66B) else Color.White,
@@ -5769,7 +5769,7 @@ fun EmulatorScreen(
                     }
                 },
                 confirmButton = {
-                    androidx.compose.material3.TextButton(onClick = { showFFSpeedPicker = false }) { Text("关闭") }
+                    androidx.compose.material3.TextButton(onClick = { showFFSpeedPicker = false }) { Text("Fechar") }
                 }
             )
         }
@@ -5794,14 +5794,14 @@ fun EmulatorScreen(
                     // 点弹窗外不关闭：游戏正阻塞等待这份输入，静默无响应
                 },
                 title = {
-                    Text(cfg.hintText?.takeIf { it.isNotBlank() } ?: "请输入")
+                    Text(cfg.hintText?.takeIf { it.isNotBlank() } ?: "Digite")
                 },
                 text = {
                     androidx.compose.material3.OutlinedTextField(
                         value = swkbdText,
                         onValueChange = { if (it.length <= maxLen) swkbdText = it },
                         singleLine = true,
-                        placeholder = { Text("最多 $maxLen 字符") }
+                        placeholder = { Text("No máximo $maxLen caracteres") }
                     )
                 },
                 confirmButton = {
@@ -5820,7 +5820,7 @@ fun EmulatorScreen(
                             }
                         },
                         enabled = swkbdText.isNotBlank()
-                    ) { Text("确定") }
+                    ) { Text("Confirmar") }
                 },
                 dismissButton = if (cfg.buttonConfig >= 1) ({
                     androidx.compose.material3.TextButton(onClick = {
@@ -5832,7 +5832,7 @@ fun EmulatorScreen(
                             }
                         )
                         swkbdRequest = null
-                    }) { Text(cfg.buttonText?.getOrNull(0)?.takeIf { it.isNotBlank() } ?: "取消") }
+                    }) { Text(cfg.buttonText?.getOrNull(0)?.takeIf { it.isNotBlank() } ?: "Cancelar") }
                 }) else null
             )
         }
@@ -5994,7 +5994,7 @@ fun EmulatorScreen(
                     .padding(8.dp)
             ) {
                 Text(
-                    "自由布局:拖动 4 角调整大小,拖动矩形内部移动位置",
+                    "Layout livre: arraste os 4 cantos para redimensionar, arraste dentro do retângulo para mover",
                     color = Color.White,
                     fontSize = 13.sp
                 )
@@ -6024,7 +6024,7 @@ fun EmulatorScreen(
                     .align(Alignment.BottomEnd)
                     .padding(16.dp)
             ) {
-                Text("完成")
+                Text("Concluir")
             }
             // Bottom-left reset button (restore fullscreen rect)
             androidx.compose.material3.OutlinedButton(
@@ -6050,7 +6050,7 @@ fun EmulatorScreen(
                     .align(Alignment.BottomStart)
                     .padding(16.dp)
             ) {
-                Text("重置")
+                Text("Redefinir")
             }
         }
 
@@ -6062,8 +6062,8 @@ fun EmulatorScreen(
         //   监听 n3ds* 字段 → applyCoreOptions → reloadSettings + updateFramebuffer）。
         if (showNdsCustomLayoutEditor) {
             // 双屏屏幕名称（Wii U：主屏 / GamePad；NDS、3DS：上屏 / 下屏）
-            val dualTopName = if (platform == GamePlatform.WIIU) "主屏" else "上屏"
-            val dualBottomName = if (platform == GamePlatform.WIIU) "GamePad" else "下屏"
+            val dualTopName = if (platform == GamePlatform.WIIU) "Tela principal" else "Tela superior"
+            val dualBottomName = if (platform == GamePlatform.WIIU) "GamePad" else "Tela inferior"
             // 按平台把双屏矩形写回 padLayout（NDS → nds*，3DS → n3ds*，
             // Wii U → 主屏 customLayout* + GamePad cwPadRect*）。
             // 3DS 时同步重新下发核心设置（config.ini + reloadSettings →
@@ -6148,7 +6148,7 @@ fun EmulatorScreen(
                     NdsScreenPositionEditor(ctx).apply {
                         // ★ 屏幕标签（Wii U：主屏 / GamePad）
                         if (platform == GamePlatform.WIIU) {
-                            setLabels("主屏", "GamePad")
+                            setLabels("Tela principal", "GamePad")
                         }
                         setFrontRect(ndsEditorFrontIsTop)
                         ndsEditorRef.value = this
@@ -6228,11 +6228,11 @@ fun EmulatorScreen(
                 Text(
                     when (platform) {
                         GamePlatform.N3DS ->
-                            "3DS 双屏自由布局:分别拖动 上屏(蓝)/下屏(粉) 的 4 角与内部"
+                            "Layout livre de tela dupla 3DS: arraste separadamente os 4 cantos e o interior da tela superior (azul) e da inferior (rosa)"
                         GamePlatform.WIIU ->
-                            "Wii U 双屏自由布局:分别拖动 主屏(蓝)/GamePad(粉) 的 4 角与内部"
+                            "Layout livre de tela dupla Wii U: arraste separadamente os 4 cantos e o interior da tela principal (azul) e do GamePad (rosa)"
                         else ->
-                            "NDS 双屏自由布局:分别拖动 上屏(蓝)/下屏(粉) 的 4 角与内部"
+                            "Layout livre de tela dupla NDS: arraste separadamente os 4 cantos e o interior da tela superior (azul) e da inferior (rosa)"
                     },
                     color = Color.White,
                     fontSize = 13.sp
@@ -6253,9 +6253,9 @@ fun EmulatorScreen(
             ) {
                 Text(
                     if (ndsEditorFrontIsTop)
-                        "切换屏幕（当前前置: $dualTopName）"
+                        "Trocar de tela (em primeiro plano: $dualTopName)"
                     else
-                        "切换屏幕（当前前置: $dualBottomName）",
+                        "Trocar de tela (em primeiro plano: $dualBottomName)",
                     fontSize = 12.sp
                 )
             }
@@ -6273,7 +6273,7 @@ fun EmulatorScreen(
                     .align(Alignment.BottomEnd)
                     .padding(16.dp)
             ) {
-                Text("完成")
+                Text("Concluir")
             }
             // Bottom-left reset button (restore default stacked layout)
             androidx.compose.material3.OutlinedButton(
@@ -6302,7 +6302,7 @@ fun EmulatorScreen(
                     .align(Alignment.BottomStart)
                     .padding(16.dp)
             ) {
-                Text("重置")
+                Text("Redefinir")
             }
         }
     }
@@ -6359,7 +6359,7 @@ private fun resolveNdsRomAdjacentSave(
                 return NdsSaveResolution(dir.absolutePath, f.nameWithoutExtension, null)
             }
             return NdsSaveResolution(internalSavesDir.absolutePath, f.nameWithoutExtension,
-                "ROM 所在目录不可写，.sav 将保存在应用内部存档目录")
+                "O diretório da ROM não pode ser gravado; o .sav será salvo no diretório interno de saves do app")
         }
     }
 
@@ -6398,7 +6398,7 @@ private fun resolveNdsRomAdjacentSave(
     }
     // 3) 回退：内部目录 + ROM 原始文件名
     return NdsSaveResolution(internalSavesDir.absolutePath, base,
-        "无法访问 ROM 所在目录，.sav 将保存在应用内部存档目录")
+        "Não foi possível acessar o diretório da ROM; o .sav será salvo no diretório interno de saves do app")
 }
 
 /**
@@ -7850,8 +7850,8 @@ private fun GameSurfaceView(
                 edenFilterToastShown = true
                 android.widget.Toast.makeText(
                     ctx,
-                    "Switch 核心切换「仿电视机」类滤镜需退出并重新进入游戏后生效" +
-                        "（运行中切换会闪退，已保留当前画面）",
+                    "Trocar filtros do tipo “TV retrô” no núcleo Switch exige sair do jogo e entrar novamente para valer" +
+                        "(trocar durante o jogo fecha o app; a tela atual foi mantida)",
                     android.widget.Toast.LENGTH_LONG
                 ).show()
             }
@@ -9554,20 +9554,20 @@ private fun BoxScope.NetplayCatchupOverlay(
     ) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             Text(
-                "正在同步对战画面",
+                "Sincronizando a tela da partida",
                 color = Color.White,
                 fontSize = 16.sp,
                 fontWeight = androidx.compose.ui.text.font.FontWeight.Bold
             )
             Spacer(Modifier.height(8.dp))
             Text(
-                if (progress.isBlank()) "黑屏快速追赶中…" else "黑屏快速追赶中… $progress 帧",
+                if (progress.isBlank()) "Recuperação rápida em tela preta…" else "Recuperação rápida em tela preta… $progress quadros",
                 color = Color(0xFF80D8FF),
                 fontSize = 13.sp
             )
             Spacer(Modifier.height(4.dp))
             Text(
-                "追平后自动进入对战（无需操作）",
+                "Depois de alcançar, você entra na partida automaticamente (não precisa fazer nada)",
                 color = Color.White.copy(alpha = 0.6f),
                 fontSize = 11.sp
             )
@@ -9596,7 +9596,7 @@ private data class NetplayChatMsg(
 
 /** ★★ v59 控制器留痕条目 → UI 消息（mine 条目显示名统一为"我"）。 */
 private fun com.nesstation.app.battle.NetplayController.ChatEntry.toUiMsg() = NetplayChatMsg(
-    from = if (mine) "我" else from,
+    from = if (mine) "Eu" else from,
     text = text,
     slot = slot,
     spec = spec,
@@ -9605,15 +9605,15 @@ private fun com.nesstation.app.battle.NetplayController.ChatEntry.toUiMsg() = Ne
 
 /** 快捷短语（点一下即发送 —— 对战里来不及打字）。 */
 private val NETPLAY_CHAT_QUICK_PHRASES = listOf(
-    "准备好了", "等我一下", "开始吧", "打得好！", "小心背后", "集合打BOSS", "再来一局", "GG"
+    "Pronto", "Só um instante", "Vamos começar", "Boa jogada!", "Cuidado atrás de você", "Juntem-se para o chefe", "Mais uma partida", "GG"
 )
 
 /** 消息展示徽标：3P·张三 / 观战·李四 / 我 */
 private fun netplayChatBadge(m: NetplayChatMsg): String = when {
-    m.mine -> "我"
-    m.spec && m.from.isNotBlank() -> "观战·${m.from}"
+    m.mine -> "Eu"
+    m.spec && m.from.isNotBlank() -> "Espectador·${m.from}"
     m.slot in 1..4 && m.from.isNotBlank() -> "${m.slot}P·${m.from}"
-    else -> m.from.ifBlank { "队友" }
+    else -> m.from.ifBlank { "Colega de equipe" }
 }
 
 @Composable
@@ -9668,18 +9668,18 @@ private fun BoxScope.NetplayChatOverlay(
             if (!voiceOn) {
                 android.widget.Toast.makeText(
                     voiceCtx,
-                    com.nesstation.app.battle.VoiceChatManager.lastError ?: "语音开启失败",
+                    com.nesstation.app.battle.VoiceChatManager.lastError ?: "Falha ao ativar a voz",
                     android.widget.Toast.LENGTH_LONG
                 ).show()
             } else {
                 android.widget.Toast.makeText(
-                    voiceCtx, "语音聊天已开启，随时畅聊",
+                    voiceCtx, "Chat de voz ativado, pode falar à vontade",
                     android.widget.Toast.LENGTH_SHORT
                 ).show()
             }
         } else {
             android.widget.Toast.makeText(
-                voiceCtx, "需要麦克风权限才能使用语音聊天",
+                voiceCtx, "É preciso permitir o microfone para usar o chat de voz",
                 android.widget.Toast.LENGTH_LONG
             ).show()
         }
@@ -9690,20 +9690,20 @@ private fun BoxScope.NetplayChatOverlay(
             com.nesstation.app.battle.VoiceChatManager.stop()
             voiceOn = false
             android.widget.Toast.makeText(
-                voiceCtx, "语音聊天已关闭", android.widget.Toast.LENGTH_SHORT
+                voiceCtx, "Chat de voz desativado", android.widget.Toast.LENGTH_SHORT
             ).show()
         } else if (micGranted) {
             com.nesstation.app.battle.VoiceChatManager.start { b64 -> controller.sendVoice(b64) }
             voiceOn = com.nesstation.app.battle.VoiceChatManager.isCapturing
             if (voiceOn) {
                 android.widget.Toast.makeText(
-                    voiceCtx, "语音聊天已开启，随时畅聊",
+                    voiceCtx, "Chat de voz ativado, pode falar à vontade",
                     android.widget.Toast.LENGTH_SHORT
                 ).show()
             } else {
                 android.widget.Toast.makeText(
                     voiceCtx,
-                    com.nesstation.app.battle.VoiceChatManager.lastError ?: "语音开启失败",
+                    com.nesstation.app.battle.VoiceChatManager.lastError ?: "Falha ao ativar a voz",
                     android.widget.Toast.LENGTH_LONG
                 ).show()
             }
@@ -9747,7 +9747,7 @@ private fun BoxScope.NetplayChatOverlay(
         controller.sendChat(t)
         messages = controller.chatLogSnapshot().map { it.toUiMsg() }
         val m = NetplayChatMsg(
-            from = "我", text = t,
+            from = "Eu", text = t,
             slot = controller.slot, spec = controller.isSpectator, mine = true
         )
         // ★★ v54 发送弹窗（用户实测反馈："发送信息后应该弹窗显示"）：
@@ -9837,7 +9837,7 @@ private fun BoxScope.NetplayChatOverlay(
             // 标题行
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
-                    "聊天",
+                    "Bate-papo",
                     color = Color.White,
                     fontSize = 14.sp,
                     fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
@@ -9859,7 +9859,7 @@ private fun BoxScope.NetplayChatOverlay(
             //   任意服务器版本都能送达），这行只作服务器新旧的可视化自检。
             if (srvVersion > 0) {
                 Text(
-                    "服务器协议版本 v$srvVersion · 双通道聊天已启用",
+                    "Versão do protocolo do servidor v$srvVersion · bate-papo de dois canais ativado",
                     color = Color(0xFF9CD6A8),
                     fontSize = 10.sp,
                     maxLines = 1,
@@ -9867,7 +9867,7 @@ private fun BoxScope.NetplayChatOverlay(
                 )
             } else if (srvVersion == 0) {
                 Text(
-                    "服务器版本较旧（<v53）：v60 客户端已自动走兜底通道，聊天仍可送达",
+                    "Versão do servidor antiga (<v53): o cliente v60 já está usando o canal de fallback, o bate-papo continua funcionando",
                     color = Color(0xFFFFD54F),
                     fontSize = 10.sp,
                     maxLines = 1,
@@ -9921,7 +9921,7 @@ private fun BoxScope.NetplayChatOverlay(
                     value = inputText,
                     onValueChange = { if (it.length <= 200) inputText = it },
                     modifier = Modifier.weight(1f),
-                    placeholder = { Text("说点什么…", fontSize = 12.sp, color = Color(0x88FFFFFF)) },
+                    placeholder = { Text("Diga alguma coisa…", fontSize = 12.sp, color = Color(0x88FFFFFF)) },
                     textStyle = androidx.compose.ui.text.TextStyle(color = Color.White, fontSize = 13.sp),
                     singleLine = true,
                     keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(
@@ -9932,7 +9932,7 @@ private fun BoxScope.NetplayChatOverlay(
                     )
                 )
                 Text(
-                    "发送",
+                    "Enviar",
                     color = Color.White,
                     fontSize = 13.sp,
                     fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
@@ -11091,12 +11091,12 @@ fun OnScreenController(
             GamePlatform.PCE -> "TURBO II"
             GamePlatform.PSX, GamePlatform.PS2 -> "L2"
             // ★ NGC/WII Wii 模式：L2/R2 = 倾斜体感（左倾/右倾）
-            else -> if (isNgcWii && ngcWiiWiiSet && !ngcWiiClassic) "左倾" else "L2"
+            else -> if (isNgcWii && ngcWiiWiiSet && !ngcWiiClassic) "Inclinar à esquerda" else "L2"
         }
         val labelR2 = when (platform) {
             GamePlatform.PCE -> "TURBO I"
             GamePlatform.PSX, GamePlatform.PS2 -> "R2"
-            else -> if (isNgcWii && ngcWiiWiiSet && !ngcWiiClassic) "右倾" else "R2"
+            else -> if (isNgcWii && ngcWiiWiiSet && !ngcWiiClassic) "Inclinar à direita" else "R2"
         }
         if (showABtn && (!isNgcWii || showNgcA)) {
             val aColor = when (platform) {
@@ -11179,7 +11179,7 @@ fun OnScreenController(
         if (showQuickSaveBtn) {
             val (qsImg, qsImgPressed) = rememberThemeButtonImages(overlayTheme, "qs")
             PillButtonCanvas(
-                "存档", btnQuickSave, surfaceSize, opacity, isPressed = false,
+                "Salvar", btnQuickSave, surfaceSize, opacity, isPressed = false,
                 normalColor = themeButtonColor(overlayTheme, "qs", Color(0xFF1D6B46)),
                 pressedColor = themePressedButtonColor(overlayTheme, "qs"),
                 image = qsImg,
@@ -11189,7 +11189,7 @@ fun OnScreenController(
         if (showQuickLoadBtn) {
             val (qlImg, qlImgPressed) = rememberThemeButtonImages(overlayTheme, "ql")
             PillButtonCanvas(
-                "读档", btnQuickLoad, surfaceSize, opacity, isPressed = false,
+                "Carregar", btnQuickLoad, surfaceSize, opacity, isPressed = false,
                 normalColor = themeButtonColor(overlayTheme, "ql", Color(0xFF1D4E6B)),
                 pressedColor = themePressedButtonColor(overlayTheme, "ql"),
                 image = qlImg,
@@ -11330,7 +11330,7 @@ fun OnScreenController(
             val (r3Img, r3ImgPressed) = rememberThemeButtonImages(overlayTheme, "r3")
             if (showL3Btn) {
                 ActionButtonCanvas(
-                    "前晃", Color(0xFF95A5A6), btnL3, surfaceSize, opacity, visualState and BTN_L3 != 0,
+                    "Sacudir p/ frente", Color(0xFF95A5A6), btnL3, surfaceSize, opacity, visualState and BTN_L3 != 0,
                     pressedColor = themePressedButtonColor(overlayTheme, "l3"),
                     image = l3Img,
                     pressedImage = l3ImgPressed
@@ -11338,7 +11338,7 @@ fun OnScreenController(
             }
             if (showR3Btn) {
                 ActionButtonCanvas(
-                    "后晃", Color(0xFF95A5A6), btnR3, surfaceSize, opacity, visualState and BTN_R3 != 0,
+                    "Sacudir p/ trás", Color(0xFF95A5A6), btnR3, surfaceSize, opacity, visualState and BTN_R3 != 0,
                     pressedColor = themePressedButtonColor(overlayTheme, "r3"),
                     image = r3Img,
                     pressedImage = r3ImgPressed
@@ -11560,7 +11560,7 @@ fun OnScreenController(
             if (showSwitchCaptureBtn) {
                 val (scImg, scImgPressed) = rememberThemeButtonImages(overlayTheme, "capture")
                 PillButtonCanvas(
-                    "截屏", switchBtnCapture, surfaceSize, opacity,
+                    "Captura", switchBtnCapture, surfaceSize, opacity,
                     visualState and BTN_IR_NEAR != 0,
                     normalColor = themeButtonColor(overlayTheme, "capture", Color(0xFF2A3040)),
                     pressedColor = themePressedButtonColor(overlayTheme, "capture"),
@@ -12380,27 +12380,27 @@ private fun CoreLogDialog(platform: GamePlatform, onDismiss: () -> Unit) {
                         com.nesstation.app.core.engine.AzaharEngine.get().lleAppletsEffective()
                     } catch (_: Throwable) { null }
                     buildString {
-                        append(tail ?: "（暂无 3DS 核心日志 —— 游戏启动后才会生成）")
+                        append(tail ?: "(ainda não há log do núcleo 3DS — ele só é gerado depois que o jogo inicia)")
                         if (cfg != null) {
-                            append("\n\n—— 设置生效值 ——\n").append(cfg)
+                            append("\n\n—— Valores efetivos das configurações ——\n").append(cfg)
                         }
                         if (swkbd.isNotEmpty()) {
-                            append("\n\n—— 软键盘(swkbd)请求记录 ——\n")
+                            append("\n\n—— Registro de solicitações do teclado virtual (swkbd) ——\n")
                             swkbd.forEach { append(it).append('\n') }
                         }
                     }.toString()
                 }
                 GamePlatform.NGCWII -> {
                     // Dolphin 日志：<filesDir>/ishiiruka/... 无独立文件日志时给提示
-                    "（NGC/Wii 核心无独立日志文件；如遇问题请反馈具体游戏与操作步骤）"
+                    "(O núcleo NGC/Wii não tem arquivo de log próprio; se tiver algum problema, informe o jogo e os passos executados)"
                 }
-                else -> "（该平台暂不支持核心日志查看）"
+                else -> "(esta plataforma ainda não permite visualizar o log do núcleo)"
             }
         }
     }
     androidx.compose.material3.AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("核心日志（诊断）", fontSize = 16.sp) },
+        title = { Text("Log do núcleo (diagnóstico)", fontSize = 16.sp) },
         text = {
             Column(
                 modifier = Modifier
@@ -12410,7 +12410,7 @@ private fun CoreLogDialog(platform: GamePlatform, onDismiss: () -> Unit) {
                     .verticalScroll(rememberScrollState())
             ) {
                 Text(
-                    text = logText ?: "读取中…",
+                    text = logText ?: "Carregando…",
                     fontSize = 11.sp,
                     lineHeight = 15.sp,
                     fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace,
@@ -12418,7 +12418,7 @@ private fun CoreLogDialog(platform: GamePlatform, onDismiss: () -> Unit) {
                 )
                 if (platform == GamePlatform.N3DS) {
                     Text(
-                        "——\n游戏卡死时打开本弹窗：最后几行日志即卡死原因，截图反馈即可精准修复。",
+                        "——\nSe o jogo travar, abra esta janela: as últimas linhas do log mostram a causa do travamento; envie uma captura para corrigirmos com precisão.",
                         fontSize = 11.sp,
                         color = Color.Gray,
                         modifier = Modifier.padding(top = 8.dp)
@@ -12427,10 +12427,10 @@ private fun CoreLogDialog(platform: GamePlatform, onDismiss: () -> Unit) {
             }
         },
         confirmButton = {
-            androidx.compose.material3.TextButton(onClick = { refreshTick++ }) { Text("刷新") }
+            androidx.compose.material3.TextButton(onClick = { refreshTick++ }) { Text("Atualizar") }
         },
         dismissButton = {
-            androidx.compose.material3.TextButton(onClick = onDismiss) { Text("关闭") }
+            androidx.compose.material3.TextButton(onClick = onDismiss) { Text("Fechar") }
         }
     )
 }
@@ -12494,29 +12494,29 @@ private fun MenuOverlay(
             // ★ 本轮：每个按钮下方加文字标签（需求："每个按钮下方应该加入
             //   文本以免很多人不知道按钮的作用"）—— 图标+小字纵向排列。
             FocusableIconButton(onClick = onTogglePause, focusRequester = firstButtonFocus,
-                label = if (running) "暂停" else "继续") { Icon(if (running) Icons.Rounded.Pause else Icons.Rounded.PlayArrow, "暂停/继续", tint = Color.White) }
+                label = if (running) "Pausar" else "Continuar") { Icon(if (running) Icons.Rounded.Pause else Icons.Rounded.PlayArrow, "Pausar/Continuar", tint = Color.White) }
             FocusableIconButton(onClick = onToggleFastForward,
-                label = if (fastForwardSpeed > 0) "快进 ${fastForwardSpeed}x" else "快进") { Icon(Icons.Rounded.FastForward, "快进", tint = if (fastForwardSpeed > 0) Color(0xFFFFD66B) else Color.White) }
-            FocusableIconButton(onClick = onCycleFFSpeed, label = "倍速") { Text(
+                label = if (fastForwardSpeed > 0) "Avanço rápido ${fastForwardSpeed}x" else "Avanço rápido") { Icon(Icons.Rounded.FastForward, "Avanço rápido", tint = if (fastForwardSpeed > 0) Color(0xFFFFD66B) else Color.White) }
+            FocusableIconButton(onClick = onCycleFFSpeed, label = "Velocidade") { Text(
                 if (fastForwardSpeed > 0) "${fastForwardSpeed}x" else "1x",
                 color = if (fastForwardSpeed > 0) Color(0xFFFFD66B) else Color.White,
                 fontSize = 13.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold
             ) }
-            FocusableIconButton(onClick = onScreenshot, label = "截图") { Icon(Icons.Rounded.CameraAlt, "截图", tint = Color.White) }
-            FocusableIconButton(onClick = onSaveState, label = "存档") { Icon(Icons.Rounded.Save, "存档", tint = Color.White) }
-            FocusableIconButton(onClick = onLoadState, label = "读档") { Icon(Icons.Rounded.Upload, "读档", tint = Color.White) }
-            FocusableIconButton(onClick = onReset, label = "重置") { Icon(Icons.Rounded.Refresh, "重置", tint = Color(0xFFFFD66B)) }
+            FocusableIconButton(onClick = onScreenshot, label = "Captura") { Icon(Icons.Rounded.CameraAlt, "Captura", tint = Color.White) }
+            FocusableIconButton(onClick = onSaveState, label = "Salvar") { Icon(Icons.Rounded.Save, "Salvar", tint = Color.White) }
+            FocusableIconButton(onClick = onLoadState, label = "Carregar") { Icon(Icons.Rounded.Upload, "Carregar", tint = Color.White) }
+            FocusableIconButton(onClick = onReset, label = "Redefinir") { Icon(Icons.Rounded.Refresh, "Redefinir", tint = Color(0xFFFFD66B)) }
             // ★★ v68 金手指/插卡（引擎支持时显示）
             if (onCheats != null) {
-                FocusableIconButton(onClick = onCheats, label = "金手指") {
-                    Icon(Icons.Rounded.Build, "金手指", tint = Color(0xFF7ED957))
+                FocusableIconButton(onClick = onCheats, label = "Cheats") {
+                    Icon(Icons.Rounded.Build, "Cheats", tint = Color(0xFF7ED957))
                 }
             }
-            FocusableIconButton(onClick = onLayoutEditor, label = "手柄布局") { Icon(Icons.Rounded.Tune, "手柄布局", tint = Color.White) }
-            FocusableIconButton(onClick = onSettings, label = "设置") { Icon(Icons.Rounded.Settings, "设置", tint = Color.White) }
-            FocusableIconButton(onClick = onCoreLog, label = "核心日志") { Icon(Icons.Rounded.Description, "核心日志", tint = Color.White) }
-            FocusableIconButton(onClick = onClose, label = "隐藏菜单") { Icon(Icons.Rounded.Fullscreen, "隐藏菜单", tint = Color(0xFF4A90D9)) }
-            FocusableIconButton(onClick = onExit, label = "退出") { Icon(Icons.Rounded.Close, "退出", tint = Color(0xFFFF6B6B)) }
+            FocusableIconButton(onClick = onLayoutEditor, label = "Layout do controle") { Icon(Icons.Rounded.Tune, "Layout do controle", tint = Color.White) }
+            FocusableIconButton(onClick = onSettings, label = "Ajustes") { Icon(Icons.Rounded.Settings, "Ajustes", tint = Color.White) }
+            FocusableIconButton(onClick = onCoreLog, label = "Log do núcleo") { Icon(Icons.Rounded.Description, "Log do núcleo", tint = Color.White) }
+            FocusableIconButton(onClick = onClose, label = "Ocultar menu") { Icon(Icons.Rounded.Fullscreen, "Ocultar menu", tint = Color(0xFF4A90D9)) }
+            FocusableIconButton(onClick = onExit, label = "Sair") { Icon(Icons.Rounded.Close, "Sair", tint = Color(0xFFFF6B6B)) }
         }
     }
     }
@@ -12634,7 +12634,7 @@ private fun SlotPickerDialog(
         onDismissRequest = onDismiss,
         title = {
             Column {
-                Text(if (mode == "save") "保存即时存档" else "读取即时存档", fontSize = 16.sp)
+                Text(if (mode == "save") "Salvar save instantâneo" else "Carregar save instantâneo", fontSize = 16.sp)
                 Text(
                     text = gameTitle,
                     fontSize = 12.sp,
@@ -12651,9 +12651,9 @@ private fun SlotPickerDialog(
             ) {
                 Text(
                     if (mode == "save")
-                        "选择槽位覆盖存档（每个游戏独立 10 槽）"
+                        "Escolha um slot para sobrescrever o save (10 slots por jogo)"
                     else
-                        "选择槽位读取（每个游戏独立 10 槽）",
+                        "Escolha um slot para carregar (10 slots por jogo)",
                     fontSize = 12.sp,
                     color = Color.Gray,
                     modifier = Modifier.padding(bottom = 8.dp)
@@ -12681,7 +12681,7 @@ private fun SlotPickerDialog(
         },
         confirmButton = {},
         dismissButton = {
-            androidx.compose.material3.TextButton(onClick = onDismiss) { Text("取消") }
+            androidx.compose.material3.TextButton(onClick = onDismiss) { Text("Cancelar") }
         }
     )
 }
@@ -12779,7 +12779,7 @@ private fun SlotRow(
                 )
             } else {
                 Text(
-                    if (mode == "save") "空槽位 — 点击保存" else "空槽位",
+                    if (mode == "save") "Slot vazio — toque para salvar" else "Slot vazio",
                     color = fg,
                     fontSize = 13.sp
                 )
@@ -12912,7 +12912,7 @@ private fun DosPadLayoutEditor(
             "," to DosKeys.COMMA, "." to DosKeys.PERIOD, "/" to DosKeys.SLASH,
             "\\" to DosKeys.BACKSLASH, "`" to DosKeys.GRAVE,
             // Mouse middle button
-            "M中" to -2,  // special keyCode for mouse middle button
+            "Botão do meio" to -2,  // special keyCode for mouse middle button
             // Navigation extra
             "PgUp" to DosKeys.PAGEUP, "PgDn" to DosKeys.PAGEDOWN,
             "Caps" to DosKeys.CAPSLOCK, "NumLk" to DosKeys.NUMLOCK
@@ -12982,14 +12982,14 @@ private fun DosPadLayoutEditor(
             // --- Top toolbar row ---
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
-                    "DOS 按键设置",
+                    "Configuração de teclas DOS",
                     color = Color.White,
                     fontSize = 13.sp,
                     fontWeight = androidx.compose.ui.text.font.FontWeight.Bold
                 )
                 Spacer(Modifier.weight(1f))
                 Text(
-                    if (isPortrait) "(竖屏)" else "(横屏)",
+                    if (isPortrait) "(retrato)" else "(paisagem)",
                     color = Color(0xFF8899AA),
                     fontSize = 10.sp
                 )
@@ -13052,11 +13052,11 @@ private fun DosPadLayoutEditor(
  dosExtraKeysP = ""
                     })
                 }) {
-                    Icon(Icons.Rounded.Refresh, "重置", tint = Color(0xFFFFD66B))
+                    Icon(Icons.Rounded.Refresh, "Redefinir", tint = Color(0xFFFFD66B))
                 }
                 IconButton(onClick = onClose) {
                     Text(
-                        "完成",
+                        "Concluir",
                         color = Color.White,
                         fontSize = 13.sp,
                         fontWeight = androidx.compose.ui.text.font.FontWeight.Bold
@@ -13067,7 +13067,7 @@ private fun DosPadLayoutEditor(
             Spacer(Modifier.size(4.dp))
             // --- Opacity row (compact) ---
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text("透明度", color = Color.White, fontSize = 10.sp,
+                Text("Transparência", color = Color.White, fontSize = 10.sp,
                     fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold)
                 Spacer(Modifier.weight(1f))
                 Text("${(padLayout.opacity * 100).toInt()}%", color = Color(0xFFFFD66B), fontSize = 10.sp)
@@ -13113,7 +13113,7 @@ private fun DosPadLayoutEditor(
                     contentAlignment = Alignment.Center
                 ) {
                     Text(
-                        "手柄",
+                        "Controle",
                         color = if (padLayout.dosInputMode == "gamepad") Color.Black else Color.White,
                         fontSize = 10.sp,
                         fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold
@@ -13142,7 +13142,7 @@ private fun DosPadLayoutEditor(
                     contentAlignment = Alignment.Center
                 ) {
                     Text(
-                        "键盘",
+                        "Teclado",
                         color = if (padLayout.dosInputMode == "keyboard") Color.Black else Color.White,
                         fontSize = 10.sp,
                         fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold
@@ -13158,7 +13158,7 @@ private fun DosPadLayoutEditor(
             if (sel != null) {
                 val currentSize = getLayout(sel).sizeDp
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text("${sel.label} 大小", color = Color.White, fontSize = 10.sp,
+                    Text("${sel.label} — tamanho", color = Color.White, fontSize = 10.sp,
                         fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold)
                     Spacer(Modifier.weight(1f))
                     Text("${currentSize}dp", color = Color(0xFFFFD66B), fontSize = 10.sp)
@@ -13178,7 +13178,7 @@ private fun DosPadLayoutEditor(
                 )
             } else if (selExtra != null) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text("${selExtra.label} 大小", color = Color.White, fontSize = 10.sp,
+                    Text("${sel.label} — tamanho", color = Color.White, fontSize = 10.sp,
                         fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold)
                     Spacer(Modifier.weight(1f))
                     Text("${selExtra.sizeDp}dp", color = Color(0xFFFFD66B), fontSize = 10.sp)
@@ -13215,7 +13215,7 @@ private fun DosPadLayoutEditor(
                         .padding(vertical = 4.dp),
                     contentAlignment = Alignment.Center
                 ) {
-                    Text("＋ 添加", color = Color(0xFF2ECC71), fontSize = 11.sp,
+                    Text("＋ Adicionar", color = Color(0xFF2ECC71), fontSize = 11.sp,
                         fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold)
                 }
                 // Delete button
@@ -13229,13 +13229,13 @@ private fun DosPadLayoutEditor(
                         .padding(vertical = 4.dp),
                     contentAlignment = Alignment.Center
                 ) {
-                    Text("✕ 删除", color = Color(0xFFFF8888), fontSize = 11.sp,
+                    Text("✕ Excluir", color = Color(0xFFFF8888), fontSize = 11.sp,
                         fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold)
                 }
             }
 
             Text(
-                "拖动移动 · 点击选中调大小 · 长按删除",
+                "Arraste para mover · toque para selecionar e ajustar o tamanho · pressione e segure para excluir",
                 color = Color(0xFF8899AA),
                 fontSize = 8.sp
             )
@@ -13244,7 +13244,7 @@ private fun DosPadLayoutEditor(
         // === Add key dialog ===
         if (showAddDialog) {
             DosKeyPickerDialog(
-                title = "添加按键",
+                title = "Adicionar botão",
                 existingExtraKeyCodes = extraKeysList.map { it.keyCode },
                 padLayout = padLayout,
                 allAvailableKeys = allAvailableExtraKeys,
@@ -13317,13 +13317,13 @@ private fun DosKeyPickerDialog(
                 Text(title, color = Color.White, fontSize = 15.sp,
                     fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
                 Spacer(Modifier.weight(1f))
-                Text("点击外部关闭", color = Color(0xFF8899AA), fontSize = 10.sp)
+                Text("Toque fora para fechar", color = Color(0xFF8899AA), fontSize = 10.sp)
             }
             Spacer(Modifier.size(8.dp))
 
             // Fixed buttons (from DosBtnType)
             if (hiddenFixedBtns.isNotEmpty()) {
-                Text("固定按键", color = Color(0xFFFFD66B), fontSize = 12.sp,
+                Text("Botões fixos", color = Color(0xFFFFD66B), fontSize = 12.sp,
                     fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold)
                 Spacer(Modifier.size(4.dp))
                 KeyGrid(hiddenFixedBtns.map { it.label to it }, cols = 5) { (_, btnType) ->
@@ -13334,7 +13334,7 @@ private fun DosKeyPickerDialog(
 
             // Letters
             if (letters.isNotEmpty()) {
-                Text("字母", color = Color(0xFF3498DB), fontSize = 12.sp,
+                Text("Letras", color = Color(0xFF3498DB), fontSize = 12.sp,
                     fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold)
                 Spacer(Modifier.size(4.dp))
                 KeyGrid(letters, cols = 9) { (label, code) ->
@@ -13348,7 +13348,7 @@ private fun DosKeyPickerDialog(
 
             // Digits
             if (digits.isNotEmpty()) {
-                Text("数字", color = Color(0xFF2ECC71), fontSize = 12.sp,
+                Text("Números", color = Color(0xFF2ECC71), fontSize = 12.sp,
                     fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold)
                 Spacer(Modifier.size(4.dp))
                 KeyGrid(digits, cols = 5) { (label, code) ->
@@ -13362,7 +13362,7 @@ private fun DosKeyPickerDialog(
 
             // F-keys
             if (fKeys.isNotEmpty()) {
-                Text("功能键", color = Color(0xFF9B59B6), fontSize = 12.sp,
+                Text("Teclas de função", color = Color(0xFF9B59B6), fontSize = 12.sp,
                     fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold)
                 Spacer(Modifier.size(4.dp))
                 KeyGrid(fKeys, cols = 6) { (label, code) ->
@@ -13376,7 +13376,7 @@ private fun DosKeyPickerDialog(
 
             // Arrows
             if (arrows.isNotEmpty()) {
-                Text("方向键", color = Color(0xFFE67E22), fontSize = 12.sp,
+                Text("Setas direcionais", color = Color(0xFFE67E22), fontSize = 12.sp,
                     fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold)
                 Spacer(Modifier.size(4.dp))
                 KeyGrid(arrows, cols = 4) { (label, code) ->
@@ -13390,7 +13390,7 @@ private fun DosKeyPickerDialog(
 
             // Symbols
             if (symbols.isNotEmpty()) {
-                Text("符号", color = Color(0xFF1ABC9C), fontSize = 12.sp,
+                Text("Símbolos", color = Color(0xFF1ABC9C), fontSize = 12.sp,
                     fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold)
                 Spacer(Modifier.size(4.dp))
                 KeyGrid(symbols, cols = 6) { (label, code) ->
@@ -13404,7 +13404,7 @@ private fun DosKeyPickerDialog(
 
             // Mouse keys
             if (mouseKeys.isNotEmpty()) {
-                Text("鼠标", color = Color(0xFFFFD66B), fontSize = 12.sp,
+                Text("Mouse", color = Color(0xFFFFD66B), fontSize = 12.sp,
                     fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold)
                 Spacer(Modifier.size(4.dp))
                 KeyGrid(mouseKeys, cols = 4) { (label, code) ->
@@ -13418,7 +13418,7 @@ private fun DosKeyPickerDialog(
 
             // Other
             if (otherKeys.isNotEmpty()) {
-                Text("其他", color = Color(0xFF8899AA), fontSize = 12.sp,
+                Text("Outros", color = Color(0xFF8899AA), fontSize = 12.sp,
                     fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold)
                 Spacer(Modifier.size(4.dp))
                 KeyGrid(otherKeys, cols = 5) { (label, code) ->
@@ -13502,16 +13502,16 @@ private fun DosKeyDeleteDialog(
                 .verticalScroll(rememberScrollState())
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text("删除按键", color = Color.White, fontSize = 15.sp,
+                Text("Excluir botão", color = Color.White, fontSize = 15.sp,
                     fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
                 Spacer(Modifier.weight(1f))
-                Text("点击外部关闭", color = Color(0xFF8899AA), fontSize = 10.sp)
+                Text("Toque fora para fechar", color = Color(0xFF8899AA), fontSize = 10.sp)
             }
             Spacer(Modifier.size(8.dp))
 
             // Fixed buttons
             if (visibleFixedBtns.isNotEmpty()) {
-                Text("固定按键", color = Color(0xFFFFD66B), fontSize = 12.sp,
+                Text("Botões fixos", color = Color(0xFFFFD66B), fontSize = 12.sp,
                     fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold)
                 Spacer(Modifier.size(4.dp))
                 val rows = visibleFixedBtns.chunked(5)
@@ -13550,7 +13550,7 @@ private fun DosKeyDeleteDialog(
 
             // Extra keys (letters, numbers, etc.)
             if (extraKeys.isNotEmpty()) {
-                Text("自定义按键", color = Color(0xFF3498DB), fontSize = 12.sp,
+                Text("Botão personalizado", color = Color(0xFF3498DB), fontSize = 12.sp,
                     fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold)
                 Spacer(Modifier.size(4.dp))
                 val rows = extraKeys.chunked(5)
@@ -14509,7 +14509,7 @@ private fun PadLayoutEditor(
             // ★ NGC/WII：L2/R2 = 左倾/右倾体感按钮（通用字段，可在编辑器拖动）
             if (showL2R2Final && showL2Btn) {
                 val l2Label = if (platform == GamePlatform.PCE) "TURBO II"
-                              else if (isNgcWii) "左倾" else "L2"
+                              else if (isNgcWii) "Inclinar à esquerda" else "L2"
                 EditableRoundBtn(l2Label, Color(0xFFFF9800), btnL2, surfaceSize, selectedBtn == BtnType.L2,
                     onMove = { targetX, targetY ->
                         val nx = targetX.coerceIn(0f, 1f)
@@ -14521,7 +14521,7 @@ private fun PadLayoutEditor(
             }
             if (showL2R2Final && showR2Btn) {
                 val r2Label = if (platform == GamePlatform.PCE) "TURBO I"
-                              else if (isNgcWii) "右倾" else "R2"
+                              else if (isNgcWii) "Inclinar à direita" else "R2"
                 EditableRoundBtn(r2Label, Color(0xFFFF9800), btnR2, surfaceSize, selectedBtn == BtnType.R2,
                     onMove = { targetX, targetY ->
                         val nx = targetX.coerceIn(0f, 1f)
@@ -14533,7 +14533,7 @@ private fun PadLayoutEditor(
             }
             // ★ NGC/WII：L3/R3 = 前倾/后倾体感按钮（通用字段，可拖动/调大小）
             if (isNgcWii && showL3Btn) {
-                EditableRoundBtn("前晃", Color(0xFF95A5A6), btnL3, surfaceSize, selectedBtn == BtnType.L3,
+                EditableRoundBtn("Sacudir p/ frente", Color(0xFF95A5A6), btnL3, surfaceSize, selectedBtn == BtnType.L3,
                     onMove = { targetX, targetY ->
                         val nx = targetX.coerceIn(0f, 1f)
                         val ny = targetY.coerceIn(0f, 1f)
@@ -14543,7 +14543,7 @@ private fun PadLayoutEditor(
                 )
             }
             if (isNgcWii && showR3Btn) {
-                EditableRoundBtn("后晃", Color(0xFF95A5A6), btnR3, surfaceSize, selectedBtn == BtnType.R3,
+                EditableRoundBtn("Sacudir p/ trás", Color(0xFF95A5A6), btnR3, surfaceSize, selectedBtn == BtnType.R3,
                     onMove = { targetX, targetY ->
                         val nx = targetX.coerceIn(0f, 1f)
                         val ny = targetY.coerceIn(0f, 1f)
@@ -14554,7 +14554,7 @@ private fun PadLayoutEditor(
             }
             // 即时存档 / 即时读档按钮（所有平台可拖动，位置默认在顶部两侧）
             if (showQuickSaveBtn) {
-                EditablePillBtn("存档", btnQuickSave, surfaceSize, selectedBtn == BtnType.QUICK_SAVE,
+                EditablePillBtn("Salvar", btnQuickSave, surfaceSize, selectedBtn == BtnType.QUICK_SAVE,
                     onMove = { targetX, targetY ->
                         val nx = targetX.coerceIn(0f, 1f)
                         val ny = targetY.coerceIn(0f, 1f)
@@ -14564,7 +14564,7 @@ private fun PadLayoutEditor(
                 )
             }
             if (showQuickLoadBtn) {
-                EditablePillBtn("读档", btnQuickLoad, surfaceSize, selectedBtn == BtnType.QUICK_LOAD,
+                EditablePillBtn("Carregar", btnQuickLoad, surfaceSize, selectedBtn == BtnType.QUICK_LOAD,
                     onMove = { targetX, targetY ->
                         val nx = targetX.coerceIn(0f, 1f)
                         val ny = targetY.coerceIn(0f, 1f)
@@ -14595,7 +14595,7 @@ private fun PadLayoutEditor(
                         onSelect = { selectedBtn = BtnType.ZR }
                     )
                 }
-                EditableRoundBtn("十字Pad", Color(0xFFFFD66B), n3dsLStick, surfaceSize, selectedBtn == BtnType.LSTICK,
+                EditableRoundBtn("D-Pad", Color(0xFFFFD66B), n3dsLStick, surfaceSize, selectedBtn == BtnType.LSTICK,
                     onMove = { targetX, targetY ->
                         val nx = targetX.coerceIn(0f, 1f)
                         val ny = targetY.coerceIn(0f, 1f)
@@ -14631,13 +14631,13 @@ private fun PadLayoutEditor(
                         onSelect = { selectedBtn = BtnType.ZR }
                     )
                 }
-                EditableRoundBtn("左摇杆", Color(0xFFFFD66B), wiiuLStick, surfaceSize, selectedBtn == BtnType.LSTICK,
+                EditableRoundBtn("Analógico esquerdo", Color(0xFFFFD66B), wiiuLStick, surfaceSize, selectedBtn == BtnType.LSTICK,
                     onMove = { targetX, targetY ->
                         updateBtn(BtnType.LSTICK, wiiuLStick.copy(x = targetX.coerceIn(0f,1f), y = targetY.coerceIn(0f,1f)))
                     },
                     onSelect = { selectedBtn = BtnType.LSTICK }
                 )
-                EditableRoundBtn("右摇杆", Color(0xFFFFD66B), wiiuRStick, surfaceSize, selectedBtn == BtnType.RSTICK,
+                EditableRoundBtn("Analógico direito", Color(0xFFFFD66B), wiiuRStick, surfaceSize, selectedBtn == BtnType.RSTICK,
                     onMove = { targetX, targetY ->
                         updateBtn(BtnType.RSTICK, wiiuRStick.copy(x = targetX.coerceIn(0f,1f), y = targetY.coerceIn(0f,1f)))
                     },
@@ -14682,7 +14682,7 @@ private fun PadLayoutEditor(
             }
             // DC（Flycast）专属可编辑控件：左模拟摇杆（常驻）
             if (platform == GamePlatform.DC) {
-                EditableRoundBtn("摇杆", Color(0xFFFFD66B), dcLStick, surfaceSize, selectedBtn == BtnType.LSTICK,
+                EditableRoundBtn("Analógico", Color(0xFFFFD66B), dcLStick, surfaceSize, selectedBtn == BtnType.LSTICK,
                     onMove = { targetX, targetY ->
                         val nx = targetX.coerceIn(0f, 1f)
                         val ny = targetY.coerceIn(0f, 1f)
@@ -14693,7 +14693,7 @@ private fun PadLayoutEditor(
             }
             // PSP（PPSSPP）专属可编辑控件：左模拟摇杆（常驻，与 DC 同模式）
             if (platform == GamePlatform.PSP) {
-                EditableRoundBtn("摇杆", Color(0xFFFFD66B), pspLStick, surfaceSize, selectedBtn == BtnType.LSTICK,
+                EditableRoundBtn("Analógico", Color(0xFFFFD66B), pspLStick, surfaceSize, selectedBtn == BtnType.LSTICK,
                     onMove = { targetX, targetY ->
                         val nx = targetX.coerceIn(0f, 1f)
                         val ny = targetY.coerceIn(0f, 1f)
@@ -14724,7 +14724,7 @@ private fun PadLayoutEditor(
                 //   旧实现三个摇杆全部无条件渲染 → wii 模式下 GC 主/C 摇杆
                 //   一起出现，ngc 模式下双节棍摇杆一起出现（用户实测）。
                 if (ngcWiiGcSet) {
-                    EditableRoundBtn("主摇杆", Color(0xFFFFD66B), ngcLStick, surfaceSize, selectedBtn == BtnType.LSTICK,
+                    EditableRoundBtn("Analógico principal", Color(0xFFFFD66B), ngcLStick, surfaceSize, selectedBtn == BtnType.LSTICK,
                         onMove = { targetX, targetY ->
                             val nx = targetX.coerceIn(0f, 1f)
                             val ny = targetY.coerceIn(0f, 1f)
@@ -14735,7 +14735,7 @@ private fun PadLayoutEditor(
                 }
                 if (ngcWiiGcSet || ngcWiiClassic) {
                     EditableRoundBtn(
-                        if (ngcWiiClassic) "右摇杆" else "C摇杆",
+                        if (ngcWiiClassic) "Analógico direito" else "Analógico C",
                         Color(0xFFFFD66B), ngcRStick, surfaceSize, selectedBtn == BtnType.RSTICK,
                         onMove = { targetX, targetY ->
                             val nx = targetX.coerceIn(0f, 1f)
@@ -14805,7 +14805,7 @@ private fun PadLayoutEditor(
                     )
                 }
                 if (showWiiC) {
-                    EditableRoundBtn("双节棍·C", Color(0xFF16A085), wiiBtnC, surfaceSize, selectedBtn == BtnType.WII_C,
+                    EditableRoundBtn("Nunchuk · C", Color(0xFF16A085), wiiBtnC, surfaceSize, selectedBtn == BtnType.WII_C,
                         onMove = { tx, ty ->
                             val nx = tx.coerceIn(0f, 1f); val ny = ty.coerceIn(0f, 1f)
                             updateBtn(BtnType.WII_C, wiiBtnC.copy(x = nx, y = ny))
@@ -14814,7 +14814,7 @@ private fun PadLayoutEditor(
                     )
                 }
                 if (showWiiZ) {
-                    EditableRoundBtn("双节棍·Z", Color(0xFF27AE60), wiiBtnZ, surfaceSize, selectedBtn == BtnType.WII_Z,
+                    EditableRoundBtn("Nunchuk · Z", Color(0xFF27AE60), wiiBtnZ, surfaceSize, selectedBtn == BtnType.WII_Z,
                         onMove = { tx, ty ->
                             val nx = tx.coerceIn(0f, 1f); val ny = ty.coerceIn(0f, 1f)
                             updateBtn(BtnType.WII_Z, wiiBtnZ.copy(x = nx, y = ny))
@@ -14850,7 +14850,7 @@ private fun PadLayoutEditor(
                 //   （旧实现无条件出现 = "NGC 编辑器多了个双节棍摇杆"）。
                 if (ngcWiiNunchuk || ngcWiiClassic) {
                     EditableRoundBtn(
-                        if (ngcWiiClassic) "左摇杆" else "双节棍摇杆",
+                        if (ngcWiiClassic) "Analógico esquerdo" else "Analógico do Nunchuk",
                         Color(0xFFFFD66B), wiiLStick, surfaceSize, selectedBtn == BtnType.WII_STICK,
                         onMove = { tx, ty ->
                             // ★ 选中/缩放修复：双节棍摇杆改用专属 WII_STICK 槽位
@@ -14886,7 +14886,7 @@ private fun PadLayoutEditor(
                         }, onSelect = { selectedBtn = BtnType.HOME })
                 }
                 if (showSwitchCaptureBtn) {
-                    EditablePillBtn("截屏", switchBtnCapture, surfaceSize, selectedBtn == BtnType.IR_NEAR,
+                    EditablePillBtn("Captura", switchBtnCapture, surfaceSize, selectedBtn == BtnType.IR_NEAR,
                         onMove = { tx, ty ->
                             updateBtn(BtnType.IR_NEAR, switchBtnCapture.copy(x = tx.coerceIn(0f,1f), y = ty.coerceIn(0f,1f)))
                         }, onSelect = { selectedBtn = BtnType.IR_NEAR })
@@ -14904,13 +14904,13 @@ private fun PadLayoutEditor(
                         }, onSelect = { selectedBtn = BtnType.R3 })
                 }
                 if (showSwitchLStickBtn) {
-                    EditableRoundBtn("左摇杆", Color(0xFFFFD66B), switchLStick, surfaceSize, selectedBtn == BtnType.LSTICK,
+                    EditableRoundBtn("Analógico esquerdo", Color(0xFFFFD66B), switchLStick, surfaceSize, selectedBtn == BtnType.LSTICK,
                         onMove = { tx, ty ->
                             updateBtn(BtnType.LSTICK, switchLStick.copy(x = tx.coerceIn(0f,1f), y = ty.coerceIn(0f,1f)))
                         }, onSelect = { selectedBtn = BtnType.LSTICK })
                 }
                 if (showSwitchRStickBtn) {
-                    EditableRoundBtn("右摇杆", Color(0xFFFFD66B), switchRStick, surfaceSize, selectedBtn == BtnType.RSTICK,
+                    EditableRoundBtn("Analógico direito", Color(0xFFFFD66B), switchRStick, surfaceSize, selectedBtn == BtnType.RSTICK,
                         onMove = { tx, ty ->
                             updateBtn(BtnType.RSTICK, switchRStick.copy(x = tx.coerceIn(0f,1f), y = ty.coerceIn(0f,1f)))
                         }, onSelect = { selectedBtn = BtnType.RSTICK })
@@ -14918,7 +14918,7 @@ private fun PadLayoutEditor(
             }
             // PS2 专属可编辑控件：双摇杆（常驻）+ L3/R3
             if (isPs2) {
-                EditableRoundBtn("左摇杆", Color(0xFFFFD66B), ps2LStick, surfaceSize, selectedBtn == BtnType.LSTICK,
+                EditableRoundBtn("Analógico esquerdo", Color(0xFFFFD66B), ps2LStick, surfaceSize, selectedBtn == BtnType.LSTICK,
                     onMove = { targetX, targetY ->
                         val nx = targetX.coerceIn(0f, 1f)
                         val ny = targetY.coerceIn(0f, 1f)
@@ -14926,7 +14926,7 @@ private fun PadLayoutEditor(
                     },
                     onSelect = { selectedBtn = BtnType.LSTICK }
                 )
-                EditableRoundBtn("右摇杆", Color(0xFFFFD66B), ps2RStick, surfaceSize, selectedBtn == BtnType.RSTICK,
+                EditableRoundBtn("Analógico direito", Color(0xFFFFD66B), ps2RStick, surfaceSize, selectedBtn == BtnType.RSTICK,
                     onMove = { targetX, targetY ->
                         val nx = targetX.coerceIn(0f, 1f)
                         val ny = targetY.coerceIn(0f, 1f)
@@ -15014,7 +15014,7 @@ private fun PadLayoutEditor(
             // --- Toolbar row ---
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
-                    if (isPortrait) "竖屏布局" else "横屏布局",
+                    if (isPortrait) "Layout vertical" else "Layout horizontal",
                     color = Color.White, fontSize = 13.sp,
                     fontWeight = androidx.compose.ui.text.font.FontWeight.Bold
                 )
@@ -15024,7 +15024,7 @@ private fun PadLayoutEditor(
                 androidx.compose.material3.TextButton(
                     onClick = { showKeyVisibilityDialog = true }
                 ) {
-                    Text("显隐按键", color = Color(0xFFFFD66B), fontSize = 11.sp)
+                    Text("Mostrar/ocultar botões", color = Color(0xFFFFD66B), fontSize = 11.sp)
                 }
                 // Direction control toggle: D-Pad vs Analog Stick. Available
                 // for all engines. Lets the user switch between a cross-shaped
@@ -15038,7 +15038,7 @@ private fun PadLayoutEditor(
                 ) {
                     val mode = PadLayoutStore.getInputMode(padLayout, platform)
                     Text(
-                        if (mode == "analog") "摇杆" else "十字键",
+                        if (mode == "analog") "Analógico" else "D-Pad",
                         color = Color(0xFFFFD66B), fontSize = 11.sp
                     )
                 }
@@ -15100,10 +15100,10 @@ private fun PadLayoutEditor(
                         })
                     }
                 }) {
-                    Icon(Icons.Rounded.Refresh, "重置", tint = Color(0xFFFFD66B))
+                    Icon(Icons.Rounded.Refresh, "Redefinir", tint = Color(0xFFFFD66B))
                 }
                 IconButton(onClick = onClose) {
-                    Text("完成", color = Color.White, fontSize = 13.sp,
+                    Text("Concluir", color = Color.White, fontSize = 13.sp,
                         fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
                 }
             }
@@ -15113,7 +15113,7 @@ private fun PadLayoutEditor(
             // javaOpacity（默认 0.8，与其他核心互不影响）；其余平台使用
             // 全局 opacity（默认 0.7）。拖动即时生效，随布局一起持久化。
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text("透明度", color = Color.White, fontSize = 11.sp,
+                Text("Transparência", color = Color.White, fontSize = 11.sp,
                     fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold)
                 Spacer(Modifier.weight(1f))
                 Text(
@@ -15146,19 +15146,19 @@ private fun PadLayoutEditor(
                 val maxSize: Int
                 val label: String
                 when (sel) {
-                    BtnType.DPAD -> { currentSize = dpad.sizeDp; minSize = 80; maxSize = 220; label = "十字键大小" }
-                    BtnType.A -> { currentSize = btnA.sizeDp; minSize = 40; maxSize = 120; label = "A键大小" }
-                    BtnType.B -> { currentSize = btnB.sizeDp; minSize = 40; maxSize = 120; label = "B键大小" }
-                    BtnType.TURBO_A -> { currentSize = btnTurboA.sizeDp; minSize = 30; maxSize = 90; label = "连射A大小" }
-                    BtnType.TURBO_B -> { currentSize = btnTurboB.sizeDp; minSize = 30; maxSize = 90; label = "连射B大小" }
-                    BtnType.START -> { currentSize = btnStart.sizeDp; minSize = 30; maxSize = 100; label = "START大小" }
-                    BtnType.SELECT -> { currentSize = btnSelect.sizeDp; minSize = 30; maxSize = 100; label = "SELECT大小" }
-                    BtnType.L -> { currentSize = btnL.sizeDp; minSize = 36; maxSize = 90; label = "L键大小" }
-                    BtnType.R -> { currentSize = btnR.sizeDp; minSize = 36; maxSize = 90; label = "R键大小" }
-                    BtnType.X -> { currentSize = btnX.sizeDp; minSize = 40; maxSize = 120; label = "X键大小" }
-                    BtnType.Y -> { currentSize = btnY.sizeDp; minSize = 40; maxSize = 120; label = "Y键大小" }
-                    BtnType.L2 -> { currentSize = btnL2.sizeDp; minSize = 36; maxSize = 90; label = "L2键大小" }
-                    BtnType.R2 -> { currentSize = btnR2.sizeDp; minSize = 36; maxSize = 90; label = "R2键大小" }
+                    BtnType.DPAD -> { currentSize = dpad.sizeDp; minSize = 80; maxSize = 220; label = "Tamanho do D-Pad" }
+                    BtnType.A -> { currentSize = btnA.sizeDp; minSize = 40; maxSize = 120; label = "Tamanho do botão A" }
+                    BtnType.B -> { currentSize = btnB.sizeDp; minSize = 40; maxSize = 120; label = "Tamanho do botão B" }
+                    BtnType.TURBO_A -> { currentSize = btnTurboA.sizeDp; minSize = 30; maxSize = 90; label = "Tamanho do turbo A" }
+                    BtnType.TURBO_B -> { currentSize = btnTurboB.sizeDp; minSize = 30; maxSize = 90; label = "Tamanho do turbo B" }
+                    BtnType.START -> { currentSize = btnStart.sizeDp; minSize = 30; maxSize = 100; label = "Tamanho do START" }
+                    BtnType.SELECT -> { currentSize = btnSelect.sizeDp; minSize = 30; maxSize = 100; label = "Tamanho do SELECT" }
+                    BtnType.L -> { currentSize = btnL.sizeDp; minSize = 36; maxSize = 90; label = "Tamanho do botão L" }
+                    BtnType.R -> { currentSize = btnR.sizeDp; minSize = 36; maxSize = 90; label = "Tamanho do botão R" }
+                    BtnType.X -> { currentSize = btnX.sizeDp; minSize = 40; maxSize = 120; label = "Tamanho do botão X" }
+                    BtnType.Y -> { currentSize = btnY.sizeDp; minSize = 40; maxSize = 120; label = "Tamanho do botão Y" }
+                    BtnType.L2 -> { currentSize = btnL2.sizeDp; minSize = 36; maxSize = 90; label = "Tamanho do botão L2" }
+                    BtnType.R2 -> { currentSize = btnR2.sizeDp; minSize = 36; maxSize = 90; label = "Tamanho do botão R2" }
                     BtnType.LSTICK -> {
                         // 摇杆尺寸按平台取专属字段
                         val stick = when {
@@ -15172,7 +15172,7 @@ private fun PadLayoutEditor(
                             isSwitch -> switchLStick
                             else -> ps2LStick
                         }
-                        currentSize = stick.sizeDp; minSize = 80; maxSize = 220; label = "左摇杆大小"
+                        currentSize = stick.sizeDp; minSize = 80; maxSize = 220; label = "Tamanho do analógico esquerdo"
                     }
                     BtnType.RSTICK -> {
                         val stick = when {
@@ -15184,7 +15184,7 @@ private fun PadLayoutEditor(
                             isSwitch -> switchRStick
                             else -> ps2RStick
                         }
-                        currentSize = stick.sizeDp; minSize = 80; maxSize = 220; label = "右摇杆大小"
+                        currentSize = stick.sizeDp; minSize = 80; maxSize = 220; label = "Tamanho do analógico direito"
                     }
                     // ★★ L3/R3 大小滑杆修复：NGC/WII 平台下倾斜/晃动键读的是
                     //   通用 btnL3/btnR3 字段（渲染/命中/编辑器预览均用它），
@@ -15193,44 +15193,44 @@ private fun PadLayoutEditor(
                     BtnType.L3 -> {
                         currentSize = if (isNgcWii || isWiiU || isSwitch) btnL3.sizeDp else ps2BtnL3.sizeDp
                         minSize = 24; maxSize = 80
-                        label = when { isNgcWii -> "前晃键大小"; isWiiU -> "L3（左摇杆按下）大小"; isSwitch -> "L3（左摇杆按下）大小"; else -> "L3大小" }
+                        label = when { isNgcWii -> "Tamanho do botão Sacudir p/ frente"; isWiiU -> "Tamanho do L3 (analógico esquerdo pressionado)"; isSwitch -> "Tamanho do L3 (analógico esquerdo pressionado)"; else -> "Tamanho do L3" }
                     }
                     BtnType.R3 -> {
                         currentSize = if (isNgcWii || isWiiU || isSwitch) btnR3.sizeDp else ps2BtnR3.sizeDp
                         minSize = 24; maxSize = 80
-                        label = when { isNgcWii -> "后晃键大小"; isWiiU -> "R3（右摇杆按下）大小"; isSwitch -> "R3（右摇杆按下）大小"; else -> "R3大小" }
+                        label = when { isNgcWii -> "Tamanho do botão Sacudir p/ trás"; isWiiU -> "Tamanho do R3 (analógico direito pressionado)"; isSwitch -> "Tamanho do R3 (analógico direito pressionado)"; else -> "Tamanho do R3" }
                     }
                     // 3DS / NGC-WII 专属键尺寸（★★ v6：Switch 读 switch* 字段——旧实现
                     //   读 n3ds*/wii* 字段 → 滑杆显示错误尺寸）
-                    BtnType.ZL -> { currentSize = (if (isSwitch) switchBtnZL else if (isWiiU) wiiuBtnZL else n3dsBtnZL).sizeDp; minSize = 30; maxSize = 100; label = "ZL大小" }
-                    BtnType.ZR -> { currentSize = (if (isSwitch) switchBtnZR else if (isWiiU) wiiuBtnZR else n3dsBtnZR).sizeDp; minSize = 30; maxSize = 100; label = "ZR大小" }
-                    BtnType.Z -> { currentSize = ngcBtnZ.sizeDp; minSize = 30; maxSize = 90; label = "Z键大小" }
-                    BtnType.HOME -> { currentSize = if (isSwitch) switchBtnHome.sizeDp else if (isWiiU) wiiuBtnHome.sizeDp else wiiBtnHome.sizeDp; minSize = 24; maxSize = 100; label = "HOME大小" }
+                    BtnType.ZL -> { currentSize = (if (isSwitch) switchBtnZL else if (isWiiU) wiiuBtnZL else n3dsBtnZL).sizeDp; minSize = 30; maxSize = 100; label = "Tamanho do ZL" }
+                    BtnType.ZR -> { currentSize = (if (isSwitch) switchBtnZR else if (isWiiU) wiiuBtnZR else n3dsBtnZR).sizeDp; minSize = 30; maxSize = 100; label = "Tamanho do ZR" }
+                    BtnType.Z -> { currentSize = ngcBtnZ.sizeDp; minSize = 30; maxSize = 90; label = "Tamanho do botão Z" }
+                    BtnType.HOME -> { currentSize = if (isSwitch) switchBtnHome.sizeDp else if (isWiiU) wiiuBtnHome.sizeDp else wiiBtnHome.sizeDp; minSize = 24; maxSize = 100; label = "Tamanho do HOME" }
                     // ★★ Wii 专属控件尺寸滑条补齐（配合 WII_DPAD/WII_A/WII_B/
                     //   WII_STICK 新槽位；旧实现这些控件无法选中 → 滑条分支
                     //   永远不可达）。★★
-                    BtnType.WII_DPAD -> { currentSize = wiiDpad.sizeDp; minSize = 80; maxSize = 220; label = "Wii十字键大小" }
-                    BtnType.WII_A -> { currentSize = wiiBtnA.sizeDp; minSize = 40; maxSize = 120; label = "Wii A键大小" }
-                    BtnType.WII_B -> { currentSize = wiiBtnB.sizeDp; minSize = 40; maxSize = 120; label = "Wii B键大小" }
-                    BtnType.WII_STICK -> { currentSize = wiiLStick.sizeDp; minSize = 80; maxSize = 220; label = "双节棍摇杆大小" }
-                    BtnType.WII_1 -> { currentSize = wiiBtn1.sizeDp; minSize = 30; maxSize = 100; label = "Wii 1大小" }
-                    BtnType.WII_2 -> { currentSize = wiiBtn2.sizeDp; minSize = 30; maxSize = 100; label = "Wii 2大小" }
-                    BtnType.WII_PLUS -> { currentSize = wiiBtnPlus.sizeDp; minSize = 24; maxSize = 100; label = "Wii +大小" }
-                    BtnType.WII_MINUS -> { currentSize = wiiBtnMinus.sizeDp; minSize = 24; maxSize = 100; label = "Wii −大小" }
-                    BtnType.WII_C -> { currentSize = wiiBtnC.sizeDp; minSize = 30; maxSize = 100; label = "双节棍C大小" }
-                    BtnType.WII_Z -> { currentSize = wiiBtnZ.sizeDp; minSize = 30; maxSize = 100; label = "双节棍Z大小" }
-                    BtnType.IR_NEAR -> { currentSize = if (isSwitch) switchBtnCapture.sizeDp else wiiBtnIrNear.sizeDp; minSize = 24; maxSize = 100; label = if (isSwitch) "截屏键大小" else "IR−大小" }
-                    BtnType.IR_FAR -> { currentSize = wiiBtnIrFar.sizeDp; minSize = 24; maxSize = 100; label = "IR+大小" }
+                    BtnType.WII_DPAD -> { currentSize = wiiDpad.sizeDp; minSize = 80; maxSize = 220; label = "Tamanho do D-Pad do Wii" }
+                    BtnType.WII_A -> { currentSize = wiiBtnA.sizeDp; minSize = 40; maxSize = 120; label = "Tamanho do botão A do Wii" }
+                    BtnType.WII_B -> { currentSize = wiiBtnB.sizeDp; minSize = 40; maxSize = 120; label = "Tamanho do botão B do Wii" }
+                    BtnType.WII_STICK -> { currentSize = wiiLStick.sizeDp; minSize = 80; maxSize = 220; label = "Tamanho do analógico do Nunchuk" }
+                    BtnType.WII_1 -> { currentSize = wiiBtn1.sizeDp; minSize = 30; maxSize = 100; label = "Tamanho do botão 1 do Wii" }
+                    BtnType.WII_2 -> { currentSize = wiiBtn2.sizeDp; minSize = 30; maxSize = 100; label = "Tamanho do botão 2 do Wii" }
+                    BtnType.WII_PLUS -> { currentSize = wiiBtnPlus.sizeDp; minSize = 24; maxSize = 100; label = "Tamanho do botão + do Wii" }
+                    BtnType.WII_MINUS -> { currentSize = wiiBtnMinus.sizeDp; minSize = 24; maxSize = 100; label = "Tamanho do botão − do Wii" }
+                    BtnType.WII_C -> { currentSize = wiiBtnC.sizeDp; minSize = 30; maxSize = 100; label = "Tamanho do botão C do Nunchuk" }
+                    BtnType.WII_Z -> { currentSize = wiiBtnZ.sizeDp; minSize = 30; maxSize = 100; label = "Tamanho do botão Z do Nunchuk" }
+                    BtnType.IR_NEAR -> { currentSize = if (isSwitch) switchBtnCapture.sizeDp else wiiBtnIrNear.sizeDp; minSize = 24; maxSize = 100; label = if (isSwitch) "Tamanho do botão de captura" else "Tamanho do IR−" }
+                    BtnType.IR_FAR -> { currentSize = wiiBtnIrFar.sizeDp; minSize = 24; maxSize = 100; label = "Tamanho do IR+" }
                     // ★ Wii U（Cemu）专属控件尺寸滑条
-                    BtnType.WIIU_TV -> { currentSize = wiiuBtnTV.sizeDp; minSize = 24; maxSize = 100; label = "TV切换大小" }
-                    BtnType.WIIU_MIC -> { currentSize = wiiuBtnMic.sizeDp; minSize = 24; maxSize = 90; label = "麦克风大小" }
-                    BtnType.WIIU_HOME -> { currentSize = wiiuBtnHome.sizeDp; minSize = 24; maxSize = 100; label = "HOME大小" }
-                    BtnType.QUICK_SAVE -> { currentSize = btnQuickSave.sizeDp; minSize = 24; maxSize = 80; label = "即时存档大小" }
-                    BtnType.QUICK_LOAD -> { currentSize = btnQuickLoad.sizeDp; minSize = 24; maxSize = 80; label = "即时读档大小" }
-                    BtnType.COMBO -> { currentSize = 56; minSize = 36; maxSize = 100; label = "组合键大小" }
+                    BtnType.WIIU_TV -> { currentSize = wiiuBtnTV.sizeDp; minSize = 24; maxSize = 100; label = "Tamanho da troca de TV" }
+                    BtnType.WIIU_MIC -> { currentSize = wiiuBtnMic.sizeDp; minSize = 24; maxSize = 90; label = "Tamanho do microfone" }
+                    BtnType.WIIU_HOME -> { currentSize = wiiuBtnHome.sizeDp; minSize = 24; maxSize = 100; label = "Tamanho do HOME" }
+                    BtnType.QUICK_SAVE -> { currentSize = btnQuickSave.sizeDp; minSize = 24; maxSize = 80; label = "Tamanho do save instantâneo" }
+                    BtnType.QUICK_LOAD -> { currentSize = btnQuickLoad.sizeDp; minSize = 24; maxSize = 80; label = "Tamanho do carregamento instantâneo" }
+                    BtnType.COMBO -> { currentSize = 56; minSize = 36; maxSize = 100; label = "Tamanho da combinação de teclas" }
                     // GAME_AREA 不出现在布局编辑器（selectedBtn 只会指向实体按键），
                     // 此分支仅为穷举完整性而设，正常流程不会执行。
-                    BtnType.GAME_AREA -> { currentSize = 0; minSize = 0; maxSize = 1; label = "游戏区域" }
+                    BtnType.GAME_AREA -> { currentSize = 0; minSize = 0; maxSize = 1; label = "Área do jogo" }
                 }
 
                 Spacer(Modifier.size(4.dp))
@@ -15318,7 +15318,7 @@ private fun PadLayoutEditor(
                     )
                 )
             } else {
-                Text("拖动移动 · 点击选中调大小", color = Color(0xFF8899AA), fontSize = 9.sp)
+                Text("Arraste para mover · toque para selecionar e ajustar o tamanho", color = Color(0xFF8899AA), fontSize = 9.sp)
             }
 
             // === Combo button management ===
@@ -15330,13 +15330,13 @@ private fun PadLayoutEditor(
             // request ("组合键不应该只是添加ab，而且可以任意自定义2-4个按键组合").
             Spacer(Modifier.size(6.dp))
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text("组合键", color = Color(0xFFFFD66B), fontSize = 11.sp,
+                Text("Combinação de teclas", color = Color(0xFFFFD66B), fontSize = 11.sp,
                     fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold)
                 Spacer(Modifier.weight(1f))
                 androidx.compose.material3.TextButton(
                     onClick = { showComboPickerDialog = true }
                 ) {
-                    Text("+ 添加组合键", color = Color(0xFFFFD66B), fontSize = 11.sp)
+                    Text("+ Adicionar combinação de teclas", color = Color(0xFFFFD66B), fontSize = 11.sp)
                 }
             }
             // List existing combos with delete option
@@ -15370,7 +15370,7 @@ private fun PadLayoutEditor(
                             onLayoutChange(newLayout)
                         }
                     ) {
-                        Text("删除", color = Color(0xFFE74C3C), fontSize = 10.sp)
+                        Text("Excluir", color = Color(0xFFE74C3C), fontSize = 10.sp)
                     }
                 }
             }
@@ -15508,10 +15508,10 @@ private fun KeyVisibilityDialog(
                 .verticalScroll(rememberScrollState())
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text("显示 / 隐藏按键", color = Color.White, fontSize = 15.sp,
+                Text("Mostrar / ocultar botões", color = Color.White, fontSize = 15.sp,
                     fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
                 Spacer(Modifier.weight(1f))
-                Text("点击外部关闭", color = Color(0xFF8899AA), fontSize = 10.sp)
+                Text("Toque fora para fechar", color = Color(0xFF8899AA), fontSize = 10.sp)
             }
             Spacer(Modifier.size(8.dp))
             items.forEach { item ->
@@ -15545,10 +15545,10 @@ private fun KeyVisibilityDialog(
             }
             Spacer(Modifier.size(8.dp))
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text("隐藏的按键在游戏中不显示", color = Color(0xFF8899AA), fontSize = 10.sp)
+                Text("Os botões ocultos não aparecem no jogo", color = Color(0xFF8899AA), fontSize = 10.sp)
                 Spacer(Modifier.weight(1f))
                 androidx.compose.material3.TextButton(onClick = onDismiss) {
-                    Text("完成", color = Color(0xFFFFD66B), fontSize = 13.sp,
+                    Text("Concluir", color = Color(0xFFFFD66B), fontSize = 13.sp,
                         fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
                 }
             }
@@ -15656,7 +15656,7 @@ private fun ComboButtonPickerDialog(
             list.add(ButtonOption("L3", BTN_L3))
             list.add(ButtonOption("R3", BTN_R3))
             list.add(ButtonOption("HOME", BTN_HOME))
-            list.add(ButtonOption("截屏", BTN_IR_NEAR))
+            list.add(ButtonOption("Captura", BTN_IR_NEAR))
         }
         // ★ 方向键组合（所有平台通用）：用于"↓+A 滑铲"、"↑+B 上挑"等组合
         list.add(ButtonOption("↑", BTN_UP))
@@ -15701,16 +15701,16 @@ private fun ComboButtonPickerDialog(
     androidx.compose.material3.AlertDialog(
         onDismissRequest = onDismiss,
         title = {
-            Text("添加组合键", color = Color.White,
+            Text("Adicionar combinação de teclas", color = Color.White,
                 fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
         },
         text = {
             Column(modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState())) {
                 Text(
                     if (stickAxisOptions.isNotEmpty())
-                        "选择 2-4 个按键/摇杆方向组合为一个虚拟按键："
+                        "Selecione de 2 a 4 botões/direções do analógico para combinar em um único botão virtual:"
                     else
-                        "选择 2-4 个按键组合为一个虚拟按键：",
+                        "Selecione de 2 a 4 botões para combinar em um único botão virtual:",
                     color = Color(0xFFB0BEC5), fontSize = 12.sp
                 )
                 Spacer(Modifier.size(8.dp))
@@ -15756,7 +15756,7 @@ private fun ComboButtonPickerDialog(
                 if (stickAxisOptions.isNotEmpty()) {
                     Spacer(Modifier.size(8.dp))
                     Text(
-                        if (hasDualSticks) "摇杆方向（按下时推满对应轴）：" else "摇杆方向：",
+                        if (hasDualSticks) "Direções do analógico (ao pressionar, empurra o eixo até o fim):" else "Direções do analógico:",
                         color = Color(0xFF8899AA), fontSize = 11.sp
                     )
                     Spacer(Modifier.size(4.dp))
@@ -15796,30 +15796,30 @@ private fun ComboButtonPickerDialog(
                 }
                 Spacer(Modifier.size(12.dp))
                 // Live preview
-                val previewLabel = if (totalSelected == 0) "（请选择按键）" else label
+                val previewLabel = if (totalSelected == 0) "(selecione um botão)" else label
                 val countColor = when {
                     totalSelected < 2 -> Color(0xFFE74C3C)  // red - too few
                     totalSelected > 4 -> Color(0xFFE74C3C)  // red - too many (shouldn't happen)
                     else -> Color(0xFF88DD88)               // green - valid
                 }
                 Text(
-                    "已选: $previewLabel  (${totalSelected}/4)",
+                    "Selecionado: $previewLabel (${totalSelected}/4)",
                     color = countColor, fontSize = 12.sp,
                     fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold
                 )
                 if (bits != 0) {
                     Text(
-                        "按键位: 0x${bits.toString(16)}",
+                        "Bits dos botões: 0x${bits.toString(16)}",
                         color = Color(0xFF8899AA), fontSize = 10.sp
                     )
                 }
                 Spacer(Modifier.size(6.dp))
                 Text(
-                    "提示: 组合键按下时会同时触发所选的全部按键与摇杆方向。常见用途:\n" +
-                    "• A+B → 跑/跳/滑铲 (FC/MD动作游戏)\n" +
-                    "• A+B+X+Y → 必杀技 (格斗游戏)\n" +
-                    "• L+R → 特殊操作 (SNES/GBA)\n" +
-                    "• L↑+A → 推左杆上+A (双摇杆平台)",
+                    "Dica: ao pressionar uma combinação de teclas, todos os botões e direções do analógico selecionados são acionados juntos. Usos comuns:\n" +
+                    "• A+B → correr/pular/rastejar (jogos de ação de FC/MD)\n" +
+                    "• A+B+X+Y → golpe especial (jogos de luta)\n" +
+                    "• L+R → ação especial (SNES/GBA)\n" +
+                    "• L↑+A → empurrar o analógico esquerdo para cima + A (plataformas com dois analógicos)",
                     color = Color(0xFF8899AA), fontSize = 9.sp, lineHeight = 12.sp
                 )
             }
@@ -15830,7 +15830,7 @@ private fun ComboButtonPickerDialog(
                 onClick = { onConfirm(bits, label, axesStr) }
             ) {
                 Text(
-                    "添加",
+                    "Adicionar",
                     color = if (totalSelected in 2..4) Color(0xFFFFD66B) else Color(0xFF555555),
                     fontSize = 13.sp
                 )
@@ -15838,7 +15838,7 @@ private fun ComboButtonPickerDialog(
         },
         dismissButton = {
             androidx.compose.material3.TextButton(onClick = onDismiss) {
-                Text("取消", color = Color(0xFF8899AA), fontSize = 13.sp)
+                Text("Cancelar", color = Color(0xFF8899AA), fontSize = 13.sp)
             }
         },
         containerColor = Color(0xFF1A1A22)
@@ -16083,9 +16083,9 @@ private fun SettingsPanel(
             .verticalScroll(rememberScrollState())
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text("核心设置", color = Color.White, fontSize = 16.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
+            Text("Ajustes do núcleo", color = Color.White, fontSize = 16.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
             Spacer(Modifier.weight(1f))
-            IconButton(onClick = onClose) { Icon(Icons.Rounded.Close, "关闭", tint = Color.White) }
+            IconButton(onClick = onClose) { Icon(Icons.Rounded.Close, "Fechar", tint = Color.White) }
         }
         Spacer(Modifier.size(8.dp))
 
@@ -16100,9 +16100,9 @@ private fun SettingsPanel(
                 Icon(Icons.Rounded.Build, null, tint = Color(0xFF7ED957))
                 Spacer(Modifier.width(10.dp))
                 Column(Modifier.weight(1f)) {
-                    Text("金手指", color = Color.White, fontSize = 14.sp,
+                    Text("Cheats", color = Color.White, fontSize = 14.sp,
                         fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
-                    Text("无限血/无限币 · .cht 金手指 · 热生效",
+                    Text("Vida infinita/moedas infinitas · cheats .cht · aplicados na hora",
                         color = Color(0xFF9FB2C8), fontSize = 11.sp)
                 }
                 Text("›", color = Color(0xFF9FB2C8), fontSize = 16.sp)
@@ -16111,15 +16111,15 @@ private fun SettingsPanel(
         }
 
         // Common video settings for all platforms
-        DropdownSetting("画面缩放",
+        DropdownSetting("Escala da tela",
             listOf(
-                "stretch" to "全屏拉伸(默认)",
+                "stretch" to "Tela cheia esticada (padrão)",
                 "4:3" to "4:3",
-                "2:3" to "2:3 (NDS 双屏)",
-                "3:2" to "3:2 (GBA 原生)",
-                "8:7" to "8:7 (NES 像素比)",
+                "2:3" to "2:3 (tela dupla NDS)",
+                "3:2" to "3:2 (nativo GBA)",
+                "8:7" to "8:7 (proporção de pixel NES)",
                 "16:9" to "16:9",
-                "custom" to "自定义(拖动四角)"
+                "custom" to "Personalizado (arraste os cantos)"
             ),
             padLayout.videoScale
         ) {
@@ -16127,20 +16127,20 @@ private fun SettingsPanel(
             if (it == "custom") onEnterCustomLayout()
         }
 
-        DropdownSetting("视频滤镜",
-            listOf("none" to "关闭", "scanline" to "扫描线", "crt" to "CRT", "dot" to "点阵",
-                   "tv" to "仿电视机",
-                   "xbr" to "XBR", "hq2x" to "HQ2X", "hq4x" to "HQ4X", "xbr_dot" to "XBR+点阵",
-                   "4xbr" to "4XBR", "4xbr_dot" to "4XBR+点阵", "hq4x_dot" to "HQ4X+点阵",
-                   "xbr_scanline" to "XBR+扫描线", "4xbr_scanline" to "4XBR+扫描线",
-                   "hq2x_scanline" to "HQ2X+扫描线", "hq4x_scanline" to "HQ4X+扫描线",
-                   "xbr_tv" to "XBR+仿电视机", "4xbr_tv" to "4XBR+仿电视机",
-                   "hq2x_tv" to "HQ2X+仿电视机", "hq4x_tv" to "HQ4X+仿电视机"),
+        DropdownSetting("Filtro de vídeo",
+            listOf("none" to "Fechar", "scanline" to "Linhas de varredura", "crt" to "CRT", "dot" to "Matriz de pontos",
+                   "tv" to "TV retrô",
+                   "xbr" to "XBR", "hq2x" to "HQ2X", "hq4x" to "HQ4X", "xbr_dot" to "XBR+matriz de pontos",
+                   "4xbr" to "4XBR", "4xbr_dot" to "4XBR+matriz de pontos", "hq4x_dot" to "HQ4X+matriz de pontos",
+                   "xbr_scanline" to "XBR+linhas de varredura", "4xbr_scanline" to "4XBR+linhas de varredura",
+                   "hq2x_scanline" to "HQ2X+linhas de varredura", "hq4x_scanline" to "HQ4X+linhas de varredura",
+                   "xbr_tv" to "XBR+TV retrô", "4xbr_tv" to "4XBR+TV retrô",
+                   "hq2x_tv" to "HQ2X+TV retrô", "hq4x_tv" to "HQ4X+TV retrô"),
             padLayout.videoFilter
         ) { onLayoutChange(padLayout.copy {videoFilter = it}) }
 
-        DropdownSetting("横竖屏",
-            listOf("sensor" to "自动(传感器)", "landscape" to "强制横屏", "portrait" to "强制竖屏"),
+        DropdownSetting("Orientação",
+            listOf("sensor" to "Automática (sensor)", "landscape" to "Forçar paisagem", "portrait" to "Forçar retrato"),
             padLayout.screenOrientation
         ) {
             onLayoutChange(padLayout.copy {screenOrientation = it})
@@ -16156,8 +16156,8 @@ private fun SettingsPanel(
         // Direction control: D-Pad vs Analog Stick. Available for all
         // non-DOS/non-JAVA platforms. DOS uses its own overlay; JAVA uses J2ME.
         if (platform != GamePlatform.DOS && platform != GamePlatform.JAVA) {
-            DropdownSetting("方向控制",
-                listOf("dpad" to "十字键 D-Pad", "analog" to "摇杆 Analog Stick"),
+            DropdownSetting("Controle direcional",
+                listOf("dpad" to "D-Pad", "analog" to "Analógico"),
                 PadLayoutStore.getInputMode(padLayout, platform)
             ) {
                 onLayoutChange(PadLayoutStore.setInputMode(padLayout, platform, it))
@@ -16168,23 +16168,23 @@ private fun SettingsPanel(
         // false (default): source-res buffer + GPU upscale = fast (recommended for TV)
         // true: display-res buffer + CPU scale = sharp (recommended for phones)
         SwitchSetting(
-            label = "高质量缩放",
-            description = "关闭=快速(推荐TV) · 开启=清晰(推荐手机)",
+            label = "Escala de alta qualidade",
+            description = "Desligado=rápido (recomendado p/ TV) · Ligado=nítido (recomendado p/ celular)",
             checked = padLayout.highQualityScaling
         ) { onLayoutChange(padLayout.copy {highQualityScaling = it}) }
 
         // 全局 FPS 显示 —— 所有平台通用，实时显示模拟帧率
         //（可用来诊断 NDS 等核心是否满速运行）
         SwitchSetting(
-            label = "显示帧数",
-            description = "游戏画面左上角实时显示模拟 FPS",
+            label = "Mostrar FPS",
+            description = "Mostra o FPS emulado em tempo real no canto superior esquerdo da tela do jogo",
             checked = padLayout.showFps
         ) { onLayoutChange(padLayout.copy {showFps = it}) }
 
         // 玩家切换悬浮球 —— 1P/2P/3P/4P 小圆形按钮（可拖动）
         SwitchSetting(
-            label = "玩家切换按钮",
-            description = "小圆形悬浮球 · 点击切换玩家 · 可拖动",
+            label = "Botão de troca de jogador",
+            description = "Bolinha flutuante · toque para trocar de jogador · arrastável",
             checked = padLayout.showPlayerSwitch
         ) { onLayoutChange(padLayout.copy {showPlayerSwitch = it}) }
 
@@ -16194,18 +16194,18 @@ private fun SettingsPanel(
 
         when (platform) {
             GamePlatform.NES -> {
-                Text("NES 专属设置", color = Color(0xFFFFD66B), fontSize = 13.sp,
+                Text("Ajustes exclusivos do NES", color = Color(0xFFFFD66B), fontSize = 13.sp,
                     fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
                 Spacer(Modifier.size(6.dp))
 
-                DropdownSetting("NTSC 滤镜",
-                    listOf("disabled" to "关闭", "composite" to "复合", "svideo" to "S-Video", "rgb" to "RGB", "monochrome" to "黑白"),
+                DropdownSetting("Filtro NTSC",
+                    listOf("disabled" to "Fechar", "composite" to "Composto", "svideo" to "S-Video", "rgb" to "RGB", "monochrome" to "Preto e branco"),
                     padLayout.ntscFilter
                 ) { onLayoutChange(padLayout.copy {ntscFilter = it}) }
 
-                DropdownSetting("调色板",
+                DropdownSetting("Paleta",
                     listOf(
-                        "default" to "默认", "asqrealc" to "AspiringSquire", "wii-vc" to "Wii VC",
+                        "default" to "Padrão", "asqrealc" to "AspiringSquire", "wii-vc" to "Wii VC",
                         "rgb" to "Nintendo RGB", "yuv-v3" to "FBX YUV-V3", "unsaturated-final" to "Unsaturated",
                         "sony-cxa2025as-us" to "Sony CXA", "pal" to "PAL", "bmf-final2" to "BMF Final 2",
                         "smooth-fbx" to "FBX Smooth", "composite-direct-fbx" to "FBX Composite",
@@ -16214,30 +16214,30 @@ private fun SettingsPanel(
                     padLayout.palette
                 ) { onLayoutChange(padLayout.copy {palette = it}) }
 
-                DropdownSetting("区域",
-                    listOf("Auto" to "自动", "NTSC" to "NTSC", "PAL" to "PAL", "Dendy" to "Dendy"),
+                DropdownSetting("Região",
+                    listOf("Auto" to "Automático", "NTSC" to "NTSC", "PAL" to "PAL", "Dendy" to "Dendy"),
                     padLayout.region
                 ) { onLayoutChange(padLayout.copy {region = it}) }
 
-                DropdownSetting("裁剪过扫描",
-                    listOf("disabled" to "关闭", "enabled" to "开启"),
+                DropdownSetting("Cortar overscan",
+                    listOf("disabled" to "Fechar", "enabled" to "Ligado"),
                     padLayout.cropOverscan
                 ) { onLayoutChange(padLayout.copy {cropOverscan = it}) }
 
-                DropdownSetting("超频(减少慢动作)",
-                    listOf("disabled" to "关闭", "2x-Postrender" to "后渲染(兼容性好)", "2x-VBlank" to "VBlank(推荐·魂斗罗力量)"),
+                DropdownSetting("Overclock (reduz câmera lenta)",
+                    listOf("disabled" to "Fechar", "2x-Postrender" to "Pós-renderização (boa compatibilidade)", "2x-VBlank" to "VBlank (recomendado · Contra Force)"),
                     padLayout.overclocking
                 ) { onLayoutChange(padLayout.copy {overclocking = it}) }
 
                 Spacer(Modifier.size(12.dp))
                 Box(modifier = Modifier.fillMaxWidth().height(1.dp).background(Color(0x33FFFFFF)))
                 Spacer(Modifier.size(8.dp))
-                Text("FDS BIOS (磁盘系统)", color = Color(0xFFFFD66B), fontSize = 14.sp,
+                Text("BIOS do FDS (Disk System)", color = Color(0xFFFFD66B), fontSize = 14.sp,
                     fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
                 Spacer(Modifier.size(4.dp))
                 Text(
-                    "如已将disksys.rom放入assets目录，FDS游戏将自动加载BIOS。" +
-                    "也可手动导入disksys.rom (8KB)。",
+                    "Se o disksys.rom já estiver na pasta assets, os jogos FDS carregam o BIOS automaticamente." +
+                    "Também é possível importar o disksys.rom manualmente (8 KB).",
                     color = Color(0xFF8899AA), fontSize = 10.sp, lineHeight = 14.sp
                 )
                 Spacer(Modifier.size(6.dp))
@@ -16251,281 +16251,281 @@ private fun SettingsPanel(
                 )
             }
             GamePlatform.SFC -> {
-                Text("SFC/SNES 专属设置", color = Color(0xFFFFD66B), fontSize = 13.sp,
+                Text("Ajustes exclusivos de SFC/SNES", color = Color(0xFFFFD66B), fontSize = 13.sp,
                     fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
                 Spacer(Modifier.size(6.dp))
 
-                Text("画面", color = Color(0xFF8899AA), fontSize = 11.sp)
-                DropdownSetting("画面比例",
-                    listOf("4:3" to "4:3 (标准)", "uncorrected" to "8:7 (原始像素比)",
-                           "auto" to "自动", "ntsc" to "NTSC", "pal" to "PAL"),
+                Text("Tela", color = Color(0xFF8899AA), fontSize = 11.sp)
+                DropdownSetting("Proporção da imagem",
+                    listOf("4:3" to "4:3 (padrão)", "uncorrected" to "8:7 (proporção original de pixel)",
+                           "auto" to "Automático", "ntsc" to "NTSC", "pal" to "PAL"),
                     padLayout.aspectRatio
                 ) { onLayoutChange(padLayout.copy {aspectRatio = it}) }
 
-                DropdownSetting("NTSC 滤镜",
-                    listOf("disabled" to "关闭", "monochrome" to "黑白", "rf" to "RF",
-                           "composite" to "复合", "s-video" to "S-Video", "rgb" to "RGB"),
+                DropdownSetting("Filtro NTSC",
+                    listOf("disabled" to "Fechar", "monochrome" to "Preto e branco", "rf" to "RF",
+                           "composite" to "Composto", "s-video" to "S-Video", "rgb" to "RGB"),
                     padLayout.ntscFilter
                 ) { onLayoutChange(padLayout.copy {ntscFilter = it}) }
 
-                DropdownSetting("裁剪过扫描",
-                    listOf("enabled" to "开启", "disabled" to "关闭", "auto" to "自动"),
+                DropdownSetting("Cortar overscan",
+                    listOf("enabled" to "Ligado", "disabled" to "Fechar", "auto" to "Automático"),
                     padLayout.sfcOverscan
                 ) { onLayoutChange(padLayout.copy {sfcOverscan = it}) }
 
-                DropdownSetting("高分辨率模式",
-                    listOf("enabled" to "开启", "disabled" to "关闭"),
+                DropdownSetting("Modo de alta resolução",
+                    listOf("enabled" to "Ligado", "disabled" to "Fechar"),
                     padLayout.sfcGfxHires
                 ) { onLayoutChange(padLayout.copy {sfcGfxHires = it}) }
 
-                DropdownSetting("透明效果",
-                    listOf("enabled" to "开启", "disabled" to "关闭"),
+                DropdownSetting("Efeito de transparência",
+                    listOf("enabled" to "Ligado", "disabled" to "Fechar"),
                     padLayout.sfcGfxTransparency
                 ) { onLayoutChange(padLayout.copy {sfcGfxTransparency = it}) }
 
-                DropdownSetting("图形裁剪",
-                    listOf("enabled" to "开启", "disabled" to "关闭"),
+                DropdownSetting("Recorte de gráficos",
+                    listOf("enabled" to "Ligado", "disabled" to "Fechar"),
                     padLayout.sfcGfxClip
                 ) { onLayoutChange(padLayout.copy {sfcGfxClip = it}) }
 
-                DropdownSetting("允许无效VRAM访问",
-                    listOf("disabled" to "开启 (允许)", "enabled" to "关闭 (禁止)"),
+                DropdownSetting("Permitir acesso inválido à VRAM",
+                    listOf("disabled" to "Ligado (permitir)", "enabled" to "Desligado (proibir)"),
                     padLayout.sfcBlockInvalidVram
                 ) { onLayoutChange(padLayout.copy {sfcBlockInvalidVram = it}) }
 
-                DropdownSetting("高分辨率混合",
-                    listOf("disabled" to "关闭", "merge" to "合并", "blur" to "模糊"),
+                DropdownSetting("Mistura em alta resolução",
+                    listOf("disabled" to "Fechar", "merge" to "Mesclar", "blur" to "Desfocar"),
                     padLayout.sfcSideBySide
                 ) { onLayoutChange(padLayout.copy {sfcSideBySide = it}) }
 
                 Spacer(Modifier.size(4.dp))
-                Text("性能", color = Color(0xFF8899AA), fontSize = 11.sp)
-                DropdownSetting("超频(SuperFX)",
-                    listOf("100%" to "100% (默认)", "150%" to "150%", "200%" to "200%",
+                Text("Desempenho", color = Color(0xFF8899AA), fontSize = 11.sp)
+                DropdownSetting("Overclock (SuperFX)",
+                    listOf("100%" to "100% (padrão)", "150%" to "150%", "200%" to "200%",
                            "300%" to "300%", "400%" to "400%", "500%" to "500%"),
                     padLayout.sfcOverclock
                 ) { onLayoutChange(padLayout.copy {sfcOverclock = it}) }
 
-                DropdownSetting("减少精灵闪烁",
-                    listOf("disabled" to "关闭", "enabled" to "开启"),
+                DropdownSetting("Reduzir cintilação de sprites",
+                    listOf("disabled" to "Fechar", "enabled" to "Ligado"),
                     padLayout.sfcReduceSpriteFlicker
                 ) { onLayoutChange(padLayout.copy {sfcReduceSpriteFlicker = it}) }
 
-                DropdownSetting("减少慢动作",
-                    listOf("disabled" to "关闭", "light" to "轻微",
-                           "compatible" to "兼容", "max" to "最大"),
+                DropdownSetting("Reduzir câmera lenta",
+                    listOf("disabled" to "Fechar", "light" to "Leve",
+                           "compatible" to "Compatível", "max" to "Máximo"),
                     padLayout.sfcReduceSlowdown
                 ) { onLayoutChange(padLayout.copy {sfcReduceSlowdown = it}) }
 
                 Spacer(Modifier.size(4.dp))
-                Text("音频", color = Color(0xFF8899AA), fontSize = 11.sp)
-                DropdownSetting("音频插值",
-                    listOf("gaussian" to "高斯(默认)", "cubic" to "三次", "sinc" to "Sinc",
-                           "linear" to "线性", "none" to "无"),
+                Text("Áudio", color = Color(0xFF8899AA), fontSize = 11.sp)
+                DropdownSetting("Interpolação de áudio",
+                    listOf("gaussian" to "Gaussiano (padrão)", "cubic" to "Cúbico", "sinc" to "Sinc",
+                           "linear" to "Linear", "none" to "Nenhum"),
                     padLayout.sfcAudioInterpolation
                 ) { onLayoutChange(padLayout.copy {sfcAudioInterpolation = it}) }
 
-                DropdownSetting("回声缓冲Hack",
-                    listOf("disabled" to "关闭", "enabled" to "开启(旧版Addmusic)"),
+                DropdownSetting("Hack do buffer de eco",
+                    listOf("disabled" to "Fechar", "enabled" to "Ligado (Addmusic antigo)"),
                     padLayout.sfcSoundOutput
                 ) { onLayoutChange(padLayout.copy {sfcSoundOutput = it}) }
 
                 Spacer(Modifier.size(4.dp))
-                Text("输入", color = Color(0xFF8899AA), fontSize = 11.sp)
-                DropdownSetting("上下方向同时输入",
-                    listOf("disabled" to "关闭", "enabled" to "开启"),
+                Text("Entrada", color = Color(0xFF8899AA), fontSize = 11.sp)
+                DropdownSetting("Entrada simultânea de cima e baixo",
+                    listOf("disabled" to "Fechar", "enabled" to "Ligado"),
                     padLayout.sfcUpDownAllowed
                 ) { onLayoutChange(padLayout.copy {sfcUpDownAllowed = it}) }
 
-                DropdownSetting("随机内存(不安全)",
-                    listOf("disabled" to "关闭", "enabled" to "开启"),
+                DropdownSetting("Memória aleatória (inseguro)",
+                    listOf("disabled" to "Fechar", "enabled" to "Ligado"),
                     padLayout.sfcSuperScope
                 ) { onLayoutChange(padLayout.copy {sfcSuperScope = it}) }
 
                 Spacer(Modifier.size(4.dp))
-                Text("图层显示", color = Color(0xFF8899AA), fontSize = 11.sp)
-                DropdownSetting("BG图层 1",
-                    listOf("enabled" to "显示", "disabled" to "隐藏"),
+                Text("Exibição de camadas", color = Color(0xFF8899AA), fontSize = 11.sp)
+                DropdownSetting("Camada BG 1",
+                    listOf("enabled" to "Mostrar", "disabled" to "Ocultar"),
                     padLayout.sfcLayer1
                 ) { onLayoutChange(padLayout.copy {sfcLayer1 = it}) }
 
-                DropdownSetting("BG图层 2",
-                    listOf("enabled" to "显示", "disabled" to "隐藏"),
+                DropdownSetting("Camada BG 2",
+                    listOf("enabled" to "Mostrar", "disabled" to "Ocultar"),
                     padLayout.sfcLayer2
                 ) { onLayoutChange(padLayout.copy {sfcLayer2 = it}) }
 
-                DropdownSetting("BG图层 3",
-                    listOf("enabled" to "显示", "disabled" to "隐藏"),
+                DropdownSetting("Camada BG 3",
+                    listOf("enabled" to "Mostrar", "disabled" to "Ocultar"),
                     padLayout.sfcLayer3
                 ) { onLayoutChange(padLayout.copy {sfcLayer3 = it}) }
 
-                DropdownSetting("BG图层 4",
-                    listOf("enabled" to "显示", "disabled" to "隐藏"),
+                DropdownSetting("Camada BG 4",
+                    listOf("enabled" to "Mostrar", "disabled" to "Ocultar"),
                     padLayout.sfcLayer4
                 ) { onLayoutChange(padLayout.copy {sfcLayer4 = it}) }
 
-                DropdownSetting("精灵图层",
-                    listOf("enabled" to "显示", "disabled" to "隐藏"),
+                DropdownSetting("Camada de sprites",
+                    listOf("enabled" to "Mostrar", "disabled" to "Ocultar"),
                     padLayout.sfcLayer5
                 ) { onLayoutChange(padLayout.copy {sfcLayer5 = it}) }
             }
             GamePlatform.GB, GamePlatform.GBA -> {
                 val platName = if (platform == GamePlatform.GBA) "GBA" else "GB/GBC"
-                Text("$platName 专属设置", color = Color(0xFFFFD66B), fontSize = 13.sp,
+                Text("Ajustes exclusivos de $platName", color = Color(0xFFFFD66B), fontSize = 13.sp,
                     fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
                 Spacer(Modifier.size(6.dp))
 
-                Text("系统", color = Color(0xFF8899AA), fontSize = 11.sp)
-                DropdownSetting("主机型号",
-                    listOf("Autodetect" to "自动", "Game Boy" to "Game Boy (DMG)",
+                Text("Sistema", color = Color(0xFF8899AA), fontSize = 11.sp)
+                DropdownSetting("Modelo do console",
+                    listOf("Autodetect" to "Automático", "Game Boy" to "Game Boy (DMG)",
                            "Super Game Boy" to "Super Game Boy", "Game Boy Color" to "Game Boy Color",
                            "Game Boy Advance" to "Game Boy Advance"),
                     padLayout.gbModel
                 ) { onLayoutChange(padLayout.copy {gbModel = it}) }
 
-                DropdownSetting("SGB 边框",
-                    listOf("ON" to "显示", "OFF" to "隐藏"),
+                DropdownSetting("Moldura SGB",
+                    listOf("ON" to "Mostrar", "OFF" to "Ocultar"),
                     padLayout.gbSgbBorders
                 ) { onLayoutChange(padLayout.copy {gbSgbBorders = it}) }
 
                 Spacer(Modifier.size(4.dp))
-                Text("色彩校正", color = Color(0xFF8899AA), fontSize = 11.sp)
+                Text("Correção de cores", color = Color(0xFF8899AA), fontSize = 11.sp)
                 if (platform == GamePlatform.GB) {
-                    DropdownSetting("GB色彩校正",
-                        listOf("enabled" to "开启", "disabled" to "关闭"),
+                    DropdownSetting("Correção de cores do GB",
+                        listOf("enabled" to "Ligado", "disabled" to "Fechar"),
                         padLayout.gbColorCorrection
                     ) { onLayoutChange(padLayout.copy {gbColorCorrection = it}) }
 
-                    DropdownSetting("GB色彩预设",
-                        listOf("default" to "默认", "AGB" to "GBA风格", "GB Pocket" to "Pocket风格",
-                               "GB Light" to "亮色", "GB Original" to "原始"),
+                    DropdownSetting("Predefinição de cores do GB",
+                        listOf("default" to "Padrão", "AGB" to "Estilo GBA", "GB Pocket" to "Estilo Pocket",
+                               "GB Light" to "Cores claras", "GB Original" to "Original"),
                         padLayout.gbcColorPreset
                     ) { onLayoutChange(padLayout.copy {gbcColorPreset = it}) }
                 }
                 if (platform == GamePlatform.GBA) {
-                    DropdownSetting("GBA色彩校正",
-                        listOf("enabled" to "开启", "disabled" to "关闭"),
+                    DropdownSetting("Correção de cores do GBA",
+                        listOf("enabled" to "Ligado", "disabled" to "Fechar"),
                         padLayout.gbaColorCorrection
                     ) { onLayoutChange(padLayout.copy {gbaColorCorrection = it}) }
 
-                    DropdownSetting("GBA色彩预设",
-                        listOf("default" to "默认", "AGB" to "GBA原机", "GBA SP" to "GBA SP风格",
-                               "GB Micro" to "GB Micro风格"),
+                    DropdownSetting("Predefinição de cores do GBA",
+                        listOf("default" to "Padrão", "AGB" to "GBA original", "GBA SP" to "Estilo GBA SP",
+                               "GB Micro" to "Estilo GB Micro"),
                         padLayout.gbaColorPreset
                     ) { onLayoutChange(padLayout.copy {gbaColorPreset = it}) }
                 }
 
                 Spacer(Modifier.size(4.dp))
-                Text("画面", color = Color(0xFF8899AA), fontSize = 11.sp)
-                DropdownSetting("帧混合",
-                    listOf("OFF" to "关闭", "ON" to "开启", "fast" to "快速"),
+                Text("Tela", color = Color(0xFF8899AA), fontSize = 11.sp)
+                DropdownSetting("Mistura de quadros",
+                    listOf("OFF" to "Fechar", "ON" to "Ligado", "fast" to "Rápido"),
                     padLayout.gbaFrameBlending
                 ) { onLayoutChange(padLayout.copy {gbaFrameBlending = it}) }
 
                 Spacer(Modifier.size(4.dp))
-                Text("音频", color = Color(0xFF8899AA), fontSize = 11.sp)
-                DropdownSetting("音频重采样器",
-                    listOf("nearest" to "最近邻(快速)", "sinc" to "Sinc(高质量)",
-                           "cosine" to "余弦(均衡)", "cubic" to "三次(高质量)"),
+                Text("Áudio", color = Color(0xFF8899AA), fontSize = 11.sp)
+                DropdownSetting("Reamostrador de áudio",
+                    listOf("nearest" to "Vizinho mais próximo (rápido)", "sinc" to "Sinc (alta qualidade)",
+                           "cosine" to "Cosseno (equilibrado)", "cubic" to "Cúbico (alta qualidade)"),
                     padLayout.gbaAudioResampler
                 ) { onLayoutChange(padLayout.copy {gbaAudioResampler = it}) }
 
-                DropdownSetting("低通滤波",
-                    listOf("disabled" to "关闭", "enabled" to "开启"),
+                DropdownSetting("Filtro passa-baixa",
+                    listOf("disabled" to "Fechar", "enabled" to "Ligado"),
                     padLayout.gbaAudioLowPass
                 ) { onLayoutChange(padLayout.copy {gbaAudioLowPass = it}) }
 
-                DropdownSetting("低通滤波范围",
-                    listOf("20" to "20", "40" to "40", "60" to "60 (默认)",
+                DropdownSetting("Faixa do filtro passa-baixa",
+                    listOf("20" to "20", "40" to "40", "60" to "60 (padrão)",
                            "80" to "80", "100" to "100"),
                     padLayout.gbaAudioLowPassRange
                 ) { onLayoutChange(padLayout.copy {gbaAudioLowPassRange = it}) }
 
                 Spacer(Modifier.size(4.dp))
-                Text("性能", color = Color(0xFF8899AA), fontSize = 11.sp)
-                DropdownSetting("跳帧类型",
-                    listOf("disabled" to "关闭", "auto" to "自动跳帧", "fixed" to "固定跳帧"),
+                Text("Desempenho", color = Color(0xFF8899AA), fontSize = 11.sp)
+                DropdownSetting("Tipo de pulo de quadro",
+                    listOf("disabled" to "Fechar", "auto" to "Pulo de quadro automático", "fixed" to "Pulo de quadro fixo"),
                     padLayout.gbaFrameskipType
                 ) { onLayoutChange(padLayout.copy {gbaFrameskipType = it}) }
 
-                DropdownSetting("跳帧数量",
+                DropdownSetting("Quantidade de pulos de quadro",
                     listOf("0" to "0", "1" to "1", "2" to "2", "3" to "3",
                            "4" to "4", "5" to "5", "6" to "6", "7" to "7",
                            "8" to "8", "9" to "9", "10" to "10"),
                     padLayout.gbaFrameskipCount
                 ) { onLayoutChange(padLayout.copy {gbaFrameskipCount = it}) }
 
-                DropdownSetting("跳帧阈值(自动)",
-                    listOf("10" to "10", "20" to "20", "33" to "33 (默认)",
+                DropdownSetting("Limite de pulo de quadro (automático)",
+                    listOf("10" to "10", "20" to "20", "33" to "33 (padrão)",
                            "50" to "50", "70" to "70", "90" to "90"),
                     padLayout.gbaFrameskipThreshold
                 ) { onLayoutChange(padLayout.copy {gbaFrameskipThreshold = it}) }
 
                 if (platform == GamePlatform.GBA) {
-                    DropdownSetting("空闲优化",
-                        listOf("disabled" to "关闭", "enabled" to "开启"),
+                    DropdownSetting("Otimização de ociosidade",
+                        listOf("disabled" to "Fechar", "enabled" to "Ligado"),
                         padLayout.gbaIdleOptimization
                     ) { onLayoutChange(padLayout.copy {gbaIdleOptimization = it}) }
                 }
 
                 Spacer(Modifier.size(4.dp))
-                Text("高级", color = Color(0xFF8899AA), fontSize = 11.sp)
-                DropdownSetting("允许相反方向",
-                    listOf("OFF" to "关闭", "ON" to "开启"),
+                Text("Avançado", color = Color(0xFF8899AA), fontSize = 11.sp)
+                DropdownSetting("Permitir direções opostas",
+                    listOf("OFF" to "Fechar", "ON" to "Ligado"),
                     padLayout.gbaAllowOpposite
                 ) { onLayoutChange(padLayout.copy {gbaAllowOpposite = it}) }
 
-                DropdownSetting("太阳能传感器",
-                    listOf("0" to "0 (黑暗)", "1" to "1", "2" to "2", "3" to "3",
-                           "4" to "4", "5" to "5 (中等)", "6" to "6", "7" to "7",
-                           "8" to "8", "9" to "9", "10" to "10 (明亮)"),
+                DropdownSetting("Sensor solar",
+                    listOf("0" to "0 (escuro)", "1" to "1", "2" to "2", "3" to "3",
+                           "4" to "4", "5" to "5 (médio)", "6" to "6", "7" to "7",
+                           "8" to "8", "9" to "9", "10" to "10 (claro)"),
                     padLayout.gbaSolarSensor
                 ) { onLayoutChange(padLayout.copy {gbaSolarSensor = it}) }
 
                 if (platform == GamePlatform.GBA) {
-                    DropdownSetting("强制RTC",
-                        listOf("disabled" to "关闭", "enabled" to "开启"),
+                    DropdownSetting("Forçar RTC",
+                        listOf("disabled" to "Fechar", "enabled" to "Ligado"),
                         padLayout.gbaForceRTC
                     ) { onLayoutChange(padLayout.copy {gbaForceRTC = it}) }
                 }
             }
             GamePlatform.DOS -> {
-                Text("DOSBox 专属设置", color = Color(0xFFFFD66B), fontSize = 13.sp,
+                Text("Ajustes exclusivos do DOSBox", color = Color(0xFFFFD66B), fontSize = 13.sp,
                     fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
                 Spacer(Modifier.size(6.dp))
 
-                Text("机器类型", color = Color(0xFF8899AA), fontSize = 11.sp)
-                DropdownSetting("显示芯片",
+                Text("Tipo de máquina", color = Color(0xFF8899AA), fontSize = 11.sp)
+                DropdownSetting("Chip de vídeo",
                     listOf(
-                        "svga_s3" to "SVGA (S3 Trio64, 推荐)",
+                        "svga_s3" to "SVGA (S3 Trio64, recomendado)",
                         "vgaonly" to "VGA Only",
                         "ega" to "EGA",
                         "cga" to "CGA",
                         "tandy" to "Tandy",
                         "pcjr" to "PCjr",
                         "hercules" to "Hercules",
-                        "none" to "无(仅文本模式)"
+                        "none" to "Nenhum (somente modo texto)"
                     ),
                     padLayout.dosMachine
                 ) { onLayoutChange(padLayout.copy {dosMachine = it}) }
 
-                Text("CPU 性能", color = Color(0xFF8899AA), fontSize = 11.sp)
-                DropdownSetting("CPU 周期",
+                Text("Desempenho da CPU", color = Color(0xFF8899AA), fontSize = 11.sp)
+                DropdownSetting("Ciclos da CPU",
                     listOf(
-                        "auto" to "自动(推荐)",
-                        "max" to "最大",
+                        "auto" to "Automático (recomendado)",
+                        "max" to "Máximo",
                         "6000" to "6000 (80386)",
                         "10000" to "10000 (80486)",
                         "20000" to "20000 (Pentium)",
                         "40000" to "40000 (Pentium II)",
                         "80000" to "80000 (Pentium III)",
-                        "custom" to "自定义"
+                        "custom" to "Personalizado"
                     ),
                     padLayout.dosCycles
                 ) { onLayoutChange(padLayout.copy {dosCycles = it}) }
 
                 if (padLayout.dosCycles == "custom") {
-                    DropdownSetting("自定义周期",
+                    DropdownSetting("Ciclos personalizados",
                         listOf("10000" to "10000", "20000" to "20000",
                                "30000" to "30000", "50000" to "50000",
                                "80000" to "80000", "100000" to "100000"),
@@ -16534,14 +16534,14 @@ private fun SettingsPanel(
                 }
 
                 Spacer(Modifier.size(8.dp))
-                Text("音频", color = Color(0xFF8899AA), fontSize = 11.sp)
-                DropdownSetting("声霸卡类型",
+                Text("Áudio", color = Color(0xFF8899AA), fontSize = 11.sp)
+                DropdownSetting("Tipo de Sound Blaster",
                     listOf(
-                        "sb16" to "Sound Blaster 16 (推荐·默认)",
+                        "sb16" to "Sound Blaster 16 (recomendado · padrão)",
                         "sbpro2" to "Sound Blaster Pro 2",
                         "sbpro1" to "Sound Blaster Pro",
                         "sb2" to "Sound Blaster 2.0",
-                        "none" to "关闭声音"
+                        "none" to "Sem som"
                     ),
                     padLayout.dosSbType
                 ) { onLayoutChange(padLayout.copy {dosSbType = it}) }
@@ -16552,191 +16552,191 @@ private fun SettingsPanel(
                 // 如需调整可手动通过 PadLayout 字段设置。
 
                 Spacer(Modifier.size(8.dp))
-                Text("鼠标", color = Color(0xFF8899AA), fontSize = 11.sp)
-                DropdownSetting("鼠标输入模式",
+                Text("Mouse", color = Color(0xFF8899AA), fontSize = 11.sp)
+                DropdownSetting("Modo de entrada do mouse",
                     listOf(
-                        "touchpad" to "触控板(推荐·默认)",
-                        "auto" to "自动",
-                        "virtual" to "虚拟鼠标",
-                        "direct" to "直接控制",
-                        "off" to "关闭"
+                        "touchpad" to "Touchpad (recomendado · padrão)",
+                        "auto" to "Automático",
+                        "virtual" to "Mouse virtual",
+                        "direct" to "Controle direto",
+                        "off" to "Fechar"
                     ),
                     padLayout.dosMouseInput
                 ) { onLayoutChange(padLayout.copy {dosMouseInput = it}) }
 
 
-                DropdownSetting("混音器采样率(核心)",
+                DropdownSetting("Taxa de amostragem do mixer (núcleo)",
                     listOf(
-                        "48000" to "48000 Hz (推荐)",
+                        "48000" to "48000 Hz (recomendado)",
                         "44100" to "44100 Hz",
                         "32000" to "32000 Hz",
                         "22050" to "22050 Hz",
                         "11025" to "11025 Hz",
                         "8000" to "8000 Hz",
-                        "49716" to "49716 Hz (OPL 完美还原)"
+                        "49716" to "49716 Hz (reprodução perfeita de OPL)"
                     ),
                     padLayout.dosAudiorate
                 ) { onLayoutChange(padLayout.copy {dosAudiorate = it}) }
 
                 Spacer(Modifier.size(8.dp))
-                Text("键盘", color = Color(0xFF8899AA), fontSize = 11.sp)
-                DropdownSetting("键盘布局",
+                Text("Teclado", color = Color(0xFF8899AA), fontSize = 11.sp)
+                DropdownSetting("Layout do teclado",
                     listOf(
-                        "us" to "US (美式)", "uk" to "UK (英式)",
-                        "de" to "德语", "fr" to "法语", "it" to "意大利语",
-                        "es" to "西班牙语", "br" to "巴西", "ru" to "俄语",
-                        "jp" to "日语"
+                        "us" to "EUA (americano)", "uk" to "Reino Unido (britânico)",
+                        "de" to "Alemão", "fr" to "Francês", "it" to "Italiano",
+                        "es" to "Espanhol", "br" to "Brasileiro", "ru" to "Russo",
+                        "jp" to "Japonês"
                     ),
                     padLayout.dosKeyboardLayout
                 ) { onLayoutChange(padLayout.copy {dosKeyboardLayout = it}) }
 
                 Spacer(Modifier.size(8.dp))
-                Text("画面", color = Color(0xFF8899AA), fontSize = 11.sp)
-                DropdownSetting("宽高比修正(CRT)",
-                    listOf("false" to "关闭", "true" to "开启"),
+                Text("Tela", color = Color(0xFF8899AA), fontSize = 11.sp)
+                DropdownSetting("Correção de proporção (CRT)",
+                    listOf("false" to "Fechar", "true" to "Ligado"),
                     padLayout.dosAspectCorrection
                 ) { onLayoutChange(padLayout.copy {dosAspectCorrection = it}) }
 
-                DropdownSetting("CGA 模式",
+                DropdownSetting("Modo CGA",
                     listOf(
-                        "early_auto" to "早期型 · 复合自动 (默认)",
-                        "early_on" to "早期型 · 复合开",
-                        "early_off" to "早期型 · 复合关",
-                        "late_auto" to "后期型 · 复合自动",
-                        "late_on" to "后期型 · 复合开",
-                        "late_off" to "后期型 · 复合关"
+                        "early_auto" to "Modelo antigo · composto automático (padrão)",
+                        "early_on" to "Modelo antigo · composto ligado",
+                        "early_off" to "Modelo antigo · composto desligado",
+                        "late_auto" to "Modelo recente · composto automático",
+                        "late_on" to "Modelo recente · composto ligado",
+                        "late_off" to "Modelo recente · composto desligado"
                     ),
                     padLayout.dosCgaMode
                 ) { onLayoutChange(padLayout.copy {dosCgaMode = it}) }
 
                 Spacer(Modifier.size(8.dp))
-                Text("高级", color = Color(0xFF8899AA), fontSize = 11.sp)
-                DropdownSetting("自动键位映射",
-                    listOf("on" to "开启(推荐)", "off" to "关闭"),
+                Text("Avançado", color = Color(0xFF8899AA), fontSize = 11.sp)
+                DropdownSetting("Mapeamento automático de teclas",
+                    listOf("on" to "Ligado (recomendado)", "off" to "Fechar"),
                     padLayout.dosAutoMapping
                 ) { onLayoutChange(padLayout.copy {dosAutoMapping = it}) }
 
-                DropdownSetting("Voodoo 显卡",
-                    listOf("off" to "关闭", "on" to "开启"),
+                DropdownSetting("Placa de vídeo Voodoo",
+                    listOf("off" to "Fechar", "on" to "Ligado"),
                     padLayout.dosVoodoo
                 ) { onLayoutChange(padLayout.copy {dosVoodoo = it}) }
 
-                DropdownSetting("强制 60fps",
-                    listOf("on" to "开启(推荐)", "off" to "关闭"),
+                DropdownSetting("Forçar 60 fps",
+                    listOf("on" to "Ligado (recomendado)", "off" to "Fechar"),
                     padLayout.dosForce60fps
                 ) { onLayoutChange(padLayout.copy {dosForce60fps = it}) }
 
-                DropdownSetting("存档大小",
-                    listOf("on" to "默认", "500" to "500MB", "1000" to "1GB",
-                           "2000" to "2GB", "4000" to "4GB", "8000" to "8GB", "0" to "关闭"),
+                DropdownSetting("Tamanho do save",
+                    listOf("on" to "Padrão", "500" to "500MB", "1000" to "1GB",
+                           "2000" to "2GB", "4000" to "4GB", "8000" to "8GB", "0" to "Fechar"),
                     padLayout.dosSavestate
                 ) { onLayoutChange(padLayout.copy {dosSavestate = it}) }
 
                 Spacer(Modifier.size(8.dp))
-                Text("输入模式", color = Color(0xFF8899AA), fontSize = 11.sp)
-                DropdownSetting("虚拟按键模式",
-                    listOf("gamepad" to "手柄(圆形按钮)", "keyboard" to "全键盘(QWERTY)"),
+                Text("Modo de entrada", color = Color(0xFF8899AA), fontSize = 11.sp)
+                DropdownSetting("Modo de botões virtuais",
+                    listOf("gamepad" to "Controle (botões redondos)", "keyboard" to "Teclado completo (QWERTY)"),
                     padLayout.dosInputMode
                 ) { onLayoutChange(padLayout.copy {dosInputMode = it}) }
             }
             GamePlatform.ARCADE -> {
-                Text("Arcade (FBNeo) 专属设置", color = Color(0xFFFFD66B), fontSize = 13.sp,
+                Text("Ajustes exclusivos de Arcade (FBNeo)", color = Color(0xFFFFD66B), fontSize = 13.sp,
                     fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
                 Spacer(Modifier.size(6.dp))
 
-                Text("输入", color = Color(0xFF8899AA), fontSize = 11.sp)
-                DropdownSetting("方向控制",
-                    listOf("dpad" to "十字键 D-Pad", "analog" to "摇杆 Analog Stick"),
+                Text("Entrada", color = Color(0xFF8899AA), fontSize = 11.sp)
+                DropdownSetting("Controle direcional",
+                    listOf("dpad" to "D-Pad", "analog" to "Analógico"),
                     padLayout.arcadeInputMode
                 ) { onLayoutChange(padLayout.copy {arcadeInputMode = it}) }
-                DropdownSetting("显示 L2/R2 按键",
-                    listOf("false" to "关闭 (4键默认)", "true" to "开启 (6键格斗)"),
+                DropdownSetting("Mostrar botões L2/R2",
+                    listOf("false" to "Desligado (4 botões, padrão)", "true" to "Ligado (6 botões, luta)"),
                     padLayout.arcadeShowL2R2.toString()
                 ) { onLayoutChange(padLayout.copy {arcadeShowL2R2 = it.toBoolean()}) }
 
                 Spacer(Modifier.size(4.dp))
-                Text("画面", color = Color(0xFF8899AA), fontSize = 11.sp)
-                DropdownSetting("画面比例",
-                    listOf("auto" to "自动", "4:3" to "4:3 (标准)",
-                           "3:4" to "3:4 (竖屏)", "16:9" to "16:9", "16:15" to "16:15"),
+                Text("Tela", color = Color(0xFF8899AA), fontSize = 11.sp)
+                DropdownSetting("Proporção da imagem",
+                    listOf("auto" to "Automático", "4:3" to "4:3 (padrão)",
+                           "3:4" to "3:4 (vertical)", "16:9" to "16:9", "16:15" to "16:15"),
                     padLayout.arcadeAspect
                 ) { onLayoutChange(padLayout.copy {arcadeAspect = it}) }
 
-                DropdownSetting("画面旋转",
-                    listOf("norotate" to "不旋转", "cw" to "顺时针90°",
-                           "ccw" to "逆时针90°", "flip" to "翻转180°"),
+                DropdownSetting("Rotação da imagem",
+                    listOf("norotate" to "Sem rotação", "cw" to "90° no sentido horário",
+                           "ccw" to "90° no sentido anti-horário", "flip" to "Girar 180°"),
                     padLayout.arcadeRotate
                 ) { onLayoutChange(padLayout.copy {arcadeRotate = it}) }
 
-                DropdownSetting("竖屏模式",
-                    listOf("disabled" to "关闭", "enabled" to "开启"),
+                DropdownSetting("Modo vertical",
+                    listOf("disabled" to "Fechar", "enabled" to "Ligado"),
                     padLayout.arcadeVerticalMode
                 ) { onLayoutChange(padLayout.copy {arcadeVerticalMode = it}) }
 
-                DropdownSetting("裁剪过扫描",
-                    listOf("enabled" to "开启", "disabled" to "关闭"),
+                DropdownSetting("Cortar overscan",
+                    listOf("enabled" to "Ligado", "disabled" to "Fechar"),
                     padLayout.arcadeCropOverscan
                 ) { onLayoutChange(padLayout.copy {arcadeCropOverscan = it}) }
 
                 Spacer(Modifier.size(4.dp))
-                Text("性能", color = Color(0xFF8899AA), fontSize = 11.sp)
-                DropdownSetting("CPU速度",
+                Text("Desempenho", color = Color(0xFF8899AA), fontSize = 11.sp)
+                DropdownSetting("Velocidade da CPU",
                     listOf("100" to "100%", "75" to "75%", "50" to "50%",
                            "150" to "150%", "200" to "200%", "250" to "250%"),
                     padLayout.arcadeCpuSpeed
                 ) { onLayoutChange(padLayout.copy {arcadeCpuSpeed = it}) }
 
-                DropdownSetting("跳帧",
+                DropdownSetting("Pulo de quadro",
                     listOf("0" to "0", "1" to "1", "2" to "2", "3" to "3",
                            "4" to "4", "5" to "5", "6" to "6", "8" to "8", "10" to "10"),
                     padLayout.arcadeFrameskip
                 ) { onLayoutChange(padLayout.copy {arcadeFrameskip = it}) }
 
-                DropdownSetting("强制60Hz",
-                    listOf("disabled" to "关闭", "enabled" to "开启"),
+                DropdownSetting("Forçar 60 Hz",
+                    listOf("disabled" to "Fechar", "enabled" to "Ligado"),
                     padLayout.arcadeForce60hz
                 ) { onLayoutChange(padLayout.copy {arcadeForce60hz = it}) }
 
                 Spacer(Modifier.size(4.dp))
-                Text("音频", color = Color(0xFF8899AA), fontSize = 11.sp)
-                DropdownSetting("采样率",
+                Text("Áudio", color = Color(0xFF8899AA), fontSize = 11.sp)
+                DropdownSetting("Taxa de amostragem",
                     listOf("48000" to "48000 Hz", "44100" to "44100 Hz",
                            "22050" to "22050 Hz"),
                     padLayout.arcadeSampleRate
                 ) { onLayoutChange(padLayout.copy {arcadeSampleRate = it}) }
 
-                DropdownSetting("音频插值",
-                    listOf("0" to "关闭", "1" to "最近邻", "2" to "线性(推荐)", "3" to "三次"),
+                DropdownSetting("Interpolação de áudio",
+                    listOf("0" to "Fechar", "1" to "Vizinho mais próximo", "2" to "Linear (recomendado)", "3" to "Cúbico"),
                     padLayout.arcadeAudioInterp
                 ) { onLayoutChange(padLayout.copy {arcadeAudioInterp = it}) }
 
-                DropdownSetting("低通滤波",
-                    listOf("disabled" to "关闭", "enabled" to "开启"),
+                DropdownSetting("Filtro passa-baixa",
+                    listOf("disabled" to "Fechar", "enabled" to "Ligado"),
                     padLayout.arcadeLowpass
                 ) { onLayoutChange(padLayout.copy {arcadeLowpass = it}) }
 
                 Spacer(Modifier.size(4.dp))
                 Text("NeoGeo", color = Color(0xFF8899AA), fontSize = 11.sp)
-                DropdownSetting("NeoGeo模式",
-                    listOf("MVS" to "MVS(街机)", "AES" to "AES(家用)"),
+                DropdownSetting("Modo NeoGeo",
+                    listOf("MVS" to "MVS (arcade)", "AES" to "AES (doméstico)"),
                     padLayout.arcadeNeogeomode
                 ) { onLayoutChange(padLayout.copy {arcadeNeogeomode = it}) }
 
-                DropdownSetting("记忆卡",
-                    listOf("enabled" to "开启", "disabled" to "关闭"),
+                DropdownSetting("Cartão de memória",
+                    listOf("enabled" to "Ligado", "disabled" to "Fechar"),
                     padLayout.arcadeMemcard
                 ) { onLayoutChange(padLayout.copy {arcadeMemcard = it}) }
 
                 Spacer(Modifier.size(12.dp))
                 Box(modifier = Modifier.fillMaxWidth().height(1.dp).background(Color(0x33FFFFFF)))
                 Spacer(Modifier.size(8.dp))
-                Text("FBNeo BIOS 管理", color = Color(0xFFFFD66B), fontSize = 14.sp,
+                Text("Gerenciar BIOS do FBNeo", color = Color(0xFFFFD66B), fontSize = 14.sp,
                     fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
                 Spacer(Modifier.size(4.dp))
                 Text(
-                    "街机游戏需要BIOS文件放在系统目录(<filesDir>/fbneo/)。" +
-                    "NeoGeo游戏需要 neogeo.zip, PGM游戏(三国战纪/魔窟等)需要 pgm.zip。" +
-                    "下方可手动导入BIOS zip文件。",
+                    "Os jogos de arcade precisam dos arquivos BIOS no diretório do sistema (<filesDir>/fbneo/)." +
+                    "Os jogos NeoGeo precisam de neogeo.zip; os jogos PGM (Knights of Valour / Demon Front etc.) precisam de pgm.zip." +
+                    "Você pode importar arquivos BIOS zip manualmente abaixo.",
                     color = Color(0xFF8899AA), fontSize = 10.sp, lineHeight = 14.sp
                 )
                 Spacer(Modifier.size(6.dp))
@@ -16745,259 +16745,259 @@ private fun SettingsPanel(
                 Spacer(Modifier.size(12.dp))
                 Box(modifier = Modifier.fillMaxWidth().height(1.dp).background(Color(0x33FFFFFF)))
                 Spacer(Modifier.size(8.dp))
-                Text("街机 ROM 兼容性帮助", color = Color(0xFFFFD66B), fontSize = 14.sp,
+                Text("Ajuda de compatibilidade de ROM de arcade", color = Color(0xFFFFD66B), fontSize = 14.sp,
                     fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
                 Spacer(Modifier.size(4.dp))
                 Text(
-                    "FBNeo 对 ROM 集要求严格。若打开游戏时出现 \"Romset is unknown\"、" +
-                    "\"missing files\"、\"Verify the following romsets\" 等错误，请按下列步骤排查：",
+                    "O FBNeo é bem exigente com o conjunto de ROMs. Se ao abrir o jogo aparecer \"Romset is unknown\"," +
+                    "\"missing files\", \"Verify the following romsets\" ou erros parecidos, siga estes passos para investigar:",
                     color = Color(0xFF8899AA), fontSize = 10.sp, lineHeight = 14.sp
                 )
                 Spacer(Modifier.size(6.dp))
-                Text("1. BIOS 缺失", color = Color(0xFFFFD66B), fontSize = 11.sp,
+                Text("1. BIOS faltando", color = Color(0xFFFFD66B), fontSize = 11.sp,
                     fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
                 Text(
-                    "• NeoGeo 游戏（拳皇/合金弹头/侍魂/月华等）必须将 neogeo.zip " +
-                    "放在系统目录。\n" +
-                    "• PGM 游戏（三国战纪/西游释厄传/形意拳/神剑伏魔录）必须将 " +
-                    "pgm.zip 放在系统目录。\n" +
-                    "• CPS1/CPS2 游戏一般不需要 BIOS，但部分需要 cps1.zip/cps2.zip。\n" +
-                    "• 用上方 \"FBNeo BIOS 管理\" 导入，或把 zip 文件放入 " +
-                    "app/src/main/assets/fbneo/ 重新构建。",
+                    "• Jogos NeoGeo (The King of Fighters / Metal Slug / Samurai Shodown / The Last Blade etc.) precisam do neogeo.zip " +
+                    "no diretório do sistema.\n" +
+                    "• Jogos PGM (Knights of Valour / Oriental Legend 2 / Xing Yi Quan / Shen Jian Fu Mo Lu) precisam do " +
+                    "pgm.zip no diretório do sistema.\n" +
+                    "• Jogos CPS1/CPS2 geralmente não precisam de BIOS, mas alguns precisam de cps1.zip/cps2.zip.\n" +
+                    "• Importe em \"Gerenciar BIOS do FBNeo\" acima ou coloque os arquivos zip em " +
+                    "app/src/main/assets/fbneo/ e recompile.",
                     color = Color(0xFFB0BEC5), fontSize = 10.sp, lineHeight = 14.sp
                 )
                 Spacer(Modifier.size(6.dp))
-                Text("2. 父 ROM 缺失（克隆版/测试版/改版）", color = Color(0xFFFFD66B), fontSize = 11.sp,
+                Text("2. ROM principal faltando (clone / versão de teste / hack)", color = Color(0xFFFFD66B), fontSize = 11.sp,
                     fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
                 Text(
-                    "• 克隆版（如 kof98h）需要父 ROM（如 kof98.zip）同时存在。\n" +
-                    "• 测试版（如 kof97t，拳皇97三问测试版）需要 kof97.zip 父 ROM " +
-                    "和 neogeo.zip BIOS。\n" +
-                    "• 改版/魔改版（带 bl/h/x 后缀）通常也需要父 ROM。\n" +
-                    "• 把父 ROM 和克隆版放在同一目录即可，FBNeo 会自动加载。",
+                    "• Clones (ex.: kof98h) precisam da ROM principal (ex.: kof98.zip) presente ao mesmo tempo.\n" +
+                    "• Versões de teste (ex.: kof97t, versão de teste do KOF97 com três perguntas) precisam da ROM principal kof97.zip " +
+                    "e do BIOS neogeo.zip.\n" +
+                    "• Hacks / versões modificadas (com sufixos bl/h/x) geralmente também precisam da ROM principal.\n" +
+                    "• Basta colocar a ROM principal e o clone no mesmo diretório; o FBNeo carrega automaticamente.",
                     color = Color(0xFFB0BEC5), fontSize = 10.sp, lineHeight = 14.sp
                 )
                 Spacer(Modifier.size(6.dp))
-                Text("3. ROM 版本不匹配", color = Color(0xFFFFD66B), fontSize = 11.sp,
+                Text("3. Versão da ROM incompatível", color = Color(0xFFFFD66B), fontSize = 11.sp,
                     fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
                 Text(
-                    "• FBNeo 核心 ROM 集定义会随版本更新。若你的 ROM 是从老版本 " +
-                    "FBNeo/MAME 提取的，可能在新版核心中找不到对应驱动。\n" +
-                    "• 解决：使用与本核心版本匹配的 ROM 集（推荐从 " +
-                    "https://docs.libretro.com/development/roms/ 查找兼容 ROM）。\n" +
-                    "• 不要随意重命名 zip 文件 — 文件名就是驱动名，错了就找不到。",
+                    "• A definição do conjunto de ROMs do núcleo FBNeo muda com as atualizações. Se a sua ROM foi extraída de uma versão antiga do " +
+                    "FBNeo/MAME, pode não haver um driver correspondente no núcleo atual.\n" +
+                    "• Solução: use um conjunto de ROMs compatível com a versão deste núcleo (recomendado consultar " +
+                    "https://docs.libretro.com/development/roms/ para encontrar ROMs compatíveis).\n" +
+                    "• Não renomeie os arquivos zip sem motivo — o nome do arquivo é o nome do driver; se estiver errado, não será encontrado.",
                     color = Color(0xFFB0BEC5), fontSize = 10.sp, lineHeight = 14.sp
                 )
                 Spacer(Modifier.size(6.dp))
-                Text("4. CRC 校验失败", color = Color(0xFFFFD66B), fontSize = 11.sp,
+                Text("4. Falha na verificação de CRC", color = Color(0xFFFFD66B), fontSize = 11.sp,
                     fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
                 Text(
-                    "• FBNeo 会校验每个 ROM 文件的 CRC32。若 ROM 被修改过或损坏，" +
-                    "会报 \"ROM with name XXX and CRC 0xYYYY is missing\"。\n" +
-                    "• 这不是 app 的 bug，而是 ROM 集本身不完整。请重新下载完整 ROM。",
+                    "• O FBNeo verifica o CRC32 de cada arquivo ROM. Se a ROM foi modificada ou está corrompida," +
+                    "ele informa \"ROM with name XXX and CRC 0xYYYY is missing\".\n" +
+                    "• Isso não é um bug do app; o conjunto de ROMs em si está incompleto. Baixe novamente a ROM completa.",
                     color = Color(0xFFB0BEC5), fontSize = 10.sp, lineHeight = 14.sp
                 )
                 Spacer(Modifier.size(6.dp))
-                Text("常见错误示例", color = Color(0xFFFFD66B), fontSize = 11.sp,
+                Text("Exemplos de erros comuns", color = Color(0xFFFFD66B), fontSize = 11.sp,
                     fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
                 Text(
-                    "• kof97t.zip 报 \"Verify: kof97t kof97 neogeo\" + 缺 232-p1t.dif 等:\n" +
-                    "  → 需要把 kof97.zip（父 ROM）和 neogeo.zip（BIOS）放入同目录。\n" +
-                    "  → kof97t.zip 必须是匹配本 FBNeo 版本的完整测试版 ROM 集。\n" +
-                    "• mslug3.zip 报 \"missing neogeo BIOS\":\n" +
-                    "  → 把 neogeo.zip 放入系统目录（Settings → 街机 → BIOS 管理）。\n" +
-                    "• kof98.zip 报 \"Romset is unknown\":\n" +
-                    "  → FBNeo 不认识这个 ROM，可能版本太老或文件名错误。",
+                    "• kof97t.zip informa \"Verify: kof97t kof97 neogeo\" + falta 232-p1t.dif etc.:\n" +
+                    "  → coloque kof97.zip (ROM principal) e neogeo.zip (BIOS) no mesmo diretório.\n" +
+                    "  → kof97t.zip precisa ser um conjunto de ROMs de teste completo compatível com esta versão do FBNeo.\n" +
+                    "• mslug3.zip informa \"missing neogeo BIOS\":\n" +
+                    "  → coloque o neogeo.zip no diretório do sistema (Ajustes → Arcade → Gerenciar BIOS).\n" +
+                    "• kof98.zip informa \"Romset is unknown\":\n" +
+                    "  → O FBNeo não reconhece esta ROM; pode ser uma versão muito antiga ou o nome do arquivo está errado.",
                     color = Color(0xFFB0BEC5), fontSize = 10.sp, lineHeight = 14.sp
                 )
             }
             GamePlatform.MD -> {
-                Text("MD/SEGA (Genesis-Plus-GX) 专属设置", color = Color(0xFFFFD66B), fontSize = 13.sp,
+                Text("Ajustes exclusivos de MD/SEGA (Genesis-Plus-GX)", color = Color(0xFFFFD66B), fontSize = 13.sp,
                     fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
                 Spacer(Modifier.size(6.dp))
-                Text("注意: SS(Saturn)不在本核心支持范围内, 仅MD/SMS/GG/SG/Mega-CD。",
+                Text("Atenção: SS (Saturn) não é compatível com este núcleo; somente MD/SMS/GG/SG/Mega-CD.",
                     color = Color(0xFFFFAAAA), fontSize = 10.sp, lineHeight = 14.sp)
                 Spacer(Modifier.size(6.dp))
 
-                Text("系统", color = Color(0xFF8899AA), fontSize = 11.sp)
-                DropdownSetting("区域",
-                    listOf("auto" to "自动", "ntsc-u" to "NTSC-U(美)",
-                           "pal" to "PAL(欧)", "ntsc-j" to "NTSC-J(日)"),
+                Text("Sistema", color = Color(0xFF8899AA), fontSize = 11.sp)
+                DropdownSetting("Região",
+                    listOf("auto" to "Automático", "ntsc-u" to "NTSC-U (EUA)",
+                           "pal" to "PAL (Europa)", "ntsc-j" to "NTSC-J (Japão)"),
                     padLayout.mdRegion
                 ) { onLayoutChange(padLayout.copy {mdRegion = it}) }
 
-                DropdownSetting("系统型号",
-                    listOf("auto" to "自动", "md" to "Mega Drive",
+                DropdownSetting("Modelo do sistema",
+                    listOf("auto" to "Automático", "md" to "Mega Drive",
                            "sms" to "Master System", "gg" to "Game Gear", "sg" to "SG-1000"),
                     padLayout.mdSystem
                 ) { onLayoutChange(padLayout.copy {mdSystem = it}) }
 
                 Spacer(Modifier.size(4.dp))
-                Text("画面", color = Color(0xFF8899AA), fontSize = 11.sp)
-                DropdownSetting("画面比例",
-                    listOf("auto" to "自动", "4:3" to "4:3 (标准)",
-                           "16:9" to "16:9", "stretch" to "全屏拉伸"),
+                Text("Tela", color = Color(0xFF8899AA), fontSize = 11.sp)
+                DropdownSetting("Proporção da imagem",
+                    listOf("auto" to "Automático", "4:3" to "4:3 (padrão)",
+                           "16:9" to "16:9", "stretch" to "Tela cheia esticada"),
                     padLayout.mdAspect
                 ) { onLayoutChange(padLayout.copy {mdAspect = it}) }
 
-                DropdownSetting("渲染模式",
-                    listOf("normal" to "普通", "double" to "双倍",
-                           "interlaced" to "隔行扫描"),
+                DropdownSetting("Modo de renderização",
+                    listOf("normal" to "Normal", "double" to "Dobro",
+                           "interlaced" to "Entrelaçado"),
                     padLayout.mdRender
                 ) { onLayoutChange(padLayout.copy {mdRender = it}) }
 
-                DropdownSetting("NTSC滤镜",
-                    listOf("disabled" to "关闭", "monochrome" to "黑白", "rf" to "RF",
-                           "composite" to "复合", "s-video" to "S-Video", "rgb" to "RGB"),
+                DropdownSetting("Filtro NTSC",
+                    listOf("disabled" to "Fechar", "monochrome" to "Preto e branco", "rf" to "RF",
+                           "composite" to "Composto", "s-video" to "S-Video", "rgb" to "RGB"),
                     padLayout.mdNtscFilter
                 ) { onLayoutChange(padLayout.copy {mdNtscFilter = it}) }
 
-                DropdownSetting("LCD滤镜",
-                    listOf("disabled" to "关闭", "enabled" to "开启"),
+                DropdownSetting("Filtro LCD",
+                    listOf("disabled" to "Fechar", "enabled" to "Ligado"),
                     padLayout.mdLcdFilter
                 ) { onLayoutChange(padLayout.copy {mdLcdFilter = it}) }
 
-                DropdownSetting("过扫描",
-                    listOf("disabled" to "关闭", "enabled" to "开启"),
+                DropdownSetting("Overscan",
+                    listOf("disabled" to "Fechar", "enabled" to "Ligado"),
                     padLayout.mdOverscan
                 ) { onLayoutChange(padLayout.copy {mdOverscan = it}) }
 
-                DropdownSetting("GG扩展屏幕",
-                    listOf("disabled" to "关闭(原始160x144)", "enabled" to "开启(扩展256x144)"),
+                DropdownSetting("Tela expandida do GG",
+                    listOf("disabled" to "Desligado (original 160x144)", "enabled" to "Ligado (expandido 256x144)"),
                     padLayout.mdGgExtra
                 ) { onLayoutChange(padLayout.copy {mdGgExtra = it}) }
 
-                DropdownSetting("GG画面拉伸",
-                    listOf("disabled" to "关闭", "enabled" to "开启"),
+                DropdownSetting("Esticamento da tela do GG",
+                    listOf("disabled" to "Fechar", "enabled" to "Ligado"),
                     padLayout.mdGgStretch
                 ) { onLayoutChange(padLayout.copy {mdGgStretch = it}) }
 
-                DropdownSetting("左侧边框",
-                    listOf("disabled" to "关闭", "enabled" to "开启"),
+                DropdownSetting("Borda esquerda",
+                    listOf("disabled" to "Fechar", "enabled" to "Ligado"),
                     padLayout.mdLeftBorder
                 ) { onLayoutChange(padLayout.copy {mdLeftBorder = it}) }
 
                 Spacer(Modifier.size(4.dp))
-                Text("输入", color = Color(0xFF8899AA), fontSize = 11.sp)
-                DropdownSetting("手柄类型",
-                    listOf("3 button" to "3键手柄(经典)", "6 button" to "6键手柄(街机)"),
+                Text("Entrada", color = Color(0xFF8899AA), fontSize = 11.sp)
+                DropdownSetting("Tipo de controle",
+                    listOf("3 button" to "Controle de 3 botões (clássico)", "6 button" to "Controle de 6 botões (arcade)"),
                     padLayout.mdInput
                 ) { onLayoutChange(padLayout.copy {mdInput = it}) }
 
-                DropdownSetting("允许上下同时输入",
-                    listOf("disabled" to "关闭", "enabled" to "开启"),
+                DropdownSetting("Permitir entrada simultânea de cima e baixo",
+                    listOf("disabled" to "Fechar", "enabled" to "Ligado"),
                     padLayout.mdAllowUpDown
                 ) { onLayoutChange(padLayout.copy {mdAllowUpDown = it}) }
 
                 Spacer(Modifier.size(4.dp))
-                Text("性能", color = Color(0xFF8899AA), fontSize = 11.sp)
-                DropdownSetting("超频",
+                Text("Desempenho", color = Color(0xFF8899AA), fontSize = 11.sp)
+                DropdownSetting("Overclock",
                     listOf("100%" to "100%", "125%" to "125%",
                            "150%" to "150%", "200%" to "200%"),
                     padLayout.mdOverclock
                 ) { onLayoutChange(padLayout.copy {mdOverclock = it}) }
 
-                DropdownSetting("跳帧",
+                DropdownSetting("Pulo de quadro",
                     listOf("0" to "0", "1" to "1", "2" to "2", "3" to "3", "4" to "4", "5" to "5"),
                     padLayout.mdFrameskip
                 ) { onLayoutChange(padLayout.copy {mdFrameskip = it}) }
 
                 Spacer(Modifier.size(4.dp))
                 Text("Mega-CD", color = Color(0xFF8899AA), fontSize = 11.sp)
-                DropdownSetting("CD快速启动",
-                    listOf("enabled" to "开启(跳过BIOS动画)", "disabled" to "关闭"),
+                DropdownSetting("Inicialização rápida de CD",
+                    listOf("enabled" to "Ligado (pula a animação do BIOS)", "disabled" to "Fechar"),
                     padLayout.mdCdFastboot
                 ) { onLayoutChange(padLayout.copy {mdCdFastboot = it}) }
 
                 Spacer(Modifier.size(4.dp))
                 Text("Master System", color = Color(0xFF8899AA), fontSize = 11.sp)
-                DropdownSetting("FM音源",
-                    listOf("auto" to "自动", "on" to "开启", "off" to "关闭"),
+                DropdownSetting("Fonte FM",
+                    listOf("auto" to "Automático", "on" to "Ligado", "off" to "Fechar"),
                     padLayout.mdSmsFm
                 ) { onLayoutChange(padLayout.copy {mdSmsFm = it}) }
 
                 Spacer(Modifier.size(12.dp))
                 Box(modifier = Modifier.fillMaxWidth().height(1.dp).background(Color(0x33FFFFFF)))
                 Spacer(Modifier.size(8.dp))
-                Text("Mega-CD BIOS 管理", color = Color(0xFFFFD66B), fontSize = 14.sp,
+                Text("Gerenciar BIOS do Mega-CD", color = Color(0xFFFFD66B), fontSize = 14.sp,
                     fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
                 Spacer(Modifier.size(4.dp))
                 Text(
-                    "Mega-CD/SEGA-CD游戏需要BIOS文件放在系统目录(< filesDir >/genesis/)。" +
-                    "卡带游戏(MD/SMS/GG/SG)无需BIOS。" +
-                    "需要: bios_CD_E.zip(欧), bios_CD_J.zip(日), bios_CD_U.zip(美)。",
+                    "Jogos de Mega-CD/SEGA-CD precisam de arquivos BIOS no diretório do sistema (<filesDir>/genesis/)." +
+                    "Jogos de cartucho (MD/SMS/GG/SG) não precisam de BIOS." +
+                    "Necessário: bios_CD_E.zip (Europa), bios_CD_J.zip (Japão), bios_CD_U.zip (EUA).",
                     color = Color(0xFF8899AA), fontSize = 10.sp, lineHeight = 14.sp
                 )
                 Spacer(Modifier.size(6.dp))
                 GenesisBiosImportSection()
             }
             GamePlatform.PCE -> {
-                Text("PCE/TG16 (Geargrafx) 专属设置", color = Color(0xFFFFD66B), fontSize = 13.sp,
+                Text("Ajustes exclusivos de PCE/TG16 (Geargrafx)", color = Color(0xFFFFD66B), fontSize = 13.sp,
                     fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
                 Spacer(Modifier.size(6.dp))
-                Text("支持: PC-Engine / TurboGrafx-16 / SuperGrafx / PCE-CD。",
+                Text("Compatível com: PC-Engine / TurboGrafx-16 / SuperGrafx / PCE-CD.",
                     color = Color(0xFF8899AA), fontSize = 10.sp, lineHeight = 14.sp)
-                Text("卡带(.pce/.sgx)和HES音乐文件(.hes)无需BIOS; PCE-CD(.cue/.chd)需要System Card BIOS。",
+                Text("Cartuchos (.pce/.sgx) e arquivos de música HES (.hes) não precisam de BIOS; PCE-CD (.cue/.chd) precisa do BIOS System Card.",
                     color = Color(0xFF8899AA), fontSize = 10.sp, lineHeight = 14.sp)
                 Spacer(Modifier.size(6.dp))
 
-                Text("系统", color = Color(0xFF8899AA), fontSize = 11.sp)
-                DropdownSetting("主机型号",
-                    listOf("Auto" to "自动", "PC Engine (JAP)" to "PC-Engine(日)",
-                           "SuperGrafx (JAP)" to "SuperGrafx(日)",
-                           "TurboGrafx-16 (USA)" to "TurboGrafx-16(美)"),
+                Text("Sistema", color = Color(0xFF8899AA), fontSize = 11.sp)
+                DropdownSetting("Modelo do console",
+                    listOf("Auto" to "Automático", "PC Engine (JAP)" to "PC-Engine (Japão)",
+                           "SuperGrafx (JAP)" to "SuperGrafx (Japão)",
+                           "TurboGrafx-16 (USA)" to "TurboGrafx-16 (EUA)"),
                     padLayout.pceConsoleType
                 ) { onLayoutChange(padLayout.copy {pceConsoleType = it}) }
 
                 Spacer(Modifier.size(4.dp))
-                Text("画面", color = Color(0xFF8899AA), fontSize = 11.sp)
-                DropdownSetting("画面比例",
-                    listOf("1:1 PAR" to "1:1 (像素方形)",
-                           "4:3 DAR" to "4:3 (标准)",
+                Text("Tela", color = Color(0xFF8899AA), fontSize = 11.sp)
+                DropdownSetting("Proporção da imagem",
+                    listOf("1:1 PAR" to "1:1 (pixels quadrados)",
+                           "4:3 DAR" to "4:3 (padrão)",
                            "6:5 DAR" to "6:5",
                            "16:9 DAR" to "16:9", "16:10 DAR" to "16:10"),
                     padLayout.pceAspect
                 ) { onLayoutChange(padLayout.copy {pceAspect = it}) }
 
-                DropdownSetting("过扫描",
-                    listOf("Disabled" to "关闭", "Enabled" to "开启"),
+                DropdownSetting("Overscan",
+                    listOf("Disabled" to "Fechar", "Enabled" to "Ligado"),
                     padLayout.pceOverscan
                 ) { onLayoutChange(padLayout.copy {pceOverscan = it}) }
 
-                DropdownSetting("精灵数限制",
-                    listOf("Disabled" to "关闭(原始,可能有闪烁)", "Enabled" to "开启(消除闪烁)"),
+                DropdownSetting("Limite de sprites",
+                    listOf("Disabled" to "Desligado (original, pode cintilar)", "Enabled" to "Ligado (elimina cintilação)"),
                     padLayout.pceNoSpriteLimit
                 ) { onLayoutChange(padLayout.copy {pceNoSpriteLimit = it}) }
 
-                DropdownSetting("调色板",
-                    listOf("Standard RGB" to "标准RGB", "Turboxray" to "Turboxray", "Kitrinx" to "Kitrinx"),
+                DropdownSetting("Paleta",
+                    listOf("Standard RGB" to "RGB padrão", "Turboxray" to "Turboxray", "Kitrinx" to "Kitrinx"),
                     padLayout.pcePalette
                 ) { onLayoutChange(padLayout.copy {pcePalette = it}) }
 
                 Spacer(Modifier.size(4.dp))
-                Text("输入", color = Color(0xFF8899AA), fontSize = 11.sp)
-                DropdownSetting("允许上下同时输入",
-                    listOf("Disabled" to "关闭", "Enabled" to "开启"),
+                Text("Entrada", color = Color(0xFF8899AA), fontSize = 11.sp)
+                DropdownSetting("Permitir entrada simultânea de cima e baixo",
+                    listOf("Disabled" to "Fechar", "Enabled" to "Ligado"),
                     padLayout.pceAllowUpDown
                 ) { onLayoutChange(padLayout.copy {pceAllowUpDown = it}) }
 
-                DropdownSetting("TurboTap(5人多人)",
-                    listOf("Disabled" to "关闭", "Enabled" to "开启"),
+                DropdownSetting("TurboTap (multijogador p/ 5 pessoas)",
+                    listOf("Disabled" to "Fechar", "Enabled" to "Ligado"),
                     padLayout.pceTurbotap
                 ) { onLayoutChange(padLayout.copy {pceTurbotap = it}) }
 
                 DropdownSetting("Memory Base 128",
-                    listOf("Auto" to "自动", "Enabled" to "开启", "Disabled" to "关闭"),
+                    listOf("Auto" to "Automático", "Enabled" to "Ligado", "Disabled" to "Fechar"),
                     padLayout.pceMb128
                 ) { onLayoutChange(padLayout.copy {pceMb128 = it}) }
 
                 Spacer(Modifier.size(4.dp))
                 Text("PCE-CD", color = Color(0xFF8899AA), fontSize = 11.sp)
                 DropdownSetting("CD BIOS",
-                    listOf("Auto" to "自动",
+                    listOf("Auto" to "Automático",
                            "System Card 1" to "System Card 1",
                            "System Card 2" to "System Card 2",
-                           "System Card 3" to "System Card 3 (推荐)",
+                           "System Card 3" to "System Card 3 (recomendado)",
                            "Game Express" to "Games Express"),
                     padLayout.pceCdromBios
                 ) { onLayoutChange(padLayout.copy {pceCdromBios = it}) }
@@ -17005,34 +17005,34 @@ private fun SettingsPanel(
                 Spacer(Modifier.size(12.dp))
                 Box(modifier = Modifier.fillMaxWidth().height(1.dp).background(Color(0x33FFFFFF)))
                 Spacer(Modifier.size(8.dp))
-                Text("PCE-CD BIOS 管理", color = Color(0xFFFFD66B), fontSize = 14.sp,
+                Text("Gerenciar BIOS do PCE-CD", color = Color(0xFFFFD66B), fontSize = 14.sp,
                     fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
                 Spacer(Modifier.size(4.dp))
                 PceBiosImportSection()
             }
             GamePlatform.NDS -> {
-                Text("NDS 专属设置（双核心）", color = Color(0xFFFFD66B), fontSize = 13.sp,
+                Text("Ajustes exclusivos do NDS (dois núcleos)", color = Color(0xFFFFD66B), fontSize = 13.sp,
                     fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
                 Spacer(Modifier.size(6.dp))
-                Text("启动 NDS 游戏时会先选择核心（melonDS / 激烈二选一）。设置分三区：「通用」对两个核心都生效；「melonDS 专属」与「激烈专属」互相独立 —— 选哪个核心运行就只读取对应区域的值，两套核心绝不共用设置。",
+                Text("Ao iniciar um jogo NDS, primeiro você escolhe o núcleo (melonDS ou DraStic). As configurações são divididas em três áreas: “Geral” vale para os dois núcleos; “Exclusivo do melonDS” e “Exclusivo do DraStic” são independentes — o núcleo escolhido só lê os valores da sua área; os dois núcleos nunca compartilham configurações.",
                     color = Color(0xFF8899AA), fontSize = 10.sp, lineHeight = 14.sp)
 
                 Spacer(Modifier.size(6.dp))
-                Text("通用（双核心）", color = Color(0xFF8899AA), fontSize = 11.sp)
-                DropdownSetting("屏幕排列",
-                    listOf("Top/Bottom" to "上下排列(上屏在上)",
-                           "Bottom/Top" to "下上排列(下屏在上)",
-                           "Left/Right" to "左右排列(上屏在左)",
-                           "Right/Left" to "右左排列(上屏在右)",
-                           "Top Only" to "仅上方屏",
-                           "Bottom Only" to "仅下方屏",
-                           "Hybrid Top" to "混合(上屏大)",
-                           "Hybrid Bottom" to "混合(下屏大)"),
+                Text("Geral (dois núcleos)", color = Color(0xFF8899AA), fontSize = 11.sp)
+                DropdownSetting("Arranjo das telas",
+                    listOf("Top/Bottom" to "Em cima/embaixo (tela superior em cima)",
+                           "Bottom/Top" to "Embaixo/em cima (tela inferior em cima)",
+                           "Left/Right" to "Lado a lado (tela superior à esquerda)",
+                           "Right/Left" to "Direita/esquerda (tela superior à direita)",
+                           "Top Only" to "Somente tela superior",
+                           "Bottom Only" to "Somente tela inferior",
+                           "Hybrid Top" to "Híbrido (tela superior grande)",
+                           "Hybrid Bottom" to "Híbrido (tela inferior grande)"),
                     padLayout.ndsScreenLayout
                 ) { onLayoutChange(padLayout.copy {ndsScreenLayout = it}) }
 
                 Spacer(Modifier.size(4.dp))
-                Text("存档", color = Color(0xFF8899AA), fontSize = 11.sp)
+                Text("Salvar", color = Color(0xFF8899AA), fontSize = 11.sp)
                 // 全局存档方式切换（所有核心通用，与 设置→存储 里的全局选项是同一份配置）：
                 //   nesstation   → NesStation 统一存档目录：saves/<gameId>.sav(.srm)
                 //                  每游戏独立文件，content:// URI 复制到 temp_rom.<ext>
@@ -17040,145 +17040,145 @@ private fun SettingsPanel(
                 //   core_builtin → ROM 同目录同名存档（NDS = 官方 melonDS APK 的
                 //                  <ROM名>.sav；其他核心 = <ROM名>.srm）。
                 //                  ROM 目录不可写时自动回退到应用内部目录。
-                DropdownSetting("存档方式(全局)",
+                DropdownSetting("Modo de save (global)",
                     listOf(
-                        "nesstation" to "NesStation (统一存档目录)",
-                        "core_builtin" to "ROM 同目录同名 (.sav/.srm)"
+                        "nesstation" to "NesStation (diretório de saves unificado)",
+                        "core_builtin" to "Mesmo diretório e nome da ROM (.sav/.srm)"
                     ),
                     padLayout.globalSaveMode
                 ) { onLayoutChange(padLayout.copy {globalSaveMode = it}) }
-                Text("对全部核心生效（NDS 写 .sav 兼容官方 melonDS，其他核心写 .srm）。切换后需重进游戏。",
+                Text("Vale para todos os núcleos (o NDS grava .sav compatível com o melonDS oficial; os outros núcleos gravam .srm). Depois de trocar, entre no jogo novamente.",
                     color = Color(0xFF8899AA), fontSize = 10.sp, lineHeight = 14.sp)
 
                 Spacer(Modifier.size(12.dp))
                 Box(modifier = Modifier.fillMaxWidth().height(1.dp).background(Color(0x33FFFFFF)))
                 Spacer(Modifier.size(8.dp))
-                Text("melonDS 专属", color = Color(0xFFFFD66B), fontSize = 12.sp,
+                Text("Exclusivo do melonDS", color = Color(0xFFFFD66B), fontSize = 12.sp,
                     fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
-                Text("以下选项仅在启动时选择 melonDS 核心运行时生效；选激烈核心时完全忽略。melonDS 0.9.3 内置 FreeBIOS，无需 BIOS 文件即可直接运行游戏；如需真实 BIOS，见下方「NDS BIOS 管理」。",
+                Text("As opções abaixo só valem quando o núcleo melonDS é escolhido na inicialização; se o núcleo DraStic for escolhido, são totalmente ignoradas. O melonDS 0.9.3 traz FreeBIOS embutido e roda os jogos direto, sem arquivo BIOS; se quiser o BIOS real, veja “Gerenciar BIOS do NDS” abaixo.",
                     color = Color(0xFF8899AA), fontSize = 10.sp, lineHeight = 14.sp)
 
                 Spacer(Modifier.size(6.dp))
-                Text("系统", color = Color(0xFF8899AA), fontSize = 11.sp)
-                DropdownSetting("主机模式",
+                Text("Sistema", color = Color(0xFF8899AA), fontSize = 11.sp)
+                DropdownSetting("Modo do console",
                     listOf("DS" to "DS", "DSi" to "DSi"),
                     padLayout.ndsConsoleMode
                 ) { onLayoutChange(padLayout.copy {ndsConsoleMode = it}) }
 
-                DropdownSetting("屏幕间距",
+                DropdownSetting("Espaçamento entre telas",
                     (0..20).map { it.toString() to "${it}px" },
                     padLayout.ndsScreenGap
                 ) { onLayoutChange(padLayout.copy {ndsScreenGap = it}) }
 
-                DropdownSetting("混合小屏模式",
-                    listOf("Bottom" to "下方", "Top" to "上方", "Duplicate" to "复制双屏"),
+                DropdownSetting("Modo de tela pequena híbrida",
+                    listOf("Bottom" to "Embaixo", "Top" to "Em cima", "Duplicate" to "Duplicar as duas telas"),
                     padLayout.ndsHybridSmallScreen
                 ) { onLayoutChange(padLayout.copy {ndsHybridSmallScreen = it}) }
 
                 Spacer(Modifier.size(4.dp))
-                Text("触摸/输入", color = Color(0xFF8899AA), fontSize = 11.sp)
-                DropdownSetting("触摸模式",
-                    listOf("Touch" to "触摸", "Mouse" to "鼠标", "Joystick" to "摇杆", "disabled" to "关闭"),
+                Text("Toque/entrada", color = Color(0xFF8899AA), fontSize = 11.sp)
+                DropdownSetting("Modo de toque",
+                    listOf("Touch" to "Toque", "Mouse" to "Mouse", "Joystick" to "Analógico", "disabled" to "Fechar"),
                     padLayout.ndsTouchMode
                 ) { onLayoutChange(padLayout.copy {ndsTouchMode = it}) }
 
                 Spacer(Modifier.size(4.dp))
-                Text("DSi 模式", color = Color(0xFF8899AA), fontSize = 11.sp)
-                DropdownSetting("DSi SD 卡",
-                    listOf("disabled" to "关闭", "enabled" to "开启"),
+                Text("Modo DSi", color = Color(0xFF8899AA), fontSize = 11.sp)
+                DropdownSetting("Cartão SD do DSi",
+                    listOf("disabled" to "Fechar", "enabled" to "Ligado"),
                     padLayout.ndsDsiSdcard
                 ) { onLayoutChange(padLayout.copy {ndsDsiSdcard = it}) }
 
-                DropdownSetting("随机 MAC 地址",
-                    listOf("disabled" to "关闭", "enabled" to "开启"),
+                DropdownSetting("Endereço MAC aleatório",
+                    listOf("disabled" to "Fechar", "enabled" to "Ligado"),
                     padLayout.ndsRandomizeMac
                 ) { onLayoutChange(padLayout.copy {ndsRandomizeMac = it}) }
 
-                DropdownSetting("换屏模式",
-                    listOf("Toggle" to "切换", "Hold" to "按住"),
+                DropdownSetting("Modo de troca de tela",
+                    listOf("Toggle" to "Alternar", "Hold" to "Segurar"),
                     padLayout.ndsSwapscreenMode
                 ) { onLayoutChange(padLayout.copy {ndsSwapscreenMode = it}) }
 
                 Spacer(Modifier.size(4.dp))
-                Text("性能/音频", color = Color(0xFF8899AA), fontSize = 11.sp)
+                Text("Desempenho/áudio", color = Color(0xFF8899AA), fontSize = 11.sp)
                 // GL 硬件加速渲染器开关：官方 melonDS APK 默认开启（参考实现）。
                 // 启用后 3D 渲染走 OpenGL 硬件加速，卡顿大幅降低；分辨率缩放
                 // 仅在开启时生效。部分设备 GL 驱动异常时可切回软件渲染。
                 // 注：切换后需重进游戏生效（核心在加载 ROM 时创建 GL 上下文）。
-                DropdownSetting("3D 渲染器",
-                    listOf("enabled" to "硬件加速 OpenGL (推荐)",
-                           "disabled" to "软件渲染 (兼容模式)"),
+                DropdownSetting("Renderizador 3D",
+                    listOf("enabled" to "OpenGL com aceleração de hardware (recomendado)",
+                           "disabled" to "Renderização por software (modo de compatibilidade)"),
                     padLayout.ndsOpenGlRenderer
                 ) { onLayoutChange(padLayout.copy {ndsOpenGlRenderer = it}) }
-                DropdownSetting("3D 渲染分辨率",
+                DropdownSetting("Resolução de renderização 3D",
                     (1..8).map { it.toString() to "${it}x native (${256*it}x${192*it})" },
                     padLayout.ndsResolution
                 ) { onLayoutChange(padLayout.copy {ndsResolution = it}) }
                 // ★ v24: 诚实标注 —— 随包 libmelonds .so strings 实证无任何
                 //   melonds_opengl_* 变量（纯软件渲染构建），GL 渲染器/分辨率
                 //   选了也不会被核心读取。避免用户调了“没效果”。
-                Text("注：当前随包 melonDS 核心为软件渲染构建，上述 GL 选项暂不生效（仅作预设保留，更换含 OpenGL 的核心构建后自动恢复）。",
+                Text("Obs.: o núcleo melonDS incluído no pacote é uma build de renderização por software; as opções de GL acima não têm efeito por enquanto (são apenas predefinições; ao trocar por uma build do núcleo com OpenGL, elas voltam a funcionar automaticamente).",
                     color = Color(0xFFFDD835), fontSize = 10.sp, lineHeight = 14.sp)
-                Text("★ 选择 xBR/HQx 放大滤镜时，内部分辨率会话内自动按 1x 运行以保证滤镜生效（滤镜优先，此设置原样保留，滤镜关闭后恢复）；若画面未立即变化，重进游戏后必生效。",
+                Text("★ Ao escolher um filtro de ampliação xBR/HQx, a resolução interna passa a rodar em 1x durante a sessão para garantir que o filtro funcione (o filtro tem prioridade; esta configuração é mantida como está e é restaurada quando o filtro é desligado); se a imagem não mudar na hora, entre no jogo novamente e ela valerá.",
                     color = Color(0xFF8899AA), fontSize = 10.sp, lineHeight = 14.sp)
 
-                DropdownSetting("JIT 编译器",
-                    listOf("enabled" to "开启(加速)", "disabled" to "关闭(解释器)"),
+                DropdownSetting("Compilador JIT",
+                    listOf("enabled" to "Ligado (acelera)", "disabled" to "Desligado (interpretador)"),
                     padLayout.ndsJitEnable
                 ) { onLayoutChange(padLayout.copy {ndsJitEnable = it}) }
 
-                DropdownSetting("JIT 块大小",
+                DropdownSetting("Tamanho do bloco JIT",
                     (1..24).map { it.toString() to it.toString() },
                     padLayout.ndsJitBlockSize
                 ) { onLayoutChange(padLayout.copy {ndsJitBlockSize = it}) }
 
-                DropdownSetting("JIT 快速内存",
-                    listOf("enabled" to "开启", "disabled" to "关闭"),
+                DropdownSetting("Memória rápida JIT",
+                    listOf("enabled" to "Ligado", "disabled" to "Fechar"),
                     padLayout.ndsJitFastMemory
                 ) { onLayoutChange(padLayout.copy {ndsJitFastMemory = it}) }
 
-                DropdownSetting("JIT 分支优化",
-                    listOf("enabled" to "开启", "disabled" to "关闭"),
+                DropdownSetting("Otimização de ramificação JIT",
+                    listOf("enabled" to "Ligado", "disabled" to "Fechar"),
                     padLayout.ndsJitBranchOptimisations
                 ) { onLayoutChange(padLayout.copy {ndsJitBranchOptimisations = it}) }
 
-                DropdownSetting("JIT 字面量优化",
-                    listOf("enabled" to "开启", "disabled" to "关闭"),
+                DropdownSetting("Otimização de literais JIT",
+                    listOf("enabled" to "Ligado", "disabled" to "Fechar"),
                     padLayout.ndsJitLiteralOptimisations
                 ) { onLayoutChange(padLayout.copy {ndsJitLiteralOptimisations = it}) }
 
-                DropdownSetting("音频插值",
-                    listOf("Cosine" to "余弦(高质量)", "Linear" to "线性(中等)",
-                           "Sinc" to "Sinc(最高质量)", "None" to "无(低质量)"),
+                DropdownSetting("Interpolação de áudio",
+                    listOf("Cosine" to "Cosseno (alta qualidade)", "Linear" to "Linear (média)",
+                           "Sinc" to "Sinc (qualidade máxima)", "None" to "Nenhum (baixa qualidade)"),
                     padLayout.ndsAudioInterpolation
                 ) { onLayoutChange(padLayout.copy {ndsAudioInterpolation = it}) }
 
-                DropdownSetting("音频比特率",
-                    listOf("Automatic" to "自动", "10-bit" to "10-bit", "16-bit" to "16-bit"),
+                DropdownSetting("Taxa de bits de áudio",
+                    listOf("Automatic" to "Automático", "10-bit" to "10-bit", "16-bit" to "16-bit"),
                     padLayout.ndsAudioBitrate
                 ) { onLayoutChange(padLayout.copy {ndsAudioBitrate = it}) }
 
-                DropdownSetting("麦克风输入",
-                    listOf("Blow Noise" to "吹气声", "White Noise" to "白噪声"),
+                DropdownSetting("Entrada de microfone",
+                    listOf("Blow Noise" to "Som de sopro", "White Noise" to "Ruído branco"),
                     padLayout.ndsMicInput
                 ) { onLayoutChange(padLayout.copy {ndsMicInput = it}) }
 
-                DropdownSetting("语言",
-                    listOf("Japanese" to "日本語", "English" to "English",
+                DropdownSetting("Idioma",
+                    listOf("Japanese" to "Japonês", "English" to "English",
                            "French" to "Français", "German" to "Deutsch",
                            "Italian" to "Italiano", "Spanish" to "Español"),
                     padLayout.ndsLanguage
                 ) { onLayoutChange(padLayout.copy {ndsLanguage = it}) }
 
-                DropdownSetting("使用固件设置",
-                    listOf("disabled" to "关闭(推荐)", "enabled" to "开启"),
+                DropdownSetting("Usar configurações do firmware",
+                    listOf("disabled" to "Desligado (recomendado)", "enabled" to "Ligado"),
                     padLayout.ndsUseFwSettings
                 ) { onLayoutChange(padLayout.copy {ndsUseFwSettings = it}) }
 
                 Spacer(Modifier.size(12.dp))
                 Box(modifier = Modifier.fillMaxWidth().height(1.dp).background(Color(0x33FFFFFF)))
                 Spacer(Modifier.size(8.dp))
-                Text("NDS BIOS 管理 (melonDS)", color = Color(0xFFFFD66B), fontSize = 14.sp,
+                Text("Gerenciar BIOS do NDS (melonDS)", color = Color(0xFFFFD66B), fontSize = 14.sp,
                     fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
                 Spacer(Modifier.size(4.dp))
                 NdsBiosImportSection()
@@ -17186,165 +17186,165 @@ private fun SettingsPanel(
                 Spacer(Modifier.size(12.dp))
                 Box(modifier = Modifier.fillMaxWidth().height(1.dp).background(Color(0x33FFFFFF)))
                 Spacer(Modifier.size(8.dp))
-                Text("DraStic（激烈）专属", color = Color(0xFFFFD66B), fontSize = 12.sp,
+                Text("Exclusivo do DraStic", color = Color(0xFFFFD66B), fontSize = 12.sp,
                     fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
-                Text("以下选项仅在启动时选择激烈核心运行时生效；选 melonDS 核心时完全忽略。激烈核心自带替代 BIOS，无需导入。所有选项经反汇编原生库逐位验证。",
+                Text("As opções abaixo só valem quando o núcleo DraStic é escolhido na inicialização; se o núcleo melonDS for escolhido, são totalmente ignoradas. O núcleo DraStic traz um BIOS alternativo embutido e não precisa importar nada. Todas as opções foram verificadas bit a bit por desmontagem da biblioteca nativa.",
                     color = Color(0xFF8899AA), fontSize = 10.sp, lineHeight = 14.sp)
 
                 Spacer(Modifier.size(6.dp))
-                Text("画面渲染", color = Color(0xFF8899AA), fontSize = 11.sp)
+                Text("Renderização de imagem", color = Color(0xFF8899AA), fontSize = 11.sp)
                 // 高清渲染 = config bit41：原生以 512×384（2x）内部分辨率渲染，
                 // GL 显示路径按 2x 纹理上传 —— 3D 游戏画面细腻度提升最直观。
-                DropdownSetting("高清渲染 (2x 分辨率)",
-                    listOf("disabled" to "关闭 256×192 (默认, 原生分辨率)",
-                           "enabled" to "开启 512×384 (2x 高清)"),
+                DropdownSetting("Renderização em HD (2x de resolução)",
+                    listOf("disabled" to "Desligado 256×192 (padrão, resolução nativa)",
+                           "enabled" to "Ligado 512×384 (2x em HD)"),
                     padLayout.ndsDrasticHdRender
                 ) { onLayoutChange(padLayout.copy {ndsDrasticHdRender = it}) }
-                Text("开启后内部分辨率翻倍，画面细节与 3D 模型边缘显著改善；需重进游戏生效。高清模式自动使用 GL 显示路径。★ 与放大滤镜（xBR/HQx）可同时生效：高清会话下滤镜作用于原生降采样帧，无需二选一。",
+                Text("Depois de ligar, a resolução interna dobra e os detalhes da imagem e as bordas dos modelos 3D melhoram bastante; é preciso entrar no jogo novamente para valer. O modo HD usa automaticamente o caminho de exibição GL. ★ Pode ser usado junto com os filtros de ampliação (xBR/HQx): em sessões HD, o filtro atua sobre o quadro nativo reduzido, sem precisar escolher um ou outro.",
                     color = Color(0xFF8899AA), fontSize = 10.sp, lineHeight = 14.sp)
                 // 显示方式：GL 加速显示路径（原生 renderFrame 纹理上传 + GPU 绘制）
-                DropdownSetting("显示方式",
-                    listOf("gl" to "GL 加速 (推荐, 双线性平滑)",
-                           "canvas" to "画布位图 (兼容模式)"),
+                DropdownSetting("Modo de exibição",
+                    listOf("gl" to "Aceleração GL (recomendado, suavização bilinear)",
+                           "canvas" to "Bitmap em canvas (modo de compatibilidade)"),
                     padLayout.ndsDrasticDisplayMode
                 ) { onLayoutChange(padLayout.copy {ndsDrasticDisplayMode = it}) }
-                DropdownSetting("画面平滑滤波",
-                    listOf("enabled" to "双线性 (平滑)", "disabled" to "最近邻 (锐利像素)"),
+                DropdownSetting("Filtro de suavização de imagem",
+                    listOf("enabled" to "Bilinear (suave)", "disabled" to "Vizinho mais próximo (pixels nítidos)"),
                     padLayout.ndsDrasticSmoothFilter
                 ) { onLayoutChange(padLayout.copy {ndsDrasticSmoothFilter = it}) }
                 // 跳帧 = bits5-7 / bits0-3 / bit47
-                DropdownSetting("跳帧 (Frameskip)",
-                    listOf("none" to "关闭 (默认, 满帧渲染)",
-                           "manual" to "手动 (按跳帧值)",
-                           "auto" to "自动 (按性能)"),
+                DropdownSetting("Pulo de quadro (Frameskip)",
+                    listOf("none" to "Desligado (padrão, renderiza todos os quadros)",
+                           "manual" to "Manual (pelo valor de pulo)",
+                           "auto" to "Automático (pelo desempenho)"),
                     padLayout.ndsDrasticFrameskipType
                 ) { onLayoutChange(padLayout.copy {ndsDrasticFrameskipType = it}) }
-                DropdownSetting("跳帧值",
-                    (0..9).map { it.toString() to (if (it == 4) "$it (默认)" else it.toString()) },
+                DropdownSetting("Valor de pulo de quadro",
+                    (0..9).map { it.toString() to (if (it == 4) "$it (padrão)" else it.toString()) },
                     padLayout.ndsDrasticFrameskipValue
                 ) { onLayoutChange(padLayout.copy {ndsDrasticFrameskipValue = it}) }
-                DropdownSetting("安全跳帧",
-                    listOf("disabled" to "关闭 (默认)", "enabled" to "开启"),
+                DropdownSetting("Pulo de quadro seguro",
+                    listOf("disabled" to "Desligado (padrão)", "enabled" to "Ligado"),
                     padLayout.ndsDrasticFrameskipSafe
                 ) { onLayoutChange(padLayout.copy {ndsDrasticFrameskipSafe = it}) }
                 // 多线程 3D = config bit28（原版默认关）
-                DropdownSetting("多线程 3D 渲染",
-                    listOf("disabled" to "关闭 (默认, 兼容性最好)",
-                           "enabled" to "开启 (提速; 个别游戏可能异常)"),
+                DropdownSetting("Renderização 3D multithread",
+                    listOf("disabled" to "Desligado (padrão, melhor compatibilidade)",
+                           "enabled" to "Ligado (mais rápido; alguns jogos podem apresentar problemas)"),
                     padLayout.ndsDrasticThreaded3D
                 ) { onLayoutChange(padLayout.copy {ndsDrasticThreaded3D = it}) }
                 // 16 位渲染 = config bit23
-                DropdownSetting("16 位渲染",
-                    listOf("disabled" to "关闭 (默认)", "enabled" to "开启 (提速)"),
+                DropdownSetting("Renderização em 16 bits",
+                    listOf("disabled" to "Desligado (padrão)", "enabled" to "Ligado (mais rápido)"),
                     padLayout.ndsDrastic16Bit
                 ) { onLayoutChange(padLayout.copy {ndsDrastic16Bit = it}) }
                 // 边缘标记 = config bit40
-                DropdownSetting("禁用边缘标记",
-                    listOf("disabled" to "保留 3D 描边 (默认)",
-                           "enabled" to "禁用 (提速)"),
+                DropdownSetting("Desativar marcação de borda",
+                    listOf("disabled" to "Manter contorno 3D (padrão)",
+                           "enabled" to "Desativar (mais rápido)"),
                     padLayout.ndsDrasticEdgeMarking
                 ) { onLayoutChange(padLayout.copy {ndsDrasticEdgeMarking = it}) }
                 // 主屏固定上屏 = config bit35
-                DropdownSetting("主屏固定在上屏",
-                    listOf("disabled" to "关闭 (默认)",
-                           "enabled" to "开启 (修复主屏错位)"),
+                DropdownSetting("Tela principal fixa na tela superior",
+                    listOf("disabled" to "Desligado (padrão)",
+                           "enabled" to "Ligado (corrige o desalinhamento da tela principal)"),
                     padLayout.ndsDrasticFixMainScreen
                 ) { onLayoutChange(padLayout.copy {ndsDrasticFixMainScreen = it}) }
 
                 Spacer(Modifier.size(4.dp))
-                Text("音频 / 麦克风", color = Color(0xFF8899AA), fontSize = 11.sp)
-                DropdownSetting("音量",
+                Text("Áudio / microfone", color = Color(0xFF8899AA), fontSize = 11.sp)
+                DropdownSetting("Volume",
                     (0..100).step(10)
-                        .map { it.toString() to (if (it == 0) "静音" else "$it%") },
+                        .map { it.toString() to (if (it == 0) "Mudo" else "$it%") },
                     padLayout.ndsDrasticVolume
                 ) { onLayoutChange(padLayout.copy {ndsDrasticVolume = it}) }
-                DropdownSetting("声音",
-                    listOf("enabled" to "开启", "disabled" to "关闭"),
+                DropdownSetting("Som",
+                    listOf("enabled" to "Ligado", "disabled" to "Fechar"),
                     padLayout.ndsDrasticSound
                 ) { onLayoutChange(padLayout.copy {ndsDrasticSound = it}) }
                 // 音频延迟 = config bits8-9（原版默认 3=极高）
-                DropdownSetting("音频延迟",
-                    listOf("0" to "低", "1" to "中", "2" to "高",
-                           "3" to "极高 (默认)"),
+                DropdownSetting("Atraso de áudio",
+                    listOf("0" to "Baixo", "1" to "Médio", "2" to "Alto",
+                           "3" to "Altíssimo (padrão)"),
                     padLayout.ndsDrasticAudioLatency
                 ) { onLayoutChange(padLayout.copy {ndsDrasticAudioLatency = it}) }
                 // 麦克风 = config bit26 / bits37-38
-                DropdownSetting("设备麦克风",
-                    listOf("enabled" to "启用 (默认)", "disabled" to "禁用"),
+                DropdownSetting("Microfone do aparelho",
+                    listOf("enabled" to "Ativado (padrão)", "disabled" to "Desativado"),
                     padLayout.ndsDrasticMicEnabled
                 ) { onLayoutChange(padLayout.copy {ndsDrasticMicEnabled = it}) }
-                DropdownSetting("麦克风灵敏度",
-                    listOf("0" to "1 级 (最低)", "1" to "2 级 (默认)",
-                           "2" to "3 级", "3" to "4 级 (最高)"),
+                DropdownSetting("Sensibilidade do microfone",
+                    listOf("0" to "Nível 1 (mínimo)", "1" to "Nível 2 (padrão)",
+                           "2" to "Nível 3", "3" to "Nível 4 (máximo)"),
                     padLayout.ndsDrasticMicLevel
                 ) { onLayoutChange(padLayout.copy {ndsDrasticMicLevel = it}) }
 
                 Spacer(Modifier.size(4.dp))
-                Text("性能 / 模拟", color = Color(0xFF8899AA), fontSize = 11.sp)
+                Text("Desempenho / emulação", color = Color(0xFF8899AA), fontSize = 11.sp)
                 // 模拟线程数 = config bits16-19（★ 3D 画面不完整时保持"自动"或调高）
-                DropdownSetting("模拟线程数",
-                    listOf("0" to "自动 (默认, 按核数 1/2/3)") +
-                        (1..8).map { it.toString() to "强制 $it 线程" },
+                DropdownSetting("Número de threads de emulação",
+                    listOf("0" to "Automático (padrão, 1/2/3 conforme os núcleos)") +
+                        (1..8).map { it.toString() to "Forçar $it threads" },
                     padLayout.ndsDrasticThreads
                 ) { onLayoutChange(padLayout.copy {ndsDrasticThreads = it}) }
-                Text("3D 游戏按 16 行/段分段光栅化，线程数决定并行度：3D 画面只剩顶部一条时保持「自动」或调高。修改后重进游戏完全生效。",
+                Text("Jogos 3D são rasterizados em blocos de 16 linhas; o número de threads define o paralelismo: se a imagem 3D ficar só com uma faixa no topo, mantenha “Automático” ou aumente. Depois de mudar, entre no jogo novamente para valer totalmente.",
                     color = Color(0xFF8899AA), fontSize = 10.sp, lineHeight = 14.sp)
                 // 快进速率 = config bits12-15（_FfwdSpeed，原版默认 200%）
-                DropdownSetting("快进速率",
-                    listOf("0" to "50% (慢速)", "1" to "150%", "2" to "200% (默认)",
-                           "3" to "300%", "4" to "400%", "5" to "无限制"),
+                DropdownSetting("Taxa de avanço rápido",
+                    listOf("0" to "50% (lento)", "1" to "150%", "2" to "200% (padrão)",
+                           "3" to "300%", "4" to "400%", "5" to "Sem limite"),
                     padLayout.ndsDrasticFfwdRate
                 ) { onLayoutChange(padLayout.copy {ndsDrasticFfwdRate = it}) }
                 // 连发速度 = config bits32-34
-                DropdownSetting("连发速度",
-                    listOf("0" to "速度 1 (最快)", "1" to "速度 2", "2" to "速度 3 (默认)",
-                           "3" to "速度 4", "4" to "速度 5 (最慢)"),
+                DropdownSetting("Velocidade de disparo contínuo",
+                    listOf("0" to "Velocidade 1 (mais rápida)", "1" to "Velocidade 2", "2" to "Velocidade 3 (padrão)",
+                           "3" to "Velocidade 4", "4" to "Velocidade 5 (mais lenta)"),
                     padLayout.ndsDrasticAutofireSpeed
                 ) { onLayoutChange(padLayout.copy {ndsDrasticAutofireSpeed = it}) }
 
                 Spacer(Modifier.size(4.dp))
-                Text("系统 / 存档", color = Color(0xFF8899AA), fontSize = 11.sp)
+                Text("Sistema / saves", color = Color(0xFF8899AA), fontSize = 11.sp)
                 // Slot2 卡带 = config bits43-46
-                DropdownSetting("Slot2 (GBA 卡槽) 类型",
-                    listOf("none" to "无", "gba" to "GBA 卡 (默认)",
-                           "sram" to "SRAM 存储卡", "rumble" to "震动卡",
-                           "motion_official" to "体感卡 (官方)",
-                           "motion_homebrew" to "体感卡 (Homebrew)"),
+                DropdownSetting("Tipo de Slot2 (slot de GBA)",
+                    listOf("none" to "Nenhum", "gba" to "Cartão GBA (padrão)",
+                           "sram" to "Cartão de memória SRAM", "rumble" to "Cartão de vibração",
+                           "motion_official" to "Cartão de movimento (oficial)",
+                           "motion_homebrew" to "Cartão de movimento (Homebrew)"),
                     padLayout.ndsDrasticSlot2Type
                 ) { onLayoutChange(padLayout.copy {ndsDrasticSlot2Type = it}) }
                 // RTC = config bit39
-                DropdownSetting("RTC 使用系统时间",
-                    listOf("disabled" to "关闭 (默认)", "enabled" to "开启"),
+                DropdownSetting("RTC usa a hora do sistema",
+                    listOf("disabled" to "Desligado (padrão)", "enabled" to "Ligado"),
                     padLayout.ndsDrasticRtcSystemTime
                 ) { onLayoutChange(padLayout.copy {ndsDrasticRtcSystemTime = it}) }
                 // 金手指 / Lua = config bit27 / bit42
-                DropdownSetting("金手指",
-                    listOf("enabled" to "启用 (默认)", "disabled" to "禁用"),
+                DropdownSetting("Cheats",
+                    listOf("enabled" to "Ativado (padrão)", "disabled" to "Desativado"),
                     padLayout.ndsDrasticCheatsEnabled
                 ) { onLayoutChange(padLayout.copy {ndsDrasticCheatsEnabled = it}) }
-                DropdownSetting("Lua 脚本",
-                    listOf("enabled" to "启用 (默认)", "disabled" to "禁用"),
+                DropdownSetting("Scripts Lua",
+                    listOf("enabled" to "Ativado (padrão)", "disabled" to "Desativado"),
                     padLayout.ndsDrasticLuaEnabled
                 ) { onLayoutChange(padLayout.copy {ndsDrasticLuaEnabled = it}) }
                 // 自动存档间隔
-                DropdownSetting("自动存档间隔",
-                    listOf("0" to "关闭 (默认)", "300" to "5 分钟",
-                           "900" to "15 分钟", "1800" to "30 分钟"),
+                DropdownSetting("Intervalo de save automático",
+                    listOf("0" to "Desligado (padrão)", "300" to "5 minutos",
+                           "900" to "15 minutos", "1800" to "30 minutos"),
                     padLayout.ndsDrasticAutosave
                 ) { onLayoutChange(padLayout.copy {ndsDrasticAutosave = it}) }
                 // 注：激烈核心的独立存档格式（sav/dsv）选项已移除 ——
                 // 电池存档恒为裸 .sav，位置与格式完全跟随全局存档方式。
-                Text("存档跟随全局设置：电池存档固定为裸 .sav，位置由「设置 → 存储 → 存档方式」决定（统一存档目录 = saves/<gameId>.sav；核心自带位置 = ROM 同目录同名）。与 melonDS 核心共用同一份游戏存档，切换核心进度不丢（旧 .dsv 存档进游戏时自动迁移）。",
+                Text("O save segue a configuração global: o save de bateria é sempre um .sav puro, e o local é definido em “Ajustes → Armazenamento → Modo de save” (diretório de saves unificado = saves/<gameId>.sav; local próprio do núcleo = mesmo diretório e nome da ROM). O mesmo save é compartilhado com o núcleo melonDS, então trocar de núcleo não perde o progresso (saves .dsv antigos são migrados automaticamente ao entrar no jogo).",
                     color = Color(0xFF8899AA), fontSize = 10.sp, lineHeight = 14.sp)
             }
             GamePlatform.PSX -> {
-                Text("PSX/PlayStation 专属设置", color = Color(0xFFFFD66B), fontSize = 13.sp,
+                Text("Ajustes exclusivos de PSX/PlayStation", color = Color(0xFFFFD66B), fontSize = 13.sp,
                     fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
                 Spacer(Modifier.size(6.dp))
 
-                Text("BIOS/区域", color = Color(0xFF8899AA), fontSize = 11.sp)
+                Text("BIOS/região", color = Color(0xFF8899AA), fontSize = 11.sp)
                 DropdownSetting("BIOS",
-                    listOf("auto" to "自动", "HLE" to "HLE(无BIOS)",
+                    listOf("auto" to "Automático", "HLE" to "HLE (sem BIOS)",
                            "scph1000" to "SCPH-1000", "scph1001" to "SCPH-1001",
                            "scph1002" to "SCPH-1002", "scph5500" to "SCPH-5500",
                            "scph5501" to "SCPH-5501", "scph5502" to "SCPH-5502",
@@ -17352,93 +17352,93 @@ private fun SettingsPanel(
                     padLayout.pscxBios
                 ) { onLayoutChange(padLayout.copy {pscxBios = it}) }
 
-                DropdownSetting("区域",
-                    listOf("auto" to "自动", "ntsc" to "NTSC", "pal" to "PAL"),
+                DropdownSetting("Região",
+                    listOf("auto" to "Automático", "ntsc" to "NTSC", "pal" to "PAL"),
                     padLayout.pscxRegion
                 ) { onLayoutChange(padLayout.copy {pscxRegion = it}) }
 
-                DropdownSetting("显示开机LOGO",
-                    listOf("disabled" to "关闭", "enabled" to "开启"),
+                DropdownSetting("Mostrar logotipo de inicialização",
+                    listOf("disabled" to "Fechar", "enabled" to "Ligado"),
                     padLayout.pscxShowBootlogo
                 ) { onLayoutChange(padLayout.copy {pscxShowBootlogo = it}) }
 
                 Spacer(Modifier.size(4.dp))
-                Text("CPU/性能", color = Color(0xFF8899AA), fontSize = 11.sp)
+                Text("CPU/desempenho", color = Color(0xFF8899AA), fontSize = 11.sp)
                 DropdownSetting("DRC(JIT)",
-                    listOf("enabled" to "开启(推荐)", "disabled" to "关闭"),
+                    listOf("enabled" to "Ligado (recomendado)", "disabled" to "Fechar"),
                     padLayout.pscxDrc
                 ) { onLayoutChange(padLayout.copy {pscxDrc = it}) }
 
                 // ★ v23: 补齐 DRC/GPU 线程化（性能关键，此前游戏内面板缺失）
-                DropdownSetting("DRC 线程化",
-                    listOf("auto" to "自动 (推荐)", "enabled" to "开启", "disabled" to "关闭"),
+                DropdownSetting("DRC com threads",
+                    listOf("auto" to "Automático (recomendado)", "enabled" to "Ligado", "disabled" to "Fechar"),
                     padLayout.pscxDrcThread
                 ) { onLayoutChange(padLayout.copy {pscxDrcThread = it}) }
-                DropdownSetting("GPU 渲染线程化",
-                    listOf("auto" to "自动 (推荐)", "enabled" to "开启", "disabled" to "关闭"),
+                DropdownSetting("GPU com thread de renderização",
+                    listOf("auto" to "Automático (recomendado)", "enabled" to "Ligado", "disabled" to "Fechar"),
                     padLayout.pscxGpuThreadRendering
                 ) { onLayoutChange(padLayout.copy {pscxGpuThreadRendering = it}) }
 
                 // ★ v23: 修复非法枚举 —— 上游 psxclock 只认 auto/30..100，
                 //   旧 "125/150/200" 被核心静默忽略（改了永远不生效）
-                DropdownSetting("CPU 时钟",
-                    listOf("auto" to "自动 (推荐)", "50" to "50%", "57" to "57% (标准实测)",
+                DropdownSetting("Clock da CPU",
+                    listOf("auto" to "Automático (recomendado)", "50" to "50%", "57" to "57% (padrão real medido)",
                            "60" to "60%", "70" to "70%", "80" to "80%", "90" to "90%",
                            "100" to "100%"),
                     padLayout.pscxClock
                 ) { onLayoutChange(padLayout.copy {pscxClock = it}) }
 
-                DropdownSetting("跳帧类型",
-                    listOf("disabled" to "关闭", "auto" to "自动",
-                           "auto_threshold" to "自动(按阈值)", "fixed_interval" to "固定间隔"),
+                DropdownSetting("Tipo de pulo de quadro",
+                    listOf("disabled" to "Fechar", "auto" to "Automático",
+                           "auto_threshold" to "Automático (por limite)", "fixed_interval" to "Intervalo fixo"),
                     padLayout.pscxFrameskipType
                 ) { onLayoutChange(padLayout.copy {pscxFrameskipType = it}) }
                 // ★ v23: 修复非法枚举 —— 旧 "fixed" 核心不认（应 fixed_interval，
                 //   载入时虽已归一但面板继续写回错误值）；跳帧数改 1..10（旧 "0" 不在枚举）
                 if (padLayout.pscxFrameskipType == "fixed_interval") {
-                    DropdownSetting("固定跳帧数",
+                    DropdownSetting("Número fixo de pulos de quadro",
                         (1..10).map { it.toString() to it.toString() },
                         padLayout.pscxFrameskip
                     ) { onLayoutChange(padLayout.copy {pscxFrameskip = it}) }
                 }
 
                 // ★ v23: 加速 Hack（上游 speed_hack 目录，主设置页同款；默认全关）
-                DropdownSetting("关闭SMC内存检查",
-                    listOf("disabled" to "关闭 (默认·稳)", "enabled" to "开启 (提速·风险)"),
+                DropdownSetting("Desativar verificação de memória SMC",
+                    listOf("disabled" to "Desligado (padrão · estável)", "enabled" to "Ligado (mais rápido · arriscado)"),
                     padLayout.pscxNoSmc
                 ) { onLayoutChange(padLayout.copy {pscxNoSmc = it}) }
-                DropdownSetting("GTE寄存器免更新",
-                    listOf("disabled" to "关闭 (默认)", "enabled" to "开启 (提速·风险)"),
+                DropdownSetting("Não atualizar registradores GTE",
+                    listOf("disabled" to "Desligado (padrão)", "enabled" to "Ligado (mais rápido · arriscado)"),
                     padLayout.pscxGteRegsUnneeded
                 ) { onLayoutChange(padLayout.copy {pscxGteRegsUnneeded = it}) }
-                DropdownSetting("关闭GTE标志",
-                    listOf("disabled" to "关闭 (默认)", "enabled" to "开启 (提速·风险)"),
+                DropdownSetting("Desativar flags GTE",
+                    listOf("disabled" to "Desligado (padrão)", "enabled" to "Ligado (mais rápido · arriscado)"),
                     padLayout.pscxNoGteFlags
                 ) { onLayoutChange(padLayout.copy {pscxNoGteFlags = it}) }
-                DropdownSetting("关闭CPU/GTE停顿",
-                    listOf("disabled" to "关闭 (默认)", "enabled" to "开启 (提速·风险)"),
+                DropdownSetting("Desativar pausa de CPU/GTE",
+                    listOf("disabled" to "Desligado (padrão)", "enabled" to "Ligado (mais rápido · arriscado)"),
                     padLayout.pscxNoStalls
                 ) { onLayoutChange(padLayout.copy {pscxNoStalls = it}) }
 
                 Spacer(Modifier.size(4.dp))
-                Text("画面", color = Color(0xFF8899AA), fontSize = 11.sp)
-                DropdownSetting("RGB32 输出",
-                    listOf("disabled" to "关闭", "enabled" to "开启"),
+                Text("Tela", color = Color(0xFF8899AA), fontSize = 11.sp)
+                DropdownSetting("Saída RGB32",
+                    listOf("disabled" to "Fechar", "enabled" to "Ligado"),
                     padLayout.pscxRgb32
                 ) { onLayoutChange(padLayout.copy {pscxRgb32 = it}) }
 
-                DropdownSetting("缩放高分辨率",
-                    listOf("disabled" to "关闭", "enabled" to "开启"),
+                DropdownSetting("Escala de alta resolução",
+                    listOf("disabled" to "Fechar", "enabled" to "Ligado"),
                     padLayout.pscxScaleHires
                 ) { onLayoutChange(padLayout.copy {pscxScaleHires = it}) }
 
-                DropdownSetting("显示过扫描区域",
-                    listOf("disabled" to "关闭", "enabled" to "开启"),
+                DropdownSetting("Mostrar área de overscan",
+                    listOf("disabled" to "Fechar", "enabled" to "Ligado"),
                     padLayout.pscxShowOverscan
                 ) { onLayoutChange(padLayout.copy {pscxShowOverscan = it}) }
 
-                DropdownSetting("抖动效果",
-                    listOf("enabled" to "开启", "disabled" to "关闭", "force" to "强制"),
+                DropdownSetting("Efeito de dithering",
+                    listOf("enabled" to "Ligado", "disabled" to "Fechar", "force" to "Forçar"),
                     padLayout.pscxDithering
                 ) { onLayoutChange(padLayout.copy {pscxDithering = it}) }
 
@@ -17449,11 +17449,11 @@ private fun SettingsPanel(
                 //   - NEON 2x = 核心内部 3D 重渲染：仅 3D 画面、需重进游戏。
                 //   两者可叠加（先核心 2x，再前端 N 倍）。与 XBR/HQX 滤镜、
                 //   「高质量缩放」自动互斥（后两者自带放大路径）。
-                DropdownSetting("分辨率倍数 (立即生效)",
-                    listOf("1" to "1x (原生·默认)",
-                           "2" to "2x (清晰·推荐)",
-                           "3" to "3x (更锐利)",
-                           "4" to "4x (最锐利·高配)"),
+                DropdownSetting("Multiplicador de resolução (vale na hora)",
+                    listOf("1" to "1x (nativo · padrão)",
+                           "2" to "2x (nítido · recomendado)",
+                           "3" to "3x (mais nítido)",
+                           "4" to "4x (o mais nítido · só p/ aparelhos potentes)"),
                     padLayout.pscxResScale
                 ) { v ->
                     // ★ v24: 选 >1 时自动关掉「高质量缩放」—— 二者在 native 层
@@ -17466,9 +17466,9 @@ private fun SettingsPanel(
                     })
                     if (v != "1") {
                         Toast.makeText(context,
-                            "已设 ${v}x：立即生效无需重进游戏" +
-                                (if (hadHq) "；已自动关闭互斥的「高质量缩放」" else "") +
-                                "（若开了 XBR/HQx 类放大滤镜，请改回普通滤镜否则倍数不生效）",
+                            "Já definido em ${v}x: vale na hora, sem precisar entrar no jogo novamente" +
+                                (if (hadHq) "; a opção mutuamente exclusiva “Escala de alta qualidade” foi desligada automaticamente" else "") +
+                                "(se você ligou um filtro de ampliação XBR/HQx, volte para um filtro comum, senão o multiplicador não vale)",
                             Toast.LENGTH_LONG).show()
                     }
                 }
@@ -17481,16 +17481,16 @@ private fun SettingsPanel(
                 //     check_mode_change），480i/512i 高分辨率游戏与 FMV 无增强；
                 //   - 「缩放高分辨率」(scale_hires) 会把 h>256 的输出对半砍回
                 //     （vout_set_mode）＝ 与增强互斥，同时开增强会被抵消。
-                DropdownSetting("高清分辨率增强 (2倍·需重进游戏)",
-                    listOf("disabled" to "关闭 (默认·最快)", "enabled" to "2倍渲染 (更清晰·吃性能)"),
+                DropdownSetting("Melhoria de resolução HD (2x · exige entrar no jogo novamente)",
+                    listOf("disabled" to "Desligado (padrão · mais rápido)", "enabled" to "Renderização 2x (mais nítida · exige desempenho)"),
                     padLayout.pscxNeonEnhance
                 ) { v ->
                     onLayoutChange(padLayout.copy {pscxNeonEnhance = v})
                     // ★ v24: 开启即给生效条件反馈（否则用户感知"无效果"）
                     if (v == "enabled") {
                         Toast.makeText(context,
-                            "已开 2x 增强：退出并重进游戏生效；仅对 3D 画面且游戏为标准分辨率(≤512x256)模式时生效，" +
-                                "勿同时开「缩放高分辨率」（会抵消增强）",
+                            "Melhoria 2x ligada: saia do jogo e entre novamente para valer; só vale para cenas 3D e quando o jogo está no modo de resolução padrão (≤512x256)," +
+                                "não ligue “Escala de alta resolução” ao mesmo tempo (anula a melhoria)",
                             Toast.LENGTH_LONG).show()
                     }
                 }
@@ -17505,275 +17505,275 @@ private fun SettingsPanel(
                 val psxScaleN = padLayout.pscxResScale.toIntOrNull()?.coerceIn(1, 4) ?: 1
                 if (psxOutW > 0 && psxOutH > 0) {
                     Text(
-                        "核心输出：${psxOutW}x${psxOutH}" +
-                            (if (psxScaleN > 1) " · 前端呈现：${psxOutW * psxScaleN}x${psxOutH * psxScaleN}（${psxScaleN}x 倍数生效中）" else "") +
+                        "Saída do núcleo: ${psxOutW}x${psxOutH}" +
+                            (if (psxScaleN > 1) " · Apresentação: ${psxOutW * psxScaleN}x${psxOutH * psxScaleN} (${psxScaleN}x em vigor)" else "") +
                             (if (padLayout.pscxNeonEnhance == "enabled")
-                                "（重进游戏后翻倍 = 增强生效；不变 = 游戏为高分辨率模式，上游按设计不增强）" else ""),
+                                "(depois de entrar no jogo novamente, dobrar = melhoria em vigor; sem mudança = o jogo está no modo de alta resolução e, por design, não é melhorado)" else ""),
                         color = Color(0xFFFDD835), fontSize = 10.sp, lineHeight = 14.sp)
                 }
-                DropdownSetting("2倍增强·提速Hack (需重进游戏)",
-                    listOf("disabled" to "关闭 (默认·稳)", "enabled" to "开启 (提速·风险)"),
+                DropdownSetting("Melhoria 2x · Hack de aceleração (exige entrar no jogo novamente)",
+                    listOf("disabled" to "Desligado (padrão · estável)", "enabled" to "Ligado (mais rápido · arriscado)"),
                     padLayout.pscxNeonEnhanceNoMain
                 ) { onLayoutChange(padLayout.copy {pscxNeonEnhanceNoMain = it}) }
-                DropdownSetting("2倍增强·纹理修正",
-                    listOf("enabled" to "开启 (上游默认)", "disabled" to "关闭"),
+                DropdownSetting("Melhoria 2x · Correção de textura",
+                    listOf("enabled" to "Ligado (padrão do upstream)", "disabled" to "Fechar"),
                     padLayout.pscxNeonEnhanceTexAdj
                 ) { onLayoutChange(padLayout.copy {pscxNeonEnhanceTexAdj = it}) }
-                DropdownSetting("显示内部FPS",
-                    listOf("disabled" to "关闭 (默认)", "enabled" to "开启"),
+                DropdownSetting("Mostrar FPS interno",
+                    listOf("disabled" to "Desligado (padrão)", "enabled" to "Ligado"),
                     padLayout.pscxDisplayInternalFps
                 ) { onLayoutChange(padLayout.copy {pscxDisplayInternalFps = it}) }
 
                 Spacer(Modifier.size(4.dp))
-                Text("手柄", color = Color(0xFF8899AA), fontSize = 11.sp)
-                DropdownSetting("手柄1类型",
-                    listOf("standard" to "标准", "analog" to "模拟", "negcon" to "力反馈", "gun" to "光枪"),
+                Text("Controle", color = Color(0xFF8899AA), fontSize = 11.sp)
+                DropdownSetting("Tipo do controle 1",
+                    listOf("standard" to "Padrão", "analog" to "Analógico", "negcon" to "Force feedback", "gun" to "Arma de luz"),
                     padLayout.pscxPad1Type
                 ) { onLayoutChange(padLayout.copy {pscxPad1Type = it}) }
 
-                DropdownSetting("手柄2类型",
-                    listOf("standard" to "标准", "analog" to "模拟", "negcon" to "力反馈", "gun" to "光枪"),
+                DropdownSetting("Tipo do controle 2",
+                    listOf("standard" to "Padrão", "analog" to "Analógico", "negcon" to "Force feedback", "gun" to "Arma de luz"),
                     padLayout.pscxPad2Type
                 ) { onLayoutChange(padLayout.copy {pscxPad2Type = it}) }
 
-                DropdownSetting("振动",
-                    listOf("enabled" to "开启", "disabled" to "关闭"),
+                DropdownSetting("Vibração",
+                    listOf("enabled" to "Ligado", "disabled" to "Fechar"),
                     padLayout.pscxVibration
                 ) { onLayoutChange(padLayout.copy {pscxVibration = it}) }
 
-                DropdownSetting("模拟摇杆边界",
-                    listOf("circle" to "圆形", "square" to "方形"),
+                DropdownSetting("Limite do analógico",
+                    listOf("circle" to "Circular", "square" to "Quadrado"),
                     padLayout.pscxAnalogAxis
                 ) { onLayoutChange(padLayout.copy {pscxAnalogAxis = it}) }
 
-                DropdownSetting("多手柄",
-                    listOf("disabled" to "关闭", "port 1" to "接口 1 (最多5人)", "port 2" to "接口 2 (最多5人)",
-                           "ports 1 and 2" to "双接口 (最多8人)"),
+                DropdownSetting("Vários controles",
+                    listOf("disabled" to "Fechar", "port 1" to "Porta 1 (até 5 jogadores)", "port 2" to "Porta 2 (até 5 jogadores)",
+                           "ports 1 and 2" to "Duas portas (até 8 jogadores)"),
                     padLayout.pscxMultitap
                 ) { onLayoutChange(padLayout.copy {pscxMultitap = it}) }
 
                 Spacer(Modifier.size(4.dp))
-                Text("音频", color = Color(0xFF8899AA), fontSize = 11.sp)
-                DropdownSetting("SPU 插值",
-                    listOf("simple" to "简单", "gaussian" to "高斯", "cubic" to "三次", "off" to "关闭"),
+                Text("Áudio", color = Color(0xFF8899AA), fontSize = 11.sp)
+                DropdownSetting("Interpolação da SPU",
+                    listOf("simple" to "Simples", "gaussian" to "Gaussiano", "cubic" to "Cúbico", "off" to "Fechar"),
                     padLayout.pscxSpuInterp
                 ) { onLayoutChange(padLayout.copy {pscxSpuInterp = it}) }
 
-                DropdownSetting("SPU 混响",
-                    listOf("enabled" to "开启", "disabled" to "关闭"),
+                DropdownSetting("Reverb da SPU",
+                    listOf("enabled" to "Ligado", "disabled" to "Fechar"),
                     padLayout.pscxSpuReverb
                 ) { onLayoutChange(padLayout.copy {pscxSpuReverb = it}) }
 
                 Spacer(Modifier.size(4.dp))
-                Text("CD/记忆卡", color = Color(0xFF8899AA), fontSize = 11.sp)
+                Text("CD/cartão de memória", color = Color(0xFF8899AA), fontSize = 11.sp)
                 // ★ v24: 与主设置页统一值集 —— 记忆卡合法值 libretro/serial/shared/none
                 //   （旧 UI 的 "disabled" 核心不认：改“关闭”静默无效且丢 serial 档位）；
                 //   CD 预读统一 0/4/8/12/16/20/30（旧 6/18/24 与主设置不一致）。
-                DropdownSetting("CD 预读扇区",
-                    listOf("0" to "0", "4" to "4", "8" to "8", "12" to "12(默认)",
+                DropdownSetting("Pré-leitura de setores do CD",
+                    listOf("0" to "0", "4" to "4", "8" to "8", "12" to "12 (padrão)",
                            "16" to "16", "20" to "20", "30" to "30"),
                     padLayout.pscxCdReadahead
                 ) { onLayoutChange(padLayout.copy {pscxCdReadahead = it}) }
 
-                DropdownSetting("记忆卡1",
-                    listOf("libretro" to "Libretro (每游戏独立)", "serial" to "串行槽位",
-                           "shared" to "共享", "none" to "关闭"),
+                DropdownSetting("Cartão de memória 1",
+                    listOf("libretro" to "Libretro (independente por jogo)", "serial" to "Slot serial",
+                           "shared" to "Compartilhado", "none" to "Fechar"),
                     if (padLayout.pscxMemcard1 == "disabled") "none" else padLayout.pscxMemcard1
                 ) { onLayoutChange(padLayout.copy {pscxMemcard1 = it}) }
 
-                DropdownSetting("记忆卡2",
-                    listOf("libretro" to "Libretro", "serial" to "串行槽位",
-                           "shared" to "共享", "none" to "关闭"),
+                DropdownSetting("Cartão de memória 2",
+                    listOf("libretro" to "Libretro", "serial" to "Slot serial",
+                           "shared" to "Compartilhado", "none" to "Fechar"),
                     if (padLayout.pscxMemcard2 == "disabled") "none" else padLayout.pscxMemcard2
                 ) { onLayoutChange(padLayout.copy {pscxMemcard2 = it}) }
 
                 // ★ v24: 指引到主设置页（与 PSP 面板同款做法）—— 游戏内放高频项，
                 //   低频项（屏幕居中/小数帧率/CD加速/CDDA·XA/NEON隔行/neGcon/ICache 等）
                 //   去主设置调，两处不再“乱七八糟”。
-                Text("更多 PSX 选项（屏幕居中 / 小数帧率 / CD 加速 / CDDA·XA 音轨 / neGcon / ICache 等）在 设置 → 核心设置 → PSX 中调整。",
+                Text("Mais opções de PSX (centralização de tela / taxa de quadros fracionária / aceleração de CD / trilhas CDDA·XA / neGcon / ICache etc.) estão em Ajustes → Ajustes do núcleo → PSX.",
                     color = Color(0xFF8899AA), fontSize = 10.sp, lineHeight = 14.sp)
 
                 Spacer(Modifier.size(12.dp))
                 Box(modifier = Modifier.fillMaxWidth().height(1.dp).background(Color(0x33FFFFFF)))
                 Spacer(Modifier.size(8.dp))
-                Text("PSX BIOS 管理", color = Color(0xFFFFD66B), fontSize = 14.sp,
+                Text("Gerenciar BIOS do PSX", color = Color(0xFFFFD66B), fontSize = 14.sp,
                     fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
                 Spacer(Modifier.size(4.dp))
                 PsxBiosImportSection()
             }
             GamePlatform.PS2 -> {
-                Text("PS2 专属设置 (PCSX2 核心)", color = Color(0xFFFFD66B), fontSize = 13.sp,
+                Text("Ajustes exclusivos do PS2 (núcleo PCSX2)", color = Color(0xFFFFD66B), fontSize = 13.sp,
                     fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
                 Spacer(Modifier.size(6.dp))
 
                 Spacer(Modifier.size(4.dp))
-                Text("画面", color = Color(0xFF8899AA), fontSize = 11.sp)
+                Text("Tela", color = Color(0xFF8899AA), fontSize = 11.sp)
                 // 渲染器：★ v22 官方 pcsx2_renderer 无 "auto" 值（默认 vulkan）——
                 // 前端在 applyCoreOptions 归一 auto→vulkan；显式 Vulkan/OpenGL
                 // = GPU 硬件渲染；Software = CPU 软渲染。核心已编译 Vulkan
                 // (USE_VULKAN=ON)，所有选项都可在游戏中途切换。
-                DropdownSetting("渲染器",
-                    listOf("auto" to "自动 (Vulkan 优先)",
-                           "vulkan" to "Vulkan (硬件加速)",
-                           "opengl" to "OpenGL (硬件加速)",
-                           "software" to "Software (软渲染)"),
+                DropdownSetting("Renderizador",
+                    listOf("auto" to "Automático (Vulkan primeiro)",
+                           "vulkan" to "Vulkan (aceleração de hardware)",
+                           "opengl" to "OpenGL (aceleração de hardware)",
+                           "software" to "Software (renderização por software)"),
                     padLayout.ps2Renderer
                 ) { onLayoutChange(padLayout.copy {ps2Renderer = it}) }
 
                 // 分辨率倍数：pcsx2_upscale_multiplier。1x = 原生 640x448；
                 // 2x/3x/4x 逐级放大。硬件渲染下倍率越高越清晰但越吃性能 ——
                 // 手机建议 1x~2x 起步。
-                DropdownSetting("分辨率倍数",
-                    listOf("1" to "1x (原生 640x448)", "2" to "2x (1280x896)",
-                           "3" to "3x (1920x1344)", "4" to "4x (2560x1792 高配专用)"),
+                DropdownSetting("Multiplicador de resolução",
+                    listOf("1" to "1x (nativo 640x448)", "2" to "2x (1280x896)",
+                           "3" to "3x (1920x1344)", "4" to "4x (2560x1792, só p/ aparelhos potentes)"),
                     padLayout.ps2ResMulti
                 ) { onLayoutChange(padLayout.copy {ps2ResMulti = it}) }
 
-                DropdownSetting("双线性过滤",
-                    listOf("enabled" to "开启 (PS2 原生平滑)", "disabled" to "关闭 (像素风)"),
+                DropdownSetting("Filtro bilinear",
+                    listOf("enabled" to "Ligado (suavização nativa do PS2)", "disabled" to "Desligado (estilo pixel)"),
                     padLayout.ps2Bilinear
                 ) { onLayoutChange(padLayout.copy {ps2Bilinear = it}) }
 
-                DropdownSetting("三线性过滤",
-                    listOf("auto" to "自动 (默认)", "off" to "关闭",
-                           "ps2" to "PS2 原生", "forced" to "强制"),
+                DropdownSetting("Filtro trilinear",
+                    listOf("auto" to "Automático (padrão)", "off" to "Fechar",
+                           "ps2" to "Nativo do PS2", "forced" to "Forçar"),
                     padLayout.ps2Trilinear
                 ) { onLayoutChange(padLayout.copy {ps2Trilinear = it}) }
 
-                DropdownSetting("各向异性过滤",
-                    listOf("0" to "关闭", "2" to "2x", "4" to "4x", "8" to "8x", "16" to "16x"),
+                DropdownSetting("Filtro anisotrópico",
+                    listOf("0" to "Fechar", "2" to "2x", "4" to "4x", "8" to "8x", "16" to "16x"),
                     padLayout.ps2Anisotropic
                 ) { onLayoutChange(padLayout.copy {ps2Anisotropic = it}) }
 
-                DropdownSetting("去隔行模式",
-                    listOf("0" to "自动 (默认)", "1" to "关闭", "4" to "Bob (TFF)",
+                DropdownSetting("Modo de desentrelaçamento",
+                    listOf("0" to "Automático (padrão)", "1" to "Fechar", "4" to "Bob (TFF)",
                            "5" to "Bob (BFF)", "8" to "Adaptive (TFF)", "9" to "Adaptive (BFF)"),
                     padLayout.ps2Deinterlace
                 ) { onLayoutChange(padLayout.copy {ps2Deinterlace = it}) }
 
                 // ARMSX2 渲染增强 — 与设置面板同步
-                DropdownSetting("电视滤镜 (TV Shader)",
-                    listOf("0" to "无 (默认)", "1" to "扫描线 (Scanline)",
-                           "2" to "对角线 (Diagonal)", "3" to "三角 (Triangular)",
-                           "4" to "波浪 (Wave)", "5" to "Lottes CRT",
+                DropdownSetting("Filtro de TV (TV Shader)",
+                    listOf("0" to "Nenhum (padrão)", "1" to "Linhas de varredura (Scanline)",
+                           "2" to "Diagonal", "3" to "Triangular",
+                           "4" to "Onda (Wave)", "5" to "Lottes CRT",
                            "6" to "4xRGSS", "7" to "NxAGSS"),
                     padLayout.ps2TvShader
                 ) { onLayoutChange(padLayout.copy {ps2TvShader = it}) }
 
-                DropdownSetting("画面增强 (ShadeBoost)",
-                    listOf("disabled" to "关闭 (默认)", "enabled" to "开启 (亮度对比度饱和度伽马=50)"),
+                DropdownSetting("Melhoria de imagem (ShadeBoost)",
+                    listOf("disabled" to "Desligado (padrão)", "enabled" to "Ligado (brilho, contraste, saturação e gama = 50)"),
                     padLayout.ps2ShadeBoost
                 ) { onLayoutChange(padLayout.copy {ps2ShadeBoost = it}) }
 
-                DropdownSetting("半像素偏移 (Half-pixel)",
-                    listOf("0" to "关闭 (默认)", "1" to "普通 (Normal)",
-                           "2" to "特殊 (Special)", "3" to "特殊激进 (Special Aggressive)",
-                           "4" to "原生 (Native)", "5" to "原生+纹理偏移"),
+                DropdownSetting("Deslocamento de meio pixel (Half-pixel)",
+                    listOf("0" to "Desligado (padrão)", "1" to "Normal",
+                           "2" to "Especial", "3" to "Especial agressivo",
+                           "4" to "Nativo", "5" to "Nativo + deslocamento de textura"),
                     padLayout.ps2HalfPixelOffset
                 ) { onLayoutChange(padLayout.copy {ps2HalfPixelOffset = it}) }
 
-                DropdownSetting("纹理预加载",
-                    listOf("0" to "关闭 (Off)", "1" to "部分 (Partial, 推荐)",
-                           "2" to "完整 (Full, 最吃显存)"),
+                DropdownSetting("Pré-carregamento de texturas",
+                    listOf("0" to "Desligado (Off)", "1" to "Parcial (Partial, recomendado)",
+                           "2" to "Completo (Full, exige mais VRAM)"),
                     padLayout.ps2TexturePreloading
                 ) { onLayoutChange(padLayout.copy {ps2TexturePreloading = it}) }
 
-                DropdownSetting("画面比例",
-                    listOf("auto" to "跟随全局画面缩放", "4:3" to "4:3 (锁定)", "16:9" to "16:9 (锁定)"),
+                DropdownSetting("Proporção da imagem",
+                    listOf("auto" to "Seguir a escala global da imagem", "4:3" to "4:3 (fixo)", "16:9" to "16:9 (fixo)"),
                     padLayout.ps2AspectRatio
                 ) { onLayoutChange(padLayout.copy {ps2AspectRatio = it}) }
 
                 // ★ v22: PCSX2/pcee2 核心无自定义 HD 贴图能力（上游选项表实证）——
                 //   明示等效增强路径，避免在不存在的能力上反复试错。
-                Text("PS2 核心不支持自定义 HD 贴图包；等效画面增强 = 分辨率倍数 / 双线性·三线性·各向异性过滤 / 纹理预加载。",
+                Text("O núcleo PS2 não permite pacotes de texturas HD personalizados; o equivalente em melhoria de imagem é: multiplicador de resolução / filtros bilinear, trilinear e anisotrópico / pré-carregamento de texturas.",
                     color = Color(0xFF667788), fontSize = 10.sp, lineHeight = 14.sp)
 
                 Spacer(Modifier.size(4.dp))
-                Text("性能 (速度作弊)", color = Color(0xFF8899AA), fontSize = 11.sp)
-                DropdownSetting("GPU 回读模式",
+                Text("Desempenho (cheats de velocidade)", color = Color(0xFF8899AA), fontSize = 11.sp)
+                DropdownSetting("Modo de leitura da GPU",
                     // ★ v22: 移除 no_readbacks/async —— 官方仅三值，旧选项是无效值
-                    listOf("accurate" to "精准 (慢, 特效完整)",
-                           "unsynchronized" to "非同步 (快)",
-                           "disabled" to "禁用/忽略 (最快, 部分特效异常)"),
+                    listOf("accurate" to "Preciso (lento, efeitos completos)",
+                           "unsynchronized" to "Assíncrono (rápido)",
+                           "disabled" to "Desativado/ignorado (o mais rápido, alguns efeitos com problemas)"),
                     padLayout.ps2HwDownloadMode
                 ) { onLayoutChange(padLayout.copy {ps2HwDownloadMode = it}) }
 
-                DropdownSetting("混色精度",
-                    listOf("minimum" to "最低 (最快)", "basic" to "基础 (推荐)",
-                           "medium" to "中等", "high" to "高", "full" to "全 (慢)",
-                           "maximum" to "最高 (很慢)"),
+                DropdownSetting("Precisão da mistura de cores",
+                    listOf("minimum" to "Mínimo (o mais rápido)", "basic" to "Básico (recomendado)",
+                           "medium" to "Médio", "high" to "Alto", "full" to "Completo (lento)",
+                           "maximum" to "Máximo (bem lento)"),
                     padLayout.ps2BlendingAccuracy
                 ) { onLayoutChange(padLayout.copy {ps2BlendingAccuracy = it}) }
 
-                DropdownSetting("MTVU (多线程 VU1)",
-                    listOf("enabled" to "开启 (推荐)", "disabled" to "关闭 (个别游戏)"),
+                DropdownSetting("MTVU (VU1 multithread)",
+                    listOf("enabled" to "Ligado (recomendado)", "disabled" to "Desligado (alguns jogos)"),
                     padLayout.ps2Mtvu
                 ) { onLayoutChange(padLayout.copy {ps2Mtvu = it}) }
 
                 DropdownSetting("Instant VU1",
-                    listOf("enabled" to "开启 (推荐)", "disabled" to "关闭"),
+                    listOf("enabled" to "Ligado (recomendado)", "disabled" to "Fechar"),
                     padLayout.ps2InstantVu1
                 ) { onLayoutChange(padLayout.copy {ps2InstantVu1 = it}) }
 
-                DropdownSetting("EE 周期率",
-                    listOf("-3" to "50% (降频)", "-2" to "60% (降频)", "-1" to "75% (降频)",
-                           "0" to "100% (默认)", "1" to "130% (超频)", "2" to "180% (超频)",
-                           "3" to "300% (超频)"),
+                DropdownSetting("Taxa de ciclos do EE",
+                    listOf("-3" to "50% (frequência reduzida)", "-2" to "60% (frequência reduzida)", "-1" to "75% (frequência reduzida)",
+                           "0" to "100% (padrão)", "1" to "130% (overclock)", "2" to "180% (overclock)",
+                           "3" to "300% (overclock)"),
                     padLayout.ps2EeCycleRate
                 ) { onLayoutChange(padLayout.copy {ps2EeCycleRate = it}) }
 
                 // ★ v22: 补齐游戏内入口 —— 与主设置页同款（此前只在主设置页有，
                 //   且下发函数漏发；两处均已修）
-                DropdownSetting("EE 周期跳过",
-                    listOf("0" to "关闭 (默认)", "1" to "轻度", "2" to "中度", "3" to "最大"),
+                DropdownSetting("Pulo de ciclos do EE",
+                    listOf("0" to "Desligado (padrão)", "1" to "Leve", "2" to "Moderado", "3" to "Máximo"),
                     padLayout.ps2EeCycleSkip
                 ) { onLayoutChange(padLayout.copy {ps2EeCycleSkip = it}) }
 
-                DropdownSetting("快速启动 (跳过 BIOS 动画)",
-                    listOf("enabled" to "开启 (推荐)", "disabled" to "关闭 (看 BIOS 画面)"),
+                DropdownSetting("Inicialização rápida (pula a animação do BIOS)",
+                    listOf("enabled" to "Ligado (recomendado)", "disabled" to "Desligado (mostra a tela do BIOS)"),
                     padLayout.ps2FastBoot
                 ) { onLayoutChange(padLayout.copy {ps2FastBoot = it}) }
 
-                DropdownSetting("手柄震动",
-                    listOf("enabled" to "开启", "disabled" to "关闭"),
+                DropdownSetting("Vibração do controle",
+                    listOf("enabled" to "Ligado", "disabled" to "Fechar"),
                     padLayout.ps2Rumble
                 ) { onLayoutChange(padLayout.copy {ps2Rumble = it}) }
 
                 Spacer(Modifier.size(4.dp))
-                Text("双摇杆", color = Color(0xFF8899AA), fontSize = 11.sp)
+                Text("Dois analógicos", color = Color(0xFF8899AA), fontSize = 11.sp)
                 Text(
-                    "PS2 虚拟手柄自带左/右双摇杆（屏幕左下/右下），输出真实模拟轴，" +
-                    "支持 L1/R1/L2/R2 肩键与 L3/R3。键位可在布局编辑器中自由拖动。",
+                    "O controle virtual do PS2 já traz analógicos esquerdo/direito (cantos inferiores esquerdo/direito da tela) com eixos analógicos reais," +
+                    "compatível com botões de ombro L1/R1/L2/R2 e L3/R3. As teclas podem ser arrastadas livremente no editor de layout.",
                     color = Color(0xFF8899AA), fontSize = 11.sp, lineHeight = 15.sp
                 )
 
                 Spacer(Modifier.size(12.dp))
                 Box(modifier = Modifier.fillMaxWidth().height(1.dp).background(Color(0x33FFFFFF)))
                 Spacer(Modifier.size(8.dp))
-                Text("PS2 BIOS 管理", color = Color(0xFFFFD66B), fontSize = 14.sp,
+                Text("Gerenciar BIOS do PS2", color = Color(0xFFFFD66B), fontSize = 14.sp,
                     fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
                 Spacer(Modifier.size(4.dp))
                 Text(
-                    "PCSX2 必须要真实 PS2 BIOS 才能启动游戏。下方可导入 BIOS 文件到 " +
-                    "ps2/pcsx2/bios/ 目录；导入后下次进入游戏自动生效(快速启动默认跳过 " +
-                    "BIOS 开机动画)。",
+                    "O PCSX2 precisa de um BIOS real de PS2 para iniciar os jogos. Abaixo você pode importar arquivos BIOS para o " +
+                    "diretório ps2/pcsx2/bios/; depois de importar, vale automaticamente na próxima vez que entrar no jogo (a inicialização rápida pula por padrão a " +
+                    "animação de abertura do BIOS).",
                     color = Color(0xFF8899AA), fontSize = 11.sp, lineHeight = 15.sp
                 )
                 Psx2BiosImportSection()
             }
             GamePlatform.JAVA -> {
-                Text("J2ME 专属设置", color = Color(0xFFFFD66B), fontSize = 13.sp,
+                Text("Ajustes exclusivos do J2ME", color = Color(0xFFFFD66B), fontSize = 13.sp,
                     fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
                 Spacer(Modifier.size(6.dp))
                 // 每游戏单独保存提示：此处的 J2ME 设置只对当前游戏生效
                 if (javaIsPerGame) {
                     Text(
-                        "✓ 本游戏使用专属设置（独立于其他 Java 游戏保存）",
+                        "✓ Este jogo usa configurações próprias (salvas separadamente dos outros jogos Java)",
                         color = Color(0xFF7BD88F), fontSize = 10.sp
                     )
                 } else {
                     Text(
-                        "当前修改将保存为本游戏的专属设置，不影响其他 Java 游戏",
+                        "As alterações atuais serão salvas como configurações próprias deste jogo e não afetam os outros jogos Java",
                         color = Color(0xFF8899AA), fontSize = 10.sp
                     )
                 }
@@ -17782,21 +17782,21 @@ private fun SettingsPanel(
                         onClick = onResetJavaToGlobal,
                         contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 8.dp)
                     ) {
-                        Text("恢复全局默认设置", color = Color(0xFFFF6B6B), fontSize = 11.sp)
+                        Text("Restaurar configurações globais padrão", color = Color(0xFFFF6B6B), fontSize = 11.sp)
                     }
                 }
                 Spacer(Modifier.size(4.dp))
 
-                DropdownSetting("输入模式",
+                DropdownSetting("Modo de entrada",
                     listOf(
-                        "gamepad" to "手柄布局 (方向键 + ABXY)",
-                        "phone" to "手机键盘 (数字 + 软键 + 方向)"
+                        "gamepad" to "Layout de controle (D-Pad + ABXY)",
+                        "phone" to "Teclado de celular (números + teclas de função + direções)"
                     ),
                     padLayout.javaInputMode
                 ) { onLayoutChange(padLayout.copy {javaInputMode = it}) }
 
                 // 虚拟按键透明度（J2ME 专属，方向键等按键的可见度）
-                Text("虚拟按键透明度", color = Color.White, fontSize = 12.sp,
+                Text("Transparência dos botões virtuais", color = Color.White, fontSize = 12.sp,
                     fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold)
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Slider(
@@ -17817,11 +17817,11 @@ private fun SettingsPanel(
                         modifier = Modifier.padding(start = 8.dp))
                 }
 
-                DropdownSetting("屏幕缩放",
+                DropdownSetting("Escala da tela",
                     listOf(
-                        "stretch" to "全屏拉伸 (默认，铺满无黑边)",
-                        "fit" to "适应屏幕 (保持比例)",
-                        "center" to "原始分辨率 (居中)"
+                        "stretch" to "Tela cheia esticada (padrão, preenche sem bordas pretas)",
+                        "fit" to "Ajustar à tela (mantém a proporção)",
+                        "center" to "Resolução original (centralizada)"
                     ),
                     padLayout.javaScaleType
                 ) { onLayoutChange(padLayout.copy {javaScaleType = it}) }
@@ -17829,19 +17829,19 @@ private fun SettingsPanel(
                 // ★ v4.1 渲染模式（对齐 JL-Mod graphicsMode）：3D 游戏必须
                 // OpenGL 加速；老存档 config.json 若为软件模式会致 3D 帧率
                 // 极低。全局设置优先于旧 config（下次进入游戏生效）。
-                DropdownSetting("渲染模式",
+                DropdownSetting("Modo de renderização",
                     listOf(
-                        "gl" to "OpenGL 加速 (默认，3D 必选)",
-                        "software" to "软件渲染 (兼容性兑底)",
-                        "hardware" to "硬件画布 (Android 8+)"
+                        "gl" to "Aceleração OpenGL (padrão, obrigatória p/ 3D)",
+                        "software" to "Renderização por software (compatibilidade de fallback)",
+                        "hardware" to "Canvas de hardware (Android 8+)"
                     ),
                     padLayout.javaGraphicsMode
                 ) { onLayoutChange(padLayout.copy {javaGraphicsMode = it}) }
 
-                DropdownSetting("软件模式并行重绘",
+                DropdownSetting("Redesenho paralelo no modo software",
                     listOf(
-                        "disabled" to "关闭",
-                        "enabled" to "开启 (减少卡顿)"
+                        "disabled" to "Fechar",
+                        "enabled" to "Ligado (reduz travamentos)"
                     ),
                     if (padLayout.javaParallelRedraw) "enabled" else "disabled"
                 ) { onLayoutChange(padLayout.copy {javaParallelRedraw = (it == "enabled")}) }
@@ -17849,77 +17849,77 @@ private fun SettingsPanel(
                 // 游戏逻辑分辨率（MIDlet 看到的屏幕尺寸）。旧版只能跳转
                 // J2ME-Loader 原生设置修改，现在补全到游戏内设置：
                 // default=跟随每游戏配置；auto=跟随设备屏幕；其余为强制分辨率。
-                DropdownSetting("游戏分辨率",
+                DropdownSetting("Resolução do jogo",
                     listOf(
-                        "default" to "默认 (跟随游戏配置)",
-                        "auto" to "自动 (跟随设备屏幕)",
+                        "default" to "Padrão (segue a configuração do jogo)",
+                        "auto" to "Automático (segue a tela do aparelho)",
                         "128x128" to "128 × 128",
-                        "176x208" to "176 × 208 (S60 经典)",
+                        "176x208" to "176 × 208 (clássico S60)",
                         "176x220" to "176 × 220",
                         "208x208" to "208 × 208",
-                        "240x320" to "240 × 320 (最常见)",
+                        "240x320" to "240 × 320 (o mais comum)",
                         "240x400" to "240 × 400",
-                        "320x240" to "320 × 240 (横屏)",
+                        "320x240" to "320 × 240 (paisagem)",
                         "360x640" to "360 × 640",
                         "480x800" to "480 × 800",
-                        "640x360" to "640 × 360 (横屏)"
+                        "640x360" to "640 × 360 (paisagem)"
                     ),
                     padLayout.javaResolution
                 ) { onLayoutChange(padLayout.copy {javaResolution = it}) }
 
                 // 画面缩放比例：配合「屏幕缩放」使用。center(原始分辨率) 模式下
                 // 可放大/缩小画面；fit/stretch 模式下 >100 会被核心自动截断。
-                DropdownSetting("画面缩放比例",
+                DropdownSetting("Proporção de escala da imagem",
                     listOf(
                         "25" to "25%", "50" to "50%", "75" to "75%",
-                        "100" to "100% (默认)", "125" to "125%", "150" to "150%",
+                        "100" to "100% (padrão)", "125" to "125%", "150" to "150%",
                         "175" to "175%", "200" to "200%", "300" to "300%", "400" to "400%"
                     ),
                     padLayout.javaScaleRatio
                 ) { onLayoutChange(padLayout.copy {javaScaleRatio = it}) }
 
-                DropdownSetting("帧率限制",
+                DropdownSetting("Limite de FPS",
                     listOf(
-                        "0" to "不限制 (默认)", "60" to "60 FPS", "50" to "50 FPS",
+                        "0" to "Sem limite (padrão)", "60" to "60 FPS", "50" to "50 FPS",
                         "40" to "40 FPS", "30" to "30 FPS", "25" to "25 FPS", "15" to "15 FPS"
                     ),
                     padLayout.javaFpsLimit
                 ) { onLayoutChange(padLayout.copy {javaFpsLimit = it}) }
 
                 SwitchSetting(
-                    label = "显示 J2ME 帧数",
-                    description = "由 MIDlet 画面内部绘制的实时帧率",
+                    label = "Mostrar FPS do J2ME",
+                    description = "FPS em tempo real desenhado dentro da tela do MIDlet",
                     checked = padLayout.javaShowFps
                 ) { onLayoutChange(padLayout.copy {javaShowFps = it}) }
 
                 SwitchSetting(
-                    label = "即时绘制模式",
-                    description = "提升部分游戏的按键/触摸响应速度，少数游戏可能需要关闭",
+                    label = "Modo de desenho instantâneo",
+                    description = "Melhora a resposta de botões/toque em alguns jogos; poucos jogos podem precisar desligá-lo",
                     checked = padLayout.javaImmediateMode
                 ) { onLayoutChange(padLayout.copy {javaImmediateMode = it}) }
 
                 SwitchSetting(
-                    label = "触摸输入支持",
-                    description = "部分游戏检测到触摸后会切换触屏 UI，关闭可强制键盘操作",
+                    label = "Suporte a entrada por toque",
+                    description = "Alguns jogos mudam para a interface de toque ao detectar toque; desligar força a operação por teclado",
                     checked = padLayout.javaTouchInput
                 ) { onLayoutChange(padLayout.copy {javaTouchInput = it}) }
 
                 SwitchSetting(
-                    label = "数字键兼作方向键",
-                    description = "2/4/6/8/5 同时发送方向/确认键（真机行为），修复 123 数字键盘无法操作菜单的问题",
+                    label = "Teclas numéricas como direcionais",
+                    description = "2/4/6/8/5 enviam direção/confirmação ao mesmo tempo (comportamento do aparelho real) e corrigem o problema do teclado numérico 123 não conseguir operar o menu",
                     checked = padLayout.javaNumDualDispatch
                 ) { onLayoutChange(padLayout.copy {javaNumDualDispatch = it}) }
 
                 Spacer(Modifier.size(12.dp))
                 Box(modifier = Modifier.fillMaxWidth().height(1.dp).background(Color(0x33FFFFFF)))
                 Spacer(Modifier.size(8.dp))
-                Text("按键映射 (虚拟按键 → 手机按键)", color = Color(0xFFFFD66B), fontSize = 14.sp,
+                Text("Mapeamento de teclas (botões virtuais → teclas do celular)", color = Color(0xFFFFD66B), fontSize = 14.sp,
                     fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
                 Spacer(Modifier.size(4.dp))
                 Text(
-                    "把手柄上的每个按键映射到 J2ME 手机的任意按键。" +
-                    "映射列表覆盖手机的全部按键：数字 0-9、*、#、方向、确认、" +
-                    "软键、清除、挂机等。留默认即为出厂映射。",
+                    "Mapeie cada botão do controle para qualquer tecla do celular J2ME." +
+                    "A lista de mapeamento cobre todas as teclas do celular: números 0-9, *, #, direções, confirmação," +
+                    "teclas de função, limpar, desligar etc. Manter o padrão é o mapeamento de fábrica.",
                     color = Color(0xFF8899AA), fontSize = 10.sp, lineHeight = 14.sp
                 )
                 Spacer(Modifier.size(6.dp))
@@ -17941,131 +17941,131 @@ private fun SettingsPanel(
             // 键名/取值与预编译 libflycast_libretro_android.so 逐字匹配
             // （见 dc_loader.cpp initDefaultOptions 与 DcNative 注释）。
             GamePlatform.DC -> {
-                Text("DC (Flycast) 专属设置", color = Color(0xFFFFD66B), fontSize = 13.sp,
+                Text("Ajustes exclusivos de DC (Flycast)", color = Color(0xFFFFD66B), fontSize = 13.sp,
                     fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
                 Spacer(Modifier.size(6.dp))
 
-                Text("画面", color = Color(0xFF8899AA), fontSize = 11.sp)
-                DropdownSetting("内部分辨率",
+                Text("Tela", color = Color(0xFF8899AA), fontSize = 11.sp)
+                DropdownSetting("Resolução interna",
                     listOf(
-                        "320x240 (Half)" to "0.5x (320x240, 提速)",
-                        "640x480 (Native)" to "1x (640x480 原生, 默认)",
+                        "320x240 (Half)" to "0.5x (320x240, mais rápido)",
+                        "640x480 (Native)" to "1x (640x480 nativo, padrão)",
                         "1280x960 (x2)" to "2x (1280x960)",
                         "1600x1200 (x2.5)" to "2.5x (1600x1200)",
                         "1920x1440 (x3)" to "3x (1920x1440)",
                         "2560x1920 (x4)" to "4x (2560x1920)",
-                        "3840x2880 (x6)" to "6x (3840x2880 高配专用)"
+                        "3840x2880 (x6)" to "6x (3840x2880, só p/ aparelhos potentes)"
                     ),
                     padLayout.dcResolution
                 ) { onLayoutChange(padLayout.copy {dcResolution = it}) }
 
-                DropdownSetting("透明排序精度",
+                DropdownSetting("Precisão da ordenação de transparência",
                     listOf(
-                        "per-strip (fast, least accurate)" to "按条带 (最快, 可能闪面)",
-                        "per-triangle (normal)" to "按三角形 (默认, 推荐)",
-                        "per-pixel (accurate)" to "逐像素 (精确, 较慢)"
+                        "per-strip (fast, least accurate)" to "Por faixa (o mais rápido, pode piscar superfícies)",
+                        "per-triangle (normal)" to "Por triângulo (padrão, recomendado)",
+                        "per-pixel (accurate)" to "Por pixel (preciso, mais lento)"
                     ),
                     padLayout.dcAlphaSorting
                 ) { onLayoutChange(padLayout.copy {dcAlphaSorting = it}) }
 
-                DropdownSetting("渲染线程化",
-                    listOf("enabled" to "开启 (推荐·多核提速明显)", "disabled" to "关闭"),
+                DropdownSetting("Renderização com threads",
+                    listOf("enabled" to "Ligado (recomendado · aceleração multicore nítida)", "disabled" to "Fechar"),
                     padLayout.dcThreadedRendering
                 ) { onLayoutChange(padLayout.copy {dcThreadedRendering = it}) }
 
-                DropdownSetting("宽屏 16:9 视锥拉伸",
-                    listOf("disabled" to "关闭 (4:3 原生)", "enabled" to "开启 (16:9)"),
+                DropdownSetting("Esticamento do campo de visão 16:9",
+                    listOf("disabled" to "Desligado (4:3 nativo)", "enabled" to "Ligado (16:9)"),
                     padLayout.dcWidescreenHack
                 ) { onLayoutChange(padLayout.copy {dcWidescreenHack = it}) }
 
-                DropdownSetting("宽屏游戏兼容补丁",
-                    listOf("disabled" to "关闭", "enabled" to "开启 (部分游戏 16:9 无拉伸)"),
+                DropdownSetting("Patch de compatibilidade p/ jogos widescreen",
+                    listOf("disabled" to "Fechar", "enabled" to "Ligado (alguns jogos 16:9 sem esticamento)"),
                     padLayout.dcWidescreenCheats
                 ) { onLayoutChange(padLayout.copy {dcWidescreenCheats = it}) }
 
-                DropdownSetting("延迟帧交换 (防撕裂)",
-                    listOf("enabled" to "开启 (推荐)", "disabled" to "关闭 (低延迟)"),
+                DropdownSetting("Troca de quadro com atraso (anti-tearing)",
+                    listOf("enabled" to "Ligado (recomendado)", "disabled" to "Desligado (baixa latência)"),
                     padLayout.dcDelayFrameSwapping
                 ) { onLayoutChange(padLayout.copy {dcDelayFrameSwapping = it}) }
 
-                DropdownSetting("跳帧",
-                    listOf("disabled" to "关闭 (默认)", "enabled" to "开启 (保帧率)"),
+                DropdownSetting("Pulo de quadro",
+                    listOf("disabled" to "Desligado (padrão)", "enabled" to "Ligado (mantém o FPS)"),
                     padLayout.dcFrameSkipping
                 ) { onLayoutChange(padLayout.copy {dcFrameSkipping = it}) }
 
                 // 前端帧数限制：修复"默认 60 帧下部分游戏运行过快" ——
                 // 降到 30/50 帧恢复原手感；即时下发 DcEngine.setFrameLimit。
-                DropdownSetting("帧数限制",
+                DropdownSetting("Limite de FPS",
                     listOf(
-                        "0" to "不限 (跟随游戏制式, 默认)",
+                        "0" to "Sem limite (segue o padrão do jogo, padrão)",
                         "60" to "60 FPS",
-                        "50" to "50 FPS (PAL 制式)",
-                        "30" to "30 FPS (部分游戏原速)"
+                        "50" to "50 FPS (padrão PAL)",
+                        "30" to "30 FPS (velocidade original de alguns jogos)"
                     ),
                     padLayout.dcFrameLimit
                 ) { onLayoutChange(padLayout.copy {dcFrameLimit = it}) }
 
                 Spacer(Modifier.size(8.dp))
-                Text("系统 / BIOS", color = Color(0xFF8899AA), fontSize = 11.sp)
-                DropdownSetting("主机区域",
+                Text("Sistema / BIOS", color = Color(0xFF8899AA), fontSize = 11.sp)
+                DropdownSetting("Região do console",
                     listOf(
-                        "Default" to "默认 (跟随游戏)",
-                        "Japan" to "日本",
-                        "USA" to "美国",
-                        "Europe" to "欧洲"
+                        "Default" to "Padrão (segue o jogo)",
+                        "Japan" to "Japão",
+                        "USA" to "EUA",
+                        "Europe" to "Europa"
                     ),
                     padLayout.dcRegion
                 ) { onLayoutChange(padLayout.copy {dcRegion = it}) }
 
-                DropdownSetting("主机语言",
+                DropdownSetting("Idioma do console",
                     listOf(
-                        "Default" to "默认", "Japanese" to "日语", "English" to "英语 (默认)",
-                        "German" to "德语", "French" to "法语", "Spanish" to "西班牙语",
-                        "Italian" to "意大利语"
+                        "Default" to "Padrão", "Japanese" to "Japonês", "English" to "Inglês (padrão)",
+                        "German" to "Alemão", "French" to "Francês", "Spanish" to "Espanhol",
+                        "Italian" to "Italiano"
                     ),
                     padLayout.dcLanguage
                 ) { onLayoutChange(padLayout.copy {dcLanguage = it}) }
 
-                DropdownSetting("电视制式",
+                DropdownSetting("Padrão de TV",
                     listOf(
-                        "Default" to "默认", "NTSC" to "NTSC (默认)",
+                        "Default" to "Padrão", "NTSC" to "NTSC (padrão)",
                         "PAL" to "PAL", "PAL-M" to "PAL-M", "PAL-N" to "PAL-N"
                     ),
                     padLayout.dcBroadcast
                 ) { onLayoutChange(padLayout.copy {dcBroadcast = it}) }
 
-                DropdownSetting("视频输出",
+                DropdownSetting("Saída de vídeo",
                     listOf(
-                        "TV (Composite)" to "TV 复合 (默认)",
+                        "TV (Composite)" to "TV composto (padrão)",
                         "VGA" to "VGA"
                     ),
                     padLayout.dcCableType
                 ) { onLayoutChange(padLayout.copy {dcCableType = it}) }
 
-                DropdownSetting("HLE BIOS (免真实 BIOS)",
-                    listOf("disabled" to "关闭 (已内置真实 BIOS, 推荐)", "enabled" to "开启"),
+                DropdownSetting("HLE BIOS (dispensa BIOS real)",
+                    listOf("disabled" to "Desligado (BIOS real já embutido, recomendado)", "enabled" to "Ligado"),
                     padLayout.dcHleBios
                 ) { onLayoutChange(padLayout.copy {dcHleBios = it}) }
 
-                DropdownSetting("32MB 内存改机",
-                    listOf("disabled" to "关闭 (16MB 原生)", "enabled" to "开启 (个别游戏/补丁需要)"),
+                DropdownSetting("Mod de memória 32 MB",
+                    listOf("disabled" to "Desligado (16 MB nativo)", "enabled" to "Ligado (alguns jogos/patches precisam)"),
                     padLayout.dcRam32mb
                 ) { onLayoutChange(padLayout.copy {dcRam32mb = it}) }
 
-                DropdownSetting("强制 WinCE 模式",
-                    listOf("disabled" to "关闭 (默认)", "enabled" to "开启 (个别 WinCE 游戏需要)"),
+                DropdownSetting("Forçar modo WinCE",
+                    listOf("disabled" to "Desligado (padrão)", "enabled" to "Ligado (alguns jogos WinCE precisam)"),
                     padLayout.dcForceWince
                 ) { onLayoutChange(padLayout.copy {dcForceWince = it}) }
 
                 Spacer(Modifier.size(8.dp))
-                Text("性能 / 音频", color = Color(0xFF8899AA), fontSize = 11.sp)
-                DropdownSetting("GD-ROM 快速读盘",
-                    listOf("enabled" to "开启 (推荐, 缩短读盘时间)", "disabled" to "关闭 (原机速度)"),
+                Text("Desempenho / áudio", color = Color(0xFF8899AA), fontSize = 11.sp)
+                DropdownSetting("Leitura rápida do GD-ROM",
+                    listOf("enabled" to "Ligado (recomendado, encurta o tempo de leitura)", "disabled" to "Desligado (velocidade original)"),
                     padLayout.dcGdromFastLoading
                 ) { onLayoutChange(padLayout.copy {dcGdromFastLoading = it}) }
 
-                DropdownSetting("AICA DSP 音效",
-                    listOf("disabled" to "关闭 (默认)", "enabled" to "开启 (个别游戏音效需要, 较慢)"),
+                DropdownSetting("Efeitos de som AICA DSP",
+                    listOf("disabled" to "Desligado (padrão)", "enabled" to "Ligado (alguns jogos precisam do efeito, mais lento)"),
                     padLayout.dcEnableDsp
                 ) { onLayoutChange(padLayout.copy {dcEnableDsp = it}) }
             }
@@ -18076,130 +18076,130 @@ private fun SettingsPanel(
                 //   的 "3DS (Citra MMJ)" 分区），并提供 MMJ 常用快捷项。
                 val mmjEngine = engine as? com.nesstation.app.core.engine.CitraMmjEngine
                 if (mmjEngine != null) {
-                    Text("3DS (Citra MMJ) 专属设置", color = Color(0xFFFFD66B), fontSize = 13.sp,
+                    Text("Ajustes exclusivos do 3DS (Citra MMJ)", color = Color(0xFFFFD66B), fontSize = 13.sp,
                         fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
                     Spacer(Modifier.size(6.dp))
-                    Text("当前核心：Citra MMJ（高性能老核心）。全部设置如下，" +
-                        "与主界面 设置 → 核心设置 → 3DS (Citra MMJ) 完全同步；" +
-                        "布局/自定义布局改动即时生效，其余下次进游戏生效。" +
-                        "即时存档 = 存档数据快照（配合游戏内存档点回滚），不支持联机。",
+                    Text("Núcleo atual: Citra MMJ (núcleo antigo de alto desempenho). Todas as configurações abaixo" +
+                        "estão em total sincronia com a tela principal Ajustes → Ajustes do núcleo → 3DS (Citra MMJ);" +
+                        "mudanças de layout/layout personalizado valem na hora; as demais valem na próxima vez que entrar no jogo." +
+                        "Save instantâneo = foto dos dados do save (para voltar a um ponto de save dentro do jogo); não funciona online.",
                         color = Color(0xFF667788), fontSize = 10.sp, lineHeight = 14.sp)
                     Spacer(Modifier.size(6.dp))
 
                     // ===== 画面 / 性能 =====
-                    Text("画面 / 性能", color = Color(0xFF8899AA), fontSize = 11.sp)
-                    DropdownSetting("渲染分辨率",
-                        listOf("1" to "1x (原生, 默认)", "2" to "2x", "3" to "3x", "4" to "4x (最高, 原版无 5x)"),
+                    Text("Tela / desempenho", color = Color(0xFF8899AA), fontSize = 11.sp)
+                    DropdownSetting("Resolução de renderização",
+                        listOf("1" to "1x (nativo, padrão)", "2" to "2x", "3" to "3x", "4" to "4x (máximo; a versão original não tem 5x)"),
                         padLayout.mmjResolution
                     ) { onLayoutChange(padLayout.copy {mmjResolution = it}) }
-                    DropdownSetting("着色器类型",
-                        listOf("0" to "GL 标准", "1" to "GL 标准+缓存 (默认, 推荐)", "2" to "GL 分离 (兼容)"),
+                    DropdownSetting("Tipo de shader",
+                        listOf("0" to "GL padrão", "1" to "GL padrão+cache (padrão, recomendado)", "2" to "GL separado (compatível)"),
                         padLayout.mmjShaderType
                     ) { onLayoutChange(padLayout.copy {mmjShaderType = it}) }
                     // ★ 说明：MMJ 核心无 GL/VK 渲染器切换（so 无 graphics_api
                     //   键，原版亦无此选项；旧 UI 把 shader_type 错标成
                     //   GL/Vulkan 造成错觉）。核心固定 GL(ES) 渲染。
-                    Text("MMJ 固定 GL 渲染，无 Vulkan 切换（此项只控制着色器缓存/分离模式）",
+                    Text("O MMJ usa renderização GL fixa, sem troca para Vulkan (este item só controla o modo de cache/separação de shaders)",
                         color = Color(0xFF667788), fontSize = 10.sp, lineHeight = 14.sp)
-                    SwitchSetting("硬件着色器", "PICA 着色器经 GPU 生成，性能关键",
+                    SwitchSetting("Shader de hardware", "Shaders PICA gerados pela GPU; essencial p/ desempenho",
                         padLayout.mmjUseHwShader == "enabled"
                     ) { onLayoutChange(padLayout.copy {mmjUseHwShader = if (it) "enabled" else "disabled"}) }
-                    SwitchSetting("着色器 JIT (use_shader_jit)", "着色器即时编译，性能关键",
+                    SwitchSetting("Shader JIT (use_shader_jit)", "Compilação imediata de shaders; essencial p/ desempenho",
                         padLayout.mmjUseShaderJit == "enabled"
                     ) { onLayoutChange(padLayout.copy {mmjUseShaderJit = if (it) "enabled" else "disabled"}) }
-                    SwitchSetting("异步着色器编译", "减少着色器编译卡顿",
+                    SwitchSetting("Compilação assíncrona de shaders", "Reduz travamentos de compilação de shaders",
                         padLayout.mmjAsyncShaderCompile == "enabled"
                     ) { onLayoutChange(padLayout.copy {mmjAsyncShaderCompile = if (it) "enabled" else "disabled"}) }
-                    DropdownSetting("几何着色器 (hw_gs_mode)",
-                        listOf("0" to "0 关闭 (默认)", "1" to "1 兼容", "2" to "2 完整"),
+                    DropdownSetting("Shader geométrico (hw_gs_mode)",
+                        listOf("0" to "0 Desligado (padrão)", "1" to "1 Compatível", "2" to "2 Completo"),
                         padLayout.mmjHwGsMode
                     ) { onLayoutChange(padLayout.copy {mmjHwGsMode = it}) }
-                    DropdownSetting("精确乘法",
-                        listOf("0" to "关闭 (默认, 最快)", "1" to "快速", "2" to "精确 (个别游戏花纹需要)"),
+                    DropdownSetting("Multiplicação precisa",
+                        listOf("0" to "Desligado (padrão, o mais rápido)", "1" to "Rápido", "2" to "Preciso (alguns jogos precisam p/ texturas)"),
                         padLayout.mmjAccurateMulType
                     ) { onLayoutChange(padLayout.copy {mmjAccurateMulType = it}) }
-                    DropdownSetting("阴影渲染 (几何)",
-                        listOf("disabled" to "关闭 (默认, 兼容)", "enabled" to "开启 (需几何着色器)"),
+                    DropdownSetting("Renderização de sombra (geométrica)",
+                        listOf("disabled" to "Desligado (padrão, compatível)", "enabled" to "Ligado (precisa de shader geométrico)"),
                         padLayout.mmjShadowRendering
                     ) { onLayoutChange(padLayout.copy {mmjShadowRendering = it}) }
-                    DropdownSetting("强制纹理过滤",
-                        listOf("disabled" to "关闭 (默认)", "enabled" to "开启"),
+                    DropdownSetting("Forçar filtragem de textura",
+                        listOf("disabled" to "Desligado (padrão)", "enabled" to "Ligado"),
                         padLayout.mmjForceTextureFilter
                     ) { onLayoutChange(padLayout.copy {mmjForceTextureFilter = it}) }
-                    DropdownSetting("纹理放大过滤",
-                        listOf("0" to "最近邻 (像素风)", "1" to "线性 (平滑, 默认)"),
+                    DropdownSetting("Filtro de ampliação de textura",
+                        listOf("0" to "Vizinho mais próximo (estilo pixel)", "1" to "Linear (suave, padrão)"),
                         padLayout.mmjMagFilter
                     ) { onLayoutChange(padLayout.copy {mmjMagFilter = it}) }
-                    DropdownSetting("纹理缩小过滤",
-                        listOf("0" to "最近邻", "1" to "线性 (默认)"),
+                    DropdownSetting("Filtro de redução de textura",
+                        listOf("0" to "Vizinho mais próximo", "1" to "Linear (padrão)"),
                         padLayout.mmjMinFilter
                     ) { onLayoutChange(padLayout.copy {mmjMinFilter = it}) }
                     // ★ 着色器列表与 shaders/ 实际 .glsl 一一对应（不存在=闪退）
                     // ★ 本轮新增 xBR / 4xBR（Hyllian 原版移植，与全局滤镜
                     //   xbr/4xbr 同款效果；也可单独选用）。
-                    DropdownSetting("后处理着色器",
-                        listOf("(off)" to "关闭 (默认)", "bloom" to "泛光",
-                               "brighten" to "提亮", "cartoon" to "卡通", "film" to "胶片",
-                               "spline36" to "样条缩放", "FXAA" to "FXAA 抗锯齿",
-                               "FXAA_natural" to "FXAA 自然锐化",
-                               "Cel" to "赛璐璐", "Dot" to "点阵", "SEDI" to "SEDI 边缘导向",
-                               "xBR" to "xBR 像素平滑 (2x)",
-                               "4xBR" to "4xBR 像素平滑 (4x 强化)"),
+                    DropdownSetting("Shader de pós-processamento",
+                        listOf("(off)" to "Desligado (padrão)", "bloom" to "Bloom",
+                               "brighten" to "Clarear", "cartoon" to "Cartoon", "film" to "Filme",
+                               "spline36" to "Escala spline", "FXAA" to "FXAA (antisserrilhamento)",
+                               "FXAA_natural" to "FXAA com nitidez natural",
+                               "Cel" to "Cel shading", "Dot" to "Matriz de pontos", "SEDI" to "SEDI (guiado por borda)",
+                               "xBR" to "xBR (suavização de pixels, 2x)",
+                               "4xBR" to "4xBR (suavização de pixels, 4x reforçado)"),
                         padLayout.mmjPpShaderName
                     ) { onLayoutChange(padLayout.copy {mmjPpShaderName = it}) }
                     // ★ 本轮：着色器在渲染器初始化时加载 —— 游戏运行中修改
                     //   需重进游戏生效（引擎会自动把呈现模式升到共享上下文，
                     //   保证着色器作用到输出画面）。
                     Text(
-                        "提示：后处理着色器在进入游戏时加载，游戏中修改需退出重进生效。\n" +
-                            "全局滤镜选 xbr/hqx 系时自动映射为 xBR/4xBR。",
+                        "Dica: o shader de pós-processamento é carregado ao entrar no jogo; mudanças feitas durante o jogo só valem depois de sair e entrar novamente.\n" +
+                            "O filtro global xbr/hqx é mapeado automaticamente para xBR/4xBR.",
                         color = Color(0xFF8899AA), fontSize = 10.sp, lineHeight = 13.sp)
-                    DropdownSetting("屏幕呈现模式",
-                        listOf("0" to "0 兼容 (默认)", "1" to "1 共享上下文", "2" to "2 硬件缓冲"),
+                    DropdownSetting("Modo de apresentação da tela",
+                        listOf("0" to "0 Compatível (padrão)", "1" to "1 Contexto compartilhado", "2" to "2 Buffer de hardware"),
                         padLayout.mmjScreenPresentationMode
                     ) { onLayoutChange(padLayout.copy {mmjScreenPresentationMode = it}) }
-                    DropdownSetting("自定义纹理",
-                        listOf("disabled" to "关闭 (默认)", "enabled" to "开启 (加载 HD 纹理包)"),
+                    DropdownSetting("Texturas personalizadas",
+                        listOf("disabled" to "Desligado (padrão)", "enabled" to "Ligado (carrega pacote de texturas HD)"),
                         padLayout.mmjCustomTextures
                     ) { onLayoutChange(padLayout.copy {mmjCustomTextures = it}) }
 
                     // ===== 性能 Hack =====
-                    Text("性能 Hack", color = Color(0xFF8899AA), fontSize = 11.sp)
-                    DropdownSetting("兼容模式",
-                        listOf("disabled" to "关闭 (默认)", "enabled" to "开启 (老设备/花屏时)"),
+                    Text("Hack de desempenho", color = Color(0xFF8899AA), fontSize = 11.sp)
+                    DropdownSetting("Modo de compatibilidade",
+                        listOf("disabled" to "Desligado (padrão)", "enabled" to "Ligado (p/ aparelhos antigos / tela com artefatos)"),
                         padLayout.mmjUseCompatibleMode
                     ) { onLayoutChange(padLayout.copy {mmjUseCompatibleMode = it}) }
-                    DropdownSetting("FMV 视频 Hack",
-                        listOf("disabled" to "关闭 (默认)", "enabled" to "开启 (过场视频卡顿游戏)"),
+                    DropdownSetting("Hack de vídeo FMV",
+                        listOf("disabled" to "Desligado (padrão)", "enabled" to "Ligado (jogos com vídeos de transição travando)"),
                         padLayout.mmjUseFmvHack
                     ) { onLayoutChange(padLayout.copy {mmjUseFmvHack = it}) }
-                    SwitchSetting("跳过慢速绘制", "性能 Hack（个别游戏异常时关闭）",
+                    SwitchSetting("Pular desenho lento", "Hack de desempenho (desligue se algum jogo apresentar problemas)",
                         padLayout.mmjSkipSlowDraw == "enabled"
                     ) { onLayoutChange(padLayout.copy {mmjSkipSlowDraw = if (it) "enabled" else "disabled"}) }
-                    SwitchSetting("跳过 CPU 写直通", "性能 Hack",
+                    SwitchSetting("Pular escrita direta da CPU", "Hack de desempenho",
                         padLayout.mmjSkipCpuWrite == "enabled"
                     ) { onLayoutChange(padLayout.copy {mmjSkipCpuWrite = if (it) "enabled" else "disabled"}) }
-                    SwitchSetting("跳过纹理拷贝", "性能 Hack",
+                    SwitchSetting("Pular cópia de textura", "Hack de desempenho",
                         padLayout.mmjSkipTextureCopy == "enabled"
                     ) { onLayoutChange(padLayout.copy {mmjSkipTextureCopy = if (it) "enabled" else "disabled"}) }
-                    DropdownSetting("栅栏同步 (use_fence_sync)",
-                        listOf("enabled" to "开启 (稳定, 默认)", "disabled" to "关闭 (快, 可能花屏)"),
+                    DropdownSetting("Sincronização por cerca (use_fence_sync)",
+                        listOf("enabled" to "Ligado (estável, padrão)", "disabled" to "Desligado (rápido, pode gerar artefatos)"),
                         padLayout.mmjUseFenceSync
                     ) { onLayoutChange(padLayout.copy {mmjUseFenceSync = it}) }
-                    DropdownSetting("呈现线程 (use_present_thread)",
-                        listOf("enabled" to "开启 (默认)", "disabled" to "关闭"),
+                    DropdownSetting("Thread de apresentação (use_present_thread)",
+                        listOf("enabled" to "Ligado (padrão)", "disabled" to "Fechar"),
                         padLayout.mmjUsePresentThread
                     ) { onLayoutChange(padLayout.copy {mmjUsePresentThread = it}) }
-                    DropdownSetting("启用帧率限制",
-                        listOf("enabled" to "开启 (默认)", "disabled" to "关闭 (不限速)"),
+                    DropdownSetting("Ativar limite de FPS",
+                        listOf("enabled" to "Ligado (padrão)", "disabled" to "Desligado (sem limite)"),
                         padLayout.mmjUseFrameLimit
                     ) { onLayoutChange(padLayout.copy {mmjUseFrameLimit = it}) }
-                    DropdownSetting("帧率上限",
-                        listOf("50" to "50%", "60" to "60%", "100" to "100% (默认)", "200" to "200%", "300" to "300%", "400" to "400%"),
+                    DropdownSetting("Limite de FPS",
+                        listOf("50" to "50%", "60" to "60%", "100" to "100% (padrão)", "200" to "200%", "300" to "300%", "400" to "400%"),
                         padLayout.mmjFrameLimit
                     ) { onLayoutChange(padLayout.copy {mmjFrameLimit = it}) }
-                    DropdownSetting("CPU 占用限制 (cpu_usage_limit)",
-                        listOf("0" to "不限 (默认)", "20" to "20%", "50" to "50%", "80" to "80%"),
+                    DropdownSetting("Limite de uso da CPU (cpu_usage_limit)",
+                        listOf("0" to "Sem limite (padrão)", "20" to "20%", "50" to "50%", "80" to "80%"),
                         padLayout.mmjCpuUsageLimit
                     ) { onLayoutChange(padLayout.copy {mmjCpuUsageLimit = it}) }
 
@@ -18210,205 +18210,205 @@ private fun SettingsPanel(
                     //   适配窗口；选“自定义”时进入双屏自由布局编辑器，
                     //   上/下屏矩形直接写入核心（即所见即所得）。仅保留
                     //   交换上下屏（显示位置交换，非布局尺寸）。
-                    Text("3D / 布局", color = Color(0xFF8899AA), fontSize = 11.sp)
-                    Text("双屏布局跟随全局「画面缩放」设置（上方 画面缩放 → 自定义 可自由排布上下屏）",
+                    Text("3D / layout", color = Color(0xFF8899AA), fontSize = 11.sp)
+                    Text("O layout de tela dupla segue a configuração global de “Escala da tela” (Escala da tela acima → Personalizado permite arrumar as telas superior/inferior livremente)",
                         color = Color(0xFF667788), fontSize = 10.sp, lineHeight = 14.sp)
-                    DropdownSetting("立体 3D 深度",
-                        listOf("0" to "0 关 (默认)", "2" to "2", "4" to "4", "6" to "6", "8" to "8", "10" to "10 (最深)"),
+                    DropdownSetting("Profundidade 3D estereoscópica",
+                        listOf("0" to "0 Desligado (padrão)", "2" to "2", "4" to "4", "6" to "6", "8" to "8", "10" to "10 (o mais profundo)"),
                         padLayout.mmjFactor3d
                     ) { onLayoutChange(padLayout.copy {mmjFactor3d = it}) }
-                    DropdownSetting("横屏交换上下屏",
-                        listOf("disabled" to "关闭 (默认)", "enabled" to "开启"),
+                    DropdownSetting("Trocar telas superior/inferior na horizontal",
+                        listOf("disabled" to "Desligado (padrão)", "enabled" to "Ligado"),
                         padLayout.mmjLandscapeSwapScreen
                     ) { onLayoutChange(padLayout.copy {mmjLandscapeSwapScreen = it}) }
-                    DropdownSetting("竖屏交换上下屏",
-                        listOf("disabled" to "关闭 (默认)", "enabled" to "开启"),
+                    DropdownSetting("Trocar telas superior/inferior na vertical",
+                        listOf("disabled" to "Desligado (padrão)", "enabled" to "Ligado"),
                         padLayout.mmjPortraitSwapScreen
                     ) { onLayoutChange(padLayout.copy {mmjPortraitSwapScreen = it}) }
 
                     // ===== 系统 / 音频 =====
-                    Text("系统 / 音频", color = Color(0xFF8899AA), fontSize = 11.sp)
-                    SwitchSetting("CPU JIT", "性能关键（关闭极慢）",
+                    Text("Sistema / áudio", color = Color(0xFF8899AA), fontSize = 11.sp)
+                    SwitchSetting("CPU JIT", "Essencial p/ desempenho (desligado fica bem lento)",
                         padLayout.mmjUseCpuJit == "enabled"
                     ) { onLayoutChange(padLayout.copy {mmjUseCpuJit = if (it) "enabled" else "disabled"}) }
-                    SwitchSetting("New 3DS 模式", "新 3DS 硬件规格（默认开）",
+                    SwitchSetting("Modo New 3DS", "Hardware do New 3DS (ligado por padrão)",
                         padLayout.mmjIsNew3ds == "enabled"
                     ) { onLayoutChange(padLayout.copy {mmjIsNew3ds = if (it) "enabled" else "disabled"}) }
-                    DropdownSetting("主机区域",
-                        listOf("-1" to "自动 (默认)", "0" to "日本", "1" to "北美", "2" to "欧洲", "3" to "澳洲", "4" to "中国", "5" to "韩国", "6" to "台湾"),
+                    DropdownSetting("Região do console",
+                        listOf("-1" to "Automático (padrão)", "0" to "Japão", "1" to "América do Norte", "2" to "Europa", "3" to "Austrália", "4" to "China", "5" to "Coreia", "6" to "Taiwan"),
                         padLayout.mmjRegion
                     ) { onLayoutChange(padLayout.copy {mmjRegion = it}) }
-                    DropdownSetting("DSP 音频模拟",
-                        listOf("disabled" to "HLE (默认, 快)", "enabled" to "LLE (实验, 需 DSP 固件)"),
+                    DropdownSetting("Simulação de áudio DSP",
+                        listOf("disabled" to "HLE (padrão, rápido)", "enabled" to "LLE (experimental, precisa do firmware DSP)"),
                         padLayout.mmjEnableDspLle
                     ) { onLayoutChange(padLayout.copy {mmjEnableDspLle = it}) }
-                    DropdownSetting("DSP LLE 多线程",
-                        listOf("disabled" to "关闭 (默认)", "enabled" to "开启"),
+                    DropdownSetting("DSP LLE multithread",
+                        listOf("disabled" to "Desligado (padrão)", "enabled" to "Ligado"),
                         padLayout.mmjDspLleMultithread
                     ) { onLayoutChange(padLayout.copy {mmjDspLleMultithread = it}) }
-                    DropdownSetting("音量", (0..100 step 10).map { it.toString() to "$it%" },
+                    DropdownSetting("Volume", (0..100 step 10).map { it.toString() to "$it%" },
                         padLayout.mmjAudioVolume
                     ) { onLayoutChange(padLayout.copy {mmjAudioVolume = it}) }
-                    DropdownSetting("音频拉伸",
-                        listOf("disabled" to "关闭 (默认)", "enabled" to "开启 (时间拉伸防爆音)"),
+                    DropdownSetting("Esticamento de áudio",
+                        listOf("disabled" to "Desligado (padrão)", "enabled" to "Ligado (esticamento de tempo anti-estouro)"),
                         padLayout.mmjAudioStretching
                     ) { onLayoutChange(padLayout.copy {mmjAudioStretching = it}) }
                     // ★ 音频输出：原版仅 1=关闭 / 2=Cubeb（默认）两个合法值
                     //   （arrays.xml audioOuputValues 实证）；旧版 "0 自动"/"3 兼容"
                     //   是非法值 → 核心输出白噪声（滋滋滋），已迁移到 2。
-                    DropdownSetting("音频输出",
-                        listOf("2" to "Cubeb (默认)", "1" to "关闭 (无声)"),
+                    DropdownSetting("Saída de áudio",
+                        listOf("2" to "Cubeb (padrão)", "1" to "Desligado (sem som)"),
                         padLayout.mmjAudioOutputType
                     ) { onLayoutChange(padLayout.copy {mmjAudioOutputType = it}) }
-                    DropdownSetting("音频输入",
-                        listOf("1" to "关闭 (默认)", "2" to "静态噪声", "3" to "真实设备 (麦克风)"),
+                    DropdownSetting("Entrada de áudio",
+                        listOf("1" to "Desligado (padrão)", "2" to "Ruído estático", "3" to "Dispositivo real (microfone)"),
                         padLayout.mmjAudioInputType
                     ) { onLayoutChange(padLayout.copy {mmjAudioInputType = it}) }
-                    DropdownSetting("麦克风音量", (0..100 step 10).map { it.toString() to "$it%" },
+                    DropdownSetting("Volume do microfone", (0..100 step 10).map { it.toString() to "$it%" },
                         padLayout.mmjMicVolume
                     ) { onLayoutChange(padLayout.copy {mmjMicVolume = it}) }
-                    DropdownSetting("共享字体",
-                        listOf("-1" to "自动 (默认)", "0" to "shared_font.bin", "1" to "日文", "2" to "简体中文", "3" to "韩文", "4" to "繁体中文"),
+                    DropdownSetting("Fonte compartilhada",
+                        listOf("-1" to "Automático (padrão)", "0" to "shared_font.bin", "1" to "Japonês", "2" to "Chinês simplificado", "3" to "Coreano", "4" to "Chinês tradicional"),
                         padLayout.mmjSharedFontType
                     ) { onLayoutChange(padLayout.copy {mmjSharedFontType = it}) }
-                    DropdownSetting("虚拟 SD 卡",
-                        listOf("enabled" to "开启 (默认)", "disabled" to "关闭"),
+                    DropdownSetting("Cartão SD virtual",
+                        listOf("enabled" to "Ligado (padrão)", "disabled" to "Fechar"),
                         padLayout.mmjUseVirtualSd
                     ) { onLayoutChange(padLayout.copy {mmjUseVirtualSd = it}) }
-                    DropdownSetting("按游戏配置",
-                        listOf("enabled" to "开启 (默认, config-games.ini 兼容补丁)", "disabled" to "关闭"),
+                    DropdownSetting("Por configuração do jogo",
+                        listOf("enabled" to "Ligado (padrão, patch de compatibilidade config-games.ini)", "disabled" to "Fechar"),
                         padLayout.mmjUseGameConfig
                     ) { onLayoutChange(padLayout.copy {mmjUseGameConfig = it}) }
-                    DropdownSetting("摄像头",
-                        listOf("blank" to "无 (默认)", "image" to "静态图片", "camera" to "设备摄像头"),
+                    DropdownSetting("Câmera",
+                        listOf("blank" to "Nenhum (padrão)", "image" to "Imagem estática", "camera" to "Câmera do aparelho"),
                         padLayout.mmjCameraType
                     ) { onLayoutChange(padLayout.copy {mmjCameraType = it}) }
                 } else {
-                Text("3DS (Azahar) 专属设置", color = Color(0xFFFFD66B), fontSize = 13.sp,
+                Text("Ajustes exclusivos do 3DS (Azahar)", color = Color(0xFFFFD66B), fontSize = 13.sp,
                     fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
                 Spacer(Modifier.size(6.dp))
 
-                Text("画面", color = Color(0xFF8899AA), fontSize = 11.sp)
-                DropdownSetting("图形后端",
+                Text("Tela", color = Color(0xFF8899AA), fontSize = 11.sp)
+                DropdownSetting("Backend de gráficos",
                     // ★ 游戏中切换会自动重启模拟线程重建渲染器（否则不生效）；
                     //   不支持 Vulkan 的设备自动回落 OpenGL（防闪退）。
-                    listOf("opengl" to "OpenGL (兼容)", "vulkan" to "Vulkan (性能, 推荐)", "software" to "软件渲染 (慢)"),
+                    listOf("opengl" to "OpenGL (compatível)", "vulkan" to "Vulkan (desempenho, recomendado)", "software" to "Renderização por software (lenta)"),
                     padLayout.azGraphicsApi
                 ) { onLayoutChange(padLayout.copy {azGraphicsApi = it}) }
-                DropdownSetting("内部分辨率",
-                    listOf("0" to "自动 (适配窗口)", "1" to "1x (400x240 原生)", "2" to "2x (800x480)",
+                DropdownSetting("Resolução interna",
+                    listOf("0" to "Automático (adapta à janela)", "1" to "1x (400x240 nativo)", "2" to "2x (800x480)",
                            "3" to "3x (1200x720)", "4" to "4x (1600x960)", "5" to "5x (2000x1200)"),
                     padLayout.azResolution
                 ) { onLayoutChange(padLayout.copy {azResolution = it}) }
-                SwitchSetting("硬件着色器 (use_hw_shader)",
-                    "PICA 着色器经 GPU 生成，性能关键", padLayout.azUseHwShader == "enabled"
+                SwitchSetting("Shader de hardware (use_hw_shader)",
+                    "Shaders PICA gerados pela GPU; essencial p/ desempenho", padLayout.azUseHwShader == "enabled"
                 ) { onLayoutChange(padLayout.copy {azUseHwShader = if (it) "enabled" else "disabled"}) }
-                SwitchSetting("着色器 JIT", "着色器编译加速", padLayout.azUseShaderJit == "enabled"
+                SwitchSetting("Shader JIT", "Compilação de shaders acelerada", padLayout.azUseShaderJit == "enabled"
                 ) { onLayoutChange(padLayout.copy {azUseShaderJit = if (it) "enabled" else "disabled"}) }
-                SwitchSetting("垂直同步", "开启可消除画面撕裂，轻微增加延迟", padLayout.azUseVsync == "enabled"
+                SwitchSetting("Sincronização vertical", "Ligado elimina o tearing da imagem, com leve aumento de atraso", padLayout.azUseVsync == "enabled"
                 ) { onLayoutChange(padLayout.copy {azUseVsync = if (it) "enabled" else "disabled"}) }
-                SwitchSetting("磁盘着色器缓存", "减少重复编译卡顿", padLayout.azUseDiskShaderCache == "enabled"
+                SwitchSetting("Cache de shaders em disco", "Reduz travamentos de recompilação", padLayout.azUseDiskShaderCache == "enabled"
                 ) { onLayoutChange(padLayout.copy {azUseDiskShaderCache = if (it) "enabled" else "disabled"}) }
-                SwitchSetting("异步呈现", "多线程帧呈现，降延迟", padLayout.azAsyncPresentation == "enabled"
+                SwitchSetting("Apresentação assíncrona", "Apresentação de quadros multithread, reduz o atraso", padLayout.azAsyncPresentation == "enabled"
                 ) { onLayoutChange(padLayout.copy {azAsyncPresentation = if (it) "enabled" else "disabled"}) }
-                SwitchSetting("异步着色器编译", "后台编译着色器防卡顿", padLayout.azAsyncShaderCompilation == "enabled"
+                SwitchSetting("Compilação assíncrona de shaders", "Compilação de shaders em segundo plano sem travar", padLayout.azAsyncShaderCompilation == "enabled"
                 ) { onLayoutChange(padLayout.copy {azAsyncShaderCompilation = if (it) "enabled" else "disabled"}) }
-                SwitchSetting("精确乘法", "着色器精度修正 (个别游戏需要)", padLayout.azAccurateMultiplication == "enabled"
+                SwitchSetting("Multiplicação precisa", "Correção de precisão de shaders (alguns jogos precisam)", padLayout.azAccurateMultiplication == "enabled"
                 ) { onLayoutChange(padLayout.copy {azAccurateMultiplication = if (it) "enabled" else "disabled"}) }
-                DropdownSetting("纹理过滤",
-                    listOf("0" to "无", "1" to "Anime4K", "2" to "双三次", "3" to "ScaleForce", "4" to "xBRZ", "5" to "MMPX"),
+                DropdownSetting("Filtragem de textura",
+                    listOf("0" to "Nenhum", "1" to "Anime4K", "2" to "Bicúbico", "3" to "ScaleForce", "4" to "xBRZ", "5" to "MMPX"),
                     padLayout.azTextureFilter
                 ) { onLayoutChange(padLayout.copy {azTextureFilter = it}) }
-                DropdownSetting("纹理采样",
-                    listOf("0" to "游戏自带", "1" to "最近邻", "2" to "线性"),
+                DropdownSetting("Amostragem de textura",
+                    listOf("0" to "Do próprio jogo", "1" to "Vizinho mais próximo", "2" to "Linear"),
                     padLayout.azTextureSampling
                 ) { onLayoutChange(padLayout.copy {azTextureSampling = it}) }
-                SwitchSetting("整数缩放", "像素风游戏无畸变", padLayout.azIntegerScaling == "enabled"
+                SwitchSetting("Escala inteira", "Jogos em estilo pixel sem distorção", padLayout.azIntegerScaling == "enabled"
                 ) { onLayoutChange(padLayout.copy {azIntegerScaling = if (it) "enabled" else "disabled"}) }
-                DropdownSetting("帧率上限",
-                    listOf("50" to "50%", "100" to "100% (默认)", "200" to "200%", "300" to "300%", "400" to "400%"),
+                DropdownSetting("Limite de FPS",
+                    listOf("50" to "50%", "100" to "100% (padrão)", "200" to "200%", "300" to "300%", "400" to "400%"),
                     padLayout.azFrameLimit
                 ) { onLayoutChange(padLayout.copy {azFrameLimit = it}) }
 
-                Text("3D / 布局", color = Color(0xFF8899AA), fontSize = 11.sp)
-                DropdownSetting("立体 3D",
-                    listOf("0" to "关", "1" to "并排", "2" to "并排 (全宽)", "3" to "红蓝", "4" to "交错", "5" to "反交错", "6" to "Cardboard VR"),
+                Text("3D / layout", color = Color(0xFF8899AA), fontSize = 11.sp)
+                DropdownSetting("3D estereoscópico",
+                    listOf("0" to "Desligado", "1" to "Lado a lado", "2" to "Lado a lado (largura total)", "3" to "Vermelho/azul", "4" to "Entrelaçado", "5" to "Entrelaçado invertido", "6" to "Cardboard VR"),
                     padLayout.azRender3d
                 ) { onLayoutChange(padLayout.copy {azRender3d = it}) }
-                DropdownSetting("立体深度", (0..100 step 10).map { it.toString() to "$it%" },
+                DropdownSetting("Profundidade estéreo", (0..100 step 10).map { it.toString() to "$it%" },
                     padLayout.azFactor3d
                 ) { onLayoutChange(padLayout.copy {azFactor3d = it}) }
-                DropdownSetting("屏幕布局",
-                    listOf("0" to "默认 (上/下)", "1" to "单屏", "2" to "大屏 (大在上)", "3" to "左右", "4" to "混合", "5" to "自定义"),
+                DropdownSetting("Layout de tela",
+                    listOf("0" to "Padrão (superior/inferior)", "1" to "Tela única", "2" to "Tela grande (grande em cima)", "3" to "Esquerda/direita", "4" to "Híbrido", "5" to "Personalizado"),
                     padLayout.azLayoutOption
                 ) { onLayoutChange(padLayout.copy {azLayoutOption = it}) }
-                DropdownSetting("屏幕间距", (0..500 step 100).map { it.toString() to "${it}px" },
+                DropdownSetting("Espaçamento entre telas", (0..500 step 100).map { it.toString() to "${it}px" },
                     padLayout.azScreenGap
                 ) { onLayoutChange(padLayout.copy {azScreenGap = it}) }
-                DropdownSetting("大屏占比",
-                    listOf("1.25" to "1.25 : 1", "1.5" to "1.5 : 1", "1.75" to "1.75 : 1", "2.0" to "2 : 1", "2.25" to "2.25 : 1 (默认)", "2.5" to "2.5 : 1", "3.0" to "3 : 1", "4.0" to "4 : 1"),
+                DropdownSetting("Proporção da tela grande",
+                    listOf("1.25" to "1.25 : 1", "1.5" to "1.5 : 1", "1.75" to "1.75 : 1", "2.0" to "2 : 1", "2.25" to "2.25 : 1 (padrão)", "2.5" to "2.5 : 1", "3.0" to "3 : 1", "4.0" to "4 : 1"),
                     padLayout.azLargeScreenProportion
                 ) { onLayoutChange(padLayout.copy {azLargeScreenProportion = it}) }
-                SwitchSetting("上下屏交换", "交换 3DS 上下屏显示位置", padLayout.azSwapScreens == "enabled"
+                SwitchSetting("Trocar telas superior/inferior", "Troca a posição de exibição das telas superior/inferior do 3DS", padLayout.azSwapScreens == "enabled"
                 ) { onLayoutChange(padLayout.copy {azSwapScreens = if (it) "enabled" else "disabled"}) }
 
-                Text("系统", color = Color(0xFF8899AA), fontSize = 11.sp)
-                DropdownSetting("CPU 时钟",
-                    listOf("50" to "50%", "100" to "100% (默认)", "200" to "200%", "300" to "300%", "400" to "400% (超频)"),
+                Text("Sistema", color = Color(0xFF8899AA), fontSize = 11.sp)
+                DropdownSetting("Clock da CPU",
+                    listOf("50" to "50%", "100" to "100% (padrão)", "200" to "200%", "300" to "300%", "400" to "400% (overclock)"),
                     padLayout.azCpuClock
                 ) { onLayoutChange(padLayout.copy {azCpuClock = it}) }
-                SwitchSetting("CPU JIT", "动态重编译，性能关键", padLayout.azUseCpuJit == "enabled"
+                SwitchSetting("CPU JIT", "Recompilação dinâmica; essencial p/ desempenho", padLayout.azUseCpuJit == "enabled"
                 ) { onLayoutChange(padLayout.copy {azUseCpuJit = if (it) "enabled" else "disabled"}) }
-                SwitchSetting("New 3DS 模式", "更快的 CPU 与专属游戏", padLayout.azIsNew3ds == "enabled"
+                SwitchSetting("Modo New 3DS", "CPU mais rápida e jogos exclusivos", padLayout.azIsNew3ds == "enabled"
                 ) { onLayoutChange(padLayout.copy {azIsNew3ds = if (it) "enabled" else "disabled"}) }
                 // ★ LLE 系统小程序（存档卡死修复）：默认关闭。开启需真实
                 //   NAND 系统小程序（00040030/*），否则部分游戏存档时卡死。
-                SwitchSetting("LLE 系统小程序", "需完整 NAND 系统文件；无系统文件时存档可能卡死，默认关闭走内置 HLE", padLayout.azLleApplets == "enabled"
+                SwitchSetting("Miniprogramas de sistema LLE", "Precisa do arquivo completo de sistema NAND; sem o arquivo de sistema, o save pode travar — desligado por padrão, usa o HLE embutido", padLayout.azLleApplets == "enabled"
                 ) { onLayoutChange(padLayout.copy {azLleApplets = if (it) "enabled" else "disabled"}) }
-                DropdownSetting("主机区域",
-                    listOf("-1" to "自动", "0" to "日本", "1" to "美国", "2" to "欧洲", "3" to "澳大利亚", "4" to "中国", "5" to "韩国", "6" to "台湾"),
+                DropdownSetting("Região do console",
+                    listOf("-1" to "Automático", "0" to "Japão", "1" to "EUA", "2" to "Europa", "3" to "Austrália", "4" to "China", "5" to "Coreia", "6" to "Taiwan"),
                     padLayout.azRegion
                 ) { onLayoutChange(padLayout.copy {azRegion = it}) }
 
-                Text("音频 / 纹理", color = Color(0xFF8899AA), fontSize = 11.sp)
-                DropdownSetting("音频模拟",
-                    listOf("0" to "HLE (快, 推荐)", "1" to "LLE", "2" to "LLE 多线程"),
+                Text("Áudio / textura", color = Color(0xFF8899AA), fontSize = 11.sp)
+                DropdownSetting("Simulação de áudio",
+                    listOf("0" to "HLE (rápido, recomendado)", "1" to "LLE", "2" to "LLE multithread"),
                     padLayout.azAudioEmulation
                 ) { onLayoutChange(padLayout.copy {azAudioEmulation = it}) }
-                DropdownSetting("音量", (0..100 step 10).map { it.toString() to "$it%" },
+                DropdownSetting("Volume", (0..100 step 10).map { it.toString() to "$it%" },
                     padLayout.azVolume
                 ) { onLayoutChange(padLayout.copy {azVolume = it}) }
-                SwitchSetting("音频拉伸", "防音频爆音", padLayout.azAudioStretching == "enabled"
+                SwitchSetting("Esticamento de áudio", "Anti-estouro de áudio", padLayout.azAudioStretching == "enabled"
                 ) { onLayoutChange(padLayout.copy {azAudioStretching = if (it) "enabled" else "disabled"}) }
-                SwitchSetting("实时音频", "低延迟 (可能卡顿)", padLayout.azRealtimeAudio == "enabled"
+                SwitchSetting("Áudio em tempo real", "Baixa latência (pode travar)", padLayout.azRealtimeAudio == "enabled"
                 ) { onLayoutChange(padLayout.copy {azRealtimeAudio = if (it) "enabled" else "disabled"}) }
                 // ★ v22: 副文案补目录指引 —— 无纹理包时开启自定义纹理无任何画面变化
-                SwitchSetting("自定义纹理", "加载 HD 纹理包（放 load/textures/<游戏TitleID>/，无包时无效果）", padLayout.azCustomTextures == "enabled"
+                SwitchSetting("Texturas personalizadas", "Carregar pacote de texturas HD (coloque em load/textures/<ID do jogo>/; sem pacote, não tem efeito)", padLayout.azCustomTextures == "enabled"
                 ) { onLayoutChange(padLayout.copy {azCustomTextures = if (it) "enabled" else "disabled"}) }
-                SwitchSetting("预加载纹理", "启动时预载纹理到显存，减少卡顿", padLayout.azPreloadTextures == "enabled"
+                SwitchSetting("Pré-carregar texturas", "Pré-carrega as texturas na VRAM na inicialização, reduz travamentos", padLayout.azPreloadTextures == "enabled"
                 ) { onLayoutChange(padLayout.copy {azPreloadTextures = if (it) "enabled" else "disabled"}) }
                 } // else（Azahar）分支结束 —— MMJ 引擎时走上方 MMJ 快捷设置
             }
             // NGC/WII（Ishiiruka）专属设置 —— 与主界面 CoreSettingsPanel 同步
             GamePlatform.NGCWII -> {
-                Text("NGC/WII (Ishiiruka) 专属设置", color = Color(0xFFFFD66B), fontSize = 13.sp,
+                Text("Ajustes exclusivos de NGC/WII (Ishiiruka)", color = Color(0xFFFFD66B), fontSize = 13.sp,
                     fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
                 Spacer(Modifier.size(6.dp))
 
-                Text("控制", color = Color(0xFF8899AA), fontSize = 11.sp)
-                DropdownSetting("控制模式",
-                    listOf("auto" to "自动 (按游戏判定)", "ngc" to "GameCube 手柄", "wii" to "Wii Remote"),
+                Text("Controle", color = Color(0xFF8899AA), fontSize = 11.sp)
+                DropdownSetting("Modo de controle",
+                    listOf("auto" to "Automático (decidido pelo jogo)", "ngc" to "Controle de GameCube", "wii" to "Wii Remote"),
                     padLayout.irControlMode
                 ) { onLayoutChange(padLayout.copy {irControlMode = it}) }
-                DropdownSetting("Wii 扩展手柄",
-                    listOf("nunchuk" to "双节棍 (推荐)", "classic" to "经典手柄", "none" to "无"),
+                DropdownSetting("Controle estendido do Wii",
+                    listOf("nunchuk" to "Nunchuk (recomendado)", "classic" to "Controle clássico", "none" to "Nenhum"),
                     padLayout.irWiiExtension
                 ) { onLayoutChange(padLayout.copy {irWiiExtension = it}) }
                 // Wii 手柄横/竖持：横持 = NES 式 —— 虚拟十字键随遥控器旋转 90°
                 // 绘制，且**方向输出同步旋转补偿**（视觉上 = 游戏方向，横持
                 // 游戏按旋转坐标系读十字键）；竖持 = 原方向直出。
-                DropdownSetting("Wii 手柄方向",
-                    listOf("vertical" to "竖持 (双节棍/指向玩法)", "horizontal" to "横持 (NES 式, 方向旋转补偿)", ),
+                DropdownSetting("Direção do controle Wii",
+                    listOf("vertical" to "Na vertical (Nunchuk / jogos de apontar)", "horizontal" to "Na horizontal (estilo NES, com compensação de rotação de direção)", ),
                     padLayout.irWiiOrientation
                 ) { onLayoutChange(padLayout.copy {irWiiOrientation = it}) }
                 // ★★ 手机体感模拟开关（游戏内快捷入口，V8 固定锚点模型）：
@@ -18417,110 +18417,110 @@ private fun SettingsPanel(
                 //   与虚拟按键 L2/R2/L3/R3 叠加。
                 //   写 padLayout.wiiMotionSensor 后，EmulatorScreen 顶层的
                 //   DisposableEffect 会自动重启 WiiMotionSensors（即时生效）。
-                SwitchSetting("手机体感模拟",
-                    "横持手机屏幕正对自己为中心：倾斜=持续转向（回正即停），快速挥动=体感动作",
+                SwitchSetting("Simulação de movimento do celular",
+                    "Com o celular na horizontal e a tela virada para você como centro: inclinar = virar continuamente (ao voltar, para), balançar rápido = ação de movimento",
                     padLayout.wiiMotionSensor
                 ) { onLayoutChange(padLayout.copy { wiiMotionSensor = it }) }
 
-                Text("性能 (Core)", color = Color(0xFF8899AA), fontSize = 11.sp)
-                Text("提示：本核心（Ishiiruka）的大部分图形/性能设置为启动期"
-                     + "读取，修改后需重进游戏生效；控制类设置（模式/扩展手柄/"
-                     + "体感）即时生效。",
+                Text("Desempenho (Core)", color = Color(0xFF8899AA), fontSize = 11.sp)
+                Text("Dica: a maioria das configurações de gráficos/desempenho deste núcleo (Ishiiruka) é lida na inicialização;"
+                     + "depois de mudar, é preciso entrar no jogo novamente para valer; as configurações de controle (modo / controle estendido /"
+                     + "movimento) valem na hora.",
                      color = Color(0xFF667788), fontSize = 10.sp)
                 Spacer(Modifier.size(4.dp))
-                DropdownSetting("CPU 核心",
-                    listOf("4" to "JIT ARM64 (推荐)", "1" to "JIT64", "0" to "解释器 (慢)"),
+                DropdownSetting("Núcleo da CPU",
+                    listOf("4" to "JIT ARM64 (recomendado)", "1" to "JIT64", "0" to "Interpretador (lento)"),
                     padLayout.irCpuCore
                 ) { onLayoutChange(padLayout.copy {irCpuCore = it}) }
                 // ★ JIT 分支优化（用户反馈缺失项）：提高分支指令跟随精度，
                 //   个别 JIT 崩溃游戏对症；轻微性能代价。
-                SwitchSetting("JIT 分支优化", "提高兼容性（部分游戏需要）", padLayout.irJitFollowBranch == "enabled"
+                SwitchSetting("Otimização de ramificação JIT", "Melhora a compatibilidade (alguns jogos precisam)", padLayout.irJitFollowBranch == "enabled"
                 ) { onLayoutChange(padLayout.copy {irJitFollowBranch = if (it) "enabled" else "disabled"}) }
-                SwitchSetting("双核模拟 (CPUThread)", "CPU/GPU 线程分离", padLayout.irDualCore == "enabled"
+                SwitchSetting("Simulação dual-core (CPUThread)", "Separação de threads de CPU/GPU", padLayout.irDualCore == "enabled"
                 ) { onLayoutChange(padLayout.copy {irDualCore = if (it) "enabled" else "disabled"}) }
-                SwitchSetting("CPU 超频开关", "解除 CPU 时钟限制，部分游戏可能异常", padLayout.irOverclockEnable == "enabled"
+                SwitchSetting("Chave de overclock da CPU", "Remove o limite de clock da CPU; alguns jogos podem apresentar problemas", padLayout.irOverclockEnable == "enabled"
                 ) { onLayoutChange(padLayout.copy {irOverclockEnable = if (it) "enabled" else "disabled"}) }
-                DropdownSetting("CPU 超频",
-                    listOf("100" to "100% (默认)", "150" to "150%", "200" to "200%", "300" to "300%", "400" to "400%"),
+                DropdownSetting("Overclock da CPU",
+                    listOf("100" to "100% (padrão)", "150" to "150%", "200" to "200%", "300" to "300%", "400" to "400%"),
                     padLayout.irOverclock
                 ) { onLayoutChange(padLayout.copy {irOverclock = it}) }
-                SwitchSetting("Fastmem 快速内存", "性能关键（个别游戏异常时关闭）", padLayout.irFastmem == "enabled"
+                SwitchSetting("Fastmem (memória rápida)", "Essencial p/ desempenho (desligue se algum jogo apresentar problemas)", padLayout.irFastmem == "enabled"
                 ) { onLayoutChange(padLayout.copy {irFastmem = if (it) "enabled" else "disabled"}) }
 
-                Text("图形 (GFX)", color = Color(0xFF8899AA), fontSize = 11.sp)
-                DropdownSetting("渲染后端",
+                Text("Gráficos (GFX)", color = Color(0xFF8899AA), fontSize = 11.sp)
+                DropdownSetting("Backend de renderização",
                     // ★ Vulkan 标签修正：本核心（Dolphin 5.0 时代）安卓
                     //   Vulkan 后端多数设备上远慢于 OGL，不再标"性能/推荐"；
                     //   且后端为启动期键 —— 修改后需重进游戏生效。
-                    listOf("OGL" to "OpenGL (推荐)", "Vulkan" to "Vulkan (实验性，多数设备较慢)", "SW" to "软件渲染"),
+                    listOf("OGL" to "OpenGL (recomendado)", "Vulkan" to "Vulkan (experimental, mais lento na maioria dos aparelhos)", "SW" to "Renderização por software"),
                     padLayout.irBackend
                 ) { onLayoutChange(padLayout.copy {irBackend = it}) }
-                DropdownSetting("内部分辨率 (EFB)",
-                    listOf("100" to "1x 原生", "200" to "2x", "300" to "3x", "400" to "4x"),
+                DropdownSetting("Resolução interna (EFB)",
+                    listOf("100" to "1x nativo", "200" to "2x", "300" to "3x", "400" to "4x"),
                     padLayout.irResolution
                 ) { onLayoutChange(padLayout.copy {irResolution = it}) }
-                DropdownSetting("多重采样 (MSAA)",
-                    listOf("1" to "关闭", "2" to "2x", "4" to "4x", "8" to "8x"),
+                DropdownSetting("Multiamostragem (MSAA)",
+                    listOf("1" to "Fechar", "2" to "2x", "4" to "4x", "8" to "8x"),
                     padLayout.irMsaa
                 ) { onLayoutChange(padLayout.copy {irMsaa = it}) }
-                DropdownSetting("各向异性过滤",
-                    listOf("0" to "1x (关)", "1" to "2x", "2" to "4x", "3" to "8x", "4" to "16x"),
+                DropdownSetting("Filtro anisotrópico",
+                    listOf("0" to "1x (desligado)", "1" to "2x", "2" to "4x", "3" to "8x", "4" to "16x"),
                     padLayout.irAnisotropy
                 ) { onLayoutChange(padLayout.copy {irAnisotropy = it}) }
-                SwitchSetting("显示 FPS", "在画面角落显示实时帧率", padLayout.irShowFps == "enabled"
+                SwitchSetting("Mostrar FPS", "Mostra o FPS em tempo real no canto da tela", padLayout.irShowFps == "enabled"
                 ) { onLayoutChange(padLayout.copy {irShowFps = if (it) "enabled" else "disabled"}) }
-                SwitchSetting("启动时编译着色器", "减少游戏中卡顿 (启动变慢)", padLayout.irWaitForShaders == "enabled"
+                SwitchSetting("Compilar shaders na inicialização", "Reduz travamentos no jogo (a inicialização fica mais lenta)", padLayout.irWaitForShaders == "enabled"
                 ) { onLayoutChange(padLayout.copy {irWaitForShaders = if (it) "enabled" else "disabled"}) }
                 // ★★★ 画面比例（irAspect）设置项已删除（本轮）★★★
                 //   "ngcwii核心设置取消屏幕比例，要根据全局屏幕缩放来，保证
                 //   正常自定义布局"——核心恒按拉伸渲染（applyCoreOptions 处），
                 //   画面形状由全局「屏幕缩放」决定，自定义布局所见即所得。
-                SwitchSetting("EFB 纹理复制 (EFB2RAM→纹理)", "性能关键，关闭会变慢", padLayout.irEfbToTexture == "enabled"
+                SwitchSetting("Cópia de textura EFB (EFB2RAM→textura)", "Essencial p/ desempenho; desligar deixa mais lento", padLayout.irEfbToTexture == "enabled"
                 ) { onLayoutChange(padLayout.copy {irEfbToTexture = if (it) "enabled" else "disabled"}) }
-                SwitchSetting("EFB 缩放复制", "高清分辨率下保持清晰", padLayout.irEfbScaledCopy == "enabled"
+                SwitchSetting("Cópia escalada EFB", "Mantém a nitidez em alta resolução", padLayout.irEfbScaledCopy == "enabled"
                 ) { onLayoutChange(padLayout.copy {irEfbScaledCopy = if (it) "enabled" else "disabled"}) }
-                SwitchSetting("EFB 访问", "个别游戏需要", padLayout.irEfbAccess == "enabled"
+                SwitchSetting("Acesso EFB", "Alguns jogos precisam", padLayout.irEfbAccess == "enabled"
                 ) { onLayoutChange(padLayout.copy {irEfbAccess = if (it) "enabled" else "disabled"}) }
                 // ★★ 宽屏修正 / XFB / VSync（用户反馈缺失项，与主设置同步）★★
-                SwitchSetting("宽屏修正 (16:9)", "强制 16:9 视锥，画面更宽（下次启动生效）", padLayout.irWidescreenHack == "enabled"
+                SwitchSetting("Correção widescreen (16:9)", "Força o campo de visão 16:9; imagem mais larga (vale na próxima inicialização)", padLayout.irWidescreenHack == "enabled"
                 ) { onLayoutChange(padLayout.copy {irWidescreenHack = if (it) "enabled" else "disabled"}) }
-                SwitchSetting("立即呈现 XFB", "Wii 文本/转场呈现关键（下次启动生效）", padLayout.irXfbImmediate == "enabled"
+                SwitchSetting("Apresentar XFB imediatamente", "Essencial p/ texto/transições do Wii (vale na próxima inicialização)", padLayout.irXfbImmediate == "enabled"
                 ) { onLayoutChange(padLayout.copy {irXfbImmediate = if (it) "enabled" else "disabled"}) }
-                SwitchSetting("XFB 到纹理", "性能优化（下次启动生效）", padLayout.irXfbToTexture == "enabled"
+                SwitchSetting("XFB para textura", "Otimização de desempenho (vale na próxima inicialização)", padLayout.irXfbToTexture == "enabled"
                 ) { onLayoutChange(padLayout.copy {irXfbToTexture = if (it) "enabled" else "disabled"}) }
-                SwitchSetting("垂直同步 (VSync)", "防画面撕裂（略降性能）", padLayout.irVsync == "enabled"
+                SwitchSetting("Sincronização vertical (VSync)", "Anti-tearing (reduz um pouco o desempenho)", padLayout.irVsync == "enabled"
                 ) { onLayoutChange(padLayout.copy {irVsync = if (it) "enabled" else "disabled"}) }
 
-                Text("主机语言", color = Color(0xFF8899AA), fontSize = 11.sp)
+                Text("Idioma do console", color = Color(0xFF8899AA), fontSize = 11.sp)
                 // ★ NGC 主机语言：Dolphin.ini [Core] SelectedLanguage（0..5）。
-                DropdownSetting("NGC 主机语言",
-                    listOf("0" to "英语", "1" to "德语", "2" to "法语",
-                           "3" to "西班牙语", "4" to "意大利语", "5" to "荷兰语"),
+                DropdownSetting("Idioma do console NGC",
+                    listOf("0" to "Inglês", "1" to "Alemão", "2" to "Francês",
+                           "3" to "Espanhol", "4" to "Italiano", "5" to "Holandês"),
                     padLayout.irGcLanguage
                 ) { onLayoutChange(padLayout.copy {irGcLanguage = it}) }
                 // ★ Wii 主机语言：SYSCONF IPL.LNG（下次启动 Wii 游戏生效）。
-                DropdownSetting("Wii 主机语言",
-                    listOf("0" to "日语", "1" to "英语", "2" to "德语", "3" to "法语",
-                           "4" to "西班牙语", "5" to "意大利语", "6" to "荷兰语"),
+                DropdownSetting("Idioma do console Wii",
+                    listOf("0" to "Japonês", "1" to "Inglês", "2" to "Alemão", "3" to "Francês",
+                           "4" to "Espanhol", "5" to "Italiano", "6" to "Holandês"),
                     padLayout.irWiiLanguage
                 ) { onLayoutChange(padLayout.copy {irWiiLanguage = it}) }
 
-                Text("音频 / Wii", color = Color(0xFF8899AA), fontSize = 11.sp)
-                DropdownSetting("音量",
-                    listOf("100" to "100%", "80" to "80%", "60" to "60%", "40" to "40%", "20" to "20%", "0" to "静音"),
+                Text("Áudio / Wii", color = Color(0xFF8899AA), fontSize = 11.sp)
+                DropdownSetting("Volume",
+                    listOf("100" to "100%", "80" to "80%", "60" to "60%", "40" to "40%", "20" to "20%", "0" to "Mudo"),
                     padLayout.irAudioVolume
                 ) { onLayoutChange(padLayout.copy {irAudioVolume = it}) }
-                DropdownSetting("音频延迟",
-                    listOf("0" to "最低", "1" to "低", "2" to "中 (默认)", "3" to "高 (防爆音)"),
+                DropdownSetting("Atraso de áudio",
+                    listOf("0" to "Mínimo", "1" to "Baixo", "2" to "Médio (padrão)", "3" to "Alto (anti-estouro)"),
                     padLayout.irAudioLatency
                 ) { onLayoutChange(padLayout.copy {irAudioLatency = it}) }
-                SwitchSetting("音频拉伸", "防音频爆音", padLayout.irAudioStretch == "enabled"
+                SwitchSetting("Esticamento de áudio", "Anti-estouro de áudio", padLayout.irAudioStretch == "enabled"
                 ) { onLayoutChange(padLayout.copy {irAudioStretch = if (it) "enabled" else "disabled"}) }
-                SwitchSetting("DSP HLE", "高速音频模拟 (推荐)", padLayout.irDspHle == "enabled"
+                SwitchSetting("DSP HLE", "Simulação de áudio de alta velocidade (recomendado)", padLayout.irDspHle == "enabled"
                 ) { onLayoutChange(padLayout.copy {irDspHle = if (it) "enabled" else "disabled"}) }
-                SwitchSetting("Wii 扬声器模拟", "模拟 Wii 手柄扬声器音效", padLayout.irWiimoteSpeaker == "enabled"
+                SwitchSetting("Simulação de alto-falante do Wii", "Simula o som do alto-falante do controle Wii", padLayout.irWiimoteSpeaker == "enabled"
                 ) { onLayoutChange(padLayout.copy {irWiimoteSpeaker = if (it) "enabled" else "disabled"}) }
-                SwitchSetting("Wiimote 持续扫描", "实体 Wiimote 连接", padLayout.irWiimoteScan == "enabled"
+                SwitchSetting("Busca contínua de Wiimote", "Conexão com Wiimote físico", padLayout.irWiimoteScan == "enabled"
                 ) { onLayoutChange(padLayout.copy {irWiimoteScan = if (it) "enabled" else "disabled"}) }
             }
             GamePlatform.PSP -> {
@@ -18535,7 +18535,7 @@ private fun SettingsPanel(
                 // 按分组数据驱动渲染（键/值/默认/文案全部来自 PspCoreOptions
                 // 目录 —— 与官方 strcmp 逐字节一致，不会重蹈 "jit" 大小写覆辙）。
                 // 仅联机（Ad-hoc 服务器/WLAN）与记忆棒等低频项留在主设置页。
-                Text("PSP (PPSSPP) 核心选项（游戏内即时生效）", color = Color(0xFFFFD66B), fontSize = 13.sp,
+                Text("Opções do núcleo PSP (PPSSPP) (valem na hora dentro do jogo)", color = Color(0xFFFFD66B), fontSize = 13.sp,
                     fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
                 Spacer(Modifier.size(6.dp))
 
@@ -18549,7 +18549,7 @@ private fun SettingsPanel(
                 // 游戏内快捷设置分组（键序即面板展示序）—— 覆盖官方核心
                 // 选项除联机/记忆棒外的全部常规项。
                 val pspQuickGroups: List<Pair<String, List<String>>> = listOf(
-                    "图形" to listOf(
+                    "Gráficos" to listOf(
                         "ppsspp_internal_resolution",       // 渲染分辨率
                         "ppsspp_skip_buffer_effects",       // 渲染模式（缓冲/跳过帧缓冲）
                         "ppsspp_frameskip",                 // 跳帧
@@ -18564,7 +18564,7 @@ private fun SettingsPanel(
                         "ppsspp_inflight_frames",           // GPU 帧缓冲深度（输入延迟）
                         "ppsspp_software_rendering"         // 软件渲染（排错）
                     ),
-                    "纹理" to listOf(
+                    "Texturas" to listOf(
                         "ppsspp_texture_scaling_level",     // 纹理放大
                         "ppsspp_texture_scaling_type",      // 放大算法
                         "ppsspp_texture_deposterize",       // 去色带
@@ -18574,7 +18574,7 @@ private fun SettingsPanel(
                         "ppsspp_texture_anisotropic_filtering", // 各向异性过滤
                         "ppsspp_texture_replacement"        // 高清纹理替换
                     ),
-                    "性能 / CPU" to listOf(
+                    "Desempenho / CPU" to listOf(
                         "ppsspp_cpu_core",                  // CPU 核心（★ JIT）
                         "ppsspp_fast_memory",               // 快速内存
                         "ppsspp_ignore_bad_memory_access",  // 忽略非法内存访问
@@ -18582,13 +18582,13 @@ private fun SettingsPanel(
                         "ppsspp_io_timing_method",          // I/O 时序模拟
                         "ppsspp_cache_iso"                  // 整盘缓存进内存
                     ),
-                    "系统" to listOf(
+                    "Sistema" to listOf(
                         "ppsspp_language",                  // 游戏内系统语言
                         "ppsspp_psp_model",                 // PSP 型号 (Fat/Slim)
                         "ppsspp_button_preference",         // 确认键偏好 ✕/○
                         "ppsspp_cheats"                     // 金手指
                     ),
-                    "摇杆" to listOf(
+                    "Analógico" to listOf(
                         "ppsspp_analog_deadzone",           // 摇杆死区
                         "ppsspp_analog_sensitivity",        // 摇杆灵敏度
                         "ppsspp_analog_is_circular"         // 圆形摇杆限制
@@ -18611,7 +18611,7 @@ private fun SettingsPanel(
                             pspPush(key, v)
                         }
                     }
-                    if (groupTitle == "纹理") {
+                    if (groupTitle == "Texturas") {
                         // ★ v23→v24: 高清纹理替换 —— 实证正确路径检测 + 旧目录迁移引导
                         //   （核心只读 <外置files>/PSP/TEXTURES/<游戏ID>/，目录树
                         //   由前端预建 —— libretro 版 PPSSPP 不会自建目录）
@@ -18619,20 +18619,20 @@ private fun SettingsPanel(
                         val (texOk, texMsg, texLegacy) = pspPacks
                         Text(
                             if (texOk > 0)
-                                "已检测到 ${texOk} 个 HD 纹理包（${texMsg}）—— 开启「高清纹理替换」并重进游戏即生效。"
+                                "Foram detectados ${texOk} pacotes de texturas HD (${texMsg}) — ligue “Substituição de texturas HD” e entre no jogo novamente para valer."
                             else if (texLegacy > 0)
-                                "检测到 ${texLegacy} 个包在旧版错误目录 —— 请到 主设置页 → 核心设置 → PSP 点「迁移旧版纹理目录」。"
+                                "Foram detectados ${texLegacy} pacotes no diretório antigo e errado — vá em Página principal de ajustes → Ajustes do núcleo → PSP e toque em “Migrar diretório de texturas antigo”."
                             else
-                                "「高清纹理替换」需 HD 纹理包才有效（核心只读 Android/data/…/files/PSP/TEXTURES/<游戏ID>/，TEXTURES 大写、游戏ID无连字符如 NPJH50505；目录在进 PSP 游戏时自动生成）—— 推荐用主设置页「导入 HD 纹理包」按钮自动放置。",
+                                "A “Substituição de texturas HD” só funciona com pacotes de texturas HD (o núcleo só lê Android/data/…/files/PSP/TEXTURES/<ID do jogo>/, TEXTURES em maiúsculas e o ID do jogo sem hífen, ex.: NPJH50505; o diretório é criado automaticamente ao entrar num jogo PSP) — o recomendado é usar o botão “Importar pacote de texturas HD” na página principal de ajustes para colocá-lo automaticamente.",
                             color = Color(0xFF667788), fontSize = 10.sp, lineHeight = 14.sp)
                     }
                     Spacer(Modifier.size(4.dp))
                 }
 
                 Spacer(Modifier.size(2.dp))
-                Text("改动即时保存并热应用（CPU 核心/型号等个别键下次进入游戏生效）。" +
-                    "联机（Ad-hoc/WLAN 服务器）等低频项见 主设置页 → 核心设置 → PSP。" +
-                    "虚拟按键显隐/布局在 触控设置 → 布局编辑器 里调整。",
+                Text("As mudanças são salvas na hora e aplicadas a quente (núcleo/modelo da CPU e algumas poucas teclas só valem na próxima vez que entrar no jogo)." +
+                    "Itens menos usados, como online (servidor Ad-hoc/WLAN), estão na Página principal de ajustes → Ajustes do núcleo → PSP." +
+                    "A exibição/layout dos botões virtuais se ajusta em Ajustes de toque → Editor de layout.",
                     color = Color(0xFF667788), fontSize = 10.sp, lineHeight = 14.sp)
                 Spacer(Modifier.size(6.dp))
             }
@@ -18640,79 +18640,79 @@ private fun SettingsPanel(
             //   "核心设置 → Wii U"完全同构（cw* 字段 → CemuEngine/* 门面键 →
             //   NativeSettings 热生效），改完即时应用（applyCoreOptions 联动）。
             GamePlatform.WIIU -> {
-                Text("Wii U (Cemu) 核心选项（游戏内即时生效）", color = Color(0xFFFFD66B), fontSize = 13.sp,
+                Text("Opções do núcleo Wii U (Cemu) (valem na hora dentro do jogo)", color = Color(0xFFFFD66B), fontSize = 13.sp,
                     fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
                 Spacer(Modifier.size(6.dp))
 
-                Text("画面", color = Color(0xFF8899AA), fontSize = 11.sp)
-                DropdownSetting("渲染分辨率",
+                Text("Tela", color = Color(0xFF8899AA), fontSize = 11.sp)
+                DropdownSetting("Resolução de renderização",
                     // ★ R10: 分辨率缩放 = 纯呈现侧缩放（恢复 R8 已验证正确方案）。
                     //   游戏内部恒按原生 1x 渲染（绝不发黑），档位仅改变最终
                     //   上屏分辨率：<1x 输出降采样省电，>1x 一律按原生处理
                     //   （内部超采样需核心支持，待参考核心方案后再开放）。
                     //   运行中切换即时热生效，触摸映射不受影响。
-                    listOf("2" to "2x (暂按原生渲染)",
-                           "1.5" to "1.5x (暂按原生渲染)",
-                           "1" to "1x (默认·原生)",
-                           "0.75" to "0.75x (输出降采样·省电)",
-                           "0.5" to "0.5x (输出降采样·大幅省电)",
-                           "0.4" to "0.4x (输出降采样·极速档)",
-                           "0.3" to "0.3x (输出降采样·极致省电)"),
+                    listOf("2" to "2x (por enquanto renderiza em nativo)",
+                           "1.5" to "1.5x (por enquanto renderiza em nativo)",
+                           "1" to "1x (padrão · nativo)",
+                           "0.75" to "0.75x (downsampling na saída · economiza bateria)",
+                           "0.5" to "0.5x (downsampling na saída · economiza muita bateria)",
+                           "0.4" to "0.4x (downsampling na saída · modo ultra-rápido)",
+                           "0.3" to "0.3x (downsampling na saída · economia extrema de bateria)"),
                     padLayout.cwRenderScale
                 ) { onLayoutChange(padLayout.copy {cwRenderScale = it}) }
-                DropdownSetting("GamePad 更新频率",
+                DropdownSetting("Frequência de atualização do GamePad",
                     // ★ R5: 纯呈现侧节流（不触碰游戏渲染管线）。悬浮 GamePad
                     //   画面以较低频率刷新即可看清地图/物品栏，GPU/功耗显著
                     //   下降；被跳过的帧由合成器保持上一帧画面。
-                    listOf("1" to "每帧 (最流畅·较耗电)",
-                           "2" to "每2帧 (默认·省电)",
-                           "3" to "每3帧 (强省电)"),
+                    listOf("1" to "A cada quadro (o mais fluido · gasta mais bateria)",
+                           "2" to "A cada 2 quadros (padrão · economiza bateria)",
+                           "3" to "A cada 3 quadros (economia forte de bateria)"),
                     padLayout.cwPadPresentRate
                 ) { onLayoutChange(padLayout.copy {cwPadPresentRate = it}) }
-                DropdownSetting("帧率限制",
+                DropdownSetting("Limite de FPS",
                     // ★ R4: 省电利器 —— 锁步游戏按目标帧率节流，功耗随
                     //   帧率线性下降（30 帧 ≈ 一半 GPU/CPU 占用）。
-                    listOf("off" to "不限制 (默认·原生帧率)",
-                           "60" to "60 帧 (上限)",
-                           "45" to "45 帧 (平衡省电)",
-                           "30" to "30 帧 (强力省电)"),
+                    listOf("off" to "Sem limite (padrão · FPS nativo)",
+                           "60" to "60 quadros (limite)",
+                           "45" to "45 quadros (equilíbrio e economia)",
+                           "30" to "30 quadros (economia forte)"),
                     padLayout.cwFrameLimit
                 ) { onLayoutChange(padLayout.copy {cwFrameLimit = it}) }
-                DropdownSetting("CPU 核心调度",
+                DropdownSetting("Agendamento de núcleos da CPU",
                     // ★★★ R11: 移植参考「风之杖HD 重编译版」CPU 核心调度 ——
                     //   游戏模拟线程与 GPU 渲染线程按策略绑定 CPU 簇。
                     //   大核优先渲染最快（发热更高），小核优先发热低更稳定省电。
                     //   运行中切换热生效。
-                    listOf("0" to "默认 (不干预)",
-                           "1" to "大核优先 (最快·发热高)",
-                           "2" to "小核优先 (省电·稳定)"),
+                    listOf("0" to "Padrão (sem intervenção)",
+                           "1" to "Núcleos grandes primeiro (o mais rápido · esquenta mais)",
+                           "2" to "Núcleos pequenos primeiro (economiza bateria · estável)"),
                     padLayout.cwCoreSched
                 ) { onLayoutChange(padLayout.copy {cwCoreSched = it}) }
-                DropdownSetting("CPU 模式",
+                DropdownSetting("Modo da CPU",
                     // ★★★ R11: 核心调用重编译配置 —— 多核重编译 = 每核独立
                     //   JIT 线程（最快），解释器最兼容但慢。切换后重启游戏生效。
-                    listOf("auto" to "默认 (自动·多核重编译)",
-                           "3" to "强制多核重编译",
-                           "1" to "单核重编译",
-                           "0" to "单核解释器 (最兼容)"),
+                    listOf("auto" to "Padrão (automático · recompilação multicore)",
+                           "3" to "Forçar recompilação multicore",
+                           "1" to "Recompilação de núcleo único",
+                           "0" to "Interpretador de núcleo único (o mais compatível)"),
                     padLayout.cwCpuMode
                 ) { onLayoutChange(padLayout.copy {cwCpuMode = it}) }
-                DropdownSetting("线程时间片",
+                DropdownSetting("Fatia de tempo das threads",
                     // ★★★ R15/v11: 上游 Cemu GameProfile::threadQuantum 同款 ——
                     //   每个调度时间片授予的 PPC 周期数（上游默认 45000）。值越大
                     //   线程切换越少 = 提速关键（移动端帧率提升明显）；过小调度
                     //   频繁（个别老游戏可用 20000 保兼容）。运行中热生效，无需
                     //   重启游戏；选「跟随默认」则尊重游戏自带档案。
                     //   v11 补进游戏内独立设置（此前只在主设置页，用户找不到）。
-                    listOf("0" to "跟随默认 (游戏档案·45000)",
-                           "20000" to "20000 (兼容·时间片短)",
-                           "45000" to "45000 (锁定默认值)",
-                           "60000" to "60000 (提速·减少切换)",
-                           "80000" to "80000 (提速↑)",
-                           "100000" to "100000 (提速↑↑)"),
+                    listOf("0" to "Seguir o padrão (perfil do jogo · 45000)",
+                           "20000" to "20000 (compatível · fatia curta)",
+                           "45000" to "45000 (fixar o padrão)",
+                           "60000" to "60000 (mais rápido · menos trocas)",
+                           "80000" to "80000 (mais rápido↑)",
+                           "100000" to "100000 (mais rápido↑↑)"),
                     padLayout.cwThreadQuantum
                 ) { onLayoutChange(padLayout.copy {cwThreadQuantum = it}) }
-                DropdownSetting("GX2DrawDone 模式",
+                DropdownSetting("Modo GX2DrawDone",
                     // ★★★ R14: 三档模式（反汇编参考「风之杖HD 重编译版」
                     //   set_drawdone_mode 的 0/1/2 语义移植）：
                     //   0 = 严格等待（"for the render thread"，最兼容）
@@ -18720,114 +18720,114 @@ private fun SettingsPanel(
                     //       上一次 DrawDone 的时间戳，队列深度自平衡，
                     //       修复"过一会就失效要重新开关"的问题）
                     //   2 = 纯跳过（"never"，最快；安全阀防队列无界增长）
-                    listOf("1" to "滞后等待 (默认·帧率稳提速)",
-                           "0" to "严格等待 (最兼容)",
-                           "2" to "纯跳过 (最快·实验)"),
+                    listOf("1" to "Espera com atraso (padrão · FPS estável e mais rápido)",
+                           "0" to "Espera estrita (o mais compatível)",
+                           "2" to "Pular tudo (o mais rápido · experimental)"),
                     padLayout.cwDrawdoneMode
                 ) { onLayoutChange(padLayout.copy {
                     cwDrawdoneMode = it
                     cwDrawdoneFast = if (it == "0") "false" else "true" }) }
-                DropdownSetting("滞后等待深度",
+                DropdownSetting("Profundidade da espera com atraso",
                     // ★★★ R14: 滞后等待（模式1）的深度 1..4 —— 等待 N 次
                     //   DrawDone 之前的时间戳。越大 CPU/GPU 重叠越多（高负载
                     //   场景更顺），输入延迟同步增大。默认 1 = 参考项目同款。
-                    listOf("1" to "1 档 (默认·输入延迟最低)",
-                           "2" to "2 档 (高负载更顺)",
-                           "3" to "3 档 (重叠更多)",
-                           "4" to "4 档 (极限重叠·延迟最高)"),
+                    listOf("1" to "Nível 1 (padrão · menor atraso de entrada)",
+                           "2" to "Nível 2 (mais fluido sob carga alta)",
+                           "3" to "Nível 3 (mais sobreposição)",
+                           "4" to "Nível 4 (sobreposição máxima · maior atraso)"),
                     padLayout.cwDrawdoneLag
                 ) { onLayoutChange(padLayout.copy { cwDrawdoneLag = it }) }
-                SwitchSetting("ADPF 动态性能提示",
+                SwitchSetting("Dica de desempenho dinâmico ADPF",
                     // ★★★ R12: 移植参考「风之杖HD 重编译版」的 Android 动态性能
                     //   框架语义 —— 运行期间向系统调度器上报帧工作时长，抑制
                     //   温控/调度降频抖动。Android 12 (API 31+) 生效。
-                    "帧率稳定性·系统级（默认开）", padLayout.cwAdpf == "true"
+                    "Estabilidade de FPS · nível do sistema (ligado por padrão)", padLayout.cwAdpf == "true"
                 ) { onLayoutChange(padLayout.copy {cwAdpf = if (it) "true" else "false"}) }
-                SwitchSetting("帧生成 (LSFG)",
+                SwitchSetting("Geração de quadros (LSFG)",
                     // ★★★ R12/R13: LSFG 3 帧生成（Lossless.dll 光流神经网络）——
                     //   真实帧之间 GPU 插帧，30 帧游戏在 60Hz 屏上观感接近
                     //   60fps。需要 Lossless.dll（设置页导入或 APK assets 内置）。
                     //   R14：垂直同步=关闭时自动改用 FIFO 节拍（无需手动开
                     //   垂直同步）；倍率/光流比例在设置页调。
-                    "光流神经网络插帧（默认关·需 DLL）", padLayout.cwFrameGen == "true"
+                    "Interpolação de quadros por rede neural de fluxo óptico (desligado por padrão · precisa de DLL)", padLayout.cwFrameGen == "true"
                 ) { onLayoutChange(padLayout.copy {cwFrameGen = if (it) "true" else "false"}) }
-                DropdownSetting("帧生成倍率",
+                DropdownSetting("Multiplicador de geração de quadros",
                     // ★★★ R13: LSFG 倍率 —— 每两个真实帧间插入 倍率-1 帧。
                     //   倍率越高越流畅但 GPU 负载越大（改后下一帧生效）。
-                    listOf("2" to "2x (30→感知60·推荐)",
-                           "3" to "3x (30→感知90·需强 GPU)",
-                           "4" to "4x (30→感知120·高刷屏专用)"),
+                    listOf("2" to "2x (30→60 percebidos · recomendado)",
+                           "3" to "3x (30→90 percebidos · precisa de GPU forte)",
+                           "4" to "4x (30→120 percebidos · só p/ telas de alta taxa de atualização)"),
                     padLayout.cwFrameGenMultiplier
                 ) { onLayoutChange(padLayout.copy {cwFrameGenMultiplier = it}) }
-                DropdownSetting("帧生成光流比例",
+                DropdownSetting("Proporção de fluxo óptico da geração de quadros",
                     // ★★★ R13: LSFG 光流估计分辨率 —— 越低越快，越高越准。
-                    listOf("0.25" to "0.25 (极速)",
-                           "0.5" to "0.5 (平衡·默认)",
-                           "0.75" to "0.75 (高质量)",
-                           "1.0" to "1.0 (最高质量·最慢)"),
+                    listOf("0.25" to "0.25 (ultra-rápido)",
+                           "0.5" to "0.5 (equilíbrio · padrão)",
+                           "0.75" to "0.75 (alta qualidade)",
+                           "1.0" to "1.0 (qualidade máxima · o mais lento)"),
                     padLayout.cwFrameGenFlowScale
                 ) { onLayoutChange(padLayout.copy {cwFrameGenFlowScale = it}) }
-                DropdownSetting("帧生成质量",
-                    listOf("performance" to "性能 (默认·快)",
-                           "quality" to "质量 (慢·好)"),
+                DropdownSetting("Qualidade da geração de quadros",
+                    listOf("performance" to "Desempenho (padrão · rápido)",
+                           "quality" to "Qualidade (lento · melhor)"),
                     padLayout.cwFrameGenQuality
                 ) { onLayoutChange(padLayout.copy {cwFrameGenQuality = it}) }
-                SwitchSetting("取消阴影渲染",
+                SwitchSetting("Desativar renderização de sombras",
                     // ★ R7/R10: 开启后全部阴影比较采样替换为“完全受光”
                     //   （阴影消失、画面正常亮度，不是变黑）。
                     //   个别游戏阴影异常或需要额外性能时可打开；
                     //   运行中切换热生效（短暂重编着色器）。
-                    "阴影消失·画面正常亮度（默认关）", padLayout.cwDisableShadows == "true"
+                    "Sombras somem · imagem com brilho normal (desligado por padrão)", padLayout.cwDisableShadows == "true"
                 ) { onLayoutChange(padLayout.copy {cwDisableShadows = if (it) "true" else "false"}) }
-                DropdownSetting("垂直同步",
-                    listOf("0" to "关闭 (默认·低延迟)", "1" to "双缓冲", "2" to "三缓冲"),
+                DropdownSetting("Sincronização vertical",
+                    listOf("0" to "Desligado (padrão · baixa latência)", "1" to "Buffer duplo", "2" to "Buffer triplo"),
                     padLayout.cwVsyncMode
                 ) { onLayoutChange(padLayout.copy {cwVsyncMode = it}) }
-                DropdownSetting("缩放滤镜",
-                    listOf("0" to "双线性 (默认)", "1" to "双三次", "2" to "Hermite", "3" to "最近邻 (像素风)"),
+                DropdownSetting("Filtro de escala",
+                    listOf("0" to "Bilinear (padrão)", "1" to "Bicúbico", "2" to "Hermite", "3" to "Vizinho mais próximo (estilo pixel)"),
                     padLayout.cwUpscaleFilter
                 ) { onLayoutChange(padLayout.copy {cwUpscaleFilter = it}) }
-                DropdownSetting("画面缩放",
-                    listOf("0" to "保持宽高比 (默认)", "1" to "拉伸全屏"),
+                DropdownSetting("Escala da tela",
+                    listOf("0" to "Manter proporção (padrão)", "1" to "Esticar para tela cheia"),
                     padLayout.cwFullscreenScaling
                 ) { onLayoutChange(padLayout.copy {cwFullscreenScaling = it}) }
-                SwitchSetting("异步着色器编译", "后台编译防卡顿（默认开）", padLayout.cwAsyncShaderCompile == "true"
+                SwitchSetting("Compilação assíncrona de shaders", "Compilação em segundo plano sem travar (ligado por padrão)", padLayout.cwAsyncShaderCompile == "true"
                 ) { onLayoutChange(padLayout.copy {cwAsyncShaderCompile = if (it) "true" else "false"}) }
-                SwitchSetting("精确屏障", "个别花屏游戏修复用（性能开销大）", padLayout.cwAccurateBarriers == "true"
+                SwitchSetting("Barreira precisa", "Corrige jogos com artefatos na tela (alto custo de desempenho)", padLayout.cwAccurateBarriers == "true"
                 ) { onLayoutChange(padLayout.copy {cwAccurateBarriers = if (it) "true" else "false"}) }
-                SwitchSetting("核心 FPS 显示", "LatteOverlay 帧率覆盖层", padLayout.cwOverlayFPS == "true"
+                SwitchSetting("Exibição de FPS do núcleo", "Camada de FPS do LatteOverlay", padLayout.cwOverlayFPS == "true"
                 ) { onLayoutChange(padLayout.copy {cwOverlayFPS = if (it) "true" else "false"}) }
-                DropdownSetting("下采样滤镜",
-                    listOf("0" to "双线性 (默认)", "1" to "双三次", "2" to "Hermite", "3" to "最近邻"),
+                DropdownSetting("Filtro de downsampling",
+                    listOf("0" to "Bilinear (padrão)", "1" to "Bicúbico", "2" to "Hermite", "3" to "Vizinho mais próximo"),
                     padLayout.cwDownscaleFilter
                 ) { onLayoutChange(padLayout.copy {cwDownscaleFilter = it}) }
-                DropdownSetting("覆盖层位置",
-                    listOf("0" to "关闭", "1" to "左上", "2" to "上中", "3" to "右上",
-                           "4" to "左下", "5" to "下中", "6" to "右下"),
+                DropdownSetting("Posição da camada",
+                    listOf("0" to "Fechar", "1" to "Canto superior esquerdo", "2" to "Centro superior", "3" to "Canto superior direito",
+                           "4" to "Canto inferior esquerdo", "5" to "Centro inferior", "6" to "Canto inferior direito"),
                     padLayout.cwOverlayPos
                 ) { onLayoutChange(padLayout.copy {cwOverlayPos = it}) }
-                DropdownSetting("覆盖层文字缩放",
-                    listOf("50" to "50%", "75" to "75%", "100" to "100% (默认)",
+                DropdownSetting("Escala do texto da camada",
+                    listOf("50" to "50%", "75" to "75%", "100" to "100% (padrão)",
                            "150" to "150%", "200" to "200%", "300" to "300%"),
                     padLayout.cwOverlayTextScale
                 ) { onLayoutChange(padLayout.copy {cwOverlayTextScale = it}) }
-                SwitchSetting("绘制调用数显示", "每帧 draw calls 覆盖层", padLayout.cwOverlayDrawCalls == "true"
+                SwitchSetting("Exibição do número de draw calls", "Camada de draw calls por quadro", padLayout.cwOverlayDrawCalls == "true"
                 ) { onLayoutChange(padLayout.copy {cwOverlayDrawCalls = if (it) "true" else "false"}) }
-                SwitchSetting("CPU 占用显示", "CPU 使用率覆盖层", padLayout.cwOverlayCPU == "true"
+                SwitchSetting("Exibição de uso da CPU", "Camada de uso da CPU", padLayout.cwOverlayCPU == "true"
                 ) { onLayoutChange(padLayout.copy {cwOverlayCPU = if (it) "true" else "false"}) }
-                SwitchSetting("内存占用显示", "RAM 使用率覆盖层", padLayout.cwOverlayRAM == "true"
+                SwitchSetting("Exibição de uso da memória", "Camada de uso de RAM", padLayout.cwOverlayRAM == "true"
                 ) { onLayoutChange(padLayout.copy {cwOverlayRAM = if (it) "true" else "false"}) }
 
                 Spacer(Modifier.size(8.dp))
-                Text("悬浮 GamePad 画面（快捷设置）", color = Color(0xFF8899AA), fontSize = 11.sp)
-                SwitchSetting("悬浮 GamePad 画面", "GamePad 画面以小窗悬浮在 TV 画面角落（默认开）",
+                Text("Tela flutuante do GamePad (ajuste rápido)", color = Color(0xFF8899AA), fontSize = 11.sp)
+                SwitchSetting("Tela flutuante do GamePad", "A tela do GamePad flutua em uma janelinha no canto da tela da TV (ligado por padrão)",
                     padLayout.cwGamePadView == "overlay"
                 ) { onLayoutChange(padLayout.copy {cwGamePadView = if (it) "overlay" else "off"}) }
                 // ★ R3: 大小/模糊/角落设置已移除 —— 小窗支持自由拖动摆放
                 //   （画面缩放 → 自定义 双屏编辑器 + 历史拖动坐标），
                 //   固定大小/角落选择与模糊强度不再暴露（存档字段保留兼容）。
-                SliderSetting("悬浮画面不透明度",
-                    "核心输出着色器逐像素透明（当前 ${padLayout.cwPadOverlayOpacity}%）",
+                SliderSetting("Opacidade da tela flutuante",
+                    "Transparência por pixel do shader de saída do núcleo (atual ${padLayout.cwPadOverlayOpacity}%)",
                     (padLayout.cwPadOverlayOpacity.toIntOrNull() ?: 60).toFloat(), 20f, 100f
                 ) { v -> onLayoutChange(padLayout.copy {cwPadOverlayOpacity = v.toInt().toString()}) }
                 // 自定义拖动复位：清空拖动坐标 → 小窗回到默认位置（左下角）
@@ -18835,78 +18835,78 @@ private fun SettingsPanel(
                     androidx.compose.material3.TextButton(onClick = {
                         onLayoutChange(padLayout.copy {cwPadOverlayX = ""; cwPadOverlayY = ""})
                     }) {
-                        Text("重置悬浮窗位置", color = Color(0xFFFFD66B), fontSize = 11.sp)
+                        Text("Redefinir posição da janela flutuante", color = Color(0xFFFFD66B), fontSize = 11.sp)
                     }
                 }
                 // ★ 画面缩放为「自定义」时小窗走自由布局矩形（cwPadRect*），
                 //   本区滑条/角落被覆盖 —— 提示去双屏编辑器调整。
                 if (padLayout.videoScale == "custom") {
-                    Text("当前「画面缩放 = 自定义」：小窗位置/大小在 画面缩放 → 自定义 的" +
-                        "双屏编辑器里调整（本区滑条与角落暂不生效，切回其它缩放模式后恢复）",
+                    Text("Com “Escala da tela = Personalizado” no momento: a posição/tamanho da janelinha se ajusta no editor de" +
+                        "tela dupla em Escala da tela → Personalizado (o controle deslizante e o canto desta seção não valem por enquanto; voltam a valer ao trocar para outro modo de escala)",
                         color = Color(0xFFFFD66B), fontSize = 10.sp, lineHeight = 14.sp)
                 }
 
                 Spacer(Modifier.size(8.dp))
-                Text("音频", color = Color(0xFF8899AA), fontSize = 11.sp)
-                SwitchSetting("TV 音频输出", "TV 画面声音开关", padLayout.cwTvAudioEnabled == "true"
+                Text("Áudio", color = Color(0xFF8899AA), fontSize = 11.sp)
+                SwitchSetting("Saída de áudio da TV", "Chave de som da tela da TV", padLayout.cwTvAudioEnabled == "true"
                 ) { onLayoutChange(padLayout.copy {cwTvAudioEnabled = if (it) "true" else "false"}) }
-                SwitchSetting("GamePad 音频输出", "GamePad 声音开关", padLayout.cwPadAudioEnabled == "true"
+                SwitchSetting("Saída de áudio do GamePad", "Chave de som do GamePad", padLayout.cwPadAudioEnabled == "true"
                 ) { onLayoutChange(padLayout.copy {cwPadAudioEnabled = if (it) "true" else "false"}) }
-                DropdownSetting("TV 声道",
-                    listOf("0" to "单声道", "1" to "立体声 (默认)", "2" to "环绕"),
+                DropdownSetting("Canal de TV",
+                    listOf("0" to "Mono", "1" to "Estéreo (padrão)", "2" to "Surround"),
                     padLayout.cwTvChannels
                 ) { onLayoutChange(padLayout.copy {cwTvChannels = it}) }
-                DropdownSetting("GamePad 声道",
-                    listOf("0" to "单声道", "1" to "立体声 (默认)", "2" to "环绕"),
+                DropdownSetting("Canal do GamePad",
+                    listOf("0" to "Mono", "1" to "Estéreo (padrão)", "2" to "Surround"),
                     padLayout.cwPadChannels
                 ) { onLayoutChange(padLayout.copy {cwPadChannels = it}) }
-                DropdownSetting("TV 音量",
+                DropdownSetting("Volume da TV",
                     listOf("0" to "0%", "20" to "20%", "40" to "40%", "60" to "60%",
-                           "80" to "80%", "100" to "100% (默认)"),
+                           "80" to "80%", "100" to "100% (padrão)"),
                     padLayout.cwTvVolume
                 ) { onLayoutChange(padLayout.copy {cwTvVolume = it}) }
-                DropdownSetting("GamePad 音量",
+                DropdownSetting("Volume do GamePad",
                     listOf("0" to "0%", "20" to "20%", "40" to "40%", "60" to "60%",
-                           "80" to "80%", "100" to "100% (默认)"),
+                           "80" to "80%", "100" to "100% (padrão)"),
                     padLayout.cwPadVolume
                 ) { onLayoutChange(padLayout.copy {cwPadVolume = it}) }
-                DropdownSetting("音频延迟",
-                    listOf("20" to "20ms (低延迟)", "40" to "40ms", "60" to "60ms (默认)",
-                           "100" to "100ms", "160" to "160ms", "276" to "276ms (稳定)"),
+                DropdownSetting("Atraso de áudio",
+                    listOf("20" to "20 ms (baixa latência)", "40" to "40ms", "60" to "60 ms (padrão)",
+                           "100" to "100ms", "160" to "160ms", "276" to "276 ms (estável)"),
                     padLayout.cwAudioLatency
                 ) { onLayoutChange(padLayout.copy {cwAudioLatency = it}) }
 
                 Spacer(Modifier.size(8.dp))
-                Text("系统", color = Color(0xFF8899AA), fontSize = 11.sp)
-                DropdownSetting("主机语言",
-                    listOf("0" to "日语", "1" to "英语 (默认)", "2" to "法语", "3" to "德语",
-                           "4" to "意大利语", "5" to "西班牙语", "6" to "中文",
-                           "7" to "韩语", "8" to "荷兰语", "9" to "葡萄牙语",
-                           "10" to "俄语", "11" to "台语"),
+                Text("Sistema", color = Color(0xFF8899AA), fontSize = 11.sp)
+                DropdownSetting("Idioma do console",
+                    listOf("0" to "Japonês", "1" to "Inglês (padrão)", "2" to "Francês", "3" to "Alemão",
+                           "4" to "Italiano", "5" to "Espanhol", "6" to "Chinês",
+                           "7" to "Coreano", "8" to "Holandês", "9" to "Português",
+                           "10" to "Russo", "11" to "Taiwanês"),
                     padLayout.cwConsoleLanguage
                 ) { onLayoutChange(padLayout.copy {cwConsoleLanguage = it}) }
-                DropdownSetting("游戏速度",
-                    listOf("0" to "0.5x (慢动作)", "1" to "1x (正常)", "2" to "2x",
-                           "3" to "4x", "4" to "8x (快进)"),
+                DropdownSetting("Velocidade do jogo",
+                    listOf("0" to "0.5x (câmera lenta)", "1" to "1x (normal)", "2" to "2x",
+                           "3" to "4x", "4" to "8x (avanço rápido)"),
                     padLayout.cwGameSpeed
                 ) { onLayoutChange(padLayout.copy {cwGameSpeed = it}) }
-                DropdownSetting("网络服务",
-                    listOf("0" to "离线 (默认)", "1" to "Nintendo 网络", "2" to "Pretendo",
-                           "3" to "自定义"),
+                DropdownSetting("Serviço de rede",
+                    listOf("0" to "Offline (padrão)", "1" to "Rede Nintendo", "2" to "Pretendo",
+                           "3" to "Personalizado"),
                     padLayout.cwNetworkService
                 ) { onLayoutChange(padLayout.copy {cwNetworkService = it}) }
-                SwitchSetting("Skylanders 传送门", "模拟 Skylanders USB 传送门外设",
+                SwitchSetting("Portal Skylanders", "Simula o periférico Portal USB do Skylanders",
                     padLayout.cwSkylanderPortal == "true"
                 ) { onLayoutChange(padLayout.copy {cwSkylanderPortal = if (it) "true" else "false"}) }
-                SwitchSetting("Infinity Base", "模拟 Disney Infinity 基座外设",
+                SwitchSetting("Infinity Base", "Simula o periférico Base do Disney Infinity",
                     padLayout.cwInfinityBase == "true"
                 ) { onLayoutChange(padLayout.copy {cwInfinityBase = if (it) "true" else "false"}) }
-                SwitchSetting("Dimensions Toypad", "模拟 LEGO Dimensions 玩具Pad 外设",
+                SwitchSetting("Dimensions Toypad", "Simula o periférico Toy Pad do LEGO Dimensions",
                     padLayout.cwDimensionsToypad == "true"
                 ) { onLayoutChange(padLayout.copy {cwDimensionsToypad = if (it) "true" else "false"}) }
 
                 Spacer(Modifier.size(8.dp))
-                Text("驱动（Vulkan）", color = Color(0xFF8899AA), fontSize = 11.sp)
+                Text("Driver (Vulkan)", color = Color(0xFF8899AA), fontSize = 11.sp)
                 // ★ Wii U 驱动选择加入游戏内菜单（与主设置页同一组件，深色配色）：
                 //   安装/选择/删除即时写入核心配置 + PadLayout；游戏内选择时
                 //   核心已初始化，settings.xml 直接保存成功（主面板选择的
@@ -18918,63 +18918,63 @@ private fun SettingsPanel(
                 )
 
                 Spacer(Modifier.size(2.dp))
-                Text("改动即时热应用。TV/手柄画面切换用虚拟 TV 键；悬浮 GamePad 小窗可直接触摸。" +
-                    "画面与 GamePad 小窗的自由布局：核心设置 → 画面缩放 → 自定义（双屏编辑器，" +
-                    "拖 4 角调大小、拖内部移位置、可切换屏幕）；非自定义模式下用上方「悬浮画面」滑条与角落。",
+                Text("As mudanças são aplicadas a quente na hora. Para trocar entre as telas de TV/controle, use o botão virtual TV; a janelinha flutuante do GamePad pode ser tocada diretamente." +
+                    "O layout livre da tela e da janelinha do GamePad fica em Ajustes do núcleo → Escala da tela → Personalizado (editor de tela dupla," +
+                    "arraste os 4 cantos para ajustar o tamanho, arraste por dentro para mover e troque de tela); fora do modo personalizado, use o controle deslizante “Tela flutuante” e o canto acima.",
                     color = Color(0xFF667788), fontSize = 10.sp, lineHeight = 14.sp)
                 Spacer(Modifier.size(6.dp))
             }
 
             GamePlatform.NSWITCH -> {
-                Text("Switch (Eden) 核心选项（游戏内即时生效）", color = Color(0xFFFFD66B), fontSize = 13.sp,
+                Text("Opções do núcleo Switch (Eden) (valem na hora dentro do jogo)", color = Color(0xFFFFD66B), fontSize = 13.sp,
                     fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
                 Spacer(Modifier.size(6.dp))
 
-                Text("画面 / 性能", color = Color(0xFF8899AA), fontSize = 11.sp)
-                DropdownSetting("渲染分辨率",
+                Text("Tela / desempenho", color = Color(0xFF8899AA), fontSize = 11.sp)
+                DropdownSetting("Resolução de renderização",
                     // ResolutionSetup 序数（上游 ENUM 顺序）：3=1x 默认。
                     // >3 提升内部渲染分辨率（GPU 填充率按平方增长），
                     // <3 降分辨率提速省电。改后下一帧生效。
-                    listOf("0" to "0.25x (省电·模糊)",
-                           "1" to "0.5x (省电)",
-                           "2" to "0.75x (省电)",
-                           "3" to "1x (默认·原生 720p)",
+                    listOf("0" to "0.25x (economiza bateria · borrado)",
+                           "1" to "0.5x (economiza bateria)",
+                           "2" to "0.75x (economiza bateria)",
+                           "3" to "1x (padrão · nativo 720p)",
                            "4" to "1.25x", "5" to "1.5x",
-                           "6" to "2x (清晰·耗电)", "7" to "3x (高分屏)",
-                           "8" to "4x (平板/电视)"),
+                           "6" to "2x (nítido · gasta bateria)", "7" to "3x (telas de alta resolução)",
+                           "8" to "4x (tablet/TV)"),
                     padLayout.edResolution
                 ) { onLayoutChange(padLayout.copy {edResolution = it}) }
-                DropdownSetting("GPU 精度",
-                    listOf("0" to "低 (快·默认)", "1" to "高 (准确·慢)"),
+                DropdownSetting("Precisão da GPU",
+                    listOf("0" to "Baixa (rápida · padrão)", "1" to "Alta (precisa · lenta)"),
                     padLayout.edGpuAccuracy
                 ) { onLayoutChange(padLayout.copy {edGpuAccuracy = it}) }
-                DropdownSetting("CPU 精度",
-                    listOf("0" to "自动 (默认)", "1" to "精确 (慢·兼容)",
-                           "2" to "不安全 (快·个别游戏异常)",
-                           "3" to "偏执 (最慢·调试用)"),
+                DropdownSetting("Precisão da CPU",
+                    listOf("0" to "Automático (padrão)", "1" to "Preciso (lento · compatível)",
+                           "2" to "Inseguro (rápido · alguns jogos com problemas)",
+                           "3" to "Paranoico (o mais lento · p/ depuração)"),
                     padLayout.edCpuAccuracy
                 ) { onLayoutChange(padLayout.copy {edCpuAccuracy = it}) }
-                DropdownSetting("CPU 后端",
+                DropdownSetting("Backend da CPU",
                     // NCE = ARM 原生代码执行（性能最佳，arm64 专属）；
                     // 切换后重启游戏生效。
-                    listOf("1" to "NCE 原生执行 (默认·最快)",
-                           "0" to "Dynarmic 重编译 (兼容优先)"),
+                    listOf("1" to "Execução nativa NCE (padrão · o mais rápido)",
+                           "0" to "Recompilação Dynarmic (compatibilidade em primeiro lugar)"),
                     padLayout.edCpuBackend
                 ) { onLayoutChange(padLayout.copy {edCpuBackend = it}) }
-                DropdownSetting("各向异性过滤",
-                    listOf("0" to "自动 (跟随游戏)", "1" to "默认",
+                DropdownSetting("Filtro anisotrópico",
+                    listOf("0" to "Automático (segue o jogo)", "1" to "Padrão",
                            "2" to "2x", "3" to "4x", "4" to "8x", "5" to "16x"),
                     padLayout.edAnisotropy
                 ) { onLayoutChange(padLayout.copy {edAnisotropy = it}) }
-                DropdownSetting("缩放滤镜",
-                    listOf("0" to "最近邻 (默认·锐利)", "1" to "双线性",
-                           "2" to "双三次", "3" to "高斯", "4" to "Lanczos",
-                           "5" to "ScaleForce", "6" to "FSR (推荐)",
-                           "13" to "SGSR (骁龙专用)", "14" to "SGSR Edge"),
+                DropdownSetting("Filtro de escala",
+                    listOf("0" to "Vizinho mais próximo (padrão · nítido)", "1" to "Bilinear",
+                           "2" to "Bicúbico", "3" to "Gaussiano", "4" to "Lanczos",
+                           "5" to "ScaleForce", "6" to "FSR (recomendado)",
+                           "13" to "SGSR (só p/ Snapdragon)", "14" to "SGSR Edge"),
                     padLayout.edScalingFilter
                 ) { onLayoutChange(padLayout.copy {edScalingFilter = it}) }
-                DropdownSetting("抗锯齿",
-                    listOf("0" to "关闭 (默认·快)", "1" to "FXAA", "2" to "SMAA"),
+                DropdownSetting("Antisserrilhamento",
+                    listOf("0" to "Desligado (padrão · rápido)", "1" to "FXAA", "2" to "SMAA"),
                     padLayout.edAntiAliasing
                 ) { onLayoutChange(padLayout.copy {edAntiAliasing = it}) }
                 // ★★★ v8：画面比例（edAspectRatio）设置项已删除 ★★★
@@ -18983,123 +18983,123 @@ private fun SettingsPanel(
                 //   画面形状完全由全局「屏幕缩放」决定（拉伸/4:3/16:9/
                 //   自定义布局矩形）—— 与 NGC/WII 同款处理。
                 //   edAspectRatio 字段保留仅为存量存档兼容。
-                DropdownSetting("垂直同步",
+                DropdownSetting("Sincronização vertical",
                     // VSyncMode 序数：0=Immediate 低延迟、1=Mailbox 兼容低撕裂、
                     // 2=FIFO 稳定（默认）、3=FIFO 宽松。
-                    listOf("0" to "关闭 (最低延迟·可能撕裂)",
-                           "1" to "邮箱 (低延迟·防撕裂)",
-                           "2" to "FIFO (默认·最稳)",
-                           "3" to "FIFO 宽松 (省电)"),
+                    listOf("0" to "Desligado (menor latência · pode rasgar)",
+                           "1" to "Mailbox (baixa latência · anti-tearing)",
+                           "2" to "FIFO (padrão · o mais estável)",
+                           "3" to "FIFO relaxado (economiza bateria)"),
                     padLayout.edVsync
                 ) { onLayoutChange(padLayout.copy {edVsync = it}) }
-                DropdownSetting("帧生成步调",
-                    listOf("0" to "自动 (默认)", "1" to "锁定 30",
-                           "2" to "锁定 60", "3" to "锁定 90", "4" to "锁定 120"),
+                DropdownSetting("Ritmo da geração de quadros",
+                    listOf("0" to "Automático (padrão)", "1" to "Travar em 30",
+                           "2" to "Travar em 60", "3" to "Travar em 90", "4" to "Travar em 120"),
                     padLayout.edFramePacing
                 ) { onLayoutChange(padLayout.copy {edFramePacing = it}) }
-                DropdownSetting("GPU 栅栏行为",
-                    listOf("0" to "默认", "1" to "立即 (快)",
-                           "2" to "均衡", "3" to "精确 (慢·兼容)"),
+                DropdownSetting("Comportamento da cerca da GPU",
+                    listOf("0" to "Padrão", "1" to "Imediato (rápido)",
+                           "2" to "Equilibrado", "3" to "Preciso (lento · compatível)"),
                     padLayout.edGpuFence
                 ) { onLayoutChange(padLayout.copy {edGpuFence = it}) }
-                DropdownSetting("NVDEC 视频解码",
-                    listOf("0" to "关闭", "1" to "CPU (默认·兼容)", "2" to "GPU (视频硬解)"),
+                DropdownSetting("Decodificação de vídeo NVDEC",
+                    listOf("0" to "Fechar", "1" to "CPU (padrão · compatível)", "2" to "GPU (decodificação de vídeo por hardware)"),
                     padLayout.edNvdec
                 ) { onLayoutChange(padLayout.copy {edNvdec = it}) }
-                DropdownSetting("ASTC 纹理解码",
-                    listOf("0" to "CPU", "1" to "GPU (默认)", "2" to "CPU 异步"),
+                DropdownSetting("Decodificação de textura ASTC",
+                    listOf("0" to "CPU", "1" to "GPU (padrão)", "2" to "CPU assíncrona"),
                     padLayout.edAstc
                 ) { onLayoutChange(padLayout.copy {edAstc = it}) }
-                DropdownSetting("显存占用模式",
-                    listOf("0" to "保守 (默认)", "1" to "激进 (大游戏提速)"),
+                DropdownSetting("Modo de uso da VRAM",
+                    listOf("0" to "Conservador (padrão)", "1" to "Agressivo (jogos grandes mais rápidos)"),
                     padLayout.edVramUsage
                 ) { onLayoutChange(padLayout.copy {edVramUsage = it}) }
-                SwitchSetting("异步着色器编译",
+                SwitchSetting("Compilação assíncrona de shaders",
                     // 首遇新着色器不卡顿（编译期间用简单图形占位）；关 =
                     // 首遇卡顿但无占位闪烁。默认开。
-                    "防卡顿（默认开）", padLayout.edAsyncShaders == "true"
+                    "Anti-travamento (ligado por padrão)", padLayout.edAsyncShaders == "true"
                 ) { onLayoutChange(padLayout.copy {edAsyncShaders = if (it) "true" else "false"}) }
-                SwitchSetting("着色器磁盘缓存",
-                    "二次进游戏不再卡着色器（默认开）", padLayout.edDiskShaderCache == "true"
+                SwitchSetting("Cache de shaders em disco",
+                    "Ao entrar no jogo pela segunda vez, não trava mais nos shaders (ligado por padrão)", padLayout.edDiskShaderCache == "true"
                 ) { onLayoutChange(padLayout.copy {edDiskShaderCache = if (it) "true" else "false"}) }
-                SwitchSetting("异步 GPU 模拟",
-                    "帧率更稳（默认开）", padLayout.edAsyncGpu == "true"
+                SwitchSetting("Simulação assíncrona de GPU",
+                    "FPS mais estável (ligado por padrão)", padLayout.edAsyncGpu == "true"
                 ) { onLayoutChange(padLayout.copy {edAsyncGpu = if (it) "true" else "false"}) }
-                SwitchSetting("GPU 最大频率锁",
-                    "发热换性能（默认关）", padLayout.edForceMaxClock == "true"
+                SwitchSetting("Trava de frequência máxima da GPU",
+                    "Troca calor por desempenho (desligado por padrão)", padLayout.edForceMaxClock == "true"
                 ) { onLayoutChange(padLayout.copy {edForceMaxClock = if (it) "true" else "false"}) }
                 // ★★ v4：补齐性能项（上游 settings.h 暴露、此前无入口）
-                DropdownSetting("CPU 时钟",
-                    listOf("0" to "标准 (默认)", "1" to "Boost", "2" to "超频 (发热·极帧率)"),
+                DropdownSetting("Clock da CPU",
+                    listOf("0" to "Padrão (padrão)", "1" to "Boost", "2" to "Overclock (esquenta · FPS extremo)"),
                     padLayout.edCpuClock
                 ) { onLayoutChange(padLayout.copy {edCpuClock = it}) }
-                DropdownSetting("GPU 时钟",
-                    listOf("0" to "标准", "1" to "Boost (默认)", "2" to "超频 (发热)"),
+                DropdownSetting("Clock da GPU",
+                    listOf("0" to "Padrão", "1" to "Boost (padrão)", "2" to "Overclock (esquenta)"),
                     padLayout.edGpuClock
                 ) { onLayoutChange(padLayout.copy {edGpuClock = it}) }
-                DropdownSetting("速度限制",
-                    listOf("100" to "100% (默认)", "50" to "50%", "75" to "75%",
-                           "150" to "150%", "200" to "200%", "300" to "300%", "9999" to "不限速"),
+                DropdownSetting("Limite de velocidade",
+                    listOf("100" to "100% (padrão)", "50" to "50%", "75" to "75%",
+                           "150" to "150%", "200" to "200%", "300" to "300%", "9999" to "Sem limite de velocidade"),
                     padLayout.edSpeedLimit
                 ) { onLayoutChange(padLayout.copy {edSpeedLimit = it}) }
-                DropdownSetting("FSR 锐化",
+                DropdownSetting("Nitidez FSR",
                     // 缩放滤镜 = FSR (6) 时生效；0..200%
-                    listOf("0" to "0% (默认)", "25" to "25%", "50" to "50%",
+                    listOf("0" to "0% (padrão)", "25" to "25%", "50" to "50%",
                            "75" to "75%", "100" to "100%", "150" to "150%", "200" to "200%"),
                     padLayout.edFsrSharpening
                 ) { onLayoutChange(padLayout.copy {edFsrSharpening = it}) }
-                SwitchSetting("插帧 (实验)",
-                    "帧生成 — 中端机先试 60 锁帧；异常就关", padLayout.edFrameGen == "true"
+                SwitchSetting("Interpolação de quadros (experimental)",
+                    "Geração de quadros — em aparelhos intermediários, teste primeiro com 60 quadros travados; se der problema, desligue", padLayout.edFrameGen == "true"
                 ) { onLayoutChange(padLayout.copy {edFrameGen = if (it) "true" else "false"}) }
                 if (padLayout.edFrameGen == "true") {
-                    DropdownSetting("插帧目标帧率",
-                        listOf("0" to "自动 (默认)", "60" to "60", "90" to "90", "120" to "120"),
+                    DropdownSetting("Taxa de quadros alvo da interpolação",
+                        listOf("0" to "Automático (padrão)", "60" to "60", "90" to "90", "120" to "120"),
                         padLayout.edFrameGenTarget
                     ) { onLayoutChange(padLayout.copy {edFrameGenTarget = it}) }
                 }
 
                 Spacer(Modifier.size(8.dp))
-                Text("系统", color = Color(0xFF8899AA), fontSize = 11.sp)
-                DropdownSetting("运行形态",
+                Text("Sistema", color = Color(0xFF8899AA), fontSize = 11.sp)
+                DropdownSetting("Modo de execução",
                     // 掌机 = 720p 性能档；底座 = 更高分辨率/性能档。
                     // 切换后对后续帧生效（部分游戏需重启）。
-                    listOf("0" to "掌机 (默认·手机)", "1" to "底座 (性能·高分辨率)"),
+                    listOf("0" to "Portátil (padrão · celular)", "1" to "Dock (desempenho · alta resolução)"),
                     padLayout.edDocked
                 ) { onLayoutChange(padLayout.copy {edDocked = it}) }
-                DropdownSetting("游戏速度",
-                    listOf("0" to "0.5x (慢动作)", "1" to "1x (正常)", "2" to "2x",
-                           "3" to "4x", "4" to "8x (快进·与快进按钮联动)"),
+                DropdownSetting("Velocidade do jogo",
+                    listOf("0" to "0.5x (câmera lenta)", "1" to "1x (normal)", "2" to "2x",
+                           "3" to "4x", "4" to "8x (avanço rápido · ligado ao botão de avanço rápido)"),
                     padLayout.edGameSpeed
                 ) { onLayoutChange(padLayout.copy {edGameSpeed = it}) }
-                DropdownSetting("主机语言",
-                    listOf("0" to "日语", "1" to "英语 (默认)", "2" to "法语", "3" to "德语",
-                           "4" to "意大利语", "5" to "西班牙语", "6" to "中文",
-                           "7" to "韩语", "8" to "荷兰语", "9" to "葡萄牙语",
-                           "10" to "俄语", "15" to "简体中文", "16" to "繁体中文"),
+                DropdownSetting("Idioma do console",
+                    listOf("0" to "Japonês", "1" to "Inglês (padrão)", "2" to "Francês", "3" to "Alemão",
+                           "4" to "Italiano", "5" to "Espanhol", "6" to "Chinês",
+                           "7" to "Coreano", "8" to "Holandês", "9" to "Português",
+                           "10" to "Russo", "15" to "Chinês simplificado", "16" to "Chinês tradicional"),
                     padLayout.edLanguage
                 ) { onLayoutChange(padLayout.copy {edLanguage = it}) }
                 // ★★ v4：体感（陀螺仪）桥开关 —— 设备传感器直通 Switch 六轴
-                SwitchSetting("体感 (陀螺仪)",
-                    "转动手机 = 转动 Joy-Con（赛车/体感瞄准类游戏）",
+                SwitchSetting("Movimento (giroscópio)",
+                    "Girar o celular = girar o Joy-Con (jogos de corrida/mira por movimento)",
                     padLayout.edMotion == "true"
                 ) { onLayoutChange(padLayout.copy {edMotion = if (it) "true" else "false"}) }
 
                 Spacer(Modifier.size(8.dp))
-                Text("音频", color = Color(0xFF8899AA), fontSize = 11.sp)
-                DropdownSetting("音量",
-                    (0..100 step 10).map { v -> v.toString() to "$v%" + if (v == 100) " (默认)" else "" },
+                Text("Áudio", color = Color(0xFF8899AA), fontSize = 11.sp)
+                DropdownSetting("Volume",
+                    (0..100 step 10).map { v -> v.toString() to "$v%" + if (v == 100) " (padrão)" else "" },
                     padLayout.edAudioVolume
                 ) { onLayoutChange(padLayout.copy {edAudioVolume = it}) }
                 // ★★ v4：音频引擎（"output_engine"）—— 无声/破音时可切换
-                DropdownSetting("音频引擎",
-                    listOf("2" to "SDL3 (默认·推荐)", "0" to "自动", "3" to "Null (无声·调试)"),
+                DropdownSetting("Motor de áudio",
+                    listOf("2" to "SDL3 (padrão · recomendado)", "0" to "Automático", "3" to "Null (sem som · depuração)"),
                     padLayout.edOutputEngine
                 ) { onLayoutChange(padLayout.copy {edOutputEngine = it}) }
-                SwitchSetting("静音", "", padLayout.edAudioMuted == "true"
+                SwitchSetting("Mudo", "", padLayout.edAudioMuted == "true"
                 ) { onLayoutChange(padLayout.copy {edAudioMuted = if (it) "true" else "false"}) }
 
                 Spacer(Modifier.size(8.dp))
-                Text("驱动（Vulkan）", color = Color(0xFF8899AA), fontSize = 11.sp)
+                Text("Driver (Vulkan)", color = Color(0xFF8899AA), fontSize = 11.sp)
                 // 自定义 Adreno 驱动（adrenotools）：安装/切换/删除；切换后
                 // 重启游戏生效。
                 EdenDriverSection(
@@ -19109,15 +19109,15 @@ private fun SettingsPanel(
                 )
 
                 Spacer(Modifier.size(2.dp))
-                Text("改动即时热应用（CPU 后端/运行形态重启游戏完全生效）。" +
-                    "密钥/固件管理在主设置页；存档走游戏内 NAND；核心无即时存档。",
+                Text("As mudanças são aplicadas a quente na hora (o backend da CPU / modo de execução só valem totalmente após reiniciar o jogo)." +
+                    "Gerenciamento de chaves/firmware na página principal de ajustes; saves pela NAND do jogo; o núcleo não tem save instantâneo.",
                     color = Color(0xFF667788), fontSize = 10.sp, lineHeight = 14.sp)
                 Spacer(Modifier.size(6.dp))
             }
         }
 
         Spacer(Modifier.size(8.dp))
-        Text("修改后即时生效。设置与主界面设置同步。", color = Color(0xFF8899AA), fontSize = 11.sp)
+        Text("As mudanças valem na hora. As configurações estão sincronizadas com a tela principal de ajustes.", color = Color(0xFF8899AA), fontSize = 11.sp)
     }
 }
 
@@ -19128,21 +19128,21 @@ private data class FdsBiosStatus(val exists: Boolean, val valid: Boolean, val me
 private fun checkFdsBiosStatus(context: android.content.Context): FdsBiosStatus {
     val biosFile = java.io.File(context.filesDir, "disksys.rom")
     if (!biosFile.exists()) {
-        return FdsBiosStatus(exists = false, valid = false, message = "未导入")
+        return FdsBiosStatus(exists = false, valid = false, message = "Não importado")
     }
     val size = biosFile.length()
     if (size != 8192L) {
         return FdsBiosStatus(exists = true, valid = false,
-            message = "文件大小错误: ${size}字节 (需要8192字节)")
+            message = "Erro no tamanho do arquivo: ${size} bytes (precisa de 8192 bytes)")
     }
     // Validate reset vector points into BIOS region 0xE000-0xFFFF.
     // A corrupted/fake BIOS has a reset vector pointing to 0x00xx (RAM),
     // causing a permanent gray screen.
     if (!isValidFdsBiosContent(biosFile)) {
         return FdsBiosStatus(exists = true, valid = false,
-            message = "BIOS无效 (复位向量错误)")
+            message = "BIOS inválido (erro no vetor de reset)")
     }
-    return FdsBiosStatus(exists = true, valid = true, message = "已导入 ✓")
+    return FdsBiosStatus(exists = true, valid = true, message = "Importado ✓")
 }
 
 // Validate FDS BIOS content: reset vector (offset 0x1FFC-0x1FFD) must
@@ -19169,20 +19169,20 @@ private fun importFdsBios(context: android.content.Context, uri: android.net.Uri
         val biosFile = java.io.File(context.filesDir, "disksys.rom")
         context.contentResolver.openInputStream(uri)?.use { input ->
             biosFile.outputStream().use { output -> input.copyTo(output) }
-        } ?: return "导入失败: 无法读取文件"
+        } ?: return "Falha na importação: não foi possível ler o arquivo"
 
         val size = biosFile.length()
         if (size != 8192L) {
-            return "导入失败: 文件大小${size}字节不正确 (需要8192字节)"
+            return "Falha na importação: o arquivo tem ${size} bytes, tamanho incorreto (precisa de 8192 bytes)"
         }
 
         if (!isValidFdsBiosContent(biosFile)) {
             biosFile.delete()
-            return "导入失败: BIOS无效 (复位向量不在0xE000-0xFFFF范围)"
+            return "Falha na importação: BIOS inválido (vetor de reset fora do intervalo 0xE000–0xFFFF)"
         }
-        "导入成功! 请重新加载FDS游戏"
+        "Importação concluída! Recarregue o jogo FDS"
     } catch (e: Exception) {
-        "导入失败: ${e.message}"
+        "Falha na importação: ${e.message}"
     }
 }
 
@@ -19221,7 +19221,7 @@ private fun FdsBiosImportSection(
         )
         // Import button
         Text(
-            "导入BIOS",
+            "Importar BIOS",
             color = Color(0xFFFFD66B),
             fontSize = 13.sp,
             modifier = Modifier
@@ -19263,9 +19263,9 @@ private fun ArcadeBiosImportSection() {
                 }
             }
             if (found == 0) {
-                append("未检测到任何BIOS文件\n")
+                append("Nenhum arquivo BIOS detectado\n")
             }
-            append("\n目录: ${biosDir.absolutePath}")
+            append("\nDiretório: ${biosDir.absolutePath}")
         }
     }
 
@@ -19289,7 +19289,7 @@ private fun ArcadeBiosImportSection() {
                 }
                 refreshKey++
             } catch (e: Exception) {
-                statusText = "导入失败: ${e.message}"
+                statusText = "Falha na importação: ${e.message}"
             }
         }
     }
@@ -19304,7 +19304,7 @@ private fun ArcadeBiosImportSection() {
         )
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
-                "导入BIOS zip",
+                "Importar BIOS zip",
                 color = Color(0xFFFFD66B),
                 fontSize = 13.sp,
                 modifier = Modifier
@@ -19313,7 +19313,7 @@ private fun ArcadeBiosImportSection() {
             )
             Spacer(Modifier.size(12.dp))
             Text(
-                "刷新",
+                "Atualizar",
                 color = Color(0xFF8899AA),
                 fontSize = 13.sp,
                 modifier = Modifier
@@ -19364,9 +19364,9 @@ private fun GenesisBiosImportSection() {
         statusText = buildString {
             // Check BOTH .bin (preferred by genplus core) and .zip (legacy)
             val known = listOf(
-                "bios_CD_E.bin" to "Mega-CD (欧洲)",
-                "bios_CD_J.bin" to "Mega-CD (日本)",
-                "bios_CD_U.bin" to "SEGA-CD (美国)"
+                "bios_CD_E.bin" to "Mega-CD (Europa)",
+                "bios_CD_J.bin" to "Mega-CD (Japão)",
+                "bios_CD_U.bin" to "SEGA-CD (EUA)"
             )
             var found = 0
             for ((name, label) in known) {
@@ -19406,19 +19406,19 @@ private fun GenesisBiosImportSection() {
                     } catch (_: Exception) { false }
 
                     if (autoExtracted && binFile.exists() && binFile.length() > 0) {
-                        append("✓ $label ($name, ${binFile.length() / 1024}KB, 自动解压自 ${zipFile.name})\n")
+                        append("✓ $label ($name, ${binFile.length() / 1024}KB, extraído automaticamente de ${zipFile.name})\n")
                         found++
                     } else {
-                        append("⚠ $label (有.zip但无.bin — 建议重新导入以自动解压)\n")
+                        append("⚠ $label (tem .zip mas não tem .bin — importe novamente para extrair automaticamente)\n")
                     }
                 }
             }
             if (found == 0) {
-                append("未检测到Mega-CD BIOS文件\n")
-                append("卡带游戏(MD/SMS/GG/SG)无需BIOS, 仅Mega-CD游戏需要。\n")
-                append("支持导入 .bin 或 .zip 文件, 文件名含_E/_J/_U 或 欧/日/美 自动识别区域。\n")
+                append("Nenhum arquivo BIOS de Mega-CD detectado\n")
+                append("Jogos de cartucho (MD/SMS/GG/SG) não precisam de BIOS; somente jogos de Mega-CD precisam.\n")
+                append("É possível importar arquivos .bin ou .zip; nomes com _E/_J/_U ou Europa/Japão/EUA identificam a região automaticamente.\n")
             }
-            append("\n目录: ${biosDir.absolutePath}")
+            append("\nDiretório: ${biosDir.absolutePath}")
         }
     }
 
@@ -19486,19 +19486,19 @@ private fun GenesisBiosImportSection() {
                         }
                         zipIn.close()
                         if (extracted) {
-                            "已导入 BIOS (区域=$region): ${origDest.name} + 已解压 bios_CD_$region.bin"
+                            "BIOS importado (região=$region): ${origDest.name} + bios_CD_$region.bin extraído"
                         } else {
-                            "已导入 ${origDest.name}, 但 zip 中未找到 .bin 文件 — 请确认 zip 内含 BIOS .bin"
+                            "${origDest.name} importado, mas nenhum arquivo .bin foi encontrado no zip — confirme se o zip contém um .bin de BIOS"
                         }
                     } catch (e: Exception) {
-                        "已导入 ${origDest.name}, 但解压 .bin 失败: ${e.message}"
+                        "${origDest.name} importado, mas a extração do .bin falhou: ${e.message}"
                     }
                 } else {
                     // .bin file: already saved with correct name. Done.
-                    "已导入 BIOS (区域=$region): ${origDest.name} (${origDest.length() / 1024}KB)"
+                    "BIOS importado (região=$region): ${origDest.name} (${origDest.length() / 1024}KB)"
                 }
             } catch (e: Exception) {
-                "导入失败: ${e.message}"
+                "Falha na importação: ${e.message}"
             }
             refreshKey++
             statusText = msg
@@ -19515,7 +19515,7 @@ private fun GenesisBiosImportSection() {
         )
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
-                "导入BIOS (.bin 或 .zip)",
+                "Importar BIOS (.bin ou .zip)",
                 color = Color(0xFFFFD66B),
                 fontSize = 13.sp,
                 modifier = Modifier
@@ -19524,7 +19524,7 @@ private fun GenesisBiosImportSection() {
             )
             Spacer(Modifier.size(12.dp))
             Text(
-                "刷新",
+                "Atualizar",
                 color = Color(0xFF8899AA),
                 fontSize = 13.sp,
                 modifier = Modifier
@@ -19583,7 +19583,7 @@ private fun PceBiosImportSection() {
             val known = listOf(
                 "syscard1.pce" to "System Card 1",
                 "syscard2.pce" to "System Card 2",
-                "syscard3.pce" to "System Card 3 (推荐)",
+                "syscard3.pce" to "System Card 3 (recomendado)",
                 "gexpress.pce" to "Games Express"
             )
             var found = 0
@@ -19595,12 +19595,12 @@ private fun PceBiosImportSection() {
                 }
             }
             if (found == 0) {
-                append("未检测到PCE-CD BIOS文件\n")
-                append("卡带游戏(.pce/.sgx)和HES(.hes)无需BIOS, 仅PCE-CD需要。\n")
-                append("推荐导入 syscard3.pce (System Card 3 / Arcade Card Pro)。\n")
-                append("导入时文件名含 syscard1/2/3 或 gexpress 自动识别。\n")
+                append("Nenhum arquivo BIOS de PCE-CD detectado\n")
+                append("Jogos de cartucho (.pce/.sgx) e HES (.hes) não precisam de BIOS; somente o PCE-CD precisa.\n")
+                append("Recomendado importar syscard3.pce (System Card 3 / Arcade Card Pro).\n")
+                append("Na importação, nomes com syscard1/2/3 ou gexpress são identificados automaticamente.\n")
             }
-            append("\n目录: ${biosDir.absolutePath}")
+            append("\nDiretório: ${biosDir.absolutePath}")
         }
     }
 
@@ -19647,12 +19647,12 @@ private fun PceBiosImportSection() {
     Spacer(Modifier.size(6.dp))
     Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
         androidx.compose.material3.Button(onClick = { biosPickerLauncher.launch(arrayOf("*/*")) }) {
-            Text("导入 PCE-CD BIOS (.pce)")
+            Text("Importar BIOS de PCE-CD (.pce)")
         }
         Spacer(Modifier.size(8.dp))
         Icon(
             imageVector = androidx.compose.material.icons.Icons.Rounded.Refresh,
-            contentDescription = "刷新",
+            contentDescription = "Atualizar",
             tint = Color(0xFF8899AA),
             modifier = Modifier.size(20.dp).clickable { refreshKey++ }.padding(4.dp)
         )
@@ -19693,14 +19693,14 @@ private fun NdsBiosImportSection() {
         // drop BIOS files into assets/nds/ between builds and have them
         // picked up without a full reinstall (during dev).
         val known = listOf(
-            "bios7.bin" to "ARM7 BIOS (NDS 必需)",
-            "bios9.bin" to "ARM9 BIOS (NDS 必需)",
-            "firmware.bin" to "DS Firmware (NDS 必需)",
-            "dsi_arm7.bin" to "DSi ARM7 (DSi 模式)",
-            "dsi_bios7.bin" to "DSi ARM7 BIOS (DSi 模式)",
-            "dsi_bios9.bin" to "DSi ARM9 BIOS (DSi 模式)",
-            "dsi_firmware.bin" to "DSi Firmware (DSi 模式)",
-            "dsi_nand.bin" to "DSi NAND (DSi 模式)"
+            "bios7.bin" to "BIOS ARM7 (obrigatório p/ NDS)",
+            "bios9.bin" to "BIOS ARM9 (obrigatório p/ NDS)",
+            "firmware.bin" to "Firmware do DS (obrigatório p/ NDS)",
+            "dsi_arm7.bin" to "DSi ARM7 (modo DSi)",
+            "dsi_bios7.bin" to "BIOS ARM7 do DSi (modo DSi)",
+            "dsi_bios9.bin" to "BIOS ARM9 do DSi (modo DSi)",
+            "dsi_firmware.bin" to "Firmware do DSi (modo DSi)",
+            "dsi_nand.bin" to "NAND do DSi (modo DSi)"
         )
         for ((name, _) in known) {
             val dest = java.io.File(biosDir, name)
@@ -19722,11 +19722,11 @@ private fun NdsBiosImportSection() {
                 }
             }
             if (found < 3) {
-                append("\nℹ 内置 FreeBIOS 已开启，无需 BIOS 文件即可运行 NDS 游戏\n")
-                append("如需使用真实 BIOS 以获得更好兼容性，请导入 bios7.bin + bios9.bin + firmware.bin\n")
-                append("并在设置中关闭「内置 BIOS」选项\n")
+                append("\nℹ O FreeBIOS embutido está ligado; não é preciso nenhum arquivo BIOS para rodar jogos NDS\n")
+                append("Para usar o BIOS real e ter melhor compatibilidade, importe bios7.bin + bios9.bin + firmware.bin\n")
+                append("e desative a opção “BIOS embutido” nas configurações\n")
             }
-            append("\n目录: ${biosDir.absolutePath}")
+            append("\nDiretório: ${biosDir.absolutePath}")
         }
     }
 
@@ -19759,9 +19759,9 @@ private fun NdsBiosImportSection() {
                 context.contentResolver.openInputStream(uri)?.use { input ->
                     dest.outputStream().use { output -> input.copyTo(output) }
                 }
-                "已导入 BIOS: ${dest.name} (${dest.length() / 1024}KB)"
+                "BIOS importado: ${dest.name} (${dest.length() / 1024}KB)"
             } catch (e: Exception) {
-                "导入失败: ${e.message}"
+                "Falha na importação: ${e.message}"
             }
             refreshKey++
             statusText = msg
@@ -19778,7 +19778,7 @@ private fun NdsBiosImportSection() {
         )
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
-                "导入 BIOS (.bin)",
+                "Importar BIOS (.bin)",
                 color = Color(0xFFFFD66B),
                 fontSize = 13.sp,
                 modifier = Modifier
@@ -19787,7 +19787,7 @@ private fun NdsBiosImportSection() {
             )
             Spacer(Modifier.size(12.dp))
             Text(
-                "刷新",
+                "Atualizar",
                 color = Color(0xFF8899AA),
                 fontSize = 13.sp,
                 modifier = Modifier
@@ -19830,13 +19830,13 @@ private fun PsxBiosImportSection() {
     LaunchedEffect(refreshKey) {
         // === Auto-extract from assets/psx/ if present ===
         val known = listOf(
-            "scph1000.bin" to "SCPH-1000 (日)",
-            "scph1001.bin" to "SCPH-1001 (美)",
-            "scph1002.bin" to "SCPH-1002 (欧)",
-            "scph5500.bin" to "SCPH-5500 (日)",
-            "scph5501.bin" to "SCPH-5501 (美)",
-            "scph5502.bin" to "SCPH-5502 (欧)",
-            "psxonpsp660.bin" to "PSP-660 (免版权)"
+            "scph1000.bin" to "SCPH-1000 (Japão)",
+            "scph1001.bin" to "SCPH-1001 (EUA)",
+            "scph1002.bin" to "SCPH-1002 (Europa)",
+            "scph5500.bin" to "SCPH-5500 (Japão)",
+            "scph5501.bin" to "SCPH-5501 (EUA)",
+            "scph5502.bin" to "SCPH-5502 (Europa)",
+            "psxonpsp660.bin" to "PSP-660 (sem copyright)"
         )
         for ((name, _) in known) {
             val dest = java.io.File(biosDir, name)
@@ -19858,11 +19858,11 @@ private fun PsxBiosImportSection() {
                 }
             }
             if (found == 0) {
-                append("未检测到 PSX BIOS 文件\n")
-                append("可在设置 → PSX → BIOS 选 'HLE(无 BIOS)' 免 BIOS 运行\n")
-                append("或导入 scph1001.bin(美) / scph1002.bin(欧) / scph1000.bin(日)\n")
+                append("Nenhum arquivo BIOS de PSX detectado\n")
+                append("Você pode ir em Ajustes → PSX → BIOS e escolher 'HLE (sem BIOS)' para rodar sem BIOS\n")
+                append("ou importar scph1001.bin (EUA) / scph1002.bin (Europa) / scph1000.bin (Japão)\n")
             }
-            append("\n目录: ${biosDir.absolutePath}")
+            append("\nDiretório: ${biosDir.absolutePath}")
         }
     }
 
@@ -19895,9 +19895,9 @@ private fun PsxBiosImportSection() {
                 context.contentResolver.openInputStream(uri)?.use { input ->
                     dest.outputStream().use { output -> input.copyTo(output) }
                 }
-                "已导入 BIOS: ${dest.name} (${dest.length() / 1024}KB)"
+                "BIOS importado: ${dest.name} (${dest.length() / 1024}KB)"
             } catch (e: Exception) {
-                "导入失败: ${e.message}"
+                "Falha na importação: ${e.message}"
             }
             refreshKey++
             statusText = msg
@@ -19914,7 +19914,7 @@ private fun PsxBiosImportSection() {
         )
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
-                "导入 BIOS (.bin)",
+                "Importar BIOS (.bin)",
                 color = Color(0xFFFFD66B),
                 fontSize = 13.sp,
                 modifier = Modifier
@@ -19923,7 +19923,7 @@ private fun PsxBiosImportSection() {
             )
             Spacer(Modifier.size(12.dp))
             Text(
-                "刷新",
+                "Atualizar",
                 color = Color(0xFF8899AA),
                 fontSize = 13.sp,
                 modifier = Modifier
@@ -19956,15 +19956,15 @@ fun Psx2BiosImportSection() {
                 ?.filter { it.isFile && it.length() > 0 }
                 ?.sortedBy { it.name } ?: emptyList()
             if (files.isEmpty()) {
-                append("未检测到 PS2 BIOS 文件\n")
-                append("PCSX2 必须要有真实 PS2 BIOS 才能启动游戏。\n")
-                append("请导入 scph39001.bin / scph10000.bin / scph70004.bin 等任一 BIOS\n")
+                append("Nenhum arquivo BIOS de PS2 detectado\n")
+                append("O PCSX2 precisa de um BIOS real de PS2 para iniciar os jogos.\n")
+                append("Importe qualquer BIOS, como scph39001.bin / scph10000.bin / scph70004.bin\n")
             } else {
                 for (f in files) {
                     append("✓ ${f.name} (${f.length() / 1024}KB)\n")
                 }
             }
-            append("\n目录: ${biosDir.absolutePath}")
+            append("\nDiretório: ${biosDir.absolutePath}")
         }
     }
 
@@ -19997,9 +19997,9 @@ fun Psx2BiosImportSection() {
                 context.contentResolver.openInputStream(uri)?.use { input ->
                     dest.outputStream().use { output -> input.copyTo(output) }
                 }
-                "已导入 BIOS: ${dest.name} (${dest.length() / 1024}KB)"
+                "BIOS importado: ${dest.name} (${dest.length() / 1024}KB)"
             } catch (e: Exception) {
-                "导入失败: ${e.message}"
+                "Falha na importação: ${e.message}"
             }
             refreshKey++
             statusText = msg
@@ -20016,7 +20016,7 @@ fun Psx2BiosImportSection() {
         )
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
-                "导入 BIOS (.bin/.rom)",
+                "Importar BIOS (.bin/.rom)",
                 color = Color(0xFFFFD66B),
                 fontSize = 13.sp,
                 modifier = Modifier
@@ -20025,7 +20025,7 @@ fun Psx2BiosImportSection() {
             )
             Spacer(Modifier.size(12.dp))
             Text(
-                "刷新",
+                "Atualizar",
                 color = Color(0xFF8899AA),
                 fontSize = 13.sp,
                 modifier = Modifier
@@ -20157,11 +20157,11 @@ private fun SliderSetting(
 /** 存/读档结果码 → 用户可读消息（上游 resultToMessage 同款映射，null = 成功）。 */
 private fun cemuQuickSaveResultMessage(result: Int): String? = when (result) {
     NativeQuickSave.RESULT_OK, NativeQuickSave.RESULT_OK_RESTORED_IN_PLACE -> null
-    NativeQuickSave.RESULT_ERROR_NO_SAVE_DATA -> "无存档数据。请先在游戏内保存进度。"
-    NativeQuickSave.RESULT_ERROR_SLOT_EMPTY -> "该槽位为空。"
-    NativeQuickSave.RESULT_ERROR_STATE_RESTORE_FAILED -> "读取即时存档失败，游戏仍在运行。"
-    NativeQuickSave.RESULT_ERROR_IO, NativeQuickSave.RESULT_ERROR_NOT_RUNNING -> "发生文件错误，请重试。"
-    else -> "发生文件错误，请重试。"
+    NativeQuickSave.RESULT_ERROR_NO_SAVE_DATA -> "Sem dados de save. Salve o progresso dentro do jogo primeiro."
+    NativeQuickSave.RESULT_ERROR_SLOT_EMPTY -> "Este slot está vazio."
+    NativeQuickSave.RESULT_ERROR_STATE_RESTORE_FAILED -> "Falha ao ler o save instantâneo; o jogo continua rodando."
+    NativeQuickSave.RESULT_ERROR_IO, NativeQuickSave.RESULT_ERROR_NOT_RUNNING -> "Ocorreu um erro de arquivo; tente novamente."
+    else -> "Ocorreu um erro de arquivo; tente novamente."
 }
 
 /**
@@ -20174,14 +20174,14 @@ private fun edenQuickSaveResultMessage(result: Int): String? = when (result) {
     EdenNativeLibrary.RESULT_OK_RESTORED_IN_PLACE,
     EdenNativeLibrary.RESULT_OK_LEGACY_RESTART -> null
     EdenNativeLibrary.RESULT_ERROR_NO_SAVE_DATA ->
-        "无存档数据。请先在游戏内保存进度再使用即时存档。"
-    EdenNativeLibrary.RESULT_ERROR_SLOT_EMPTY -> "该槽位为空。"
+        "Sem dados de save. Salve o progresso dentro do jogo primeiro e depois use o save instantâneo."
+    EdenNativeLibrary.RESULT_ERROR_SLOT_EMPTY -> "Este slot está vazio."
     EdenNativeLibrary.RESULT_ERROR_STATE_TOO_OLD ->
-        "存档来自旧版本核心，请重新存档一次（重新存档后即可正常读档）。"
-    EdenNativeLibrary.RESULT_ERROR_STATE_RESTORE_FAILED -> "读取即时存档失败，游戏仍在运行。"
-    EdenNativeLibrary.RESULT_ERROR_NOT_RUNNING -> "核心未在运行，请先启动游戏。"
-    EdenNativeLibrary.RESULT_ERROR_IO -> "发生文件错误，请重试。"
-    else -> "发生文件错误，请重试。"
+        "O save é de uma versão antiga do núcleo; salve novamente (depois de salvar novamente, a leitura volta a funcionar)."
+    EdenNativeLibrary.RESULT_ERROR_STATE_RESTORE_FAILED -> "Falha ao ler o save instantâneo; o jogo continua rodando."
+    EdenNativeLibrary.RESULT_ERROR_NOT_RUNNING -> "O núcleo não está rodando; inicie o jogo primeiro."
+    EdenNativeLibrary.RESULT_ERROR_IO -> "Ocorreu um erro de arquivo; tente novamente."
+    else -> "Ocorreu um erro de arquivo; tente novamente."
 }
 
 /**
@@ -20273,12 +20273,12 @@ private fun CemuQuickSaveDialog(
                     onSlotPicked(slotIndex)
                     eng.relaunchTitle()
                     if (result == NativeQuickSave.RESULT_OK) {
-                        Toast.makeText(context, "已恢复存档数据，正在重启游戏…", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(context, "Dados do save restaurados, reiniciando o jogo…", Toast.LENGTH_SHORT).show()
                     }
                     onDismiss()
                 }
                 else -> {
-                    errorMessage = cemuQuickSaveResultMessage(result) ?: "未知错误"
+                    errorMessage = cemuQuickSaveResultMessage(result) ?: "Erro desconhecido"
                     if (result == NativeQuickSave.RESULT_ERROR_STATE_RESTORE_FAILED && !allowLegacy) {
                         // 提供基于重启的可靠回退（安全模式）
                         failedSlot = slotIndex
@@ -20292,10 +20292,10 @@ private fun CemuQuickSaveDialog(
         // 核心未就绪（库缺失 / 非 arm64）—— 直接提示并关闭
         androidx.compose.material3.AlertDialog(
             onDismissRequest = onDismiss,
-            title = { Text("核心不可用") },
-            text = { Text("Cemu 核心未加载（需要 arm64-v8a + Android 11+）。") },
+            title = { Text("Núcleo indisponível") },
+            text = { Text("O núcleo Cemu não foi carregado (precisa de arm64-v8a + Android 11+).") },
             confirmButton = {
-                androidx.compose.material3.TextButton(onClick = onDismiss) { Text("确定") }
+                androidx.compose.material3.TextButton(onClick = onDismiss) { Text("Confirmar") }
             }
         )
         return
@@ -20305,7 +20305,7 @@ private fun CemuQuickSaveDialog(
         onDismissRequest = { if (!working) onDismiss() },
         title = {
             Column {
-                Text(if (mode == "save") "快速存档" else "快速读档")
+                Text(if (mode == "save") "Save rápido" else "Carregamento rápido")
                 info?.titleName?.takeIf { it.isNotBlank() }?.let {
                     Text(text = it, fontSize = 12.sp, color = Color(0xFF8899AA))
                 }
@@ -20344,7 +20344,7 @@ private fun CemuQuickSaveDialog(
                             sizeBytes = 0, thumb = backup.thumb
                         ),
                         bitmap = thumbnails[-1],
-                        label = "自动备份",
+                        label = "Backup automático",
                         enabled = !working,
                         onClick = {
                             confirmRestoreSlot = NativeQuickSave.QuickSaveSlot(
@@ -20363,11 +20363,11 @@ private fun CemuQuickSaveDialog(
                         val slotIndex = failed
                         failedSlot = null
                         restoreFromSlot(slotIndex, allowLegacy = true)
-                    }) { Text("使用安全模式") }
+                    }) { Text("Usar modo seguro") }
                 }
                 if (mode == "load") {
                     Text(
-                        text = "带状态文件的槽位可即时恢复，无需重启游戏。",
+                        text = "Slots com arquivo de estado podem ser restaurados na hora, sem reiniciar o jogo.",
                         fontSize = 11.sp, color = Color(0xFF8899AA),
                         modifier = Modifier.padding(top = 4.dp)
                     )
@@ -20376,7 +20376,7 @@ private fun CemuQuickSaveDialog(
         },
         confirmButton = {},
         dismissButton = {
-            androidx.compose.material3.TextButton(onClick = { if (!working) onDismiss() }) { Text("取消") }
+            androidx.compose.material3.TextButton(onClick = { if (!working) onDismiss() }) { Text("Cancelar") }
         }
     )
 
@@ -20384,17 +20384,17 @@ private fun CemuQuickSaveDialog(
     confirmSaveSlot?.let { slot ->
         androidx.compose.material3.AlertDialog(
             onDismissRequest = { confirmSaveSlot = null },
-            title = { Text("覆盖存档") },
-            text = { Text("槽位 ${slot.slot} 已有存档（${slot.timestamp.ifBlank { "已保存" }}）。\n确定要覆盖吗？") },
+            title = { Text("Sobrescrever save") },
+            text = { Text("Slot ${slot.slot} já tem um save (${slot.timestamp.ifBlank { "Salvo" }}).\nTem certeza de que deseja sobrescrever?") },
             confirmButton = {
                 androidx.compose.material3.TextButton(onClick = {
                     val s = slot.slot
                     confirmSaveSlot = null
                     saveToSlot(s)
-                }) { Text("覆盖") }
+                }) { Text("Sobrescrever") }
             },
             dismissButton = {
-                androidx.compose.material3.TextButton(onClick = { confirmSaveSlot = null }) { Text("取消") }
+                androidx.compose.material3.TextButton(onClick = { confirmSaveSlot = null }) { Text("Cancelar") }
             }
         )
     }
@@ -20403,20 +20403,20 @@ private fun CemuQuickSaveDialog(
     confirmRestoreSlot?.let { slot ->
         androidx.compose.material3.AlertDialog(
             onDismissRequest = { confirmRestoreSlot = null },
-            title = { Text("读取存档") },
+            title = { Text("Carregar save") },
             text = {
-                Text(if (slot.slot == -1) "读取自动备份？（读档失败时的安全网）"
-                     else "读取槽位 ${slot.slot} 的存档（${slot.timestamp.ifBlank { "已保存" }}）？")
+                Text(if (slot.slot == -1) "Ler o backup automático? (rede de segurança caso a leitura falhe)"
+                     else "Ler o save do slot ${slot.slot} (${slot.timestamp.ifBlank { "Salvo" }})?")
             },
             confirmButton = {
                 androidx.compose.material3.TextButton(onClick = {
                     val s = slot.slot
                     confirmRestoreSlot = null
                     restoreFromSlot(s)
-                }) { Text("读取") }
+                }) { Text("Ler") }
             },
             dismissButton = {
-                androidx.compose.material3.TextButton(onClick = { confirmRestoreSlot = null }) { Text("取消") }
+                androidx.compose.material3.TextButton(onClick = { confirmRestoreSlot = null }) { Text("Cancelar") }
             }
         )
     }
@@ -20427,7 +20427,7 @@ private fun CemuQuickSaveDialog(
 private fun CemuSlotCard(
     slot: NativeQuickSave.QuickSaveSlot,
     bitmap: Bitmap?,
-    label: String = "槽位 ${slot.slot}",
+    label: String = "Slot ${slot.slot}",
     enabled: Boolean,
     onClick: () -> Unit
 ) {
@@ -20454,7 +20454,7 @@ private fun CemuSlotCard(
         } else {
             Box(modifier = thumbModifier, contentAlignment = Alignment.Center) {
                 Text(
-                    text = if (exists) "无预览" else "空",
+                    text = if (exists) "Sem pré-visualização" else "Vazio",
                     fontSize = 10.sp, color = Color(0xFF8899AA)
                 )
             }
@@ -20462,7 +20462,7 @@ private fun CemuSlotCard(
         Text(text = label, fontSize = 12.sp, color = Color.White,
             maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
         Text(
-            text = if (exists) slot.timestamp.takeIf { it.isNotBlank() } ?: "已保存" else "空",
+            text = if (exists) slot.timestamp.takeIf { it.isNotBlank() } ?: "Salvo" else "Vazio",
             fontSize = 10.sp, maxLines = 1,
             color = Color(0xFF8899AA),
             overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
@@ -20494,13 +20494,13 @@ private fun CemuTextInputDialog() {
 
     androidx.compose.material3.AlertDialog(
         onDismissRequest = { /* 游戏请求的键盘 —— 不允许点外关闭（上游同款 onDismissRequest = {}） */ },
-        title = { Text("输入文本") },
+        title = { Text("Digitar texto") },
         text = {
             Column(modifier = Modifier.fillMaxWidth()) {
                 androidx.compose.material3.OutlinedTextField(
                     value = swkbdStateData.text,
                     onValueChange = { NativeSwkbd.SwkbdState.updateText(it) },
-                    placeholder = { Text("请输入文本（支持中文）") },
+                    placeholder = { Text("Digite o texto (chinês é aceito)") },
                     keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(
                         keyboardType = androidx.compose.ui.text.input.KeyboardType.Text,
                         imeAction = androidx.compose.ui.text.input.ImeAction.Done
@@ -20521,7 +20521,7 @@ private fun CemuTextInputDialog() {
                     }
                 )
                 Text(
-                    "支持中文/英文输入（拼音、手写等均由系统输入法提供）· 完成后点击「完成」送回游戏",
+                    "Entrada em chinês/inglês é aceita (pinyin, escrita manual etc. são fornecidos pelo teclado do sistema) · ao terminar, toque em “Concluir” para enviar ao jogo",
                     fontSize = 10.sp, color = Color(0xFF8899AA),
                     modifier = Modifier.padding(top = 6.dp)
                 )
@@ -20531,7 +20531,7 @@ private fun CemuTextInputDialog() {
             androidx.compose.material3.TextButton(
                 enabled = swkbdStateData.text.isNotEmpty(),
                 onClick = { onDone() }
-            ) { Text("完成") }
+            ) { Text("Concluir") }
         }
     )
 }
@@ -20697,7 +20697,7 @@ private fun EdenTextInputDialog() {
                 org.yuzu.yuzu_emu.applets.keyboard.SoftwareKeyboard.SwkbdResult.Cancel, ""
             )
         },
-        title = { Text(pendingCfg.header_text?.takeIf { it.isNotBlank() } ?: "输入文本") },
+        title = { Text(pendingCfg.header_text?.takeIf { it.isNotBlank() } ?: "Digitar texto") },
         text = {
             Column(modifier = Modifier.fillMaxWidth()) {
                 androidx.compose.material3.OutlinedTextField(
@@ -20705,7 +20705,7 @@ private fun EdenTextInputDialog() {
                     onValueChange = {
                         text = if (maxLen > 0) it.take(maxLen) else it
                     },
-                    placeholder = { Text(pendingCfg.guide_text?.takeIf { it.isNotBlank() } ?: "请输入文本（支持中文）") },
+                    placeholder = { Text(pendingCfg.guide_text?.takeIf { it.isNotBlank() } ?: "Digite o texto (chinês é aceito)") },
                     keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(
                         keyboardType = androidx.compose.ui.text.input.KeyboardType.Text,
                         imeAction = androidx.compose.ui.text.input.ImeAction.Done
@@ -20733,7 +20733,7 @@ private fun EdenTextInputDialog() {
                     )
                 }
                 Text(
-                    "支持中文/英文输入（拼音、手写等由系统输入法提供）· 完成后点「${pendingCfg.ok_text?.takeIf { it.isNotBlank() } ?: "完成"}」送回游戏",
+                    "Entrada em chinês/inglês é aceita (pinyin, escrita manual etc. são fornecidos pelo teclado do sistema) · ao terminar, toque em “${pendingCfg.ok_text?.takeIf { it.isNotBlank() } ?: "Concluir"}” para enviar ao jogo",
                     fontSize = 10.sp, color = Color(0xFF8899AA),
                     modifier = Modifier.padding(top = 6.dp)
                 )
@@ -20743,7 +20743,7 @@ private fun EdenTextInputDialog() {
             androidx.compose.material3.TextButton(
                 enabled = text.length >= minLen,
                 onClick = { submit() }
-            ) { Text(pendingCfg.ok_text?.takeIf { it.isNotBlank() } ?: "完成") }
+            ) { Text(pendingCfg.ok_text?.takeIf { it.isNotBlank() } ?: "Concluir") }
         },
         dismissButton = {
             if (!pendingCfg.disable_cancel_button) {
@@ -20753,7 +20753,7 @@ private fun EdenTextInputDialog() {
                             org.yuzu.yuzu_emu.applets.keyboard.SoftwareKeyboard.SwkbdResult.Cancel, ""
                         )
                     }
-                ) { Text("取消") }
+                ) { Text("Cancelar") }
             }
         }
     )

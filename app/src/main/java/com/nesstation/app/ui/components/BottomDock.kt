@@ -52,13 +52,13 @@ fun BottomDock(
     modifier: Modifier = Modifier
 ) {
     val items = listOf(
-        DockItem("游戏库", Icons.Rounded.GridView),
-        DockItem("对战平台", Icons.Rounded.SportsEsports),
-        DockItem("在线游戏", Icons.Rounded.Public),
+        DockItem("Biblioteca de jogos", Icons.Rounded.GridView),
+        DockItem("Plataforma de batalha", Icons.Rounded.SportsEsports),
+        DockItem("Jogos online", Icons.Rounded.Public),
         DockItem("SWF", Icons.Rounded.PlayArrow),
-        DockItem("设置", Icons.Rounded.Settings),
-        DockItem("关于", Icons.AutoMirrored.Rounded.HelpOutline),
-        DockItem("退出", Icons.AutoMirrored.Rounded.Logout)
+        DockItem("Configurações", Icons.Rounded.Settings),
+        DockItem("Sobre", Icons.AutoMirrored.Rounded.HelpOutline),
+        DockItem("Sair", Icons.AutoMirrored.Rounded.Logout)
     )
 
     var selected by rememberSaveable { mutableIntStateOf(selectedIndex) }
@@ -83,7 +83,7 @@ fun BottomDock(
             DockItemView(
                 item = item,
                 selected = idx == selected,
-                highlight = item.label == "对战平台",
+                highlight = item.label == "Plataforma de batalha",
                 onClick = {
                     selected = idx
                     onSelect(idx)
@@ -104,13 +104,13 @@ fun VerticalDock(
     modifier: Modifier = Modifier
 ) {
     val items = listOf(
-        DockItem("游戏库", Icons.Rounded.GridView),
-        DockItem("对战平台", Icons.Rounded.SportsEsports),
-        DockItem("浏览器", Icons.Rounded.Public),
+        DockItem("Biblioteca de jogos", Icons.Rounded.GridView),
+        DockItem("Plataforma de batalha", Icons.Rounded.SportsEsports),
+        DockItem("Navegador", Icons.Rounded.Public),
         DockItem("SWF", Icons.Rounded.PlayArrow),
-        DockItem("设置", Icons.Rounded.Settings),
-        DockItem("说明", Icons.AutoMirrored.Rounded.HelpOutline),
-        DockItem("退出", Icons.AutoMirrored.Rounded.Logout)
+        DockItem("Configurações", Icons.Rounded.Settings),
+        DockItem("Ajuda", Icons.AutoMirrored.Rounded.HelpOutline),
+        DockItem("Sair", Icons.AutoMirrored.Rounded.Logout)
     )
 
     var selected by rememberSaveable { mutableIntStateOf(selectedIndex) }
@@ -135,7 +135,7 @@ fun VerticalDock(
             VerticalDockItemView(
                 item = item,
                 selected = idx == selected,
-                highlight = item.label == "对战平台",
+                highlight = item.label == "Plataforma de batalha",
                 onClick = {
                     selected = idx
                     onSelect(idx)

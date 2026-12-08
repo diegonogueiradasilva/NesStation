@@ -1,6 +1,7 @@
 package com.nesstation.app.ui.library
 
 import android.Manifest
+import com.nesstation.app.R
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.content.res.Configuration
@@ -507,11 +508,11 @@ fun LibraryScreen(
         val totalAdded = stepAdded
         val totalRemoved = stepRemoved + removedCount
         if (totalAdded > 0 || totalRemoved > 0) {
-            dialogMsg = postMessage ?: "刷新完成：新增 $totalAdded 个，移除 $totalRemoved 个"
+            dialogMsg = postMessage ?: "Atualização concluída: $totalAdded adicionados, $totalRemoved removidos"
         } else if (lostFolderAccess) {
-            dialogMsg = postMessage ?: "需要重新选择文件夹（之前的访问权限已失效）"
+            dialogMsg = postMessage ?: "É preciso escolher a pasta novamente (a permissão de acesso anterior expirou)"
         } else {
-            dialogMsg = postMessage ?: "已是最新（无新增/移除）"
+            dialogMsg = postMessage ?: "Já está atualizado (nada adicionado ou removido)"
         }
 
         val merged = (validNes + java).distinctBy { it.id }
@@ -587,8 +588,8 @@ fun LibraryScreen(
                 com.nesstation.app.core.storage.PlatformDetector.SWITCH_DIRECT_EXTENSIONS }
             val skippedArchives = picked.size - switchOnly.size
             if (switchOnly.isEmpty()) {
-                dialogMsg = "所选文件没有 Switch 直连格式（.xci / .nsp / .nca / .nro）\n" +
-                    "Switch 核心不支持直接运行压缩包内的游戏，请先解压"
+                dialogMsg = "O arquivo selecionado não está em formato direto do Switch (.xci / .nsp / .nca / .nro)\n" +
+                    "O núcleo do Switch não executa jogos dentro de arquivos compactados. Extraia primeiro."
                 return
             }
             picked.clear()
@@ -645,9 +646,9 @@ fun LibraryScreen(
         if (added.isNotEmpty() || count > 0) {
             refreshList(
                 postMessage = if (skipped > 0) {
-                    "已导入 ${added.size} 个ROM文件（自动跳过 $skipped 个CD附属文件）"
+                    "${added.size} arquivos ROM importados (ignorando automaticamente $skipped arquivos anexos de CD)"
                 } else {
-                    "已导入 ${added.size} 个ROM文件"
+                    "${added.size} arquivos ROM importados"
                 }
             )
         }
@@ -660,7 +661,7 @@ fun LibraryScreen(
     ) { uris ->
         if (uris.isEmpty()) return@rememberLauncherForActivityResult
         if (importing) {
-            dialogMsg = "上一次导入还在进行中，请稍候再试"
+            dialogMsg = "A importação anterior ainda está em andamento. Tente novamente em instantes."
             return@rememberLauncherForActivityResult
         }
         importing = true
@@ -668,7 +669,7 @@ fun LibraryScreen(
             try {
                 importPickedFiles(context, uris, selectedPlatform)
             } catch (e: Exception) {
-                dialogMsg = "导入失败：${e.message}"
+                dialogMsg = "Falha na importação: ${e.message}"
             } finally {
                 importing = false
             }
@@ -686,8 +687,8 @@ fun LibraryScreen(
         if (hintPlatform == GamePlatform.DOS) {
             val launcherUri = findDosLauncherInSafTree(context, uri)
             if (launcherUri == null) {
-                dialogMsg = "所选文件夹未找到 DOS 启动文件（支持 .bat / .exe / .com）\n" +
-                            "建议命名：play.bat / run.bat / START.BAT"
+                dialogMsg = "A pasta selecionada não contém arquivo de inicialização do DOS (compatível com .bat / .exe / .com)\n" +
+                            "Sugestão de nome: play.bat / run.bat / START.BAT"
             } else {
                 val launcherName = queryDisplayName(launcherUri) ?: "dos_game.bat"
                 val execName = launcherName.substringBeforeLast('.')
@@ -702,7 +703,7 @@ fun LibraryScreen(
                     execName
                 }
                 RomStore.add(context, title, launcherUri.toString(), GamePlatform.DOS)
-                refreshList(postMessage = "已导入 DOS 游戏：$title")
+                refreshList(postMessage = "Jogo DOS importado: $title")
             }
             return
         }
@@ -717,12 +718,12 @@ fun LibraryScreen(
         val romFiles = scanUriForRomsRecursive(context, uri, uri, maxDepth = 5, restrictExts = restrictExts)
         if (romFiles.isEmpty()) {
             dialogMsg = if (hintPlatform == GamePlatform.NSWITCH)
-                "所选文件夹未找到 Switch 游戏文件（支持 .xci / .nsp / .nca / .nro）\n" +
-                    "Switch 核心不支持直接运行压缩包内的游戏（zip/7z 请先解压）；\n" +
-                    "密钥（prod.keys）可在 设置 → 核心设置 → Switch 里安装。"
+                "A pasta selecionada não contém jogos de Switch (compatível com .xci / .nsp / .nca / .nro)\n" +
+                    "O núcleo do Switch não executa jogos dentro de arquivos compactados (extraia zip/7z primeiro);\n" +
+                    "As chaves (prod.keys) podem ser instaladas em Configurações → Configurações de núcleo → Switch."
             else
-                "所选文件夹未找到ROM文件（支持 .nes .smc .sfc .gb .gbc .gba .fds .md .smd .gen .sms .gg .sg .zip .7z .dosz .cue .chd .3ds .cci .cxi .app .wua .wud .wux .wuhb .rpx）\n" +
-                    "（.cia 是安装包不是可直接启动镜像 —— 请用「安装CIA」入口安装）"
+                "A pasta selecionada não contém arquivos ROM (compatível com .nes .smc .sfc .gb .gbc .gba .fds .md .smd .gen .sms .gg .sg .zip .7z .dosz .cue .chd .3ds .cci .cxi .app .wua .wud .wux .wuhb .rpx)\n" +
+                    "(.cia é um pacote de instalação, não uma imagem executável — instale pela opção "Instalar CIA")"
             return
         }
         // Save the folder URI so the Refresh button can re-scan it
@@ -754,8 +755,8 @@ fun LibraryScreen(
         val added = RomStore.importGames(context, items)
         refreshList(
             postMessage = when {
-                failed > 0 -> "从文件夹导入 ${added.size} 个ROM文件（$failed 个失败）"
-                else -> "从文件夹导入 ${added.size} 个ROM文件"
+                failed > 0 -> "${added.size} arquivos ROM importados da pasta ($failed com falha)"
+                else -> "${added.size} arquivos ROM importados da pasta"
             }
         )
     }
@@ -784,7 +785,7 @@ fun LibraryScreen(
             catch (_: Exception) { }
 
             if (importing) {
-                dialogMsg = "上一次导入还在进行中，请稍候再试"
+                dialogMsg = "A importação anterior ainda está em andamento. Tente novamente em instantes."
                 return@rememberLauncherForActivityResult
             }
             importing = true
@@ -792,16 +793,16 @@ fun LibraryScreen(
                 try {
                     runFolderImport(context, uri, selectedPlatform)
                 } catch (e: SecurityException) {
-                    dialogMsg = "没有权限访问所选文件夹，请重试或选择其他文件夹"
+                    dialogMsg = "Sem permissão para acessar a pasta selecionada. Tente novamente ou escolha outra pasta."
                 } catch (e: Exception) {
-                    dialogMsg = "导入文件夹失败：${e.message}"
+                    dialogMsg = "Falha ao importar a pasta: ${e.message}"
                 } finally {
                     importing = false
                 }
             }
         } catch (e: Exception) {
             importing = false
-            dialogMsg = "导入文件夹失败：${e.message}"
+            dialogMsg = "Falha ao importar a pasta: ${e.message}"
         }
     }
 
@@ -840,14 +841,14 @@ fun LibraryScreen(
                         }
                         if (items.isNotEmpty()) {
                             val added = RomStore.importGames(context, items)
-                            refreshList(postMessage = "权限已授予，扫描到 ${added.size} 个ROM文件")
+                            refreshList(postMessage = "Permissão concedida. ${added.size} arquivos ROM encontrados na verificação.")
                         } else {
-                            dialogMsg = "权限已授予，但未在常见目录找到可识别的游戏文件\n" +
-                                "（无法识别的 zip/apk 不再自动导入，请把游戏放到 ROMs 目录后重扫，或手动「导入ROM」）"
+                            dialogMsg = "Permissão concedida, mas nenhum arquivo de jogo reconhecível foi encontrado nas pastas comuns\n" +
+                                "(zip/apk não reconhecidos não são mais importados automaticamente. Coloque os jogos na pasta ROMs e verifique novamente, ou use "Importar ROM" manualmente.)"
                         }
                     } else {
-                        dialogMsg = "权限已授予，但未在常见目录找到ROM文件\n" +
-                            "自动扫描只扫专用目录（ROMs/NES/Games/NesStation），可手动「导入ROM」选择其他位置"
+                        dialogMsg = "Permissão concedida, mas nenhum arquivo ROM foi encontrado nas pastas comuns\n" +
+                            "A verificação automática só cobre as pastas próprias (ROMs/NES/Games/NesStation). Use "Importar ROM" manualmente para outros locais."
                     }
                 } finally {
                     importing = false
@@ -896,9 +897,9 @@ fun LibraryScreen(
                 iconFile.outputStream().use { output -> input.copyTo(output) }
             }
             RomStore.setCustomIcon(context, game.id, iconFile.absolutePath)
-            refreshList(postMessage = "已设置自定义图标")
+            refreshList(postMessage = "Ícone personalizado definido")
         } catch (e: Exception) {
-            dialogMsg = "图标设置失败：${e.message}"
+            dialogMsg = "Falha ao definir o ícone: ${e.message}"
         }
         pendingIconGame = null
     }
@@ -912,7 +913,7 @@ fun LibraryScreen(
         } catch (_: android.content.ActivityNotFoundException) {
             showFileBrowser = true
         } catch (e: Exception) {
-            dialogMsg = "无法打开文件选择器：${e.message}"
+            dialogMsg = "Não foi possível abrir o seletor de arquivos: ${e.message}"
         }
     }
 
@@ -928,7 +929,7 @@ fun LibraryScreen(
             // No system folder picker — use the built-in browser instead.
             showFileBrowser = true
         } catch (e: Exception) {
-            dialogMsg = "无法打开文件夹选择器：${e.message}"
+            dialogMsg = "Não foi possível abrir o seletor de pastas: ${e.message}"
         }
     }
 
@@ -950,7 +951,7 @@ fun LibraryScreen(
                 )
                 if (fetched > 0) {
                     withContext(Dispatchers.Main) {
-                        refreshList(postMessage = "已获取 $fetched 个游戏封面")
+                        refreshList(postMessage = "$fetched capas de jogos obtidas")
                     }
                 } else {
                     // ★ 诊断提示（附批量统计 + 通道健康，用户/日志可直接看到卡在哪一环）
@@ -963,26 +964,26 @@ fun LibraryScreen(
                     //   - 连接失败 = 网络层不可达（DNS/拒连/超时）；
                     //   - 404 = 名字不匹配（网络是通的）。
                     val chStats = cf.channelStatsSnapshot()
-                    val chLines = if (chStats.isEmpty()) "(本批未发起任何网络请求)"
+                    val chLines = if (chStats.isEmpty()) "(nenhuma solicitação de rede foi feita neste lote)"
                     else chStats.entries.joinToString("\n") { "  ${it.key}: ${it.value}" }
                     dialogMsg = if (s.attempted == 0) {
-                        "没有需要下载封面的游戏\n\n" + cf.lastPendingInfo +
-                            "\n（已有封面/自定义图标的条目不重复下载；若个别封面显示异常，" +
-                            "清理后重进会自动重下）\n\n" +
-                            "若这与实际不符（列表里明显还有游戏没封面），" +
-                            "请把下面路径的 cover_debug.log 内容反馈：\n" +
-                            "内部存储/Android/data/com.nesstation.app/files/cover_debug.log"
+                        "Não há jogos precisando baixar capa\n\n" + cf.lastPendingInfo +
+                            "\n(itens que já têm capa ou ícone personalizado não são baixados de novo; se alguma capa aparecer com problema," +
+                            "limpe e entre de novo para baixar novamente)\n\n" +
+                            "Se isso não corresponder à realidade (ainda há jogos sem capa na lista)," +
+                            "envie o conteúdo do cover_debug.log do caminho abaixo:\n" +
+                            "Armazenamento interno/Android/data/com.nesstation.app/files/cover_debug.log"
                     } else {
-                        "未下载到新封面\n\n" + s.summary() +
-                            "\n\n—— 每通道真实统计（本会话累计，含后台自动批）——\n" + chLines +
-                            (if (dead.isNotEmpty()) "\n本批已判死通道（下批自动重试）：$dead" else "") +
-                            "\n\n最近尝试：\n" + cf.attemptLogTail(6).joinToString("\n") +
-                            "\n\n完整诊断已写入：内部存储/Android/data/com.nesstation.app/files/cover_debug.log" +
-                            "\n（反馈封面问题时请附上该文件内容，可直接定位根因）"
+                        "Nenhuma capa nova foi baixada\n\n" + s.summary() +
+                            "\n\n—— Estatísticas reais por canal (acumuladas nesta sessão, incluindo lotes automáticos em segundo plano) ——\n" + chLines +
+                            (if (dead.isNotEmpty()) "\nCanais considerados inativos neste lote (tentativa automática no próximo lote): $dead" else "") +
+                            "\n\nTentativas recentes:\n" + cf.attemptLogTail(6).joinToString("\n") +
+                            "\n\nDiagnóstico completo gravado em: Armazenamento interno/Android/data/com.nesstation.app/files/cover_debug.log" +
+                            "\n(ao relatar um problema de capa, anexe o conteúdo desse arquivo para localizar a causa diretamente)"
                     }
                 }
             } catch (t: Throwable) {
-                dialogMsg = "封面获取失败：${t.message}"
+                dialogMsg = "Falha ao obter as capas: ${t.message}"
             } finally {
                 coverFetching = false
                 coverProgress = null
@@ -1034,13 +1035,13 @@ fun LibraryScreen(
     /** InstallStatus → 用户可读文案。 */
     fun ciaStatusText(s: org.citra.citra_emu.NativeLibrary.InstallStatus): String =
         when (s) {
-            org.citra.citra_emu.NativeLibrary.InstallStatus.Success -> "成功"
-            org.citra.citra_emu.NativeLibrary.InstallStatus.ErrorFailedToOpenFile -> "打开文件失败"
-            org.citra.citra_emu.NativeLibrary.InstallStatus.ErrorFileNotFound -> "文件不存在"
-            org.citra.citra_emu.NativeLibrary.InstallStatus.ErrorAborted -> "安装被中止"
-            org.citra.citra_emu.NativeLibrary.InstallStatus.ErrorInvalid -> "CIA 无效或损坏"
+            org.citra.citra_emu.NativeLibrary.InstallStatus.Success -> context.getString(R.string.ui_success)
+            org.citra.citra_emu.NativeLibrary.InstallStatus.ErrorFailedToOpenFile -> context.getString(R.string.ui_open_file_failed)
+            org.citra.citra_emu.NativeLibrary.InstallStatus.ErrorFileNotFound -> context.getString(R.string.ui_file_not_found)
+            org.citra.citra_emu.NativeLibrary.InstallStatus.ErrorAborted -> "Instalação cancelada"
+            org.citra.citra_emu.NativeLibrary.InstallStatus.ErrorInvalid -> "CIA inválido ou corrompido"
             org.citra.citra_emu.NativeLibrary.InstallStatus.ErrorEncrypted ->
-                "CIA 已加密（需在 3DS 系统目录放置 aes_keys.txt 密钥文件）"
+                "CIA criptografado (coloque o arquivo de chaves aes_keys.txt no diretório do sistema do 3DS)"
         }
 
     /**
@@ -1087,7 +1088,7 @@ fun LibraryScreen(
         uris.forEach { uri ->
             val name = queryDisplayName(uri) ?: "cia_${System.currentTimeMillis()}.cia"
             if (!name.endsWith(".cia", ignoreCase = true)) {
-                failures += "$name：不是 .cia 文件"
+                failures += "$name: não é um arquivo .cia"
                 return@forEach
             }
             // ★ CIA 大文件安装修复：优先用真实路径直读安装（对齐参考 APK
@@ -1111,12 +1112,12 @@ fun LibraryScreen(
                 if (tmp != null) {
                     val opened = context.contentResolver.openInputStream(uri)
                     if (opened == null) {
-                        failures += "$name：无法读取所选文件（文件可能已被移动或权限被收回）"
+                        failures += "$name: não foi possível ler o arquivo selecionado (ele pode ter sido movido ou a permissão foi revogada)"
                         return@forEach
                     }
                     opened.use { input -> tmp.outputStream().use { input.copyTo(it) } }
                     if (!probeReadable(tmp)) {
-                        failures += "$name：临时副本写入后不可读（存储空间不足？）"
+                        failures += "$name: a cópia temporária não pode ser lida após a gravação (espaço de armazenamento insuficiente?)"
                         return@forEach
                     }
                 }
@@ -1126,7 +1127,7 @@ fun LibraryScreen(
                     val now = System.currentTimeMillis()
                     if (now - lastUi > 300) {
                         lastUi = now
-                        ciaInstallMsg = "正在安装 $name…\n$progress / $max"
+                        ciaInstallMsg = "Instalando $name…\n$progress / $max"
                     }
                 }
                 var installPath = direct?.absolutePath ?: tmp!!.absolutePath
@@ -1161,7 +1162,7 @@ fun LibraryScreen(
                                     val now = System.currentTimeMillis()
                                     if (now - lastUi > 300) {
                                         lastUi = now
-                                        ciaInstallMsg = "正在安装 $name（重试）…\n$progress / $max"
+                                        ciaInstallMsg = "Instalando $name (nova tentativa)…\n$progress / $max"
                                     }
                                 }
                                 try {
@@ -1211,7 +1212,7 @@ fun LibraryScreen(
                     val lowId = path.substringBeforeLast("/content/", "")
                         .substringAfterLast('/')
                         .uppercase().padStart(8, '0')
-                    val title = if (lowId.length == 8) "已安装标题 $lowId"
+                    val title = if (lowId.length == 8) "Título instalado $lowId"
                         else java.io.File(path).nameWithoutExtension
                     Triple(title, fileUri, GamePlatform.N3DS)
                 }
@@ -1226,14 +1227,14 @@ fun LibraryScreen(
 
         refreshList(
             postMessage = buildString {
-                append("CIA 安装完成：成功 $successCount 个")
+                append("Instalação de CIA concluída: $successCount com sucesso")
                 if (failures.isNotEmpty()) {
-                    append("，失败 ${failures.size} 个（${failures.joinToString("；")}）")
+                    append(", ${failures.size} com falha（${failures.joinToString("；")}）")
                 }
                 if (addedTitles > 0) {
-                    append("\n已加入 $addedTitles 个数字版标题到 3DS 游戏库")
+                    append("\n$addedTitles títulos digitais foram adicionados à biblioteca do 3DS")
                 } else if (successCount > 0) {
-                    append("\n（数字版标题已在此前入库）")
+                    append("\n(títulos digitais já estavam na biblioteca)")
                 }
             }
         )
@@ -1245,7 +1246,7 @@ fun LibraryScreen(
     ) { uris ->
         if (uris.isEmpty()) return@rememberLauncherForActivityResult
         if (importing) {
-            dialogMsg = "上一次导入还在进行中，请稍候再试"
+            dialogMsg = "A importação anterior ainda está em andamento. Tente novamente em instantes."
             return@rememberLauncherForActivityResult
         }
         importing = true
@@ -1253,7 +1254,7 @@ fun LibraryScreen(
             try {
                 runCiaInstall(context, uris)
             } catch (e: Exception) {
-                dialogMsg = "CIA 安装失败：${e.message}"
+                dialogMsg = "Falha na instalação do CIA: ${e.message}"
             } finally {
                 ciaInstallMsg = null
                 importing = false
@@ -1267,7 +1268,7 @@ fun LibraryScreen(
         } catch (_: android.content.ActivityNotFoundException) {
             showFileBrowser = true
         } catch (e: Exception) {
-            dialogMsg = "无法打开文件选择器：${e.message}"
+            dialogMsg = "Não foi possível abrir o seletor de arquivos: ${e.message}"
         }
     }
 
@@ -1300,13 +1301,13 @@ fun LibraryScreen(
                     }
                     if (items.isNotEmpty()) {
                         val added = RomStore.importGames(context, items)
-                        refreshList(postMessage = "已扫描到 ${added.size} 个ROM文件")
+                        refreshList(postMessage = "${added.size} arquivos ROM encontrados na verificação")
                     } else {
-                        dialogMsg = "未在常见目录找到可识别的游戏文件\n" +
-                            "（无法识别的 zip/apk 不再自动导入，请把游戏放到 ROMs 目录后重扫）"
+                        dialogMsg = "Nenhum arquivo de jogo reconhecível foi encontrado nas pastas comuns\n" +
+                            "(zip/apk não reconhecidos não são mais importados automaticamente. Coloque os jogos na pasta ROMs e verifique novamente.)"
                     }
                 } else {
-                    dialogMsg = "未在常见目录找到ROM文件"
+                    dialogMsg = "Nenhum arquivo ROM encontrado nas pastas comuns"
                 }
             }
         } else {
@@ -1374,49 +1375,49 @@ fun LibraryScreen(
             ) {
                 FsdBreadcrumb(
                     listOf(
-                        "游戏库",
-                        if (searchQuery.isNotBlank()) "搜索「$searchQuery」"
+                        context.getString(R.string.ui_library),
+                        if (searchQuery.isNotBlank()) "Buscar "$searchQuery""
                         else selectedPlatform.displayName
                     ),
                     modifier = Modifier.weight(1f)
                 )
-                FsdToolButton(Icons.Rounded.Search, "搜索") { showSearch = !showSearch }
+                FsdToolButton(Icons.Rounded.Search, context.getString(R.string.ui_search)) { showSearch = !showSearch }
                 if (selectedPlatform != GamePlatform.JAVA) {
-                    FsdToolButton(Icons.Rounded.Add, "导入ROM") { importFiles() }
+                    FsdToolButton(Icons.Rounded.Add, context.getString(R.string.ui_import_rom)) { importFiles() }
                     // 3DS 专属：CIA 安装包入口（与可直接启动的 .3ds/.cci/.cxi 区分）
                     if (selectedPlatform == GamePlatform.N3DS) {
-                        FsdToolButton(Icons.Rounded.Download, "安装CIA") { installCiaFiles() }
+                        FsdToolButton(Icons.Rounded.Download, "Instalar CIA") { installCiaFiles() }
                     }
-                    FsdToolButton(Icons.Rounded.Folder, "导入文件夹") { importFolder() }
-                    FsdToolButton(Icons.Rounded.Storage, "本地浏览") { showFileBrowser = true }
+                    FsdToolButton(Icons.Rounded.Folder, context.getString(R.string.ui_import_folder)) { importFolder() }
+                    FsdToolButton(Icons.Rounded.Storage, "Navegação local") { showFileBrowser = true }
                     // ★★ v9：Switch 小程序启动器入口迁到工具行 ★★
                     //   用户实测反馈：入口应在「导入文件夹 / 刷新」等按钮的
                     //   工具行里，且为 Switch 核心游戏列表专属（v8 放在游戏
                     //   列表上方的横幅已移除，见下方墓碑）。需固件，未装时
                     //   菜单内启动会给出可操作提示。
                     if (selectedPlatform == GamePlatform.NSWITCH) {
-                        FsdToolButton(Icons.Rounded.Apps, "小程序") { showAppletLauncher = true }
+                        FsdToolButton(Icons.Rounded.Apps, "Miniprograma") { showAppletLauncher = true }
                     }
                 } else {
-                    FsdToolButton(Icons.Rounded.Add, "安装JAR") {
+                    FsdToolButton(Icons.Rounded.Add, "Instalar JAR") {
                         try {
                             jarPickerLauncher.launch(
                                 arrayOf("application/java-archive", "application/java", "*/*")
                             )
                         } catch (_: android.content.ActivityNotFoundException) {
-                            dialogMsg = "系统文件选择器不可用"
+                            dialogMsg = "O seletor de arquivos do sistema não está disponível"
                         } catch (e: Exception) {
-                            dialogMsg = "无法打开文件选择器：${e.message}"
+                            dialogMsg = "Não foi possível abrir o seletor de arquivos: ${e.message}"
                         }
                     }
                 }
-                FsdToolButton(Icons.Rounded.Refresh, "刷新") { refreshList() }
+                FsdToolButton(Icons.Rounded.Refresh, context.getString(R.string.ui_refresh)) { refreshList() }
                 // ★ 封面获取（全核心）：手动批量下载当前平台缺失的游戏封面
                 FsdToolButton(Icons.Rounded.ImageIcon, if (coverFetching) {
-                    "封面 ${coverProgress?.first ?: 0}/${coverProgress?.second ?: 0}"
-                } else "获取封面") { fetchCoversManual() }
+                    "Capas ${coverProgress?.first ?: 0}/${coverProgress?.second ?: 0}"
+                } else "Obter capas") { fetchCoversManual() }
                 Spacer(Modifier.size(6.dp))
-                FsdToolButton(Icons.Rounded.Home, "主页") { onHome() }
+                FsdToolButton(Icons.Rounded.Home, context.getString(R.string.ui_home)) { onHome() }
             }
 
             // ===== 平台标签行 =====
@@ -1462,7 +1463,7 @@ fun LibraryScreen(
                         .fillMaxWidth()
                         .padding(horizontal = 34.dp, vertical = 4.dp),
                     placeholder = {
-                        Text("搜索游戏名称…", fontSize = 13.sp, color = Fsd.BarTextDim)
+                        Text(context.getString(R.string.ui_search_games_hint), fontSize = 13.sp, color = Fsd.BarTextDim)
                     },
                     leadingIcon = {
                         Icon(
@@ -1476,7 +1477,7 @@ fun LibraryScreen(
                             showSearch = false
                         }) {
                             Icon(
-                                Icons.Rounded.Clear, contentDescription = "清除并收起",
+                                Icons.Rounded.Clear, contentDescription = "Limpar e recolher",
                                 tint = Fsd.BarTextDim, modifier = Modifier.size(16.dp)
                             )
                         }
@@ -1507,7 +1508,7 @@ fun LibraryScreen(
                         .padding(horizontal = 12.dp, vertical = 7.dp)
                 ) {
                     Text(
-                        text = "点击授予「所有文件访问权限」可自动扫描本地ROM；也可使用上方导入按钮。",
+                        text = "Toque para conceder "Acesso a todos os arquivos" e verificar ROMs locais automaticamente. Você também pode usar o botão de importação acima.",
                         color = Color(0xFFFFD9A0),
                         fontSize = 11.sp
                     )
@@ -1530,7 +1531,7 @@ fun LibraryScreen(
                     edenKeysMissing = try {
                         org.yuzu.yuzu_emu.NativeLibrary.areKeysPresent().not()
                     } catch (_: Throwable) { false }
-                    dialogMsg = err ?: "密钥安装成功（加密游戏可正常启动，无需重启应用）"
+                    dialogMsg = err ?: "Chaves instaladas com sucesso (jogos criptografados já podem iniciar; não é preciso reiniciar o aplicativo)"
                 }
             }
             LaunchedEffect(selectedPlatform) {
@@ -1556,7 +1557,7 @@ fun LibraryScreen(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        text = "未安装 Switch 密钥（prod.keys）—— 加密游戏无法启动 / 解密。",
+                        text = "Chaves do Switch (prod.keys) não instaladas — jogos criptografados não podem iniciar nem ser descriptografados.",
                         color = Color(0xFFFFC0C0),
                         fontSize = 11.sp,
                         lineHeight = 15.sp,
@@ -1567,12 +1568,12 @@ fun LibraryScreen(
                             try {
                                 edenKeyPickerLauncher.launch(arrayOf("*/*"))
                             } catch (_: android.content.ActivityNotFoundException) {
-                                dialogMsg = "系统文件选择器不可用"
+                                dialogMsg = "O seletor de arquivos do sistema não está disponível"
                             } catch (_: Exception) {
-                                dialogMsg = "无法打开文件选择器"
+                                dialogMsg = "Não foi possível abrir o seletor de arquivos"
                             }
                         }
-                    ) { Text("加载密钥", fontSize = 11.sp) }
+                    ) { Text("Carregar chaves", fontSize = 11.sp) }
                 }
             }
 
@@ -1598,16 +1599,16 @@ fun LibraryScreen(
                         verticalArrangement = Arrangement.Center
                     ) {
                         Text(
-                            if (searchQuery.isNotBlank()) "未找到匹配「$searchQuery」的游戏"
-                            else "该平台还没有游戏",
+                            if (searchQuery.isNotBlank()) "Nenhum jogo correspondente a "$searchQuery""
+                            else context.getString(R.string.ui_no_games_platform),
                             color = Fsd.BarText,
                             fontSize = 17.sp,
                             fontWeight = FontWeight.SemiBold
                         )
                         Spacer(Modifier.size(8.dp))
                         Text(
-                            if (selectedPlatform == GamePlatform.JAVA) "点击右上角「安装JAR」导入 Java 游戏"
-                            else "点击右上角「导入ROM / 导入文件夹」添加游戏",
+                            if (selectedPlatform == GamePlatform.JAVA) "Toque em "Instalar JAR" no canto superior direito para importar jogos Java"
+                            else "Toque em "Importar ROM / Importar pasta" no canto superior direito para adicionar jogos",
                             color = Fsd.BarTextDim,
                             fontSize = 13.sp
                         )
@@ -1632,10 +1633,10 @@ fun LibraryScreen(
                     // 底部左：按键提示
                     FsdButtonHints(
                         hints = listOf(
-                            FsdButtonHint("A", "启动", Fsd.BtnA),
-                            FsdButtonHint("B", "主页", Fsd.BtnB),
-                            FsdButtonHint("Y", "选项", Fsd.BtnY),
-                            FsdButtonHint("X", "搜索", Fsd.BtnX)
+                            FsdButtonHint("A", context.getString(R.string.ui_launch), Fsd.BtnA),
+                            FsdButtonHint("B", context.getString(R.string.ui_home), Fsd.BtnB),
+                            FsdButtonHint("Y", context.getString(R.string.ui_options), Fsd.BtnY),
+                            FsdButtonHint("X", context.getString(R.string.ui_search), Fsd.BtnX)
                         ),
                         modifier = Modifier
                             .align(Alignment.BottomStart)
@@ -1664,7 +1665,7 @@ fun LibraryScreen(
                 }
             }
 
-            FsdBottomBar(status = if (displayGames.isEmpty()) "空" else "游戏库")
+            FsdBottomBar(status = if (displayGames.isEmpty()) "Vazio" else context.getString(R.string.ui_library))
         }
     }
 
@@ -1672,16 +1673,16 @@ fun LibraryScreen(
     if (showPermissionDialog) {
         AlertDialog(
             onDismissRequest = { showPermissionDialog = false },
-            title = { Text("需要存储权限") },
-            text = { Text("扫描本地ROM文件需要存储权限。\n\n您也可以直接点击「导入ROM」或「导入文件夹」按钮，通过系统文件选择器导入游戏文件，无需存储权限。") },
+            title = { Text("É necessário permitir o acesso ao armazenamento") },
+            text = { Text("Verificar arquivos ROM locais requer permissão de armazenamento.\n\nVocê também pode tocar nos botões "Importar ROM" ou "Importar pasta" para importar jogos pelo seletor de arquivos do sistema, sem precisar da permissão de armazenamento.") },
             confirmButton = {
                 TextButton(onClick = {
                     showPermissionDialog = false
                     requestManageStorage()
-                }) { Text("去授权") }
+                }) { Text("Permitir acesso") }
             },
             dismissButton = {
-                TextButton(onClick = { showPermissionDialog = false }) { Text("取消") }
+                TextButton(onClick = { showPermissionDialog = false }) { Text(context.getString(R.string.ui_cancel)) }
             }
         )
     }
@@ -1692,7 +1693,7 @@ fun LibraryScreen(
             onDismissRequest = { dialogMsg = null },
             text = { Text(msg) },
             confirmButton = {
-                TextButton(onClick = { dialogMsg = null }) { Text("确定") }
+                TextButton(onClick = { dialogMsg = null }) { Text(context.getString(R.string.ui_ok)) }
             }
         )
     }
@@ -1717,8 +1718,8 @@ fun LibraryScreen(
         if (hintPlatform == GamePlatform.DOS) {
             val launcher = findDosLauncherInLocalFolder(folder)
             if (launcher == null) {
-                dialogMsg = "所选文件夹未找到 DOS 启动文件（支持 .bat / .exe / .com）\n" +
-                            "建议命名：play.bat / run.bat / START.BAT"
+                dialogMsg = "A pasta selecionada não contém arquivo de inicialização do DOS (compatível com .bat / .exe / .com)\n" +
+                            "Sugestão de nome: play.bat / run.bat / START.BAT"
             } else {
                 // Build title as "folderName(execName)" — e.g. folder "pal"
                 // + launcher "play.bat" → "pal(play)".
@@ -1731,7 +1732,7 @@ fun LibraryScreen(
                     launcher.absolutePath,
                     GamePlatform.DOS
                 )
-                refreshList(postMessage = "已导入 DOS 游戏：$title")
+                refreshList(postMessage = "Jogo DOS importado: $title")
             }
             return
         }
@@ -1744,10 +1745,10 @@ fun LibraryScreen(
         val romFiles = scanLocalFolderForRoms(folder, maxDepth = 5, restrictExts = restrictExts)
         if (romFiles.isEmpty()) {
             dialogMsg = if (hintPlatform == GamePlatform.NSWITCH)
-                "所选文件夹未找到 Switch 游戏文件（支持 .xci / .nsp / .nca / .nro）\n" +
-                    "Switch 核心不支持直接运行压缩包内的游戏（zip/7z 请先解压）"
+                "A pasta selecionada não contém jogos de Switch (compatível com .xci / .nsp / .nca / .nro)\n" +
+                    "O núcleo do Switch não executa jogos dentro de arquivos compactados (extraia zip/7z primeiro)"
             else
-                "所选文件夹未找到ROM文件（支持 ${ROM_EXTENSIONS.joinToString()}）"
+                "A pasta selecionada não contém arquivos ROM (compatível com ${ROM_EXTENSIONS.joinToString()})"
             return
         }
         // === FIX: save the local folder path so the Refresh button
@@ -1774,8 +1775,8 @@ fun LibraryScreen(
         val added = RomStore.importGames(context, items)
         refreshList(
             postMessage = if (failed > 0)
-                "从文件夹导入 ${added.size} 个ROM文件（$failed 个失败）"
-            else "从文件夹导入 ${added.size} 个ROM文件"
+                "${added.size} arquivos ROM importados da pasta ($failed com falha)"
+            else "${added.size} arquivos ROM importados da pasta"
         )
     }
 
@@ -1788,7 +1789,7 @@ fun LibraryScreen(
                 // 本地目录扫描 + 逐 zip 平台判定同样很重 —— 与 SAF 导入路径
                 // 一致，放后台协程执行，避免主线程卡死。
                 if (importing) {
-                    dialogMsg = "上一次导入还在进行中，请稍候再试"
+                    dialogMsg = "A importação anterior ainda está em andamento. Tente novamente em instantes."
                     return@FileBrowserDialog
                 }
                 importing = true
@@ -1796,7 +1797,7 @@ fun LibraryScreen(
                     try {
                         runLocalFolderImport(File(folderPath), selectedPlatform)
                     } catch (e: Exception) {
-                        dialogMsg = "导入文件夹失败：${e.message}"
+                        dialogMsg = "Falha ao importar a pasta: ${e.message}"
                     } finally {
                         importing = false
                     }
@@ -1826,7 +1827,7 @@ fun LibraryScreen(
                     )
                     Spacer(Modifier.width(16.dp))
                     Text(
-                        ciaInstallMsg ?: "正在扫描并导入游戏…\n大目录可能需要一些时间，请稍候",
+                        ciaInstallMsg ?: "Verificando e importando jogos…\nPastas grandes podem levar um tempo. Aguarde.",
                         color = Color(0xFF1E2A3A),
                         fontSize = 13.sp,
                         lineHeight = 18.sp
@@ -1870,11 +1871,11 @@ fun LibraryScreen(
                             .verticalScroll(rememberScrollState())
                             .weight(1f, fill = false)
                     ) {
-                        MenuOption("开始游戏") {
+                        MenuOption(context.getString(R.string.ui_start_game)) {
                             longPressGame = null
                             onOpenGame(game)
                         }
-                        MenuOption("游戏设置") {
+                        MenuOption(context.getString(R.string.ui_game_settings)) {
                             longPressGame = null
                             if (game.platform == GamePlatform.JAVA) {
                                 // Java 游戏：打开本游戏专属设置（分辨率/缩放/帧率/
@@ -1886,23 +1887,23 @@ fun LibraryScreen(
                                 onOpenGame(game)
                             }
                         }
-                        MenuOption("自定义图标") {
+                        MenuOption(context.getString(R.string.ui_custom_icon)) {
                             longPressGame = null
                             pendingIconGame = game
                             iconPickerLauncher.launch(arrayOf("image/*"))
                         }
                         // ★ 封面候选选择：中文名/模糊命名搜不到满意封面时，
                         //   拉取多张候选让玩家手动指定（CoverFetcher.fetchCandidates）
-                        MenuOption("选择封面") {
+                        MenuOption(context.getString(R.string.ui_pick_cover)) {
                             longPressGame = null
                             pendingCoverGame = game
                         }
-                        MenuOption(if (game.isFavorite) "取消收藏" else "收藏") {
+                        MenuOption(if (game.isFavorite) context.getString(R.string.ui_unfavorite) else context.getString(R.string.ui_favorite)) {
                             longPressGame = null
                             RomStore.toggleFavorite(context, game.id)
                             refreshList()
                         }
-                        MenuOption("重命名") {
+                        MenuOption(context.getString(R.string.ui_rename)) {
                             longPressGame = null
                             pendingRenameGame = game
                         }
@@ -1911,12 +1912,12 @@ fun LibraryScreen(
                         //   适用场景：部分游戏（时之笛 3D 等）进游戏建档时卡死、
                         //   存档异常、想重新开始。不影响游戏本体与其它游戏。
                         if (game.platform == GamePlatform.N3DS) {
-                            MenuOption("清除3DS存档（建档卡死急救）", danger = true) {
+                            MenuOption("Apagar save do 3DS (resgate para travamento na criação do save)", danger = true) {
                                 longPressGame = null
                                 pendingClearSaveGame = game
                             }
                         }
-                        MenuOption("删除游戏", danger = true) {
+                        MenuOption(context.getString(R.string.ui_delete_game), danger = true) {
                             longPressGame = null
                             pendingDeleteGame = game
                         }
@@ -1929,7 +1930,7 @@ fun LibraryScreen(
                             .padding(horizontal = 12.dp, vertical = 4.dp),
                         contentAlignment = Alignment.CenterEnd
                     ) {
-                        TextButton(onClick = { longPressGame = null }) { Text("关闭") }
+                        TextButton(onClick = { longPressGame = null }) { Text(context.getString(R.string.ui_close)) }
                     }
                 }
             }
@@ -1953,7 +1954,7 @@ fun LibraryScreen(
             onDismiss = { pendingCoverGame = null },
             onPicked = {
                 pendingCoverGame = null
-                refreshList(postMessage = "封面已更新")
+                refreshList(postMessage = "Capa atualizada")
             },
             onError = { pendingCoverGame = null }
         )
@@ -1971,28 +1972,28 @@ fun LibraryScreen(
                 Column(
                     modifier = Modifier.padding(20.dp)
                 ) {
-                    Text("重命名游戏", fontWeight = FontWeight.SemiBold, fontSize = 16.sp,
+                    Text("Renomear jogo", fontWeight = FontWeight.SemiBold, fontSize = 16.sp,
                         color = Color(0xFF1E2A3A))
-                    Text("当前: ${game.customTitle?.takeIf { it.isNotBlank() } ?: game.title}",
+                    Text("Atual: ${game.customTitle?.takeIf { it.isNotBlank() } ?: game.title}",
                         fontSize = 12.sp, color = Color.Gray)
                     Spacer(Modifier.size(12.dp))
                     var name by remember { mutableStateOf(game.customTitle?.takeIf { it.isNotBlank() } ?: game.title) }
                     OutlinedTextField(
                         value = name,
                         onValueChange = { name = it },
-                        label = { Text("自定义名称") },
+                        label = { Text("Nome personalizado") },
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth()
                     )
                     Spacer(Modifier.size(12.dp))
                     Row {
-                        TextButton(onClick = { pendingRenameGame = null }) { Text("取消") }
+                        TextButton(onClick = { pendingRenameGame = null }) { Text(context.getString(R.string.ui_cancel)) }
                         Spacer(Modifier.weight(1f))
                         TextButton(onClick = {
                             RomStore.setCustomTitle(context, game.id, name.trim().takeIf { it.isNotBlank() })
                             pendingRenameGame = null
                             refreshList()
-                        }) { Text("保存", color = Color(0xFF1976D2)) }
+                        }) { Text(context.getString(R.string.ui_save), color = Color(0xFF1976D2)) }
                     }
                 }
             }
@@ -2003,8 +2004,8 @@ fun LibraryScreen(
     pendingDeleteGame?.let { game ->
         AlertDialog(
             onDismissRequest = { pendingDeleteGame = null },
-            title = { Text("删除游戏") },
-            text = { Text("确定要删除「${game.customTitle?.takeIf { it.isNotBlank() } ?: game.title}」吗？此操作不可撤销。") },
+            title = { Text(context.getString(R.string.ui_delete_game)) },
+            text = { Text("Tem certeza de que deseja excluir "${game.customTitle?.takeIf { it.isNotBlank() } ?: game.title}"? Esta ação não pode ser desfeita.") },
             confirmButton = {
                 TextButton(onClick = {
                     if (game.platform == GamePlatform.JAVA) {
@@ -2017,12 +2018,12 @@ fun LibraryScreen(
                     // 如果 ROM 文件仍在磁盘上会重新添加已删除的游戏
                     importedGames.removeAll { it.id == game.id }
                     pendingDeleteGame = null
-                    dialogMsg = "已删除「${game.customTitle?.takeIf { it.isNotBlank() } ?: game.title}」"
+                    dialogMsg = ""${game.customTitle?.takeIf { it.isNotBlank() } ?: game.title}" excluído"
                     onGamesChanged?.invoke()
-                }) { Text("删除") }
+                }) { Text(context.getString(R.string.ui_delete)) }
             },
             dismissButton = {
-                TextButton(onClick = { pendingDeleteGame = null }) { Text("取消") }
+                TextButton(onClick = { pendingDeleteGame = null }) { Text(context.getString(R.string.ui_cancel)) }
             }
         )
     }
@@ -2031,14 +2032,14 @@ fun LibraryScreen(
     pendingClearSaveGame?.let { game ->
         AlertDialog(
             onDismissRequest = { pendingClearSaveGame = null },
-            title = { Text("清除 3DS 存档") },
+            title = { Text("Apagar save do 3DS") },
             text = {
                 Text(
-                    "删除「${game.customTitle?.takeIf { it.isNotBlank() } ?: game.title}」的 3DS 存档数据？\n\n" +
-                        "· 只删除 Azahar sdmc 里该游戏的存档（title/…/data），" +
-                        "游戏本体与其它游戏不受影响；\n" +
-                        "· 下次进入该游戏会重新建档（部分游戏建档卡死时的急救手段）；\n" +
-                        "· 此操作不可撤销，现有存档进度将丢失。"
+                    "Apagar os dados de save do 3DS de "${game.customTitle?.takeIf { it.isNotBlank() } ?: game.title}"?\n\n" +
+                        "· Apaga apenas o save deste jogo no sdmc do Azahar (title/…/data)," +
+                        "O jogo e os outros jogos não são afetados;\n" +
+                        "· Na próxima vez que entrar no jogo, o save será criado novamente (resgate para jogos que travam ao criar o save);\n" +
+                        "· Esta ação não pode ser desfeita e o progresso do save atual será perdido."
                 )
             },
             confirmButton = {
@@ -2052,20 +2053,20 @@ fun LibraryScreen(
                         val ok = tid != null && repair.clearGameSaveData(context, tid)
                         kotlinx.coroutines.withContext(Dispatchers.Main) {
                             dialogMsg = if (tid == null) {
-                                "未能从该游戏文件解析 Title ID（${g.romPath?.substringAfterLast('/') ?: "?"}），" +
-                                    "无法定位存档目录。"
+                                "Não foi possível determinar o Title ID deste jogo (${g.romPath?.substringAfterLast('/') ?: "?"}），" +
+                                    "Não foi possível localizar o diretório do save."
                             } else if (ok) {
-                                "已清除「${g.customTitle?.takeIf { it.isNotBlank() } ?: g.title}」的 3DS 存档" +
-                                    "（Title ID $tid）。下次进入将重新建档。"
+                                "Save do 3DS de "${g.customTitle?.takeIf { it.isNotBlank() } ?: g.title}" apagado" +
+                                    "(Title ID $tid). O save será criado novamente na próxima entrada."
                             } else {
-                                "该游戏当前没有可清除的存档数据（Title ID $tid）。"
+                                "Este jogo não tem dados de save para apagar no momento (Title ID $tid)."
                             }
                         }
                     }
-                }) { Text("清除") }
+                }) { Text("Limpar") }
             },
             dismissButton = {
-                TextButton(onClick = { pendingClearSaveGame = null }) { Text("取消") }
+                TextButton(onClick = { pendingClearSaveGame = null }) { Text(context.getString(R.string.ui_cancel)) }
             }
         )
     }
@@ -2789,19 +2790,19 @@ internal fun JavaGameSettingsDialog(
                 // 标题
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Column(modifier = Modifier.weight(1f)) {
-                        Text("游戏设置 · ${game.title}",
+                        Text("Configurações do jogo · ${game.title}",
                             color = Color.White, fontSize = 15.sp,
                             fontWeight = FontWeight.Bold, maxLines = 1,
                             overflow = TextOverflow.Ellipsis)
                         Text(
-                            if (hasOverride) "本游戏专属设置（独立保存）"
-                            else "基于全局默认 · 保存后为本游戏专属",
+                            if (hasOverride) "Configurações exclusivas deste jogo (salvas separadamente)"
+                            else "Com base no padrão global · após salvar, fica exclusivo deste jogo",
                             color = if (hasOverride) Color(0xFF7BD88F) else Color(0xFF8899AA),
                             fontSize = 10.sp
                         )
                     }
                     IconButton(onClick = onDismiss) {
-                        Icon(androidx.compose.material.icons.Icons.Rounded.Clear, "关闭",
+                        Icon(androidx.compose.material.icons.Icons.Rounded.Clear, context.getString(R.string.ui_close),
                             tint = Color.White)
                     }
                 }
@@ -2814,10 +2815,10 @@ internal fun JavaGameSettingsDialog(
                 ) {
                     // --- 输入模式 ---
                     androidx.compose.material3.ListItem(
-                        headlineContent = { Text("输入模式", color = Color.White, fontSize = 13.sp) },
+                        headlineContent = { Text("Modo de entrada", color = Color.White, fontSize = 13.sp) },
                         trailingContent = {
                             Text(
-                                if (inputMode == "phone") "手机键盘 ▾" else "手柄布局 ▾",
+                                if (inputMode == "phone") "Teclado do celular ▾" else "Layout do controle ▾",
                                 color = Color(0xFFFFD66B), fontSize = 12.sp,
                                 modifier = Modifier.clickable {
                                     openDropdown = if (openDropdown == "input") null else "input"
@@ -2829,21 +2830,21 @@ internal fun JavaGameSettingsDialog(
                         )
                     )
                     if (openDropdown == "input") {
-                        listOf("gamepad" to "手柄布局 (方向键 + ABXY)",
-                               "phone" to "手机键盘 (数字 + 软键 + 方向)").forEach { (v, label) ->
+                        listOf("gamepad" to "Layout do controle (direcional + ABXY)",
+                               "phone" to "Teclado do celular (números + teclas de função + direções)").forEach { (v, label) ->
                             JavaSettingsOptionRow(label, inputMode == v) { inputMode = v; openDropdown = null }
                         }
                     }
 
                     // --- 屏幕缩放 ---
                     androidx.compose.material3.ListItem(
-                        headlineContent = { Text("屏幕缩放", color = Color.White, fontSize = 13.sp) },
+                        headlineContent = { Text("Zoom da tela", color = Color.White, fontSize = 13.sp) },
                         trailingContent = {
                             Text(
                                 when (scaleType) {
-                                    "stretch" -> "全屏拉伸 ▾"
-                                    "center" -> "原始分辨率 ▾"
-                                    else -> "适应屏幕 ▾"
+                                    "stretch" -> "Esticar em tela cheia ▾"
+                                    "center" -> "Resolução original ▾"
+                                    else -> "Ajustar à tela ▾"
                                 },
                                 color = Color(0xFFFFD66B), fontSize = 12.sp,
                                 modifier = Modifier.clickable {
@@ -2856,22 +2857,22 @@ internal fun JavaGameSettingsDialog(
                         )
                     )
                     if (openDropdown == "scale") {
-                        listOf("stretch" to "全屏拉伸 (默认，铺满无黑边)",
-                               "fit" to "适应屏幕 (保持比例)",
-                               "center" to "原始分辨率 (居中)").forEach { (v, label) ->
+                        listOf("stretch" to "Esticar em tela cheia (padrão, preenche sem bordas pretas)",
+                               "fit" to "Ajustar à tela (mantém a proporção)",
+                               "center" to "Resolução original (centralizado)").forEach { (v, label) ->
                             JavaSettingsOptionRow(label, scaleType == v) { scaleType = v; openDropdown = null }
                         }
                     }
 
                     // --- 渲染模式（v4.1 对齐 JL-Mod graphicsMode）---
                     androidx.compose.material3.ListItem(
-                        headlineContent = { Text("渲染模式", color = Color.White, fontSize = 13.sp) },
+                        headlineContent = { Text("Modo de renderização", color = Color.White, fontSize = 13.sp) },
                         trailingContent = {
                             Text(
                                 when (graphicsMode) {
-                                    "software" -> "软件渲染 ▾"
-                                    "hardware" -> "硬件画布 ▾"
-                                    else -> "OpenGL 加速 ▾"
+                                    "software" -> "Renderização por software ▾"
+                                    "hardware" -> "Canvas de hardware ▾"
+                                    else -> "Aceleração OpenGL ▾"
                                 },
                                 color = Color(0xFFFFD66B), fontSize = 12.sp,
                                 modifier = Modifier.clickable {
@@ -2884,21 +2885,21 @@ internal fun JavaGameSettingsDialog(
                         )
                     )
                     if (openDropdown == "gfx") {
-                        listOf("gl" to "OpenGL 加速 (默认，3D 游戏必选)",
-                               "software" to "软件渲染 (兼容性兑底)",
-                               "hardware" to "硬件画布 (Android 8+)").forEach { (v, label) ->
+                        listOf("gl" to "Aceleração OpenGL (padrão, obrigatória para jogos 3D)",
+                               "software" to "Renderização por software (compatibilidade garantida)",
+                               "hardware" to "Canvas de hardware (Android 8+)").forEach { (v, label) ->
                             JavaSettingsOptionRow(label, graphicsMode == v) { graphicsMode = v; openDropdown = null }
                         }
                     }
 
                     // --- 游戏分辨率 ---
                     androidx.compose.material3.ListItem(
-                        headlineContent = { Text("游戏分辨率", color = Color.White, fontSize = 13.sp) },
+                        headlineContent = { Text("Resolução do jogo", color = Color.White, fontSize = 13.sp) },
                         trailingContent = {
                             Text(
                                 (when (resolution) {
-                                    "default" -> "默认"
-                                    "auto" -> "自动"
+                                    "default" -> context.getString(R.string.ui_default)
+                                    "auto" -> "Automático"
                                     else -> resolution.replace("x", "×")
                                 }) + " ▾",
                                 color = Color(0xFFFFD66B), fontSize = 12.sp,
@@ -2913,18 +2914,18 @@ internal fun JavaGameSettingsDialog(
                     )
                     if (openDropdown == "res") {
                         listOf(
-                            "default" to "默认 (跟随游戏配置)",
-                            "auto" to "自动 (跟随设备屏幕)",
+                            "default" to "Padrão (segue a configuração do jogo)",
+                            "auto" to "Automático (segue a tela do dispositivo)",
                             "128x128" to "128 × 128",
-                            "176x208" to "176 × 208 (S60 经典)",
+                            "176x208" to "176 × 208 (clássico S60)",
                             "176x220" to "176 × 220",
                             "208x208" to "208 × 208",
-                            "240x320" to "240 × 320 (最常见)",
+                            "240x320" to "240 × 320 (mais comum)",
                             "240x400" to "240 × 400",
-                            "320x240" to "320 × 240 (横屏)",
+                            "320x240" to "320 × 240 (horizontal)",
                             "360x640" to "360 × 640",
                             "480x800" to "480 × 800",
-                            "640x360" to "640 × 360 (横屏)"
+                            "640x360" to "640 × 360 (horizontal)"
                         ).forEach { (v, label) ->
                             JavaSettingsOptionRow(label, resolution == v) { resolution = v; openDropdown = null }
                         }
@@ -2932,7 +2933,7 @@ internal fun JavaGameSettingsDialog(
 
                     // --- 画面缩放比例 ---
                     androidx.compose.material3.ListItem(
-                        headlineContent = { Text("画面缩放比例", color = Color.White, fontSize = 13.sp) },
+                        headlineContent = { Text("Escala da tela", color = Color.White, fontSize = 13.sp) },
                         trailingContent = {
                             Text("$scaleRatio% ▾", color = Color(0xFFFFD66B), fontSize = 12.sp,
                                 modifier = Modifier.clickable {
@@ -2947,7 +2948,7 @@ internal fun JavaGameSettingsDialog(
                         listOf("25", "50", "75", "100", "125", "150", "175", "200", "300", "400")
                             .forEach { v ->
                                 JavaSettingsOptionRow(
-                                    if (v == "100") "100% (默认)" else "$v%",
+                                    if (v == "100") "100% (padrão)" else "$v%",
                                     scaleRatio == v
                                 ) { scaleRatio = v; openDropdown = null }
                             }
@@ -2955,10 +2956,10 @@ internal fun JavaGameSettingsDialog(
 
                     // --- 帧率限制 ---
                     androidx.compose.material3.ListItem(
-                        headlineContent = { Text("帧率限制", color = Color.White, fontSize = 13.sp) },
+                        headlineContent = { Text("Limite de quadros por segundo", color = Color.White, fontSize = 13.sp) },
                         trailingContent = {
                             Text(
-                                (if (fpsLimit == "0") "不限制" else "$fpsLimit FPS") + " ▾",
+                                (if (fpsLimit == "0") "Sem limite" else "$fpsLimit FPS") + " ▾",
                                 color = Color(0xFFFFD66B), fontSize = 12.sp,
                                 modifier = Modifier.clickable {
                                     openDropdown = if (openDropdown == "fps") null else "fps"
@@ -2970,7 +2971,7 @@ internal fun JavaGameSettingsDialog(
                         )
                     )
                     if (openDropdown == "fps") {
-                        listOf("0" to "不限制 (默认)", "60" to "60 FPS", "50" to "50 FPS",
+                        listOf("0" to "Sem limite (padrão)", "60" to "60 FPS", "50" to "50 FPS",
                                "40" to "40 FPS", "30" to "30 FPS", "25" to "25 FPS",
                                "15" to "15 FPS").forEach { (v, label) ->
                             JavaSettingsOptionRow(label, fpsLimit == v) { fpsLimit = v; openDropdown = null }
@@ -2978,13 +2979,13 @@ internal fun JavaGameSettingsDialog(
                     }
 
                     // --- 开关项 ---
-                    JavaSettingsSwitchRow("显示 J2ME 帧数", "由 MIDlet 画面内部绘制实时帧率", showFps) { showFps = it }
-                    JavaSettingsSwitchRow("即时绘制模式", "提升按键/触摸响应速度，少数游戏需关闭", immediateMode) { immediateMode = it }
-                    JavaSettingsSwitchRow("触摸输入支持", "触屏版游戏的触摸操作；关闭强制键盘 UI", touchInput) { touchInput = it }
-                    JavaSettingsSwitchRow("数字键兼作方向键", "2/4/6/8/5 同时发送方向/确认键（真机行为）", numDualDispatch) { numDualDispatch = it }
+                    JavaSettingsSwitchRow("Exibir FPS do J2ME", "A taxa de quadros em tempo real é desenhada dentro da tela do MIDlet", showFps) { showFps = it }
+                    JavaSettingsSwitchRow("Modo de desenho imediato", "Melhora a resposta de botões/toque; poucos jogos precisam desativá-lo", immediateMode) { immediateMode = it }
+                    JavaSettingsSwitchRow("Suporte a entrada por toque", "Operações de toque para jogos de tela sensível ao toque; desativar força a interface do teclado", touchInput) { touchInput = it }
+                    JavaSettingsSwitchRow("Teclas numéricas também funcionam como direcional", "2/4/6/8/5 enviam direção/confirmação ao mesmo tempo (comportamento do aparelho original)", numDualDispatch) { numDualDispatch = it }
 
                     // --- 虚拟按键透明度 ---
-                    Text("虚拟按键透明度", color = Color.White, fontSize = 13.sp,
+                    Text("Transparência dos botões virtuais", color = Color.White, fontSize = 13.sp,
                         modifier = Modifier.padding(start = 16.dp, top = 6.dp))
                     Row(verticalAlignment = Alignment.CenterVertically,
                         modifier = Modifier.padding(horizontal = 16.dp)) {
@@ -3010,12 +3011,12 @@ internal fun JavaGameSettingsDialog(
                             JavaGameSettingsStore.remove(context, gameKey)
                             onDismiss()
                         }) {
-                            Text("恢复全局默认设置", color = Color(0xFFFF6B6B), fontSize = 12.sp)
+                            Text("Restaurar configurações padrão globais", color = Color(0xFFFF6B6B), fontSize = 12.sp)
                         }
                     }
                     Spacer(Modifier.size(4.dp))
                     Text(
-                        "设置在下次进入游戏时生效；按键映射请进游戏后打开菜单 → 设置",
+                        "As configurações valem na próxima vez que você entrar no jogo. Para mapear botões, abra o menu → Configurações dentro do jogo.",
                         color = Color(0xFF8899AA), fontSize = 10.sp, lineHeight = 14.sp,
                         modifier = Modifier.padding(horizontal = 16.dp)
                     )
@@ -3027,12 +3028,12 @@ internal fun JavaGameSettingsDialog(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.End
                 ) {
-                    TextButton(onClick = onDismiss) { Text("取消", color = Color(0xFF8899AA)) }
+                    TextButton(onClick = onDismiss) { Text(context.getString(R.string.ui_cancel), color = Color(0xFF8899AA)) }
                     TextButton(onClick = {
                         JavaGameSettingsStore.save(context, gameKey, snapshot())
                         onDismiss()
                     }) {
-                        Text("保存", color = Color(0xFFFFD66B), fontWeight = FontWeight.Bold)
+                        Text(context.getString(R.string.ui_save), color = Color(0xFFFFD66B), fontWeight = FontWeight.Bold)
                     }
                 }
             }
@@ -3225,16 +3226,16 @@ internal fun CoverCandidateDialog(
                 if (merged.isEmpty()) {
                     val dead = com.nesstation.app.core.storage.CoverFetcher.deadChannels()
                     failReason = buildString {
-                        append("未搜到「$q」的封面。\n\n提示：\n")
-                        append("1. 支持中文名（自动翻译，如 超级玛丽 → Super Mario）、英文名、关键词模糊搜索\n")
-                        append("2. 试试更短的关键词（如 mario、contra）或官方英文名\n")
-                        append("3. 街机游戏可直接输入 zip 文件名（如 kof97），会自动转成官方英文标题搜索")
-                        if (dead.isNotEmpty()) append("\n\n本会话已判死通道：$dead")
+                        append("Nenhuma capa encontrada para "$q".\n\nDicas:\n")
+                        append("1. Aceita nome em chinês (traduzido automaticamente, ex.: 超级玛丽 → Super Mario), nome em inglês e busca aproximada por palavra-chave\n")
+                        append("2. Tente uma palavra-chave mais curta (ex.: mario, contra) ou o nome oficial em inglês\n")
+                        append("3. Para jogos de arcade, digite o nome do arquivo zip (ex.: kof97); ele será convertido automaticamente para o título oficial em inglês na busca")
+                        if (dead.isNotEmpty()) append("\n\nCanais considerados inativos nesta sessão: $dead")
                     }
                 }
             }.onFailure {
                 loading = false
-                failReason = "搜索失败：${it.message ?: "未知错误"}"
+                failReason = "Falha na busca: ${it.message ?: "erro desconhecido"}"
             }
         }
     }
@@ -3248,13 +3249,13 @@ internal fun CoverCandidateDialog(
         ) {
             Column(modifier = Modifier.padding(20.dp)) {
                 Text(
-                    text = "选择封面",
+                    text = context.getString(R.string.ui_pick_cover),
                     fontWeight = FontWeight.SemiBold, fontSize = 16.sp,
                     color = Color(0xFF1E2A3A)
                 )
                 Text(
                     text = (game.customTitle?.takeIf { it.isNotBlank() } ?: game.title) +
-                        " · 输入名字搜索（支持中文自动翻译与模糊匹配）",
+                        " · digite o nome para buscar (com tradução automática do chinês e busca aproximada)",
                     fontSize = 11.sp, color = Color(0xFF8899AA),
                     modifier = Modifier.padding(top = 4.dp, bottom = 10.dp)
                 )
@@ -3266,14 +3267,14 @@ internal fun CoverCandidateDialog(
                     OutlinedTextField(
                         value = query,
                         onValueChange = { query = it },
-                        placeholder = { Text("输入游戏名（中文/英文均可）", fontSize = 12.sp) },
+                        placeholder = { Text("Digite o nome do jogo (em chinês ou inglês)", fontSize = 12.sp) },
                         singleLine = true,
                         trailingIcon = {
                             if (query.isNotEmpty()) {
                                 IconButton(onClick = { query = "" }, modifier = Modifier.size(22.dp)) {
                                     Icon(
                                         Icons.Rounded.Clear,
-                                        contentDescription = "清空",
+                                        contentDescription = context.getString(R.string.ui_clear),
                                         modifier = Modifier.size(16.dp)
                                     )
                                 }
@@ -3301,7 +3302,7 @@ internal fun CoverCandidateDialog(
                                 color = Color.White
                             )
                         } else {
-                            Text("搜索", color = Color.White, fontSize = 14.sp)
+                            Text(context.getString(R.string.ui_search), color = Color.White, fontSize = 14.sp)
                         }
                     }
                 }
@@ -3316,7 +3317,7 @@ internal fun CoverCandidateDialog(
                         )
                         Spacer(Modifier.size(10.dp))
                         Text(
-                            "正在搜索「${query.take(20)}」…（已找到 $progress 张${if (candidates.isNotEmpty()) "，已展示 ${candidates.size} 张" else ""}）",
+                            "Buscando "${query.take(20)}"… ($progress encontradas${if (candidates.isNotEmpty()) ", ${candidates.size} exibidas" else ""}）",
                             fontSize = 12.sp, color = Color(0xFF667788)
                         )
                         // ★ 增量展示：下载中的候选随到随显（不再等整批结束）
@@ -3344,15 +3345,15 @@ internal fun CoverCandidateDialog(
                     )
                 } else if (searched && candidates.isEmpty()) {
                     Text(
-                        "未找到候选封面。可换个关键词（中文/英文/缩写）再试。",
+                        "Nenhuma capa candidata encontrada. Tente outra palavra-chave (em chinês/inglês/abreviação).",
                         fontSize = 12.sp, color = Color(0xFF667788),
                         modifier = Modifier.padding(vertical = 20.dp)
                     )
                 } else if (!searched) {
                     Text(
-                        "输入名字后点「搜索」：中文会自动翻译成英文（超级→super、玛丽→mario），" +
-                            "并做全量模糊匹配（显示所有符合的封面）；街机默认用 ROM 文件名，" +
-                            "自动转成官方英文标题搜索。",
+                        "Depois de digitar o nome, toque em "Buscar": o chinês será traduzido para inglês automaticamente (超级→super、玛丽→mario)," +
+                            "com busca aproximada completa (mostrando todas as capas correspondentes); para arcade, o nome do arquivo ROM é usado por padrão," +
+                            "convertido automaticamente para o título oficial em inglês na busca.",
                         fontSize = 12.sp, color = Color(0xFF8899AA),
                         modifier = Modifier.padding(vertical = 16.dp)
                     )
@@ -3373,7 +3374,7 @@ internal fun CoverCandidateDialog(
                 Spacer(Modifier.size(10.dp))
                 Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.CenterEnd) {
                     Row {
-                        TextButton(onClick = onDismiss) { Text("关闭") }
+                        TextButton(onClick = onDismiss) { Text(context.getString(R.string.ui_close)) }
                     }
                 }
             }

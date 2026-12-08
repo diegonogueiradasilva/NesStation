@@ -236,7 +236,7 @@ class CitraMmjEngine private constructor() : EmulatorEngine, AzaharCoreEngine {
     fun probeAvailability(): Pair<Boolean, String?> {
         val ok = ensureLoaded()
         return if (ok) true to null
-        else false to "Citra MMJ 核心库不可用（仅 arm64；当前进程无 ARM64 支持）"
+        else false to "Biblioteca do núcleo Citra MMJ indisponível (só arm64; o processo atual não tem suporte a ARM64)"
     }
 
     override fun isCoreAvailable(): Boolean = ensureLoaded()
@@ -793,14 +793,14 @@ class CitraMmjEngine private constructor() : EmulatorEngine, AzaharCoreEngine {
         onFrame: () -> Unit
     ): Boolean = synchronized(lifecycleLock) {
         if (!ensureLoaded()) {
-            lastErrorText = probeAvailability().second ?: "Citra MMJ 核心不可用"
+            lastErrorText = probeAvailability().second ?: "Núcleo Citra MMJ indisponível"
             return false
         }
         cleanupLocked()
 
         appContext = appContext ?: com.nesstation.app.NesApp.get()
         if (appContext == null) {
-            lastErrorText = "应用上下文未初始化"
+            lastErrorText = "Contexto do aplicativo não inicializado"
             return false
         }
 
@@ -809,7 +809,7 @@ class CitraMmjEngine private constructor() : EmulatorEngine, AzaharCoreEngine {
             NativeLibrary.hostContext = appContext
             NativeLibrary.host = object : NativeLibrary.MmjHost {
                 override fun onGameShutdown() {
-                    lastErrorText = "核心已停止"
+                    lastErrorText = "Núcleo parado"
                 }
                 override fun onMessage(type: Int, message: String) {
                     android.util.Log.i("CitraMmjEngine", "core message[$type]: $message")
@@ -956,7 +956,7 @@ class CitraMmjEngine private constructor() : EmulatorEngine, AzaharCoreEngine {
                 }
                 if (!ready) {
                     nativeBooting = false
-                    lastErrorText = "启动时 Surface 尚未就绪（视图重建中），已放弃本次启动；画面恢复后将自动重启。"
+                    lastErrorText = "A Surface ainda não estava pronta ao iniciar (reconstrução de vista); esta inicialização foi abandonada; ela será reiniciada automaticamente quando a imagem voltar."
                     android.util.Log.w("CitraMmjEngine", lastErrorText)
                     return@thread
                 }
@@ -1827,7 +1827,7 @@ class CitraMmjEngine private constructor() : EmulatorEngine, AzaharCoreEngine {
 
     override fun saveState(slot: Int, dst: File): Boolean {
         if (!_loaded) {
-            lastErrorText = "MMJ 核心未加载"
+            lastErrorText = "Núcleo MMJ não carregado"
             return false
         }
         return if (probeSavestateSupport()) {
@@ -1863,7 +1863,7 @@ class CitraMmjEngine private constructor() : EmulatorEngine, AzaharCoreEngine {
             }
             val state = real
             if (state == null) {
-                lastErrorText = "即时存档失败：核心未写入状态文件（可能暂停中或不支持）"
+                lastErrorText = "Falha no save state: o núcleo não escreveu o arquivo de estado (talvez pausado ou sem suporte)"
                 android.util.Log.w("CitraMmjEngine", "saveState($slot): no state file appeared")
                 return false
             }
@@ -1877,7 +1877,7 @@ class CitraMmjEngine private constructor() : EmulatorEngine, AzaharCoreEngine {
             true
         } catch (t: Throwable) {
             android.util.Log.w("CitraMmjEngine", "saveState($slot)", t)
-            lastErrorText = "即时存档异常：${t.message ?: t.javaClass.simpleName}"
+            lastErrorText = "Exceção no save state: ${t.message ?: t.javaClass.simpleName}"
             false
         }
     }
@@ -1912,7 +1912,7 @@ class CitraMmjEngine private constructor() : EmulatorEngine, AzaharCoreEngine {
                 }
             }
             if (!dst.exists() || dst.length() == 0L) {
-                lastErrorText = "快照失败：未打包到任何存档数据"
+                lastErrorText = "Falha no snapshot: nenhum dado de save empacotado"
                 return false
             }
             lastErrorText = ""
@@ -1923,7 +1923,7 @@ class CitraMmjEngine private constructor() : EmulatorEngine, AzaharCoreEngine {
             android.util.Log.w("CitraMmjEngine", "saveState($slot) snapshot", t)
             // 确保异常路径下模拟恢复运行
             try { if (!_paused) CitraMmjNative.lib.ResumeEmulation() } catch (_: Throwable) {}
-            lastErrorText = "存档快照失败：${t.message ?: t.javaClass.simpleName}"
+            lastErrorText = "Falha no snapshot do save: ${t.message ?: t.javaClass.simpleName}"
             false
         }
     }
@@ -1961,7 +1961,7 @@ class CitraMmjEngine private constructor() : EmulatorEngine, AzaharCoreEngine {
 
     override fun loadState(slot: Int, src: File): Boolean {
         if (!_loaded) {
-            lastErrorText = "MMJ 核心未加载"
+            lastErrorText = "Núcleo MMJ não carregado"
             return false
         }
         return if (probeSavestateSupport()) {
@@ -1993,11 +1993,11 @@ class CitraMmjEngine private constructor() : EmulatorEngine, AzaharCoreEngine {
             lastErrorText = ""
             true
         } catch (_: UnsatisfiedLinkError) {
-            lastErrorText = "核心未提供即时读档功能"
+            lastErrorText = "O núcleo não oferece load state"
             false
         } catch (t: Throwable) {
             android.util.Log.w("CitraMmjEngine", "loadState($slot)", t)
-            lastErrorText = "即时读档异常：${t.message ?: t.javaClass.simpleName}"
+            lastErrorText = "Exceção no load state: ${t.message ?: t.javaClass.simpleName}"
             false
         }
     }
@@ -2009,7 +2009,7 @@ class CitraMmjEngine private constructor() : EmulatorEngine, AzaharCoreEngine {
      */
     private fun loadStateSnapshot(slot: Int, src: File): Boolean {
         if (!src.exists() || src.length() == 0L) {
-            lastErrorText = "槽位 $slot 无存档快照"
+            lastErrorText = "O slot $slot não tem snapshot de save"
             return false
         }
         synchronized(lifecycleLock) {
@@ -2053,7 +2053,7 @@ class CitraMmjEngine private constructor() : EmulatorEngine, AzaharCoreEngine {
                     }
                 }
                 if (restored == 0) {
-                    lastErrorText = "快照损坏（未还原任何文件）"
+                    lastErrorText = "Snapshot danificado (nenhum arquivo restaurado)"
                     // 恢复模拟，避免游戏停在黑屏
                     restartAfterSnapshotRestore()
                     return false
@@ -2067,7 +2067,7 @@ class CitraMmjEngine private constructor() : EmulatorEngine, AzaharCoreEngine {
                 return true
             } catch (t: Throwable) {
                 android.util.Log.w("CitraMmjEngine", "loadState($slot) restore", t)
-                lastErrorText = "读档失败：${t.message ?: t.javaClass.simpleName}"
+                lastErrorText = "Falha ao carregar: ${t.message ?: t.javaClass.simpleName}"
                 try { restartAfterSnapshotRestore() } catch (_: Throwable) {}
                 return false
             }

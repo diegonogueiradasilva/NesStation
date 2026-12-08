@@ -176,14 +176,14 @@ class CemuEngine private constructor() : EmulatorEngine, CemuCoreEngine {
             } else {
                 Availability(
                     false,
-                    "libCemuAndroid 加载失败（当前进程非 arm64-v8a、API 低于 30，或模块未构建）\n" +
-                        "Cemu 核心由 :cemu-core 模块从 core/cemu/ 源码构建，仅支持 arm64-v8a + " +
-                        "Android 11(API 30)+。请先运行 scripts/fetch_cemu_submodules.sh 并执行 " +
-                        "./gradlew assembleDebug -PabiFilter=arm64-v8a 完成构建。"
+                    "Falha ao carregar libCemuAndroid (o processo atual não é arm64-v8a, API abaixo de 30 ou módulo não compilado)\n" +
+                        "O núcleo Cemu é compilado pelo módulo :cemu-core a partir do código em core/cemu/, só compatível com arm64-v8a + " +
+                        "Android 11 (API 30)+. Primeiro execute scripts/fetch_cemu_submodules.sh e depois " +
+                        "./gradlew assembleDebug -PabiFilter=arm64-v8a para concluir a compilação."
                 )
             }
         } catch (e: Throwable) {
-            Availability(false, "Cemu 核心加载异常: ${e.message}")
+            Availability(false, "Exceção ao carregar o núcleo Cemu: ${e.message}")
         }
         probedAvailability = result
         return result
@@ -217,7 +217,7 @@ class CemuEngine private constructor() : EmulatorEngine, CemuCoreEngine {
     ): Boolean {
         synchronized(lifecycleLock) {
             if (!ensureLoaded()) {
-                lastErrorText = probeAvailability().reason ?: "Cemu 核心不可用"
+                lastErrorText = probeAvailability().reason ?: "Núcleo Cemu indisponível"
                 return false
             }
             // 上一局仍在跑 → 先卸载（EmulatorScreen 正常路径 unload 已先行；
@@ -227,7 +227,7 @@ class CemuEngine private constructor() : EmulatorEngine, CemuCoreEngine {
             }
             val ctx = appContext
             if (ctx == null) {
-                lastErrorText = "CemuEngine 未初始化（appContext 为空）"
+                lastErrorText = "CemuEngine não inicializado (appContext vazio)"
                 return false
             }
             try {
@@ -260,7 +260,7 @@ class CemuEngine private constructor() : EmulatorEngine, CemuCoreEngine {
                     android.util.Log.w("CemuEngine", "refreshGraphicPacks failed", t)
                 }
             } catch (t: Throwable) {
-                lastErrorText = "Cemu 初始化失败: ${t.message ?: t.javaClass.simpleName}"
+                lastErrorText = "Falha ao inicializar o Cemu: ${t.message ?: t.javaClass.simpleName}"
                 android.util.Log.e("CemuEngine", "initializeEmulation failed", t)
                 return false
             }
@@ -327,19 +327,19 @@ class CemuEngine private constructor() : EmulatorEngine, CemuCoreEngine {
                 when (prepareResult) {
                     NativeEmulation.PrepareTitleResult.SUCCESSFUL -> { /* 继续 */ }
                     NativeEmulation.PrepareTitleResult.ERROR_GAME_BASE_FILES_NOT_FOUND -> {
-                        failBoot("游戏基础文件缺失：${path}\n（WUD/WUX 镜像不完整，或 RPX/ELF 无法独立启动）")
+                        failBoot("Faltam arquivos base do jogo: ${path}\n(imagem WUD/WUX incompleta, ou RPX/ELF não pode iniciar sozinho)")
                         return@thread
                     }
                     NativeEmulation.PrepareTitleResult.ERROR_NO_DISC_KEY -> {
-                        failBoot("缺少光盘密钥（game disc key）。\n请把 online files（otp.bin 等）放入 ${userDir().absolutePath}")
+                        failBoot("Falta a chave do disco (game disc key).\nColoque os online files (otp.bin etc.) em ${userDir().absolutePath}")
                         return@thread
                     }
                     NativeEmulation.PrepareTitleResult.ERROR_NO_TITLE_TIK -> {
-                        failBoot("缺少 title.tik 票据。\n请把 online files（otp.bin 等）放入 ${userDir().absolutePath}")
+                        failBoot("Falta o ticket title.tik.\nColoque os online files (otp.bin etc.) em ${userDir().absolutePath}")
                         return@thread
                     }
                     else -> {
-                        failBoot("游戏准备失败（未知错误）：${path}")
+                        failBoot("Falha ao preparar o jogo (erro desconhecido): ${path}")
                         return@thread
                     }
                 }
@@ -417,7 +417,7 @@ class CemuEngine private constructor() : EmulatorEngine, CemuCoreEngine {
                     NativeEmulation.launchTitle()
                 } catch (t: Throwable) {
                     android.util.Log.e("CemuEngine", "launchTitle crashed", t)
-                    failBoot("模拟器运行异常退出：${t.message ?: t.javaClass.simpleName}")
+                    failBoot("O emulador saiu com exceção: ${t.message ?: t.javaClass.simpleName}")
                     return@thread
                 }
                 // 正常返回 = 启动指令已受理（游戏在核心自己的分离线程上运行）。
@@ -425,7 +425,7 @@ class CemuEngine private constructor() : EmulatorEngine, CemuCoreEngine {
                 //   核心启动失败弹窗"（上游 Cemu-AZ EmulationViewModel 同语义）。
             } catch (t: Throwable) {
                 android.util.Log.e("CemuEngine", "boot sequence failed", t)
-                failBoot("启动失败：${t.message ?: t.javaClass.simpleName}")
+                failBoot("Falha ao iniciar: ${t.message ?: t.javaClass.simpleName}")
             }
         }
     }
@@ -1167,15 +1167,15 @@ class CemuEngine private constructor() : EmulatorEngine, CemuCoreEngine {
                     true
                 }
                 NativeQuickSave.RESULT_ERROR_NOT_RUNNING -> {
-                    lastErrorText = "存档失败：核心未在运行"
+                    lastErrorText = "Falha ao salvar: o núcleo não está em execução"
                     false
                 }
                 NativeQuickSave.RESULT_ERROR_NO_SAVE_DATA -> {
-                    lastErrorText = "存档失败：无存档数据"
+                    lastErrorText = "Falha ao salvar: sem dados de save"
                     false
                 }
                 else -> {
-                    lastErrorText = "存档失败（核心返回码 $r）"
+                    lastErrorText = "Falha ao salvar (código de retorno do núcleo $r)"
                     false
                 }
             }
@@ -1202,15 +1202,15 @@ class CemuEngine private constructor() : EmulatorEngine, CemuCoreEngine {
                     true
                 }
                 NativeQuickSave.RESULT_ERROR_SLOT_EMPTY -> {
-                    lastErrorText = "读档失败：槽位 $slot 为空"
+                    lastErrorText = "Falha ao carregar: o slot $slot está vazio"
                     false
                 }
                 NativeQuickSave.RESULT_ERROR_STATE_RESTORE_FAILED -> {
-                    lastErrorText = "读档失败：状态恢复失败（可用安全模式重试）"
+                    lastErrorText = "Falha ao carregar: falha ao restaurar o estado (tente novamente no modo seguro)"
                     false
                 }
                 else -> {
-                    lastErrorText = "读档失败（核心返回码 $r）"
+                    lastErrorText = "Falha ao carregar (código de retorno do núcleo $r)"
                     false
                 }
             }
@@ -1278,14 +1278,14 @@ class CemuEngine private constructor() : EmulatorEngine, CemuCoreEngine {
                     NativeEmulation.initializeSystems()
                     NativeEmulation.launchTitle()
                 } else {
-                    val msg = "读档后重启游戏失败（准备阶段错误码 $prepareResult）\n" +
-                        "存档数据已恢复，请退出后重新进入游戏"
+                    val msg = "Falha ao reiniciar o jogo após o carregamento (código de erro da fase de preparação $prepareResult)\n" +
+                        "Os dados de save foram restaurados; saia e entre no jogo novamente"
                     lastErrorText = msg
                     try { onPrematureExit?.invoke(msg) } catch (_: Throwable) {}
                 }
             } catch (t: Throwable) {
                 android.util.Log.e("CemuEngine", "relaunchTitle failed", t)
-                lastErrorText = "读档后重启游戏异常：${t.message ?: t.javaClass.simpleName}"
+                lastErrorText = "Exceção ao reiniciar o jogo após o carregamento: ${t.message ?: t.javaClass.simpleName}"
                 try { onPrematureExit?.invoke(lastErrorText) } catch (_: Throwable) {}
             }
         }

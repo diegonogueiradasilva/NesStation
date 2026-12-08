@@ -55,7 +55,7 @@ fun NdsCorePickerDialog(
         try {
             DraSticEngine.get().probeAvailability()
         } catch (_: Throwable) {
-            DraSticEngine.Companion.Availability(false, "探测失败")
+            DraSticEngine.Companion.Availability(false, "Falha na detecção")
         }
     }
 
@@ -63,7 +63,7 @@ fun NdsCorePickerDialog(
         onDismissRequest = onCancel,
         title = {
             Column {
-                Text("选择 NDS 模拟核心")
+                Text("Escolher núcleo de NDS")
                 Text(
                     text = gameTitle,
                     fontSize = 12.sp,
@@ -80,29 +80,29 @@ fun NdsCorePickerDialog(
                 verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
                 Text(
-                    "本次游戏使用哪个核心运行？",
+                    "Com qual núcleo rodar este jogo?",
                     fontSize = 12.sp,
                     color = Color.Gray
                 )
 
                 CoreOptionCard(
                     title = "melonDS",
-                    subtitle = "高精度开源核心 · 推荐",
-                    description = "支持 DSi 模式、OpenGL 渲染器、放大滤镜、" +
-                        "联机对战；BIOS 可选（缺省 FreeBIOS）。",
+                    subtitle = "Núcleo open source de alta precisão · Recomendado",
+                    description = "Suporte a modo DSi, renderizador OpenGL, filtros de escala, " +
+                        "multiplayer online; BIOS opcional (FreeBIOS por padrão).",
                     enabled = true,
                     onClick = { onSelect("melonds") }
                 )
 
                 CoreOptionCard(
-                    title = "DraStic（激烈）",
-                    subtitle = "高性能核心 · 高清渲染",
+                    title = "DraStic (drástico)",
+                    subtitle = "Núcleo de alto desempenho · Renderização em HD",
                     description = if (availability.available) {
-                        "商用级性能与兼容性；支持 2x 高清渲染、GL 加速显示、" +
-                            "快进与即时存档（DraStic 专属槽位）。"
+                        "Desempenho e compatibilidade de nível comercial; suporte a renderização em HD 2x, aceleração GL, " +
+                            "avanço rápido e save states (slots exclusivos do DraStic)."
                     } else {
-                        (availability.reason ?: "当前进程不可用") +
-                            "\n（选 melonDS 继续游戏）"
+                        (availability.reason ?: "Processo atual indisponível") +
+                            "\n(Escolha melonDS para continuar o jogo)"
                     },
                     enabled = availability.available,
                     onClick = { if (availability.available) onSelect("drastic") }
@@ -110,9 +110,9 @@ fun NdsCorePickerDialog(
 
                 if (!availability.available) {
                     Text(
-                        text = "提示：DraStic 仅提供 ARM 库（含 32/64 位），" +
-                            "x86 / x86_64 设备无法使用；ARM 设备上无需" +
-                            "特殊构建参数，默认包即可运行。",
+                        text = "Dica: o DraStic só oferece bibliotecas ARM (32/64 bits); " +
+                            "dispositivos x86 / x86_64 não podem usá-lo; em dispositivos ARM não é preciso " +
+                            "nenhum parâmetro especial de build — o pacote padrão já funciona.",
                         fontSize = 11.sp,
                         color = Color(0xFF9AA4B2),
                         lineHeight = 15.sp
@@ -122,7 +122,7 @@ fun NdsCorePickerDialog(
         },
         confirmButton = {},
         dismissButton = {
-            TextButton(onClick = onCancel) { Text("取消") }
+            TextButton(onClick = onCancel) { Text("Cancelar") }
         }
     )
 }

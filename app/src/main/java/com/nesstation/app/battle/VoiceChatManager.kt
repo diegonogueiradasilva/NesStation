@@ -98,7 +98,7 @@ object VoiceChatManager {
         val minBuf = AudioRecord.getMinBufferSize(
             SAMPLE_RATE, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT)
         if (minBuf <= 0) {
-            lastError = "麦克风初始化失败（缓冲区异常 $minBuf）"
+            lastError = "Falha ao inicializar o microfone (exceção de buffer $minBuf)"
             stopCaptureInternal()
             return
         }
@@ -111,13 +111,13 @@ object VoiceChatManager {
                 maxOf(minBuf, FRAME_BYTES * 4)
             )
         } catch (t: Throwable) {
-            lastError = "麦克风不可用：${t.message}（请检查录音权限）"
+            lastError = "Microfone indisponível: ${t.message} (verifique a permissão de gravação de áudio)"
             stopCaptureInternal()
             return
         }
         if (rec.state != AudioRecord.STATE_INITIALIZED) {
             rec.release()
-            lastError = "麦克风初始化失败（权限或被其他应用占用）"
+            lastError = "Falha ao inicializar o microfone (permissão negada ou em uso por outro aplicativo)"
             stopCaptureInternal()
             return
         }

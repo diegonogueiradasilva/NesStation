@@ -464,7 +464,7 @@ object PspSettingsStore {
         try {
             context.contentResolver.openInputStream(uri)?.use { input ->
                 tmp.outputStream().use { input.copyTo(it) }
-            } ?: return TexturePackImportResult(false, "无法读取所选文件")
+            } ?: return TexturePackImportResult(false, "Não foi possível ler o arquivo selecionado")
             java.util.zip.ZipFile(tmp).use { zip ->
                 val idPattern = Regex("^[A-Za-z]{4}[0-9]{5}$")
                 fun junk(name: String): Boolean =
@@ -481,7 +481,7 @@ object PspSettingsStore {
                     }
                 }
                 if (entries.isEmpty())
-                    return TexturePackImportResult(false, "zip 内没有可用的纹理文件")
+                    return TexturePackImportResult(false, "Não há arquivos de textura utilizáveis dentro do zip")
                 // zip 文件名（SAF 显示名去扩展名）—— 可能本身即游戏ID
                 var displayName: String? = null
                 try {
@@ -518,8 +518,8 @@ object PspSettingsStore {
                 }
                 if (targets.isEmpty())
                     return TexturePackImportResult(false,
-                        "未识别游戏ID：请把 zip 重命名为 <游戏ID>.zip（如 NPJH50505.zip），" +
-                        "或把 zip 内纹理放进以游戏ID命名的文件夹后重新导入")
+                        "ID do jogo não reconhecido: renomeie o zip para <ID do jogo>.zip (ex.: NPJH50505.zip), " +
+                        "ou coloque as texturas do zip em uma pasta com o nome do ID do jogo e importe novamente")
                 val canonical = texturePackDir(context)
                 try { canonical.mkdirs() } catch (_: Throwable) {}
                 val done = mutableListOf<String>()
@@ -545,15 +545,15 @@ object PspSettingsStore {
                     if (n > 0) done.add(id)
                 }
                 return if (done.isEmpty())
-                    TexturePackImportResult(false, "导入失败：未能解压出任何纹理文件")
+                    TexturePackImportResult(false, "Falha na importação: nenhuma textura foi extraída")
                 else
                     TexturePackImportResult(true,
-                        "已导入 ${done.size} 个纹理包（${done.joinToString("、")}）", done)
+                        "${done.size} pacote(s) de textura importado(s) (${done.joinToString("、")}）", done)
             }
         } catch (t: Throwable) {
             android.util.Log.w("PspSettingsStore", "importTexturePackZip failed", t)
             return TexturePackImportResult(false,
-                "导入失败：${t.message ?: t.javaClass.simpleName}")
+                "Falha na importação: ${t.message ?: t.javaClass.simpleName}")
         } finally {
             try { tmp.delete() } catch (_: Throwable) {}
         }

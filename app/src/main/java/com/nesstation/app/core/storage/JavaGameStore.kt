@@ -138,7 +138,7 @@ object JavaGameStore {
     /** 同步实现（IO 调度器内执行，也可直接调用） */
     fun installJarsSync(ctx: Context, uris: List<Uri>): Pair<Int, String> {
         lastInstallError = null
-        if (uris.isEmpty()) return 0 to "未选择文件"
+        if (uris.isEmpty()) return 0 to "Nenhum arquivo selecionado"
         val cacheDir = File(ctx.cacheDir, "installer")
         cacheDir.mkdirs()
 
@@ -154,8 +154,8 @@ object JavaGameStore {
                 ctx.contentResolver.openInputStream(uri)?.use { input ->
                     f.outputStream().use { output -> input.copyTo(output) }
                 } ?: run {
-                    lastInstallError = "无法读取所选文件"
-                    return 0 to "无法读取所选文件"
+                    lastInstallError = "Não foi possível ler o arquivo selecionado"
+                    return 0 to "Não foi possível ler o arquivo selecionado"
                 }
                 staged.add(Staged(f, name))
             } catch (e: Exception) {
@@ -163,7 +163,7 @@ object JavaGameStore {
             }
         }
         if (staged.isEmpty()) {
-            lastInstallError = "无法读取所选文件（文件被占用或已删除）"
+            lastInstallError = "Não foi possível ler o arquivo selecionado (o arquivo está em uso ou foi excluído)"
             return 0 to lastInstallError!!
         }
 
@@ -173,7 +173,7 @@ object JavaGameStore {
         // 非法扩展名提前拒（提示更友好）
         jars.filter { !it.display.endsWith(".jar", true) && !it.display.endsWith(".zip", true) }
             .forEach {
-                lastInstallError = "不支持的文件类型：${it.display}\n（Java 游戏需要 .jar 安装包，可选配套 .jad）"
+                lastInstallError = "Tipo de arquivo não suportado: ${it.display}\n(os jogos Java precisam do pacote de instalação .jar, com .jad opcional)"
             }
         val pairs = mutableListOf<Pair<Staged, Descriptor?>>() // jar -> jad?
         val unmatchedJads = mutableListOf<Staged>()
@@ -227,7 +227,7 @@ object JavaGameStore {
             val r = installOne(ctx, jar.file, jad)
             if (r == null) installed++ else errors.add(r)
         }
-        errors += unmatchedJads.map { "${it.display}：未找到对应 JAR（请把 JAD 和 JAR 一起选中）" }
+        errors += unmatchedJads.map { "${it.display}: JAR correspondente não encontrado (selecione o JAD e o JAR juntos)" }
 
         // 清缓存
         staged.forEach { runCatching { it.file.delete() } }
@@ -238,13 +238,13 @@ object JavaGameStore {
         }
 
         val msg = when {
-            installed > 0 && errors.isEmpty() -> "已安装 $installed 个 Java 游戏"
-            installed > 0 -> "已安装 $installed 个，${errors.size} 个失败：${errors.first()}"
+            installed > 0 && errors.isEmpty() -> "$installed jogos Java instalados"
+            installed > 0 -> "$installed instalados, ${errors.size} com falha: ${errors.first()}"
             errors.isNotEmpty() -> {
                 lastInstallError = errors.joinToString("\n")
-                "安装失败：${errors.first()}"
+                "Falha na instalação: ${errors.first()}"
             }
-            else -> "没有可安装的文件"
+            else -> "Não há arquivos para instalar"
         }
         return installed to msg
     }
@@ -256,13 +256,13 @@ object JavaGameStore {
             val desc: Descriptor = try {
                 ZipFile(jarFile).use { zf ->
                     val header = zf.getFileHeader("META-INF/MANIFEST.MF")
-                        ?: return "JAR 内无 META-INF/MANIFEST.MF（不是 MIDlet 安装包）"
+                        ?: return "O JAR não contém META-INF/MANIFEST.MF (não é um pacote de instalação MIDlet)"
                     val text = zf.getInputStream(header).use { it.readBytes().toString(Charsets.UTF_8) }
                     Descriptor(text, false)
                 }
             } catch (e: Exception) {
                 Log.w(TAG, "read manifest failed", e)
-                return "JAR 结构异常（${e.message ?: e.javaClass.simpleName}）"
+                return "Estrutura do JAR inválida (${e.message ?: e.javaClass.simpleName})"
             }
             if (jad != null) {
                 try { desc.merge(jad) } catch (e: Exception) {
@@ -285,7 +285,7 @@ object JavaGameStore {
             }
             val tmpDir = File(convertedDir, ".tmp")
             if (tmpDir.exists()) tmpDir.deleteRecursively()
-            if (!tmpDir.mkdirs()) return "无法创建临时目录"
+            if (!tmpDir.mkdirs()) return "Não foi possível criar o diretório temporário"
 
             // ---- DEX 转换（dexlib 已同步 JL-Mod：CRC 逐类补丁 + 大小写不敏感路径） ----
             try {
@@ -297,11 +297,11 @@ object JavaGameStore {
             } catch (t: Throwable) {
                 Log.e(TAG, "DEX conversion failed for $title", t)
                 tmpDir.deleteRecursively()
-                return "$title：JAR 转 DEX 失败（${t.message ?: t.javaClass.simpleName}）"
+                return "$title: falha ao converter JAR para DEX (${t.message ?: t.javaClass.simpleName})"
             }
             if (!File(tmpDir, "converted.dex").exists()) {
                 tmpDir.deleteRecursively()
-                return "$title：JAR 转 DEX 失败（dx 无输出，类文件可能损坏）"
+                return "$title: falha ao converter JAR para DEX (dx sem saída; os arquivos de classe podem estar corrompidos)"
             }
 
             // ---- res.jar / 图标 / manifest ----

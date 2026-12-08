@@ -91,22 +91,22 @@ object EdenApplets {
     )
 
     val ALL: List<Desc> = listOf(
-        Desc("album", 0x15, 0x010000000000100DL, "相册",
-            "查看主机截图与相册小程序", false, Icons.Rounded.PhotoLibrary),
-        Desc("cabinet", 0x0B, 0x0100000000001002L, "Amiibo 管理",
-            "读写 Amiibo：改主人昵称 / 擦除 / 恢复 / 格式化", true, Icons.Rounded.Nfc),
-        Desc("mii", 0x12, 0x0100000000001009L, "Mii 编辑器",
-            "创建与编辑 Mii 形象", false, Icons.Rounded.Face),
-        Desc("qlaunch", 0x03, 0x0100000000001000L, "主菜单",
-            "Switch 主页界面（QLaunch）", false, Icons.Rounded.Home)
+        Desc("album", 0x15, 0x010000000000100DL, "Álbum",
+            "Ver capturas de tela do console e o miniprograma de álbum", false, Icons.Rounded.PhotoLibrary),
+        Desc("cabinet", 0x0B, 0x0100000000001002L, "Gerenciar Amiibo",
+            "Ler/gravar Amiibo: mudar apelido do dono / apagar / restaurar / formatar", true, Icons.Rounded.Nfc),
+        Desc("mii", 0x12, 0x0100000000001009L, "Editor de Mii",
+            "Criar e editar personagens Mii", false, Icons.Rounded.Face),
+        Desc("qlaunch", 0x03, 0x0100000000001000L, "Menu principal",
+            "Tela inicial do Switch (QLaunch)", false, Icons.Rounded.Home)
     )
 
     /** Cabinet 操作模式（上游 CabinetMode 枚举 0..3）。 */
     val CABINET_MODES: List<Triple<Int, String, String>> = listOf(
-        Triple(0, "昵称与主人设置", "写入 / 修改 Amiibo 的主人昵称"),
-        Triple(1, "游戏数据擦除", "删除 Amiibo 上的游戏存档数据"),
-        Triple(2, "恢复出厂", "把 Amiibo 还原为出厂状态"),
-        Triple(3, "格式化", "清空 Amiibo 全部数据（不可逆）")
+        Triple(0, "Apelido e configurações do dono", "Gravar / modificar o apelido do dono no Amiibo"),
+        Triple(1, "Apagar dados do jogo", "Excluir os dados de save do jogo no Amiibo"),
+        Triple(2, "Restaurar de fábrica", "Restaurar o Amiibo para o estado de fábrica"),
+        Triple(3, "Formatar", "Apagar todos os dados do Amiibo (irreversível)")
     )
 
     /**
@@ -266,14 +266,14 @@ fun EdenAppletLauncherDialog(
                         tint = AppletIconTint, modifier = Modifier.size(20.dp)
                     )
                     Spacer(Modifier.width(8.dp))
-                    Text("Amiibo 操作模式", fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                    Text("Modo de operação do Amiibo", fontSize = 16.sp, fontWeight = FontWeight.Bold)
                 }
             },
             text = {
                 Column {
                     Text(
-                        "Amiibo 管理一次只做一件事，操作会直接写入 Amiibo：" +
-                            "进入小程序后把 Amiibo 贴到虚拟 NFC 位置即可。",
+                        "O gerenciamento de Amiibo faz uma coisa por vez e grava direto no Amiibo:" +
+                            "Depois de abrir o miniprograma, aproxime o Amiibo da posição virtual de NFC.",
                         color = AppletDescColor, fontSize = 11.sp, lineHeight = 15.sp
                     )
                     Spacer(Modifier.height(6.dp))
@@ -294,7 +294,7 @@ fun EdenAppletLauncherDialog(
             },
             confirmButton = {},
             dismissButton = {
-                TextButton(onClick = { cabinetPicked = null }) { Text("返回") }
+                TextButton(onClick = { cabinetPicked = null }) { Text("Voltar") }
             }
         )
         return
@@ -313,9 +313,9 @@ fun EdenAppletLauncherDialog(
                 )
                 Spacer(Modifier.width(8.dp))
                 Column {
-                    Text("Switch 小程序启动器", fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                    Text("Iniciador de miniprogramas do Switch", fontSize = 16.sp, fontWeight = FontWeight.Bold)
                     Text(
-                        "系统内置小程序 · 需已安装官方固件",
+                        "Miniprogramas do sistema · requer firmware oficial instalado",
                         color = AppletDescColor, fontSize = 10.sp, fontWeight = FontWeight.Normal
                     )
                 }
@@ -341,14 +341,14 @@ fun EdenAppletLauncherDialog(
                 }
                 Spacer(Modifier.height(2.dp))
                 Text(
-                    "未安装固件或缺少密钥时，启动会给出具体提示（不会黑屏）。",
+                    "Se o firmware não estiver instalado ou faltarem chaves, a inicialização mostrará uma mensagem específica (não ficará com a tela preta).",
                     color = AppletDescColor, fontSize = 9.5.sp, lineHeight = 12.sp
                 )
             }
         },
         confirmButton = {},
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text("取消") }
+            TextButton(onClick = onDismiss) { Text("Cancelar") }
         }
     )
 }

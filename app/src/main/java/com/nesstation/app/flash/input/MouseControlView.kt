@@ -96,7 +96,7 @@ class MouseControlView @JvmOverloads constructor(
         paint.color = Color.WHITE
         paint.textSize = r * 0.45f
         paint.textAlign = Paint.Align.CENTER
-        canvas.drawText("左键", leftCx, leftCy + r * 0.15f, paint)
+        canvas.drawText("Botão esquerdo", leftCx, leftCy + r * 0.15f, paint)
 
         // 右键按钮
         val rightColor = if (rightPressed) Color.argb(overlayAlpha, 0xEF, 0x9A, 0x9A) else Color.argb(overlayAlpha, 0xE5, 0x39, 0x35)
@@ -104,13 +104,13 @@ class MouseControlView @JvmOverloads constructor(
         paint.color = rightColor
         canvas.drawCircle(rightCx, rightCy, r, paint)
         paint.color = Color.WHITE
-        canvas.drawText("右键", rightCx, rightCy + r * 0.15f, paint)
+        canvas.drawText("Botão direito", rightCx, rightCy + r * 0.15f, paint)
 
         // 拖动旋转视角提示
         if (isDragging) {
             paint.color = Color.argb(180, 255, 255, 0)
             paint.textSize = 40f
-            canvas.drawText("拖动旋转视角", width / 2f, 60f, paint)
+            canvas.drawText("Arraste para girar a câmera", width / 2f, 60f, paint)
         }
 
         canvas.restore()

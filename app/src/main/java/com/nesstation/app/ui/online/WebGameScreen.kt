@@ -1,6 +1,7 @@
 package com.nesstation.app.ui.online
 
 import android.annotation.SuppressLint
+import com.nesstation.app.R
 import android.app.Activity
 import android.content.pm.ActivityInfo
 import android.content.Context
@@ -281,12 +282,12 @@ fun WebGameScreen(
                 "fav_${System.currentTimeMillis()}_${uri.lastPathSegment?.substringAfterLast('/') ?: "icon"}.png")
             context.contentResolver.openInputStream(uri)?.use { input ->
                 dest.outputStream().use { output -> input.copyTo(output) }
-            } ?: throw IllegalStateException("无法读取所选图片")
+            } ?: throw IllegalStateException("Não foi possível ler a imagem selecionada")
             WebFavoritesStore.setCustomIcon(context, fav.url, dest.absolutePath)
             favorites = WebFavoritesStore.loadAll(context)
-            Toast.makeText(context, "已设置收藏图标：${fav.customTitle ?: fav.title}", Toast.LENGTH_SHORT).show()
+            Toast.makeText(context, "Ícone de favorito definido: ${fav.customTitle ?: fav.title}", Toast.LENGTH_SHORT).show()
         } catch (_: Exception) {
-            Toast.makeText(context, "图标设置失败", Toast.LENGTH_SHORT).show()
+            Toast.makeText(context, "Falha ao definir o ícone", Toast.LENGTH_SHORT).show()
         }
     }
 
@@ -378,7 +379,7 @@ fun WebGameScreen(
     fun closeTab(id: Int) {
         val tab = browserTabs.firstOrNull { it.id == id } ?: return
         if (browserTabs.size <= 1) {
-            Toast.makeText(context, "最后一个标签无法关闭", Toast.LENGTH_SHORT).show()
+            Toast.makeText(context, "A última aba não pode ser fechada", Toast.LENGTH_SHORT).show()
             return
         }
         val wasActive = tab.id == activeTabId
@@ -460,18 +461,18 @@ fun WebGameScreen(
         val wv = webViewRef.value ?: return
         val current = wv.url ?: return
         if (current.isBlank() || current == BLANK_URL) {
-            Toast.makeText(context, "主页无网页可收藏", Toast.LENGTH_SHORT).show()
+            Toast.makeText(context, "Não há página da web na página inicial para favoritar", Toast.LENGTH_SHORT).show()
             return
         }
         if (WebFavoritesStore.isFavorite(context, current)) {
             WebFavoritesStore.remove(context, current)
             favorites = WebFavoritesStore.loadAll(context)
-            Toast.makeText(context, "已从收藏夹移除", Toast.LENGTH_SHORT).show()
+            Toast.makeText(context, "Removido dos favoritos", Toast.LENGTH_SHORT).show()
         } else {
             val title = pageTitle.ifBlank { wv.title ?: current }
             WebFavoritesStore.add(context, title, current, PrefsManager.uaMode)
             favorites = WebFavoritesStore.loadAll(context)
-            Toast.makeText(context, "已加入收藏夹（主页长按可管理）", Toast.LENGTH_SHORT).show()
+            Toast.makeText(context, "Adicionado aos favoritos (pressione e segure na página inicial para gerenciar)", Toast.LENGTH_SHORT).show()
         }
     }
 
@@ -542,7 +543,7 @@ fun WebGameScreen(
     /** 新建空白标签（标签栏"+"；落在主页网格，点收藏/输地址即导航） */
     fun openNewTab() {
         if (browserTabs.size >= 8) {
-            Toast.makeText(context, "标签太多啦（最多 8 个）", Toast.LENGTH_SHORT).show()
+            Toast.makeText(context, "Tags demais (máximo de 8)", Toast.LENGTH_SHORT).show()
             return
         }
         val tabId = nextTabId++
@@ -552,7 +553,7 @@ fun WebGameScreen(
         }
         pinch.setWebView(wv)
         browserTabs.add(BrowserTabInfo(tabId, wv, pinch, isPopup = false))
-        tabTitleMap[tabId] = "新标签"
+        tabTitleMap[tabId] = "Nova aba"
         switchToTab(tabId)
         homeVisible = true
         if (!addressBarFocused) addressText = ""
@@ -574,7 +575,7 @@ fun WebGameScreen(
     fun createTabFromPopup(opener: WebView?, resultMsg: android.os.Message): Boolean {
         if (mainBoxRef.value == null || wvClientRef.value == null || chromeCallbackRef.value == null) return false
         if (browserTabs.size >= 8) {
-            Toast.makeText(context, "标签太多啦（最多 8 个）", Toast.LENGTH_SHORT).show()
+            Toast.makeText(context, "Tags demais (máximo de 8)", Toast.LENGTH_SHORT).show()
             return false
         }
         return try {
@@ -585,7 +586,7 @@ fun WebGameScreen(
             }
             pinch.setWebView(popup)
             browserTabs.add(BrowserTabInfo(tabId, popup, pinch, isPopup = true))
-            tabTitleMap[tabId] = "新标签"
+            tabTitleMap[tabId] = "Nova aba"
             switchToTab(tabId)
             val transport = resultMsg.obj as? WebView.WebViewTransport
             transport?.webView = popup
@@ -674,11 +675,11 @@ fun WebGameScreen(
         //   桌面/兼容模式下新页视口自动拉宽 + 客户端提示伪装
         //   （UA_DESKTOP_SPOOF_SCRIPT 按 UA 自适应，无需额外处理）。
         val uaLabel = when (mode) {
-            "ie_compat" -> "兼容模式（IE11）"
-            "mobile" -> "移动模式"
-            else -> "桌面模式（Chrome）"
+            "ie_compat" -> "Modo de compatibilidade (IE11)"
+            "mobile" -> "Modo celular"
+            else -> "Modo desktop (Chrome)"
         }
-        Toast.makeText(context, "已切换：$uaLabel（正在刷新）", Toast.LENGTH_SHORT).show()
+        Toast.makeText(context, "Alterado para: $uaLabel (atualizando)", Toast.LENGTH_SHORT).show()
         reload()
     }
 
@@ -690,12 +691,12 @@ fun WebGameScreen(
             wv.cameraRotationEnabled = enabled
             if (enabled) {
                 wv.evaluateJavascript(GameWebViewClient.CAMERA_ROTATION_SCRIPT, null)
-                Toast.makeText(context, "视角旋转已开启，拖动屏幕旋转视角", Toast.LENGTH_LONG).show()
+                Toast.makeText(context, "Rotação da câmera ativada. Arraste na tela para girar a câmera.", Toast.LENGTH_LONG).show()
             } else {
                 wv.evaluateJavascript(
                     "(function(){window.__cameraRotation=false;var s=document.getElementById('__cameraRotateStyle');if(s)s.remove();})();", null
                 )
-                Toast.makeText(context, "视角旋转已关闭", Toast.LENGTH_SHORT).show()
+                Toast.makeText(context, "Rotação da câmera desativada", Toast.LENGTH_SHORT).show()
             }
         }
     }
@@ -778,10 +779,10 @@ fun WebGameScreen(
                 wv.postDelayed({ verify() }, 700)
             }
         }
-        val modeText = if (ratio == "auto") "全屏自适应（保持原比例不拉伸）"
-            else if (ratio == "stretch") "全屏拉伸（无黑边铺满）"
-            else "按 $ratio 拉伸显示"
-        Toast.makeText(context, "画面比例：$modeText", Toast.LENGTH_SHORT).show()
+        val modeText = if (ratio == "auto") "Tela cheia adaptável (mantém a proporção, sem esticar)"
+            else if (ratio == "stretch") "Esticar em tela cheia (preenche sem bordas pretas)"
+            else "Exibir esticado em $ratio"
+        Toast.makeText(context, "Proporção da tela: $modeText", Toast.LENGTH_SHORT).show()
     }
 
     fun showSwfActions(swfUrl: String) {
@@ -798,7 +799,7 @@ fun WebGameScreen(
 
     // ---- SWF 嗅探器 (与 3.3 SWF_SNIFFER_SCRIPT 一致) ----
     fun extractSwfFromPage() {
-        Toast.makeText(context, "正在扫描页面中的 SWF...", Toast.LENGTH_SHORT).show()
+        Toast.makeText(context, "Procurando SWF na página...", Toast.LENGTH_SHORT).show()
         val iface = webAppInterfaceRef.value
         if (iface != null) {
             iface.swfExtractCallback = { json ->
@@ -947,7 +948,7 @@ fun WebGameScreen(
                         val currentPercent = items.filter { it.status == DownloadStatus.DOWNLOADING }.maxByOrNull { it.progress }?.progress ?: 0
 
                         Column {
-                            Text("下载进度: $completed/$total" + if (currentPercent > 0) " (当前: $currentPercent%)" else "", color = Color.White, fontSize = 12.sp)
+                            Text("Progresso do download: $completed/$total" + if (currentPercent > 0) " (atual: $currentPercent%)" else "", color = Color.White, fontSize = 12.sp)
                             LinearProgressIndicator(
                                 progress = { if (total > 0) completed.toFloat() / total else 0f },
                                 modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
@@ -955,7 +956,7 @@ fun WebGameScreen(
                             )
                             // Show individual file status
                             items.filter { it.status != DownloadStatus.COMPLETED }.forEach { item ->
-                                Text("${item.title}: ${when (item.status) { DownloadStatus.DOWNLOADING -> "下载中 ${item.progress}%"; DownloadStatus.FAILED -> "失败(重试${item.retryCount})"; DownloadStatus.PENDING -> "等待中"; DownloadStatus.CANCELLED -> "已取消"; else -> "" }}",
+                                Text("${item.title}: ${when (item.status) { DownloadStatus.DOWNLOADING -> "Baixando ${item.progress}%"; DownloadStatus.FAILED -> "Falha (tentativa ${item.retryCount})"; DownloadStatus.PENDING -> "Aguardando"; DownloadStatus.CANCELLED -> "Cancelado"; else -> "" }}",
                                     color = Color.White, fontSize = 10.sp)
                             }
                         }
@@ -1005,7 +1006,7 @@ fun WebGameScreen(
                 override fun onTitle(view: WebView?, title: String?) {
                     // ★ v12: 标签栏标题按 view 归属各自标签；
                     //   页面标题 → 收藏星标默认名（只认活动标签）
-                    findTabOf(view)?.let { tabTitleMap[it.id] = (title ?: "").ifBlank { "网页" } }
+                    findTabOf(view)?.let { tabTitleMap[it.id] = (title ?: "").ifBlank { "Página da web" } }
                     if (view === webViewRef.value) pageTitle = title ?: ""
                 }
                 override fun onConsole(level: String, msg: String, sourceId: String?, line: Int) {}
@@ -1079,7 +1080,7 @@ fun WebGameScreen(
                 override fun onProgress(progress: Int) {}
                 override fun onError(url: String?, errorCode: Int, description: String?) {
                     if (errorCode == -1) return
-                    errorMessage.value = "加载失败: $description"
+                    errorMessage.value = "Falha ao carregar: $description"
                 }
                 override fun onSwfIntercepted(view: WebView?, swfUrl: String, pageUrl: String) {
                     // ★ v12: SWF 在拦截它的那个标签内播放（不串台到活动标签）
@@ -1138,10 +1139,10 @@ fun WebGameScreen(
                         browserTabs.removeAll { it.id == 0 }
                         if (tab.id == activeTabId) webViewRef.value = null
                         renderEpoch.value = renderEpoch.value + 1
-                        Toast.makeText(context, "页面渲染进程异常，已自动恢复", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(context, "O processo de renderização da página apresentou um problema e foi restaurado automaticamente", Toast.LENGTH_SHORT).show()
                     } else {
                         closeTab(tab.id)
-                        Toast.makeText(context, "标签页渲染异常，已自动关闭", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(context, "A aba apresentou um problema de renderização e foi fechada automaticamente", Toast.LENGTH_SHORT).show()
                     }
                 }
             }
@@ -1180,7 +1181,7 @@ fun WebGameScreen(
             val freshMain = BrowserTabInfo(0, wv, pinch)
             val idx0 = browserTabs.indexOfFirst { it.id == 0 }
             if (idx0 >= 0) browserTabs[idx0] = freshMain else browserTabs.add(0, freshMain)
-            if (!tabTitleMap.containsKey(0)) tabTitleMap[0] = if (url == BROWSER_HOME_URL) "主页" else "标签 1"
+            if (!tabTitleMap.containsKey(0)) tabTitleMap[0] = if (url == BROWSER_HOME_URL) context.getString(R.string.ui_home) else "Aba 1"
             if (browserTabs.none { it.id == activeTabId }) activeTabId = 0
             browserTabs.forEach { t ->
                 if (t.id == activeTabId) attachTab(t)
@@ -1341,7 +1342,7 @@ fun WebGameScreen(
                 // 悬浮菜单"返回"：★ v11 与系统返回键同链（网页后退 → 回主页 →
                 //   已在主页提示）。不直接退出 —— 退出用"关闭"按钮，防误触。
                 if (!browserBack()) {
-                    Toast.makeText(context, "已在主页，点\"关闭\"退出浏览器", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(context, "Já está na página inicial. Toque em \"Fechar\" para sair do navegador", Toast.LENGTH_SHORT).show()
                 }
             }
             override fun onClose() = onExit()
@@ -1352,7 +1353,7 @@ fun WebGameScreen(
             //   与工具栏主页按钮同一 goHome() 通道；已在主页时轻提示不重复跳转。
             override fun onGoHome() {
                 if (homeVisible) {
-                    Toast.makeText(context, "已在主页", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(context, "Já está na página inicial", Toast.LENGTH_SHORT).show()
                 } else {
                     goHome()
                 }
@@ -1447,11 +1448,11 @@ fun WebGameScreen(
     errorMessage.value?.let { msg ->
         AlertDialog(
             onDismissRequest = { errorMessage.value = null },
-            title = { Text("错误") },
+            title = { Text("Erro") },
             text = { Text(msg) },
             confirmButton = {
                 androidx.compose.material3.TextButton(onClick = { errorMessage.value = null }) {
-                    Text("确定")
+                    Text(context.getString(R.string.ui_ok))
                 }
             }
         )
@@ -1474,7 +1475,7 @@ fun WebGameScreen(
                         isDownloadingActive.value = false
                         val success = list.count { it.status == DownloadStatus.COMPLETED }
                         val failed = list.count { it.status == DownloadStatus.FAILED }
-                        Toast.makeText(context, "下载完成: $success 个成功" + if (failed > 0) ", $failed 个失败" else "", Toast.LENGTH_LONG).show()
+                        Toast.makeText(context, "Download concluído: $success com sucesso" + if (failed > 0) ", $failed com falha" else "", Toast.LENGTH_LONG).show()
                     }
                     isDownloadingActive.value = true
                     val pageUrl = webViewRef.value?.url ?: ""
@@ -1496,7 +1497,7 @@ fun WebGameScreen(
                     // 之前 dialog 一直显示,挡住 progress overlay,用户看不到下载进度变化。
                     swfExtractJson.value = null
                 } else {
-                    Toast.makeText(context, "正在下载中，请等待", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(context, "Download em andamento. Aguarde.", Toast.LENGTH_SHORT).show()
                 }
             }
         )
@@ -1557,18 +1558,18 @@ fun WebGameScreen(
         // ★ 新增「全屏拉伸 (stretch)」：exactFit + letterbox off 无黑边铺满 ——
         //   看图类 SWF（自管 Stage.scaleMode、比例定死）唯一有效的拉伸方式。
         //   正在播放内置播放页时选择即自动重载生效（见 applyAspectRatio）。
-        val ratios = arrayOf("全屏拉伸 (无黑边)", "全屏自适应 (auto)", "4:3", "16:9", "16:10", "5:4")
+        val ratios = arrayOf("Esticar em tela cheia (sem bordas pretas)", "Tela cheia adaptável (auto)", "4:3", "16:9", "16:10", "5:4")
         val values = arrayOf("stretch", "auto", "4:3", "16:9", "16:10", "5:4")
         val current = PrefsManager.gameAspectRatio
         val checked = values.indexOf(current).coerceAtLeast(0)
         android.app.AlertDialog.Builder(context)
-            .setTitle("画面比例")
+            .setTitle("Proporção da tela")
             .setSingleChoiceItems(ratios, checked) { dlg, which ->
                 applyAspectRatio(values[which])
                 dlg.dismiss()
                 showAspectRatioDialog.value = false
             }
-            .setNegativeButton("取消", null)
+            .setNegativeButton(context.getString(R.string.ui_cancel), null)
             .setOnDismissListener { showAspectRatioDialog.value = false }
             .show()
     }
@@ -1578,7 +1579,7 @@ fun WebGameScreen(
         val favName = fav.customTitle?.takeIf { it.isNotBlank() } ?: fav.title
         android.app.AlertDialog.Builder(context)
             .setTitle(favName)
-            .setItems(arrayOf("打开", "重命名", "自定义图标", "删除收藏")) { dlg, which ->
+            .setItems(arrayOf("Abrir", context.getString(R.string.ui_rename), context.getString(R.string.ui_custom_icon), "Excluir favorito")) { dlg, which ->
                 when (which) {
                     0 -> openInBrowser(fav.url, fav.uaMode)
                     1 -> pendingFavRename = fav
@@ -1589,13 +1590,13 @@ fun WebGameScreen(
                             favIconPicker.launch(arrayOf("image/*"))
                         } catch (e: Exception) {
                             pendingFavIcon = null
-                            Toast.makeText(context, "无法打开图片选择器", Toast.LENGTH_SHORT).show()
+                            Toast.makeText(context, "Não foi possível abrir o seletor de imagens", Toast.LENGTH_SHORT).show()
                         }
                     }
                     3 -> {
                         WebFavoritesStore.remove(context, fav.url)
                         favorites = WebFavoritesStore.loadAll(context)
-                        Toast.makeText(context, "已删除收藏：$favName", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(context, "Favorito excluído: $favName", Toast.LENGTH_SHORT).show()
                     }
                 }
                 dlg.dismiss()
@@ -1609,9 +1610,9 @@ fun WebGameScreen(
             onConfirm = { t, u, ua ->
                 if (WebFavoritesStore.add(context, t, u, ua)) {
                     favorites = WebFavoritesStore.loadAll(context)
-                    Toast.makeText(context, "已添加收藏", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(context, "Favorito adicionado", Toast.LENGTH_SHORT).show()
                 } else {
-                    Toast.makeText(context, "网址不能为空", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(context, "A URL não pode ficar vazia", Toast.LENGTH_SHORT).show()
                 }
                 showAddFavoriteDialog = false
             },
@@ -1656,28 +1657,28 @@ private fun FlashEngineDialog(
     val context = LocalContext.current
     // ★ 引擎选择 + 悬浮菜单排列（用户反馈「菜单不能一直横着放」）：
     //   排列偏好写入 floating_menu_layout，FloatingMenuView.showMenu 读取。
-    val engines = arrayOf("Ruffle (推荐)", "WAFlash", "关闭 Flash", "悬浮菜单排列…")
+    val engines = arrayOf("Ruffle (recomendado)", "WAFlash", "Desativar Flash", "Layout do menu flutuante…")
     val values = arrayOf("ruffle", "waflash", "off", "__menu_layout__")
     val current = if (PrefsManager.isFlashEnabled) PrefsManager.flashEngine else "off"
     val checked = values.indexOf(current).coerceAtLeast(0)
     android.app.AlertDialog.Builder(context)
-        .setTitle("Flash 引擎")
+        .setTitle("Motor Flash")
         .setSingleChoiceItems(engines, checked) { dlg, which ->
             if (values[which] == "__menu_layout__") {
-                val layouts = arrayOf("跟随屏幕 (默认)", "竖排 (横屏看图推荐)", "横排 (2×2 并排)")
+                val layouts = arrayOf("Seguir a tela (padrão)", "Vertical (recomendado para ver imagens na horizontal)", "Horizontal (2×2 lado a lado)")
                 val layoutValues = arrayOf("auto", "portrait", "landscape")
                 android.app.AlertDialog.Builder(context)
-                    .setTitle("悬浮菜单排列")
+                    .setTitle("Layout do menu flutuante")
                     .setSingleChoiceItems(layouts,
                         layoutValues.indexOf(PrefsManager.floatingMenuLayout).coerceAtLeast(0)
                     ) { dlg2, w2 ->
                         PrefsManager.sp.edit().putString("floating_menu_layout", layoutValues[w2]).apply()
                         Toast.makeText(context,
-                            "菜单排列：${layouts[w2]}（下次打开菜单生效）",
+                            "Layout do menu: ${layouts[w2]} (vale na próxima vez que abrir o menu)",
                             Toast.LENGTH_SHORT).show()
                         dlg2.dismiss()
                     }
-                    .setNegativeButton("取消", null)
+                    .setNegativeButton(context.getString(R.string.ui_cancel), null)
                     .show()
             } else if (values[which] == "off") {
                 PrefsManager.sp.edit().putBoolean("flash_enabled", false).apply()
@@ -1688,7 +1689,7 @@ private fun FlashEngineDialog(
             }
             dlg.dismiss()
         }
-        .setNegativeButton("取消", null)
+        .setNegativeButton(context.getString(R.string.ui_cancel), null)
         .setOnDismissListener { onDismiss() }
         .show()
 }
@@ -1709,7 +1710,7 @@ private fun PageZoomDialog(
     }
 
     val currentText = android.widget.TextView(context).apply {
-        text = if (mode == "auto") "模式：自动" else "缩放：$manual%"
+        text = if (mode == "auto") "Modo: automático" else "Zoom: $manual%"
         textSize = 16f
         gravity = android.view.Gravity.CENTER
     }
@@ -1722,7 +1723,7 @@ private fun PageZoomDialog(
         setOnSeekBarChangeListener(object : android.widget.SeekBar.OnSeekBarChangeListener {
             override fun onProgressChanged(sb: android.widget.SeekBar?, p: Int, fromUser: Boolean) {
                 val pct = p + 25
-                currentText.text = "缩放：$pct%"
+                currentText.text = "Zoom: $pct%"
             }
             override fun onStartTrackingTouch(sb: android.widget.SeekBar?) {}
             override fun onStopTrackingTouch(sb: android.widget.SeekBar?) {}
@@ -1736,7 +1737,7 @@ private fun PageZoomDialog(
     container.addView(seekBar)
 
     val hint = android.widget.TextView(context).apply {
-        text = "范围：25% — 200%"
+        text = "Intervalo: 25% — 200%"
         textSize = 12f
         gravity = android.view.Gravity.CENTER
         setTextColor(android.graphics.Color.GRAY)
@@ -1744,15 +1745,15 @@ private fun PageZoomDialog(
     container.addView(hint)
 
     val dialog = android.app.AlertDialog.Builder(context)
-        .setTitle("页面缩放")
+        .setTitle("Zoom da página")
         .setView(container)
-        .setPositiveButton("应用") { _, _ ->
+        .setPositiveButton("Aplicar") { _, _ ->
             onApply("manual", seekBar.progress + 25)
         }
-        .setNegativeButton("自动") { _, _ ->
+        .setNegativeButton("Automático") { _, _ ->
             onApply("auto", manual)
         }
-        .setNeutralButton("取消", null)
+        .setNeutralButton(context.getString(R.string.ui_cancel), null)
         .setOnDismissListener { onDismiss() }
         .create()
 
@@ -1765,16 +1766,16 @@ private fun UaModeDialog(
     onDismiss: () -> Unit
 ) {
     val context = LocalContext.current
-    val modes = arrayOf("desktop" to "桌面模式 (Chrome)", "ie_compat" to "兼容模式 (IE11)", "mobile" to "移动模式")
+    val modes = arrayOf("desktop" to "Modo desktop (Chrome)", "ie_compat" to "Modo de compatibilidade (IE11)", "mobile" to "Modo celular")
     val current = PrefsManager.uaMode
     val checked = modes.indexOfFirst { it.first == current }.coerceAtLeast(0)
     android.app.AlertDialog.Builder(context)
-        .setTitle("浏览器兼容模式")
+        .setTitle("Modo de compatibilidade do navegador")
         .setSingleChoiceItems(modes.map { it.second }.toTypedArray(), checked) { dlg, which ->
             onPick(modes[which].first)
             dlg.dismiss()
         }
-        .setNegativeButton("取消", null)
+        .setNegativeButton(context.getString(R.string.ui_cancel), null)
         .setOnDismissListener { onDismiss() }
         .show()
 }
@@ -1799,22 +1800,22 @@ private fun KeyMappingDialog(
     fun showKeyRemap() {
         // 按键映射（选择按键修改）
         val gameKeys = PrefsManager.gamepadKeys
-        val labels = gameKeys.mapIndexed { i, k -> "按键 ${i + 1} ($k)" }.toTypedArray()
+        val labels = gameKeys.mapIndexed { i, k -> "Botão ${i + 1} ($k)" }.toTypedArray()
         android.app.AlertDialog.Builder(context)
-            .setTitle("选择要修改的按键")
+            .setTitle("Escolha o botão a modificar")
             .setItems(labels) { _, idx ->
                 val current = gameKeys.getOrElse(idx) { "J" }
                 android.app.AlertDialog.Builder(context)
-                    .setTitle("按键 ${idx + 1} 映射")
+                    .setTitle("Mapeamento do botão ${idx + 1}")
                     .setSingleChoiceItems(keys, keys.indexOf(current).coerceAtLeast(0)) { d2, w2 ->
                         PrefsManager.sp.edit().putString("gamepad_key_${idx + 1}", keys[w2]).apply()
                         d2.dismiss()
                         onReload()
                     }
-                    .setNegativeButton("取消", null)
+                    .setNegativeButton(context.getString(R.string.ui_cancel), null)
                     .show()
             }
-            .setNegativeButton("取消", null)
+            .setNegativeButton(context.getString(R.string.ui_cancel), null)
             .show()
     }
 
@@ -1823,11 +1824,11 @@ private fun KeyMappingDialog(
         val startKey = PrefsManager.startKey
         val selectKey = PrefsManager.selectKey
         android.app.AlertDialog.Builder(context)
-            .setTitle("Start/Select 映射")
-            .setItems(arrayOf("Start 键 (当前: $startKey)", "Select 键 (当前: $selectKey)")) { _, idx ->
+            .setTitle("Mapeamento de Start/Select")
+            .setItems(arrayOf("Tecla Start (atual: $startKey)", "Tecla Select (atual: $selectKey)")) { _, idx ->
                 val current = if (idx == 0) startKey else selectKey
                 android.app.AlertDialog.Builder(context)
-                    .setTitle(if (idx == 0) "Start 键映射" else "Select 键映射")
+                    .setTitle(if (idx == 0) "Mapeamento da tecla Start" else "Mapeamento da tecla Select")
                     .setSingleChoiceItems(keys, keys.indexOf(current).coerceAtLeast(0)) { d2, w2 ->
                         if (idx == 0) {
                             PrefsManager.sp.edit().putString("start_key", keys[w2]).apply()
@@ -1836,10 +1837,10 @@ private fun KeyMappingDialog(
                         }
                         d2.dismiss()
                     }
-                    .setNegativeButton("取消", null)
+                    .setNegativeButton(context.getString(R.string.ui_cancel), null)
                     .show()
             }
-            .setNegativeButton("取消", null)
+            .setNegativeButton(context.getString(R.string.ui_cancel), null)
             .show()
     }
 
@@ -1847,77 +1848,77 @@ private fun KeyMappingDialog(
         // ★ v19: 摇杆 WASD 提到第一位并加说明（此前藏在第 4 项不显眼）；
         //   4 种模式语义全部保留（stick_wasd/dpad/wasd/joystick）。
         val modes = arrayOf(
-            "摇杆 WASD（推荐 · 可拖动 · 斜向双键 · 四向可改键）",
-            "十字键（方向箭头）",
-            "十字键 WASD（十字键发出 W/A/S/D）",
-            "原生摇杆（旧版摇杆布局）"
+            "Analógico WASD (recomendado · arrastável · duas teclas na diagonal · quatro direções personalizáveis)",
+            "Direcional (setas de direção)",
+            "Direcional WASD (o direcional envia W/A/S/D)",
+            "Analógico nativo (layout antigo do analógico)"
         )
         val values = arrayOf("stick_wasd", "dpad", "wasd", "joystick")
         val current = PrefsManager.dpadMode
         android.app.AlertDialog.Builder(context)
-            .setTitle("方向键模式")
+            .setTitle("Modo do direcional")
             .setSingleChoiceItems(modes, values.indexOf(current).coerceAtLeast(0)) { d2, w2 ->
                 PrefsManager.sp.edit().putString("dpad_mode", values[w2]).apply()
                 d2.dismiss()
                 onReload()
             }
-            .setNegativeButton("取消", null)
+            .setNegativeButton(context.getString(R.string.ui_cancel), null)
             .show()
     }
 
     fun showStickMap() {
         // 摇杆 WASD 映射（上/下/左/右四向键位，默认 W/S/A/D）
-        val dirNames = arrayOf("上", "下", "左", "右")
+        val dirNames = arrayOf("Cima", "Baixo", "Esquerda", "Direita")
         val dirPrefKeys = arrayOf("web_stick_key_up", "web_stick_key_down", "web_stick_key_left", "web_stick_key_right")
         val dirDefaults = arrayOf("W", "S", "A", "D")
         val dirKeys = dirPrefKeys.mapIndexed { i, k -> PrefsManager.sp.getString(k, dirDefaults[i]) ?: dirDefaults[i] }
         android.app.AlertDialog.Builder(context)
-            .setTitle("摇杆 WASD 映射")
+            .setTitle("Mapeamento WASD do analógico")
             // 注意：模板里变量名后紧跟 CJK 字符必须用显式花括号（v18 编译事故教训）
-            .setItems(dirNames.mapIndexed { i, d -> "${d}方向 (当前: ${dirKeys[i]})" }.toTypedArray()) { _, idx ->
+            .setItems(dirNames.mapIndexed { i, d -> "Direção ${d} (atual: ${dirKeys[i]})" }.toTypedArray()) { _, idx ->
                 android.app.AlertDialog.Builder(context)
-                    .setTitle("摇杆「${dirNames[idx]}」方向映射")
+                    .setTitle("Mapeamento da direção "${dirNames[idx]}" do analógico")
                     .setSingleChoiceItems(keys, keys.indexOf(dirKeys[idx]).coerceAtLeast(0)) { d2, w2 ->
                         PrefsManager.sp.edit().putString(dirPrefKeys[idx], keys[w2]).apply()
                         d2.dismiss()
                         onReload()
                     }
-                    .setNegativeButton("取消", null)
+                    .setNegativeButton(context.getString(R.string.ui_cancel), null)
                     .show()
             }
-            .setNegativeButton("取消", null)
+            .setNegativeButton(context.getString(R.string.ui_cancel), null)
             .show()
     }
 
     fun showDpadSize() {
         // 方向键大小
-        val sizes = arrayOf("小 (80)", "中 (100)", "大 (120)", "超大 (150)")
+        val sizes = arrayOf("Pequeno (80)", "Médio (100)", "Grande (120)", "Muito grande (150)")
         val values = intArrayOf(80, 100, 120, 150)
         val current = (PrefsManager.dpadScale * 100).toInt()
         android.app.AlertDialog.Builder(context)
-            .setTitle("方向键大小")
+            .setTitle("Tamanho do direcional")
             .setSingleChoiceItems(sizes, values.indexOf(current).coerceAtLeast(0)) { d2, w2 ->
                 PrefsManager.sp.edit().putInt("dpad_scale", values[w2]).apply()
                 d2.dismiss()
                 onReload()
             }
-            .setNegativeButton("取消", null)
+            .setNegativeButton(context.getString(R.string.ui_cancel), null)
             .show()
     }
 
     fun showActionSize() {
         // 动作按键大小
-        val sizes = arrayOf("小 (80)", "中 (100)", "大 (120)", "超大 (150)")
+        val sizes = arrayOf("Pequeno (80)", "Médio (100)", "Grande (120)", "Muito grande (150)")
         val values = intArrayOf(80, 100, 120, 150)
         val current = (PrefsManager.gamepadScale * 100).toInt()
         android.app.AlertDialog.Builder(context)
-            .setTitle("动作按键大小")
+            .setTitle("Tamanho dos botões de ação")
             .setSingleChoiceItems(sizes, values.indexOf(current).coerceAtLeast(0)) { d2, w2 ->
                 PrefsManager.sp.edit().putInt("gamepad_scale", values[w2]).apply()
                 d2.dismiss()
                 onReload()
             }
-            .setNegativeButton("取消", null)
+            .setNegativeButton(context.getString(R.string.ui_cancel), null)
             .show()
     }
 
@@ -1926,19 +1927,19 @@ private fun KeyMappingDialog(
         val gameKeys = PrefsManager.gamepadKeys
         val visible = PrefsManager.gamepadKeyVisible
         val checked = visible.toBooleanArray()
-        val labels = gameKeys.mapIndexed { i, k -> "按键 ${i + 1} ($k)" }.toTypedArray()
+        val labels = gameKeys.mapIndexed { i, k -> "Botão ${i + 1} ($k)" }.toTypedArray()
         android.app.AlertDialog.Builder(context)
-            .setTitle("显示/隐藏按键")
+            .setTitle("Exibir/ocultar botões")
             .setMultiChoiceItems(labels, checked) { _, which2, isChecked ->
                 checked[which2] = isChecked
             }
-            .setPositiveButton("确定") { _, _ ->
+            .setPositiveButton(context.getString(R.string.ui_ok)) { _, _ ->
                 val editor = PrefsManager.sp.edit()
                 checked.forEachIndexed { i, c -> editor.putBoolean("gamepad_key_${i + 1}_visible", c) }
                 editor.apply()
                 onReload()
             }
-            .setNegativeButton("取消", null)
+            .setNegativeButton(context.getString(R.string.ui_cancel), null)
             .show()
     }
 
@@ -1974,10 +1975,10 @@ private fun KeyMappingDialog(
     }
 
     fun dpadModeLabel(mode: String): String = when (mode) {
-        "dpad" -> "十字键"
-        "wasd" -> "十字键 WASD"
-        "stick_wasd" -> "摇杆 WASD"
-        else -> "原生摇杆"
+        "dpad" -> "Direcional"
+        "wasd" -> "Direcional WASD"
+        "stick_wasd" -> "Analógico WASD"
+        else -> "Analógico nativo"
     }
 
     // ---------- 自绘分区面板（android.widget，深色底 + 紫罗兰分区头 + 黄色当前值） ----------
@@ -2038,39 +2039,39 @@ private fun KeyMappingDialog(
         ))
     }
 
-    header("方向控制")
-    row("方向键模式", dpadModeLabel(PrefsManager.dpadMode)) { showDpadMode() }
-    row("摇杆按键映射", "四向可改 (W/S/A/D)") { showStickMap() }
-    row("方向键大小", "${(PrefsManager.dpadScale * 100).toInt()}%") { showDpadSize() }
+    header("Controle de direção")
+    row("Modo do direcional", dpadModeLabel(PrefsManager.dpadMode)) { showDpadMode() }
+    row("Mapeamento dos botões do analógico", "Quatro direções personalizáveis (W/S/A/D)") { showStickMap() }
+    row("Tamanho do direcional", "${(PrefsManager.dpadScale * 100).toInt()}%") { showDpadSize() }
 
-    header("动作按键（共 $keyCount 个）")
-    row("按键映射", "选择按键修改") { showKeyRemap() }
-    row("添加按键", "最多 18 个") {
+    header("Botões de ação (total de $keyCount)")
+    row(context.getString(R.string.ui_keymap), "Escolher o botão a modificar") { showKeyRemap() }
+    row("Adicionar botão", "No máximo 18") {
         val c = PrefsManager.gamepadKeyCount
         if (c < 18) PrefsManager.sp.edit().putInt("gamepad_key_count", c + 1).apply()
         onReload()
     }
-    row("删除按键", "至少保留 2 个") {
+    row("Excluir botão", "Mantenha pelo menos 2") {
         val c = PrefsManager.gamepadKeyCount
         if (c > 2) PrefsManager.sp.edit().putInt("gamepad_key_count", c - 1).apply()
         onReload()
     }
-    row("动作按键大小", "${(PrefsManager.gamepadScale * 100).toInt()}%") { showActionSize() }
+    row("Tamanho dos botões de ação", "${(PrefsManager.gamepadScale * 100).toInt()}%") { showActionSize() }
 
-    header("功能键")
-    row("Start / Select", "当前 ${PrefsManager.startKey} / ${PrefsManager.selectKey}") { showStartSelect() }
+    header("Teclas de função")
+    row("Start / Select", "Atual: ${PrefsManager.startKey} / ${PrefsManager.selectKey}") { showStartSelect() }
 
-    header("布局与其他")
-    row("显示/隐藏按键", "勾选要显示的按键") { showKeyVisibility() }
-    row("鼠标按钮", if (PrefsManager.sp.getBoolean("mouse_buttons_visible", false)) "已显示" else "已隐藏") { onToggleMouseButtons() }
-    row("位置编辑模式", if (isPositionEditMode) "已开启 · 拖动调整" else "已关闭") { onTogglePositionEdit() }
-    row("视角旋转", "3D 游戏") { onToggleCameraRotation() }
+    header("Layout e outros")
+    row("Exibir/ocultar botões", "Marque os botões a exibir") { showKeyVisibility() }
+    row("Botões do mouse", if (PrefsManager.sp.getBoolean("mouse_buttons_visible", false)) "Exibido" else "Oculto") { onToggleMouseButtons() }
+    row("Modo de edição de posição", if (isPositionEditMode) "Ativado · arraste para ajustar" else "Desativado") { onTogglePositionEdit() }
+    row("Rotação da câmera", "Jogos 3D") { onToggleCameraRotation() }
 
     android.app.AlertDialog.Builder(context)
-        .setTitle("按键设置")
+        .setTitle("Configurações de botões")
         .setView(scroll)
-        .setPositiveButton("恢复默认") { _, _ -> restoreDefaults() }
-        .setNegativeButton("关闭", null)
+        .setPositiveButton("Restaurar padrão") { _, _ -> restoreDefaults() }
+        .setNegativeButton(context.getString(R.string.ui_close), null)
         .setOnDismissListener { onDismiss() }
         .show()
 }
@@ -2336,22 +2337,22 @@ private fun BrowserToolbar(
         verticalAlignment = Alignment.CenterVertically
     ) {
         IconButton(onClick = onBack, modifier = Modifier.size(26.dp)) {
-            Icon(Icons.Rounded.ArrowBack, "后退", tint = Color.White, modifier = Modifier.size(14.dp))
+            Icon(Icons.Rounded.ArrowBack, "Voltar", tint = Color.White, modifier = Modifier.size(14.dp))
         }
         IconButton(onClick = onForward, modifier = Modifier.size(26.dp)) {
-            Icon(Icons.Rounded.ArrowForward, "前进", tint = Color.White, modifier = Modifier.size(14.dp))
+            Icon(Icons.Rounded.ArrowForward, "Avançar", tint = Color.White, modifier = Modifier.size(14.dp))
         }
         if (loading) {
             IconButton(onClick = onStop, modifier = Modifier.size(26.dp)) {
-                Icon(Icons.Rounded.Close, "停止", tint = Color(0xFFFF8A80), modifier = Modifier.size(14.dp))
+                Icon(Icons.Rounded.Close, "Parar", tint = Color(0xFFFF8A80), modifier = Modifier.size(14.dp))
             }
         } else {
             IconButton(onClick = onReload, modifier = Modifier.size(26.dp)) {
-                Icon(Icons.Rounded.Refresh, "刷新", tint = Color.White, modifier = Modifier.size(14.dp))
+                Icon(Icons.Rounded.Refresh, context.getString(R.string.ui_refresh), tint = Color.White, modifier = Modifier.size(14.dp))
             }
         }
         IconButton(onClick = onHome, modifier = Modifier.size(26.dp)) {
-            Icon(Icons.Rounded.Home, "主页", tint = Color.White, modifier = Modifier.size(14.dp))
+            Icon(Icons.Rounded.Home, context.getString(R.string.ui_home), tint = Color.White, modifier = Modifier.size(14.dp))
         }
         // ★ v17 修复：网址文本不显示 —— v14 用 M3 OutlinedTextField 强制定高 32dp，
         //   其内部装饰布局按 56dp 最小高度设计（label/内边距占位后文本被垂直裁出可视区），
@@ -2381,7 +2382,7 @@ private fun BrowserToolbar(
                 // 占位提示（仅空值时可见）
                 if (address.isEmpty()) {
                     Text(
-                        "搜索或输入网址",
+                        "Pesquisar ou digitar a URL",
                         color = Color(0xFF8899AA),
                         fontSize = 11.sp,
                         maxLines = 1
@@ -2410,14 +2411,14 @@ private fun BrowserToolbar(
         IconButton(onClick = onFavorite, modifier = Modifier.size(26.dp)) {
             Icon(
                 if (isFavorite) Icons.Rounded.Star else Icons.Rounded.StarBorder,
-                "收藏",
+                context.getString(R.string.ui_favorite),
                 tint = if (isFavorite) Color(0xFFFFD54F) else Color.White,
                 modifier = Modifier.size(14.dp)
             )
         }
         // ☰ 菜单：打开悬浮菜单（手柄/Flash/缩放/兼容模式等全部设置入口）
         IconButton(onClick = onMenu, modifier = Modifier.size(26.dp)) {
-            Icon(Icons.Rounded.MoreVert, "菜单", tint = Color.White, modifier = Modifier.size(14.dp))
+            Icon(Icons.Rounded.MoreVert, "Menu", tint = Color.White, modifier = Modifier.size(14.dp))
         }
     }
 }
@@ -2444,7 +2445,7 @@ private fun BrowserTabStrip(
         horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(4.dp)
     ) {
         items(tabs, key = { it.id }) { tab ->
-            val title = titles[tab.id].orEmpty().ifBlank { "标签" }
+            val title = titles[tab.id].orEmpty().ifBlank { "Aba" }
             val isActive = tab.id == activeTabId
             Row(
                 modifier = Modifier
@@ -2464,7 +2465,7 @@ private fun BrowserTabStrip(
                     modifier = Modifier.width(60.dp)
                 )
                 Icon(
-                    Icons.Rounded.Close, "关闭标签",
+                    Icons.Rounded.Close, "Fechar aba",
                     tint = Color(0xFF8899AA),
                     modifier = Modifier
                         .padding(start = 4.dp)
@@ -2475,14 +2476,14 @@ private fun BrowserTabStrip(
         }
         item {
             IconButton(onClick = onNew, modifier = Modifier.size(22.dp)) {
-                Icon(Icons.Rounded.Add, "新建标签", tint = Color(0xFF8A7BFF), modifier = Modifier.size(12.dp))
+                Icon(Icons.Rounded.Add, "Nova aba", tint = Color(0xFF8A7BFF), modifier = Modifier.size(12.dp))
             }
         }
     }
 }
 
 // ---------- ★ v13: 主页背景预设（自定义背景 = 相册图片 / 内置渐变 / 默认深色） ----------
-private val BgPresetNames = listOf("星夜紫", "深海蓝", "熔金落日", "森林绿", "石墨灰")
+private val BgPresetNames = listOf("Roxo noite estrelada", "Azul do mar profundo", "Pôr do sol dourado", "Verde floresta", "Cinza grafite")
 
 private val BgPresetGradients = listOf(
     listOf(Color(0xFF1A1B3A), Color(0xFF4F46E5).copy(alpha = 0.38f), Color(0xFF0F1015)),
@@ -2532,7 +2533,7 @@ private fun BrowserHomeOverlay(
                 bgMode = "image"
                 bgImagePath = saved
             } else {
-                Toast.makeText(ctx, "导入背景图片失败", Toast.LENGTH_SHORT).show()
+                Toast.makeText(ctx, "Falha ao importar a imagem de fundo", Toast.LENGTH_SHORT).show()
             }
         }
     }
@@ -2563,15 +2564,15 @@ private fun BrowserHomeOverlay(
     // ---- ★ v19: 搜索引擎（仿图中主页：中央搜索框 + 引擎切换） ----
     val searchEngines = remember {
         listOf(
-            SearchEngine("baidu", "百度", "百", "https://www.baidu.com/s?wd="),
+            SearchEngine("baidu", "Baidu", "Ba", "https://www.baidu.com/s?wd="),
             SearchEngine("google", "Google", "G", "https://www.google.com/search?q="),
-            SearchEngine("bing", "必应", "必", "https://www.bing.com/search?q="),
-            SearchEngine("sogou", "搜狗", "搜", "https://www.sogou.com/web?query="),
+            SearchEngine("bing", "Bing", "Bi", "https://www.bing.com/search?q="),
+            SearchEngine("sogou", "Sogou", "So", "https://www.sogou.com/web?query="),
             SearchEngine("so360", "360", "3", "https://www.so.com/s?q=")
         )
     }
     var engineId by remember { mutableStateOf(PrefsManager.sp.getString("web_search_engine", "baidu") ?: "baidu") }
-    val engineGlyph = searchEngines.firstOrNull { it.id == engineId }?.glyph ?: "百"
+    val engineGlyph = searchEngines.firstOrNull { it.id == engineId }?.glyph ?: "Ba"
     var query by remember { mutableStateOf("") }
     var showEngineDialog by remember { mutableStateOf(false) }
     fun doSearch() {
@@ -2681,14 +2682,14 @@ private fun BrowserHomeOverlay(
             ) {
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        "在线游戏",
+                        "Jogos online",
                         color = Color.White,
                         fontSize = 14.sp,
                         fontWeight = androidx.compose.ui.text.font.FontWeight.Bold
                     )
                     androidx.compose.foundation.layout.Spacer(Modifier.size(2.dp))
                     Text(
-                        "共 ${shownFavorites.size} 个收藏 · 点击打开 · 长按管理 · 工具栏★收藏当前页",
+                        "${shownFavorites.size} favoritos no total · toque para abrir · pressione e segure para gerenciar · ★ na barra de ferramentas favorita a página atual",
                         color = Color(0xFFAAB6C6),
                         fontSize = 8.sp
                     )
@@ -2766,7 +2767,7 @@ private fun BrowserHomeOverlay(
                     )
                     if (query.isEmpty()) {
                         Text(
-                            "输入关键词，搜索整个网络",
+                            "Digite palavras-chave para pesquisar em toda a web",
                             color = Color(0xFF98A0B3),
                             fontSize = 12.sp
                         )
@@ -2835,7 +2836,7 @@ private fun BrowserHomeOverlay(
                     .padding(horizontal = 16.dp)
             ) {
                 Text(
-                    "收藏站点",
+                    "Sites favoritos",
                     color = Color(0xFFDDE4F0),
                     fontSize = 9.sp,
                     fontWeight = androidx.compose.ui.text.font.FontWeight.Bold
@@ -2849,7 +2850,7 @@ private fun BrowserHomeOverlay(
                 )
                 androidx.compose.foundation.layout.Spacer(Modifier.size(6.dp))
                 Text(
-                    "${shownFavorites.size} 个",
+                    "${shownFavorites.size}",
                     color = Color(0xFF8FA2B8),
                     fontSize = 8.sp
                 )
@@ -2901,7 +2902,7 @@ private fun BrowserHomeOverlay(
             // ★ v24: 网格限高后中段留白显壁纸，底部提示行压到屏幕底部
             androidx.compose.foundation.layout.Spacer(Modifier.weight(1f))
             Text(
-                "双指缩放 · 点击打开 · 长按管理 · 齿轮设置背景",
+                "Zoom com dois dedos · toque para abrir · pressione e segure para gerenciar · engrenagem para definir o fundo",
                 color = Color(0xFF8FA2B8),
                 fontSize = 8.sp,
                 modifier = Modifier
@@ -2927,7 +2928,7 @@ private fun BrowserHomeOverlay(
                 contentAlignment = Alignment.Center
             ) {
                 Text(
-                    "缩放 ${kotlin.math.round(homeZoom * 100).toInt()}% · 点此复位",
+                    "Zoom de ${kotlin.math.round(homeZoom * 100).toInt()}% · toque para restaurar",
                     color = Color(0xFFFDD835), fontSize = 11.sp
                 )
             }
@@ -2938,7 +2939,7 @@ private fun BrowserHomeOverlay(
     if (showEngineDialog) {
         androidx.compose.material3.AlertDialog(
             onDismissRequest = { showEngineDialog = false },
-            title = { Text("选择搜索引擎") },
+            title = { Text("Escolher o mecanismo de busca") },
             text = {
                 Column {
                     searchEngines.forEach { eng ->
@@ -2984,7 +2985,7 @@ private fun BrowserHomeOverlay(
                 }
             },
             confirmButton = {
-                androidx.compose.material3.TextButton(onClick = { showEngineDialog = false }) { Text("取消") }
+                androidx.compose.material3.TextButton(onClick = { showEngineDialog = false }) { Text(context.getString(R.string.ui_cancel)) }
             },
             dismissButton = {}
         )
@@ -3121,7 +3122,7 @@ private fun DesktopAddShortcut(onClick: () -> Unit) {
         }
         androidx.compose.foundation.layout.Spacer(Modifier.size(2.dp))
         Text(
-            "添加收藏",
+            "Adicionar aos favoritos",
             color = Color(0xFFDDE4F0),
             fontSize = 8.sp,
             maxLines = 1,
@@ -3150,12 +3151,12 @@ private fun BackgroundChooserDialog(
     androidx.compose.material3.AlertDialog(
         onDismissRequest = onDismiss,
         // ★ v22: 标题显式 15sp 加粗 —— 默认 headlineSmall(24sp) 占高过大
-        title = { Text("自定义主页背景", fontSize = 15.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold) },
+        title = { Text("Personalizar o fundo da página inicial", fontSize = 15.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold) },
         text = {
             // ★ v21: verticalScroll —— 横屏可用高度小，7-8 行选项超出即被裁
             //   （用户反馈“横屏时设置背景菜单页显示不全”）。
             Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
-                BgOptionRow("默认深色", currentMode == "none", null) {
+                BgOptionRow("Escuro padrão", currentMode == "none", null) {
                     onUseDefault(); onDismiss()
                 }
                 BgPresetNames.forEachIndexed { i, name ->
@@ -3176,7 +3177,7 @@ private fun BackgroundChooserDialog(
                         .clickable { onPickImage(); onDismiss() }
                         .padding(horizontal = 8.dp)
                 ) {
-                    Text("从相册选择图片…", color = Color(0xFF8A7BFF), fontSize = 13.sp,
+                    Text("Escolher imagem do álbum…", color = Color(0xFF8A7BFF), fontSize = 13.sp,
                         fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold)
                 }
                 if (hasImage) {
@@ -3189,13 +3190,13 @@ private fun BackgroundChooserDialog(
                             .clickable { onClearImage(); onDismiss() }
                             .padding(horizontal = 8.dp)
                     ) {
-                        Text("清除自定义图片", color = Color(0xFFE2707C), fontSize = 13.sp)
+                        Text("Remover imagem personalizada", color = Color(0xFFE2707C), fontSize = 13.sp)
                     }
                 }
             }
         },
         confirmButton = {
-            androidx.compose.material3.TextButton(onClick = onDismiss) { Text("完成") }
+            androidx.compose.material3.TextButton(onClick = onDismiss) { Text("Concluir") }
         },
         dismissButton = {}
     )
@@ -3257,17 +3258,17 @@ private fun AddFavoriteDialog(
     var uaMode by remember { mutableStateOf("desktop") }
     androidx.compose.material3.AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("添加收藏") },
+        title = { Text("Adicionar aos favoritos") },
         text = {
             Column {
                 OutlinedTextField(
                     value = title, onValueChange = { title = it }, singleLine = true,
-                    label = { Text("名称") }
+                    label = { Text("Nome") }
                 )
                 androidx.compose.foundation.layout.Spacer(Modifier.size(8.dp))
                 OutlinedTextField(
                     value = url, onValueChange = { url = it }, singleLine = true,
-                    label = { Text("网址") },
+                    label = { Text("URL") },
                     keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next)
                 )
                 androidx.compose.foundation.layout.Spacer(Modifier.size(4.dp))
@@ -3275,7 +3276,7 @@ private fun AddFavoriteDialog(
                     uaMode = if (uaMode == "desktop") "mobile" else "desktop"
                 }) {
                     Text(
-                        "UA 模式：" + if (uaMode == "desktop") "桌面版（点击切换）" else "手机版（点击切换）",
+                        "Modo UA:" + if (uaMode == "desktop") "Versão desktop (toque para alternar)" else "Versão celular (toque para alternar)",
                         color = Color(0xFF8A7BFF), fontSize = 13.sp
                     )
                 }
@@ -3283,11 +3284,11 @@ private fun AddFavoriteDialog(
         },
         confirmButton = {
             androidx.compose.material3.TextButton(onClick = { onConfirm(title.trim(), url.trim(), uaMode) }) {
-                Text("添加")
+                Text("Adicionar")
             }
         },
         dismissButton = {
-            androidx.compose.material3.TextButton(onClick = onDismiss) { Text("取消") }
+            androidx.compose.material3.TextButton(onClick = onDismiss) { Text(context.getString(R.string.ui_cancel)) }
         }
     )
 }
@@ -3302,20 +3303,20 @@ private fun RenameFavoriteDialog(
     var name by remember { mutableStateOf(initialTitle) }
     androidx.compose.material3.AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("重命名收藏") },
+        title = { Text("Renomear favorito") },
         text = {
             OutlinedTextField(
                 value = name, onValueChange = { name = it }, singleLine = true,
-                label = { Text("名称") }
+                label = { Text("Nome") }
             )
         },
         confirmButton = {
             androidx.compose.material3.TextButton(onClick = { onConfirm(name.trim()) }) {
-                Text("保存")
+                Text(context.getString(R.string.ui_save))
             }
         },
         dismissButton = {
-            androidx.compose.material3.TextButton(onClick = onDismiss) { Text("取消") }
+            androidx.compose.material3.TextButton(onClick = onDismiss) { Text(context.getString(R.string.ui_cancel)) }
         }
     )
 }

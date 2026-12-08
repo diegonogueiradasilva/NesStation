@@ -69,12 +69,12 @@ fun AzaharDriverSection() {
                 when (val r = GpuDriverHelper.installFromZip(context, tmp)) {
                     is GpuDriverHelper.InstallResult.Success -> {
                         refreshKey++
-                        "驱动安装成功，可在上方列表中选择并重启游戏生效"
+                        "Driver instalado com sucesso. Selecione-o na lista acima e reinicie o jogo para aplicar"
                     }
                     is GpuDriverHelper.InstallResult.Failed -> r.reason
                 }
             } catch (e: Exception) {
-                "安装失败: ${e.message}"
+                "Falha na instalação: ${e.message}"
             }
             statusText = result
         }
@@ -82,8 +82,8 @@ fun AzaharDriverSection() {
 
     Column(modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
         Text(
-            if (supported) "设备支持自定义 GPU 驱动加载 (adrenotools)"
-            else "当前设备不支持自定义驱动加载（非 Adreno GPU 或系统版本过低）—— 仅可使用系统驱动",
+            if (supported) "O dispositivo suporta carregamento de driver GPU personalizado (adrenotools)"
+            else "O dispositivo atual não suporta carregamento de driver personalizado (GPU não Adreno ou versão do sistema muito antiga) — só é possível usar o driver do sistema",
             color = if (supported) Color(0xFF88DD88) else Color(0xFFDAAA66),
             fontSize = 10.sp,
             modifier = Modifier.padding(bottom = 4.dp)
@@ -101,16 +101,16 @@ fun AzaharDriverSection() {
             Text(if (sysSelected) "● " else "○ ",
                 color = Color(0xFFFFD66B), fontSize = 12.sp)
             Column {
-                Text("系统驱动 (默认)",
+                Text("Driver do sistema (padrão)",
                     color = if (sysSelected) Color(0xFFFFD66B) else Color.White,
                     fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
-                Text("使用系统内置 Vulkan/OpenGL 驱动", color = Color(0xFF8899AA), fontSize = 10.sp)
+                Text("Usar o driver Vulkan/OpenGL integrado ao sistema", color = Color(0xFF8899AA), fontSize = 10.sp)
             }
         }
 
         // 已安装驱动列表
         if (drivers.isEmpty()) {
-            Text("  未安装自定义驱动", color = Color(0xFF8899AA), fontSize = 10.sp,
+            Text("  Nenhum driver personalizado instalado", color = Color(0xFF8899AA), fontSize = 10.sp,
                 modifier = Modifier.padding(vertical = 4.dp))
         }
         for (d in drivers) {
@@ -119,7 +119,7 @@ fun AzaharDriverSection() {
                 .fillMaxWidth()
                 .clickable {
                     GpuDriverHelper.selectDriver(context, d.id)
-                    statusText = "已选中 ${d.displayName}（重新进入游戏后生效）"
+                    statusText = "${d.displayName} selecionado (aplica-se ao entrar novamente no jogo)"
                     refreshKey++
                 }
                 .padding(vertical = 6.dp)) {
@@ -132,13 +132,13 @@ fun AzaharDriverSection() {
                     Text(if (d.vendor.isBlank()) d.libraryName else "${d.vendor} · ${d.libraryName}",
                         color = Color(0xFF8899AA), fontSize = 10.sp)
                 }
-                Text("删除", color = Color(0xFFDD7A7A), fontSize = 11.sp,
+                Text("Excluir", color = Color(0xFFDD7A7A), fontSize = 11.sp,
                     modifier = Modifier
                         .clickable {
                             if (GpuDriverHelper.deleteDriver(context, d.id)) {
-                                statusText = "已删除 ${d.displayName}"
+                                statusText = "${d.displayName} excluído"
                             } else {
-                                statusText = "删除失败"
+                                statusText = "Falha ao excluir"
                             }
                             refreshKey++
                         }
@@ -153,7 +153,7 @@ fun AzaharDriverSection() {
 
         Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
             Text(
-                "导入驱动 (.zip)",
+                "Importar driver (.zip)",
                 color = if (supported) Color(0xFFFFD66B) else Color(0xFF667788),
                 fontSize = 13.sp,
                 modifier = Modifier
@@ -164,7 +164,7 @@ fun AzaharDriverSection() {
             )
             Spacer(Modifier.size(12.dp))
             Text(
-                "刷新",
+                "Atualizar",
                 color = Color(0xFF8899AA),
                 fontSize = 13.sp,
                 modifier = Modifier
@@ -173,9 +173,9 @@ fun AzaharDriverSection() {
             )
         }
         Text(
-            "驱动包 = adrenotools 标准格式 zip（meta.json + libvulkan_*.so），" +
-                "如 Turnip（K11MCH1/AdrenoToolsDrivers 等）。安装到内部存储 " +
-                "gpu_driver/ 目录；选中后重新进入游戏生效（VK 后端走自定义驱动）。",
+            "O pacote de driver deve estar no formato padrão adrenotools (.zip com meta.json + libvulkan_*.so), " +
+                "como Turnip (K11MCH1/AdrenoToolsDrivers etc.). É instalado no armazenamento interno, " +
+                "na pasta gpu_driver/; após selecionar, entre novamente no jogo para aplicar (o backend VK usa o driver personalizado).",
             color = Color(0xFF667788), fontSize = 10.sp, lineHeight = 14.sp
         )
     }

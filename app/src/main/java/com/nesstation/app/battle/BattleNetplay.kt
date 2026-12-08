@@ -255,7 +255,7 @@ class BattleNetplay(
                 readLoop()
             } catch (e: Exception) {
                 if (running) {
-                    listener.onError("无法连接对战服务器: ${e.message}")
+                    listener.onError("Não foi possível conectar ao servidor de batalha: ${e.message}")
                 }
             } finally {
                 running = false
@@ -389,7 +389,7 @@ class BattleNetplay(
             "voice" -> listener.onVoice(
                 msg.optString("from", ""), msg.optString("data", ""),
                 msg.optInt("slot", 0), msg.optBoolean("spec", false))
-            "error" -> listener.onError(msg.optString("msg", "服务器错误"))
+            "error" -> listener.onError(msg.optString("msg", "Erro do servidor"))
             "pong" -> {
                 // RTT 测量回显：交给等待中的测量请求
                 val ts = msg.optLong("ts", 0L)
