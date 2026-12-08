@@ -723,7 +723,7 @@ fun LibraryScreen(
                     "As chaves (prod.keys) podem ser instaladas em Configurações → Configurações de núcleo → Switch."
             else
                 "A pasta selecionada não contém arquivos ROM (compatível com .nes .smc .sfc .gb .gbc .gba .fds .md .smd .gen .sms .gg .sg .zip .7z .dosz .cue .chd .3ds .cci .cxi .app .wua .wud .wux .wuhb .rpx)\n" +
-                    "(.cia é um pacote de instalação, não uma imagem executável — instale pela opção "Instalar CIA")"
+                    "(.cia é um pacote de instalação, não uma imagem executável — instale pela opção \"Instalar CIA\")"
             return
         }
         // Save the folder URI so the Refresh button can re-scan it
@@ -844,11 +844,11 @@ fun LibraryScreen(
                             refreshList(postMessage = "Permissão concedida. ${added.size} arquivos ROM encontrados na verificação.")
                         } else {
                             dialogMsg = "Permissão concedida, mas nenhum arquivo de jogo reconhecível foi encontrado nas pastas comuns\n" +
-                                "(zip/apk não reconhecidos não são mais importados automaticamente. Coloque os jogos na pasta ROMs e verifique novamente, ou use "Importar ROM" manualmente.)"
+                                "(zip/apk não reconhecidos não são mais importados automaticamente. Coloque os jogos na pasta ROMs e verifique novamente, ou use \"Importar ROM\" manualmente.)"
                         }
                     } else {
                         dialogMsg = "Permissão concedida, mas nenhum arquivo ROM foi encontrado nas pastas comuns\n" +
-                            "A verificação automática só cobre as pastas próprias (ROMs/NES/Games/NesStation). Use "Importar ROM" manualmente para outros locais."
+                            "A verificação automática só cobre as pastas próprias (ROMs/NES/Games/NesStation). Use \"Importar ROM\" manualmente para outros locais."
                     }
                 } finally {
                     importing = false
@@ -1376,7 +1376,7 @@ fun LibraryScreen(
                 FsdBreadcrumb(
                     listOf(
                         context.getString(R.string.ui_library),
-                        if (searchQuery.isNotBlank()) "Buscar "$searchQuery""
+                        if (searchQuery.isNotBlank()) "Buscar \"$searchQuery\""
                         else selectedPlatform.displayName
                     ),
                     modifier = Modifier.weight(1f)
@@ -1599,7 +1599,7 @@ fun LibraryScreen(
                         verticalArrangement = Arrangement.Center
                     ) {
                         Text(
-                            if (searchQuery.isNotBlank()) "Nenhum jogo correspondente a "$searchQuery""
+                            if (searchQuery.isNotBlank()) "Nenhum jogo correspondente a \"$searchQuery\""
                             else context.getString(R.string.ui_no_games_platform),
                             color = Fsd.BarText,
                             fontSize = 17.sp,
@@ -1607,8 +1607,8 @@ fun LibraryScreen(
                         )
                         Spacer(Modifier.size(8.dp))
                         Text(
-                            if (selectedPlatform == GamePlatform.JAVA) "Toque em "Instalar JAR" no canto superior direito para importar jogos Java"
-                            else "Toque em "Importar ROM / Importar pasta" no canto superior direito para adicionar jogos",
+                            if (selectedPlatform == GamePlatform.JAVA) "Toque em \"Instalar JAR\" no canto superior direito para importar jogos Java"
+                            else "Toque em \"Importar ROM / Importar pasta\" no canto superior direito para adicionar jogos",
                             color = Fsd.BarTextDim,
                             fontSize = 13.sp
                         )
@@ -1674,7 +1674,7 @@ fun LibraryScreen(
         AlertDialog(
             onDismissRequest = { showPermissionDialog = false },
             title = { Text("É necessário permitir o acesso ao armazenamento") },
-            text = { Text("Verificar arquivos ROM locais requer permissão de armazenamento.\n\nVocê também pode tocar nos botões "Importar ROM" ou "Importar pasta" para importar jogos pelo seletor de arquivos do sistema, sem precisar da permissão de armazenamento.") },
+            text = { Text("Verificar arquivos ROM locais requer permissão de armazenamento.\n\nVocê também pode tocar nos botões \"Importar ROM\" ou \"Importar pasta\" para importar jogos pelo seletor de arquivos do sistema, sem precisar da permissão de armazenamento.") },
             confirmButton = {
                 TextButton(onClick = {
                     showPermissionDialog = false
@@ -2005,7 +2005,7 @@ fun LibraryScreen(
         AlertDialog(
             onDismissRequest = { pendingDeleteGame = null },
             title = { Text(context.getString(R.string.ui_delete_game)) },
-            text = { Text("Tem certeza de que deseja excluir "${game.customTitle?.takeIf { it.isNotBlank() } ?: game.title}"? Esta ação não pode ser desfeita.") },
+            text = { Text("Tem certeza de que deseja excluir \"${game.customTitle?.takeIf { it.isNotBlank() } ?: game.title}\"? Esta ação não pode ser desfeita.") },
             confirmButton = {
                 TextButton(onClick = {
                     if (game.platform == GamePlatform.JAVA) {
@@ -2018,7 +2018,7 @@ fun LibraryScreen(
                     // 如果 ROM 文件仍在磁盘上会重新添加已删除的游戏
                     importedGames.removeAll { it.id == game.id }
                     pendingDeleteGame = null
-                    dialogMsg = ""${game.customTitle?.takeIf { it.isNotBlank() } ?: game.title}" excluído"
+                    dialogMsg = "\"${game.customTitle?.takeIf { it.isNotBlank() } ?: game.title}\" excluído"
                     onGamesChanged?.invoke()
                 }) { Text(context.getString(R.string.ui_delete)) }
             },
@@ -2035,7 +2035,7 @@ fun LibraryScreen(
             title = { Text("Apagar save do 3DS") },
             text = {
                 Text(
-                    "Apagar os dados de save do 3DS de "${game.customTitle?.takeIf { it.isNotBlank() } ?: game.title}"?\n\n" +
+                    "Apagar os dados de save do 3DS de \"${game.customTitle?.takeIf { it.isNotBlank() } ?: game.title}\"?\n\n" +
                         "· Apaga apenas o save deste jogo no sdmc do Azahar (title/…/data)," +
                         "O jogo e os outros jogos não são afetados;\n" +
                         "· Na próxima vez que entrar no jogo, o save será criado novamente (resgate para jogos que travam ao criar o save);\n" +
@@ -2056,7 +2056,7 @@ fun LibraryScreen(
                                 "Não foi possível determinar o Title ID deste jogo (${g.romPath?.substringAfterLast('/') ?: "?"}），" +
                                     "Não foi possível localizar o diretório do save."
                             } else if (ok) {
-                                "Save do 3DS de "${g.customTitle?.takeIf { it.isNotBlank() } ?: g.title}" apagado" +
+                                "Save do 3DS de \"${g.customTitle?.takeIf { it.isNotBlank() } ?: g.title}\" apagado" +
                                     "(Title ID $tid). O save será criado novamente na próxima entrada."
                             } else {
                                 "Este jogo não tem dados de save para apagar no momento (Title ID $tid)."
@@ -3226,7 +3226,7 @@ internal fun CoverCandidateDialog(
                 if (merged.isEmpty()) {
                     val dead = com.nesstation.app.core.storage.CoverFetcher.deadChannels()
                     failReason = buildString {
-                        append("Nenhuma capa encontrada para "$q".\n\nDicas:\n")
+                        append("Nenhuma capa encontrada para \"$q\".\n\nDicas:\n")
                         append("1. Aceita nome em chinês (traduzido automaticamente, ex.: 超级玛丽 → Super Mario), nome em inglês e busca aproximada por palavra-chave\n")
                         append("2. Tente uma palavra-chave mais curta (ex.: mario, contra) ou o nome oficial em inglês\n")
                         append("3. Para jogos de arcade, digite o nome do arquivo zip (ex.: kof97); ele será convertido automaticamente para o título oficial em inglês na busca")
@@ -3317,7 +3317,7 @@ internal fun CoverCandidateDialog(
                         )
                         Spacer(Modifier.size(10.dp))
                         Text(
-                            "Buscando "${query.take(20)}"… ($progress encontradas${if (candidates.isNotEmpty()) ", ${candidates.size} exibidas" else ""}）",
+                            "Buscando \"${query.take(20)}\"… ($progress encontradas${if (candidates.isNotEmpty()) ", ${candidates.size} exibidas" else ""}）",
                             fontSize = 12.sp, color = Color(0xFF667788)
                         )
                         // ★ 增量展示：下载中的候选随到随显（不再等整批结束）

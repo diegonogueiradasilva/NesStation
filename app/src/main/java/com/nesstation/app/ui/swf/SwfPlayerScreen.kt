@@ -1022,7 +1022,7 @@ fun SwfPlayerScreen(
                             .setTitle("Mapeamento WASD do analógico")
                             .setItems(dirNames.mapIndexed { i, d -> "Direção ${d} (atual: ${dirKeys[i]})" }.toTypedArray()) { _, idx ->
                                 android.app.AlertDialog.Builder(context)
-                                    .setTitle("Mapeamento da direção "${dirNames[idx]}" do analógico")
+                                    .setTitle("Mapeamento da direção \"${dirNames[idx]}\" do analógico")
                                     .setSingleChoiceItems(allKeys, allKeys.indexOf(dirKeys[idx]).coerceAtLeast(0)) { dlg2, w2 ->
                                         PrefsManager.sp.edit().putString(dirPrefKeys[idx], allKeys[w2]).apply()
                                         dlg2.dismiss()

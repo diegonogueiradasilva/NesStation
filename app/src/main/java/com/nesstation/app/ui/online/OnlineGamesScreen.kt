@@ -374,7 +374,7 @@ fun OnlineGamesScreen(
             title = { Text("Excluir jogo", color = PrimaryText) },
             text = {
                 Text(
-                    "Tem certeza de que deseja excluir "${target.title}"?\n(Será removido apenas da lista personalizada; os jogos integrados não são afetados.)",
+                    "Tem certeza de que deseja excluir \"${target.title}\"?\n(Será removido apenas da lista personalizada; os jogos integrados não são afetados.)",
                     color = SecondaryText
                 )
             },

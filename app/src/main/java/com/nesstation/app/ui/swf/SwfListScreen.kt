@@ -277,7 +277,7 @@ fun SwfListScreen(
                             )
                             Spacer(Modifier.size(6.dp))
                             Text(
-                                "Vá para "Procurar arquivos" para adicionar arquivos SWF locais",
+                                "Vá para \"Procurar arquivos\" para adicionar arquivos SWF locais",
                                 color = Fsd.BarTextDim,
                                 fontSize = 13.sp
                             )
@@ -448,7 +448,7 @@ fun SwfListScreen(
         AlertDialog(
             onDismissRequest = { pendingRemove = null },
             title = { Text("Remover jogo") },
-            text = { Text("Tem certeza de que deseja remover "${entry.title}" da lista?\n(O arquivo original não será excluído.)") },
+            text = { Text("Tem certeza de que deseja remover \"${entry.title}\" da lista?\n(O arquivo original não será excluído.)") },
             confirmButton = {
                 TextButton(onClick = {
                     SwfStore.remove(context, entry.path)

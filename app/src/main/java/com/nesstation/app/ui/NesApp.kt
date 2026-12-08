@@ -174,7 +174,7 @@ private fun FirstLaunchStoragePrompt() {
                 Toast.makeText(
                     ctx,
                     if (added > 0) "$added arquivos de jogos encontrados na verificação automática"
-                    else "Permissão de armazenamento concedida. Nenhum arquivo de jogo encontrado nas pastas comuns; use "Importar ROM" manualmente.",
+                    else "Permissão de armazenamento concedida. Nenhum arquivo de jogo encontrado nas pastas comuns; use \"Importar ROM\" manualmente.",
                     Toast.LENGTH_LONG
                 ).show()
             }
@@ -226,8 +226,8 @@ private fun FirstLaunchStoragePrompt() {
         text = {
             Text(
                 "O NesStation precisa da permissão de armazenamento para verificar ROMs locais, ler capas e salvar o progresso dos jogos.\n\n" +
-                    "Toque em "Permitir acesso" e autorize o acesso na próxima tela. O aplicativo verificará automaticamente os arquivos de jogos do seu dispositivo.\n\n" +
-                    "Você também pode escolher "Agora não" e importar jogos depois pelo botão "Importar ROM" ou pelo seletor de arquivos do sistema."
+                    "Toque em \"Permitir acesso\" e autorize o acesso na próxima tela. O aplicativo verificará automaticamente os arquivos de jogos do seu dispositivo.\n\n" +
+                    "Você também pode escolher \"Agora não\" e importar jogos depois pelo botão \"Importar ROM\" ou pelo seletor de arquivos do sistema."
             )
         },
         confirmButton = {

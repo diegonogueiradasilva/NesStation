@@ -152,7 +152,7 @@ fun NeonSettingsScreen(
         ActivityResultContracts.RequestMultiplePermissions()
     ) { result ->
         dialogText = if (result.values.any { it }) context.getString(R.string.ui_storage_granted)
-        else "Permissão negada. Você pode usar o botão "Importar ROM" da biblioteca para importar pelo seletor de arquivos do sistema, sem precisar da permissão de armazenamento."
+        else "Permissão negada. Você pode usar o botão \"Importar ROM\" da biblioteca para importar pelo seletor de arquivos do sistema, sem precisar da permissão de armazenamento."
     }
 
     fun requestStoragePermission() {
@@ -457,7 +457,7 @@ fun NeonSettingsScreen(
                                     padLayout.globalSaveMode
                                 ) { updateLayout(padLayout.copy { globalSaveMode = it }) }
                                 Text(
-                                    ""Diretório de saves unificado" concentra os saves na pasta saves interna do aplicativo (NDS: <ID do jogo>.sav; outros núcleos: .srm)." +
+                                    "\"Diretório de saves unificado\" concentra os saves na pasta saves interna do aplicativo (NDS: <ID do jogo>.sav; outros núcleos: .srm)." +
                                         context.getString(R.string.ui_save_romdir_hint),
                                     color = Neon.TextDim,
                                     fontSize = 11.sp,

@@ -1877,7 +1877,7 @@ private fun KeyMappingDialog(
             // 注意：模板里变量名后紧跟 CJK 字符必须用显式花括号（v18 编译事故教训）
             .setItems(dirNames.mapIndexed { i, d -> "Direção ${d} (atual: ${dirKeys[i]})" }.toTypedArray()) { _, idx ->
                 android.app.AlertDialog.Builder(context)
-                    .setTitle("Mapeamento da direção "${dirNames[idx]}" do analógico")
+                    .setTitle("Mapeamento da direção \"${dirNames[idx]}\" do analógico")
                     .setSingleChoiceItems(keys, keys.indexOf(dirKeys[idx]).coerceAtLeast(0)) { d2, w2 ->
                         PrefsManager.sp.edit().putString(dirPrefKeys[idx], keys[w2]).apply()
                         d2.dismiss()

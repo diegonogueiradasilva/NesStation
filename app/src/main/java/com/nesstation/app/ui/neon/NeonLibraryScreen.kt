@@ -744,7 +744,7 @@ fun NeonLibraryScreen(
                             horizontalAlignment = Alignment.CenterHorizontally
                         ) {
                             Text(
-                                if (searching) "Nenhum jogo correspondente a "$searchQuery""
+                                if (searching) "Nenhum jogo correspondente a \"$searchQuery\""
                                 else "Ainda não há jogos nesta categoria",
                                 color = Neon.TextHi, fontSize = 16.sp, fontWeight = FontWeight.SemiBold
                             )
@@ -964,7 +964,7 @@ fun NeonLibraryScreen(
             title = { Text("Apagar save do 3DS", fontWeight = FontWeight.Bold) },
             text = {
                 Text(
-                    "Apagar os dados de save do 3DS de "${game.customTitle?.takeIf { it.isNotBlank() } ?: game.title}"?\n\n" +
+                    "Apagar os dados de save do 3DS de \"${game.customTitle?.takeIf { it.isNotBlank() } ?: game.title}\"?\n\n" +
                         "· Apaga apenas o save deste jogo no sdmc do Azahar (title/…/data)," +
                         "O jogo e os outros jogos não são afetados;\n" +
                         "· Na próxima vez que entrar no jogo, o save será criado novamente (resgate para jogos que travam ao criar o save);\n" +
@@ -985,7 +985,7 @@ fun NeonLibraryScreen(
                                 "Não foi possível determinar o Title ID deste jogo (${g.romPath?.substringAfterLast('/') ?: "?"}），" +
                                     "Não foi possível localizar o diretório do save."
                             } else if (ok) {
-                                "Save do 3DS de "${g.customTitle?.takeIf { it.isNotBlank() } ?: g.title}" apagado" +
+                                "Save do 3DS de \"${g.customTitle?.takeIf { it.isNotBlank() } ?: g.title}\" apagado" +
                                     "(Title ID $tid). O save será criado novamente na próxima entrada."
                             } else {
                                 "Este jogo não tem dados de save para apagar no momento (Title ID $tid)."
@@ -1040,7 +1040,7 @@ fun NeonLibraryScreen(
             onDismissRequest = { pendingDeleteGame = null },
             title = { Text("Excluir o jogo?", fontWeight = FontWeight.Bold) },
             text = {
-                Text(""${game.customTitle?.takeIf { it.isNotBlank() } ?: game.title}" será removido da biblioteca.\n(O arquivo ROM não será excluído e pode ser importado novamente a qualquer momento.)")
+                Text("\"${game.customTitle?.takeIf { it.isNotBlank() } ?: game.title}\" será removido da biblioteca.\n(O arquivo ROM não será excluído e pode ser importado novamente a qualquer momento.)")
             },
             confirmButton = {
                 TextButton(onClick = {
