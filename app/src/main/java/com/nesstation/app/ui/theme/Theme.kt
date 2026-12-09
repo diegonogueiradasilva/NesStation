@@ -94,12 +94,81 @@ private val AmoledColors = darkColorScheme(
     scrim = Color(0xFF000000)
 )
 
+// v7: Moderno - visual novo escuro e moderno: fundo ardosia azulado,
+// acentos ciano + violeta (em vez do vermelho NES do tema atual). Textos
+// em branco/cinza bem claro, com contraste alto em todas as superficies.
+private val ModernColors = darkColorScheme(
+    primary = Color(0xFF38BDF8),
+    onPrimary = Color(0xFF082F49),
+    primaryContainer = Color(0xFF0C4A6E),
+    onPrimaryContainer = Color(0xFFE0F2FE),
+    secondary = Color(0xFFA78BFA),
+    onSecondary = Color(0xFF2E1065),
+    secondaryContainer = Color(0xFF3B2A6B),
+    onSecondaryContainer = Color(0xFFEDE9FE),
+    tertiary = Color(0xFF34D399),
+    onTertiary = Color(0xFF022C22),
+    background = Color(0xFF0B1220),
+    onBackground = Color(0xFFF1F5F9),
+    surface = Color(0xFF131C2E),
+    onSurface = Color(0xFFF1F5F9),
+    surfaceVariant = Color(0xFF1E293B),
+    onSurfaceVariant = Color(0xFFCBD5E1),
+    outline = Color(0xFF64748B),
+    outlineVariant = Color(0xFF334155),
+    error = Color(0xFFF87171),
+    onError = Color(0xFF450A0A),
+    errorContainer = Color(0xFF7F1D1D),
+    onErrorContainer = Color(0xFFFEE2E2),
+    inverseSurface = Color(0xFFF1F5F9),
+    inverseOnSurface = Color(0xFF0B1220),
+    inversePrimary = Color(0xFF0284C7),
+    scrim = Color(0xFF000000)
+)
+
+// v7: Moderno AMOLED - os mesmos acentos modernos (ciano + violeta), mas
+// com fundo e superficie em preto puro (0xFF000000), como o AMOLED da v6:
+// economiza bateria em telas OLED e mantem os textos legiveis (branco e
+// cinza bem claro, nada de cinza escuro sobre preto).
+private val ModernAmoledColors = darkColorScheme(
+    primary = Color(0xFF7DD3FC),
+    onPrimary = Color(0xFF082F49),
+    primaryContainer = Color(0xFF0C4A6E),
+    onPrimaryContainer = Color(0xFFE0F2FE),
+    secondary = Color(0xFFC4B5FD),
+    onSecondary = Color(0xFF2E1065),
+    secondaryContainer = Color(0xFF1E1B2E),
+    onSecondaryContainer = Color(0xFFEDE9FE),
+    tertiary = Color(0xFF6EE7B7),
+    onTertiary = Color(0xFF022C22),
+    background = Color(0xFF000000),
+    onBackground = Color(0xFFF5F5F5),
+    surface = Color(0xFF000000),
+    onSurface = Color(0xFFF5F5F5),
+    surfaceVariant = Color(0xFF0A0A0A),
+    onSurfaceVariant = Color(0xFFD4D4D4),
+    outline = Color(0xFF8A8A8A),
+    outlineVariant = Color(0xFF3A3A3A),
+    error = Color(0xFFFFB4AB),
+    onError = Color(0xFF690005),
+    errorContainer = Color(0xFF93000A),
+    onErrorContainer = Color(0xFFFFDAD6),
+    inverseSurface = Color(0xFFF5F5F5),
+    inverseOnSurface = Color(0xFF000000),
+    inversePrimary = Color(0xFF0284C7),
+    scrim = Color(0xFF000000)
+)
+
 // Valores salvos em SettingsRepository.theme (system/light/dark/amoled).
 object AppThemeMode {
     const val SYSTEM = "system"
     const val LIGHT = "light"
     const val DARK = "dark"
     const val AMOLED = "amoled"
+    // v7: dois temas novos (mesmo padrao da v6: valor salvo em
+    // SettingsRepository.theme e aplicado no app inteiro via NesTheme).
+    const val MODERN = "modern"
+    const val MODERN_AMOLED = "modern_amoled"
 }
 
 
@@ -119,12 +188,23 @@ private val AppTypography = Typography(
 fun NesTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
     amoled: Boolean = false,
+    themeMode: String? = null,
     content: @Composable () -> Unit
 ) {
-    val colors = when {
-        amoled -> AmoledColors
-        darkTheme -> DarkColors
-        else -> LightColors
+    // v7: themeMode (valor salvo em SettingsRepository.theme) tem
+    // prioridade; "system"/null/desconhecido cai no comportamento da v6
+    // (parametros darkTheme/amoled calculados pelo chamador).
+    val colors = when (themeMode) {
+        AppThemeMode.MODERN -> ModernColors
+        AppThemeMode.MODERN_AMOLED -> ModernAmoledColors
+        AppThemeMode.AMOLED -> AmoledColors
+        AppThemeMode.DARK -> DarkColors
+        AppThemeMode.LIGHT -> LightColors
+        else -> when {
+            amoled -> AmoledColors
+            darkTheme -> DarkColors
+            else -> LightColors
+        }
     }
     MaterialTheme(
         colorScheme = colors,

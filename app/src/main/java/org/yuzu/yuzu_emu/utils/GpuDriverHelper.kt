@@ -159,7 +159,19 @@ object GpuDriverHelper {
         initializeDriverParameters(appContext, nativeLibraryDir)
     }
 
-    /** 从 zip（SAF 选中）导入并启用自定义驱动。 */
+    /**
+     * 从 zip（SAF 选中）导入并启用自定义驱动。
+     *
+     * ★★ v7 (Turnip tem que funcionar de verdade): zips Turnip nem sempre
+     *   trazem meta.json (ex.: builds CI do Mesa) — nesses casos os
+     *   metadados são sintetizados a partir do .so Vulkan do zip (nome do
+     *   arquivo, biblioteca detectada, minApi 28) e o meta.json sintetizado
+     *   é injetado no zip guardado + escrito no diretório de instalação,
+     *   em vez de rejeitar o driver. O carregamento em si é feito pelo
+     *   adrenotools em initializeDriverParameters (ver
+     *   EmulationSession::InitializeGpuDriver no native.cpp: tenta o .so
+     *   personalizado e, se falhar, volta sozinho ao driver do sistema).
+     */
     fun installCustomDriver(
         appContext: android.content.Context,
         nativeLibraryDir: String,
@@ -168,10 +180,18 @@ object GpuDriverHelper {
         initializeDirectories()
         val copied = copyUri(driverStoragePath!!, driverUri)
             ?: return InstallResult.INVALID_ZIP
-        val metadata = getMetadataFromZip(copied)
+        var metadata = getMetadataFromZip(copied)
         if (metadata.name == null || metadata.libraryName == null) {
-            copied.delete()
-            return InstallResult.INVALID_ZIP
+            val library = findDriverLibraryInZip(copied)
+            if (library == null) {
+                copied.delete()
+                return InstallResult.INVALID_ZIP
+            }
+            metadata = synthesizeMetadata(copied.name, library)
+            if (!injectMetaJson(copied, metaJsonFor(metadata))) {
+                copied.delete()
+                return InstallResult.INVALID_ZIP
+            }
         }
         if (metadata.minApi > Build.VERSION.SDK_INT) {
             copied.delete()
@@ -183,9 +203,127 @@ object GpuDriverHelper {
             copied.delete()
             return InstallResult.INVALID_ZIP
         }
+        // Garante meta.json + .so na raiz do diretório de instalação
+        // (zips com arquivos aninhados ou meta sintetizado).
+        ensureInstalledLayout(metadata)
         initializeDriverParameters(appContext, nativeLibraryDir)
         return if (installedCustomDriverData.name != null) InstallResult.INSTALLED
         else InstallResult.INVALID_ZIP
+    }
+
+    /**
+     * Procura a biblioteca Vulkan do driver dentro do zip (só o nome do
+     * arquivo — o adrenotools resolve a partir do diretório de instalação).
+     * Ordem: vulkan.adreno.so, libvulkan_adreno.so, qualquer *vulkan*.so,
+     * qualquer *adreno*.so, qualquer .so.
+     */
+    fun findDriverLibraryInZip(zipFile: File): String? {
+        if (!zipFile.isFile) return null
+        return try {
+            ZipFile(zipFile).use { zf ->
+                val names = ArrayList<String>()
+                val entries = zf.entries()
+                while (entries.hasMoreElements()) {
+                    val e = entries.nextElement()
+                    if (!e.isDirectory && e.name.lowercase().endsWith(".so")) {
+                        names.add(e.name.substringAfterLast('/'))
+                    }
+                }
+                names.firstOrNull { it == "vulkan.adreno.so" }
+                    ?: names.firstOrNull { it == "libvulkan_adreno.so" }
+                    ?: names.firstOrNull { it.lowercase().contains("vulkan") }
+                    ?: names.firstOrNull { it.lowercase().contains("adreno") }
+                    ?: names.firstOrNull()
+            }
+        } catch (_: Exception) { null }
+    }
+
+    /** Metadados sintetizados para zips Turnip sem meta.json. */
+    fun synthesizeMetadata(zipName: String, libraryName: String): GpuDriverMetadata {
+        val clean = zipName.removeSuffix(".zip").removeSuffix(".ZIP")
+            .replace(Regex("[_\\-]+"), " ").trim().ifBlank { "Turnip" }
+        return GpuDriverMetadata(
+            name = clean,
+            description = "Turnip (meta.json gerado pelo app)",
+            author = null,
+            vendor = "Turnip (Mesa)",
+            version = null,
+            minApi = 28,
+            libraryName = libraryName
+        )
+    }
+
+    /** Serializa metadados no formato meta.json do AdrenoTools. */
+    fun metaJsonFor(metadata: GpuDriverMetadata): String {
+        val obj = JSONObject()
+        obj.put("name", metadata.name)
+        obj.put("description", metadata.description ?: "")
+        obj.put("vendor", metadata.vendor ?: "")
+        obj.put("version", metadata.version ?: "")
+        obj.put("library", metadata.libraryName)
+        obj.put("minApi", metadata.minApi)
+        return obj.toString()
+    }
+
+    /**
+     * Reescreve o zip guardado incluindo meta.json na raiz (para que
+     * [getDrivers] liste o driver e a reinstalação funcione).
+     */
+    private fun injectMetaJson(zipFile: File, metaJson: String): Boolean {
+        return try {
+            val tmp = File(zipFile.parentFile, zipFile.name + ".tmp")
+            ZipFile(zipFile).use { zf ->
+                java.util.zip.ZipOutputStream(tmp.outputStream()).use { zos ->
+                    val entries = zf.entries()
+                    while (entries.hasMoreElements()) {
+                        val e = entries.nextElement()
+                        if (e.name == META_JSON_FILENAME) continue
+                        zos.putNextEntry(java.util.zip.ZipEntry(e.name))
+                        if (!e.isDirectory) {
+                            zf.getInputStream(e).use { it.copyTo(zos) }
+                        }
+                        zos.closeEntry()
+                    }
+                    zos.putNextEntry(java.util.zip.ZipEntry(META_JSON_FILENAME))
+                    zos.write(metaJson.toByteArray(Charsets.UTF_8))
+                    zos.closeEntry()
+                }
+            }
+            if (tmp.renameTo(zipFile)) true else { tmp.delete(); false }
+        } catch (_: Exception) { false }
+    }
+
+    /**
+     * Garante o layout que o adrenotools espera no diretório de instalação:
+     * meta.json na raiz (copiado de subpasta, ou sintetizado) e .so na raiz
+     * (copiado de subpasta quando o zip o traz aninhado).
+     */
+    private fun ensureInstalledLayout(metadata: GpuDriverMetadata) {
+        try {
+            val dir = File(driverInstallationPath!!)
+            val metaFile = File(dir, META_JSON_FILENAME)
+            if (!metaFile.isFile) {
+                val found = dir.walkTopDown().firstOrNull {
+                    it.isFile && it.name.equals(META_JSON_FILENAME, ignoreCase = true)
+                }
+                if (found != null) found.copyTo(metaFile, overwrite = true)
+                else metaFile.writeText(metaJsonFor(metadata))
+            }
+            val lib = metadata.libraryName
+            if (!lib.isNullOrBlank()) {
+                val libFile = File(dir, lib)
+                if (!libFile.isFile) {
+                    val base = lib.substringAfterLast('/')
+                    val found = dir.walkTopDown().firstOrNull {
+                        it.isFile && it.name == base
+                    }
+                    if (found != null && found != libFile) {
+                        found.copyTo(File(dir, base), overwrite = true)
+                    }
+                }
+            }
+        } catch (_: Exception) {
+        }
     }
 
     /** 删除已导入驱动 zip 归档（仅删归档；启用中的解包目录不受影响，
@@ -270,11 +408,16 @@ object GpuDriverHelper {
 
     private fun unzip(zipFile: File, destDir: File): Boolean = try {
         destDir.mkdirs()
+        // ★★ v7: proteção zip-slip — entrada fora do destino é rejeitada.
+        val destPath = destDir.canonicalPath + File.separator
         java.util.zip.ZipInputStream(FileInputStream(zipFile)).use { zis ->
             var entry = zis.nextEntry
             val buf = ByteArray(64 * 1024)
             while (entry != null) {
                 val out = File(destDir, entry.name)
+                if (!out.canonicalPath.startsWith(destPath)) {
+                    return false
+                }
                 if (!entry.isDirectory) {
                     out.parentFile?.mkdirs()
                     java.io.FileOutputStream(out).use { fos ->

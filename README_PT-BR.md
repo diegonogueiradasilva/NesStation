@@ -205,11 +205,11 @@ O `package` deve ser `com.nesstation.app` e a versão 4.3.
   mGBA 0.11.0, melonDS 1.1, Cemu 2.0.0, Eden snapshot 2026-10). O submódulo
   fceumm não existe mais (o NES virou fceux estático); nenhuma árvore vendada
   foi tocada para não quebrar o build.
-- **Atualizador de núcleos no app:** Configurações → Atualização de núcleos.
-  Procura e baixa builds novos dos 7 núcleos libretro do buildbot do libretro
-  (arm64-v8a, validação ELF + `retro_init` + `e_machine` ARM64), instala como
-  override e restaura o original. Núcleos estáticos só atualizam com nova
-  compilação do app. Troca exige reiniciar o app.
+- **Núcleos (removido na v7):** o atualizador de núcleos por download da v6
+  foi removido — os núcleos são estáticos e só mudam com uma nova compilação
+  do app. Os 7 núcleos libretro (FBNeo, Flycast, Genesis Plus GX, Geargrafx,
+  DOSBox-Pure, PCSX-ReARMed, PPSSPP) continuam embutidos no APK e carregados
+  do `nativeLibraryDir`, sem override.
 - **J2ME estilo J2ME-Loader v5:** 10 presets por gênero, perfis salvos por
   jogo, mapeamento ao vivo, mapeamento por toque e editor de botões, no menu
   do jogo (⋮ → "Mapear controle" / "Editar controles na tela").
@@ -228,6 +228,5 @@ O `package` deve ser `com.nesstation.app` e a versão 4.3.
   biblioteca (com descompactação de .zip).
 - **Tema AMOLED:** preto puro no app inteiro, em Configurações → Tema.
 - **Limitações:** dígitos 0–9, `*` e `#` do J2ME não são vinculáveis ao
-  gamepad (não há ação JAVA para eles); PSX sem L2/R2/L3/R3 no motor; o
-  `dlopen` de núcleo atualizado nunca foi testado em aparelho real (se falhar,
-  volta o embutido); modo Neon não tem a opção de tema nas configurações.
+  gamepad (não há ação JAVA para eles); PSX sem L2/R2/L3/R3 no motor; modo Neon não tem a opção de tema nas
+  configurações.

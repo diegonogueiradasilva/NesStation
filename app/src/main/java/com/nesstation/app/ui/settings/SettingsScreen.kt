@@ -63,6 +63,8 @@ import com.nesstation.app.core.model.GamePlatform
 import com.nesstation.app.core.storage.PadLayoutStore
 import com.nesstation.app.core.storage.LocaleHelper
 import com.nesstation.app.core.storage.SettingsRepository
+import com.nesstation.app.core.storage.SystemIconMode
+import com.nesstation.app.core.storage.SystemIconPrefs
 import com.nesstation.app.ui.components.AppBackgroundState
 import com.nesstation.app.ui.components.PixelBackdrop
 import com.nesstation.app.ui.neon.Neon
@@ -74,7 +76,12 @@ import kotlinx.coroutines.launch
 fun SettingsScreen(
     onBack: () -> Unit,
     onOpenKeyMap: () -> Unit,
-    onOpenCoreUpdate: () -> Unit = {}
+    onOpenManual: () -> Unit = {},
+    onOpenTurnipSearch: () -> Unit = {},
+    onOpenBackup: () -> Unit = {},
+    onOpenBiosManager: () -> Unit = {},
+    onOpenGameProfiles: () -> Unit = {},
+    onOpenAchievements: () -> Unit = {}
 ) {
     val context = LocalContext.current
     var padLayout by remember { mutableStateOf(PadLayoutStore.load(context)) }
@@ -86,8 +93,21 @@ fun SettingsScreen(
     val scope = rememberCoroutineScope()
     val themeMode by SettingsRepository.themeSafe.collectAsState(initial = "system")
     val isAmoled = themeMode == AppThemeMode.AMOLED
-    // Cor das notas de rodape: cinza escuro some no preto do AMOLED.
-    val noteColor = if (isAmoled || AppBackgroundState.active) Color.White.copy(alpha = 0.72f) else Color(0xFF4A5568)
+    // v7: temas novos — Moderno (escuro, ciano + violeta) e Moderno AMOLED
+    // (preto puro com os mesmos acentos). Os dois seguem o padrao da v6:
+    // texto claro sobre fundo escuro/preto, nunca cinza escuro sobre preto.
+    val isModern = themeMode == AppThemeMode.MODERN
+    val isModernAmoled = themeMode == AppThemeMode.MODERN_AMOLED
+    val isPureBlack = isAmoled || isModernAmoled
+    // Cor de destaque dos interruptores no tema Moderno (ciano, no lugar
+    // do vermelho NES do tema atual).
+    val switchTrack = if (isModern || isModernAmoled) Color(0xFF0284C7) else Color(0xFFE74C3C)
+    // v7: padrão global dos ícones de sistema na Biblioteca (console /
+    // controle / sigla) — salvo em SharedPreferences (SystemIconPrefs).
+    var iconMode by remember { mutableStateOf(SystemIconPrefs.getGlobalMode(context).name) }
+    // Cor das notas de rodape: cinza escuro some no preto do AMOLED e no
+    // ardosia escuro do Moderno.
+    val noteColor = if (isPureBlack || isModern || AppBackgroundState.active) Color.White.copy(alpha = 0.72f) else Color(0xFF4A5568)
 
     // 当前打开的核心设置页（null = 设置主页）。点击「核心设置」里的某个
     // 核心后进入该核心的独立设置页，展示该核心专属的选项。
@@ -263,10 +283,12 @@ fun SettingsScreen(
         context.startActivity(intent)
     }
 
-    Box(modifier = Modifier.fillMaxSize().background(if (isAmoled) Color.Black else Color.Transparent)) {
-        if (!AppBackgroundState.active && !isAmoled) PixelBackdrop()
+    Box(modifier = Modifier.fillMaxSize().background(if (isPureBlack) Color.Black else Color.Transparent)) {
+        // v7: no tema Moderno o fundo ardosia do MaterialTheme fica visivel
+        // (sem o PixelBackdrop claro por cima); no preto puro tambem nao.
+        if (!AppBackgroundState.active && !isPureBlack && !isModern) PixelBackdrop()
         // 自定义背景激活时，顶部标题/返回箭头改亮色，避免深色字盖在背景上看不清。
-        val headerTint = if (AppBackgroundState.active || isAmoled) Color.White else Color(0xFF1E2A3A)
+        val headerTint = if (AppBackgroundState.active || isPureBlack || isModern) Color.White else Color(0xFF1E2A3A)
         Column(modifier = Modifier.fillMaxSize()) {
             Row(
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
@@ -330,7 +352,9 @@ fun SettingsScreen(
                                     AppThemeMode.SYSTEM to context.getString(R.string.v6_theme_system),
                                     AppThemeMode.LIGHT to context.getString(R.string.v6_theme_light),
                                     AppThemeMode.DARK to context.getString(R.string.v6_theme_dark),
-                                    AppThemeMode.AMOLED to context.getString(R.string.v6_theme_amoled)
+                                    AppThemeMode.AMOLED to context.getString(R.string.v6_theme_amoled),
+                                    AppThemeMode.MODERN to context.getString(R.string.v7_theme_modern),
+                                    AppThemeMode.MODERN_AMOLED to context.getString(R.string.v7_theme_modern_amoled)
                                 ),
                                 themeMode
                             ) { code ->
@@ -340,6 +364,47 @@ fun SettingsScreen(
                             }
                             Text(
                                 context.getString(R.string.v6_theme_note),
+                                color = noteColor,
+                                fontSize = 11.sp,
+                                lineHeight = 15.sp,
+                                modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp)
+                            )
+                            Text(
+                                context.getString(R.string.v7_theme_note),
+                                color = noteColor,
+                                fontSize = 11.sp,
+                                lineHeight = 15.sp,
+                                modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp)
+                            )
+                        }
+                    }
+
+                    // === v7: ícones dos sistemas na Biblioteca ===
+                    // Padrão global (console / controle / sigla). A Biblioteca
+                    // lê o padrão ao abrir; o botão da Biblioteca alterna o
+                    // mesmo padrão. O modo próprio de um sistema (long-press
+                    // no ícone) prevalece sobre este padrão.
+                    item {
+                        SettingsSection(context.getString(R.string.v7_system_icons_title)) {
+                            DropdownRow(
+                                context.getString(R.string.v7_system_icons_title),
+                                listOf(
+                                    SystemIconMode.CONSOLE.name to context.getString(R.string.v7_mode_console),
+                                    SystemIconMode.CONTROLLER.name to context.getString(R.string.v7_mode_controller),
+                                    SystemIconMode.ABBREV.name to context.getString(R.string.v7_mode_abbrev)
+                                ),
+                                iconMode
+                            ) { code ->
+                                val mode = try {
+                                    SystemIconMode.valueOf(code)
+                                } catch (_: IllegalArgumentException) {
+                                    SystemIconMode.CONSOLE
+                                }
+                                iconMode = mode.name
+                                SystemIconPrefs.setGlobalMode(context, mode)
+                            }
+                            Text(
+                                context.getString(R.string.v7_system_icons_note),
                                 color = noteColor,
                                 fontSize = 11.sp,
                                 lineHeight = 15.sp,
@@ -369,6 +434,44 @@ fun SettingsScreen(
                                        "4xbr" to "4XBR", "4xbr_dot" to context.getString(R.string.ui_filter_4xbr_dot), "hq4x_dot" to context.getString(R.string.ui_filter_hq4x_dot)),
                                 padLayout.videoFilter
                             ) { updateLayout(padLayout.copy {videoFilter = it}) }
+
+                            // ★★ v7: geração de quadros — SÓ Switch (Eden, fluxo
+                            //   óptico no Vulkan) e Wii U (Cemu, LSFG + Lossless.dll)
+                            //   têm FG real. Nos núcleos 2D não há textura
+                            //   acessível para interpolar (ver nota abaixo) — não
+                            //   existe botão falso aqui: o toque abre as opções
+                            //   do Switch, onde fica o controle real do Eden.
+                            SettingsRow(
+                                context.getString(R.string.v7_fg_title),
+                                "Switch: " + (if (padLayout.edFrameGen == "true") context.getString(R.string.v7_fg_on) else context.getString(R.string.v7_fg_off)) +
+                                    " · Wii U: " + (if (padLayout.cwFrameGen == "true") context.getString(R.string.v7_fg_on) else context.getString(R.string.v7_fg_off))
+                            ) { selectedCore = GamePlatform.NSWITCH }
+                            Text(
+                                context.getString(R.string.v7_fg_note_2d),
+                                color = noteColor,
+                                fontSize = 11.sp,
+                                lineHeight = 15.sp,
+                                modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp)
+                            )
+                        }
+                    }
+
+                    // === Drivers Turnip (v7: busca no GitHub) ===
+                    item {
+                        SettingsSection(context.getString(R.string.v7_turnip_title)) {
+                            SettingsRow(
+                                context.getString(R.string.v7_turnip_search_button),
+                                context.getString(R.string.v7_turnip_subtitle)
+                            ) { onOpenTurnipSearch() }
+                        }
+                    }
+                    // === v7: backup, BIOS, perfis por jogo e conquistas ===
+                    item {
+                        SettingsSection(context.getString(R.string.v7_backup_settings_title)) {
+                            SettingsRow(context.getString(R.string.v7_backup_settings_title), context.getString(R.string.v7_backup_settings_sub), trailing = { Arrow() }) { onOpenBackup() }
+                            SettingsRow(context.getString(R.string.v7_bios_settings_title), context.getString(R.string.v7_bios_settings_sub), trailing = { Arrow() }) { onOpenBiosManager() }
+                            SettingsRow(context.getString(R.string.v7_profile_settings_title), context.getString(R.string.v7_profile_settings_sub), trailing = { Arrow() }) { onOpenGameProfiles() }
+                            SettingsRow(context.getString(R.string.v7_ach_settings_title), context.getString(R.string.v7_ach_settings_sub), trailing = { Arrow() }) { onOpenAchievements() }
                         }
                     }
 
@@ -426,7 +529,7 @@ fun SettingsScreen(
                                 trailing = {
                                     Switch(checked = padLayout.highQualityScaling, onCheckedChange = {
                                         updateLayout(padLayout.copy {highQualityScaling = it})
-                                    }, colors = SwitchDefaults.colors(checkedThumbColor = Color.White, checkedTrackColor = Color(0xFFE74C3C)))
+                                    }, colors = SwitchDefaults.colors(checkedThumbColor = Color.White, checkedTrackColor = switchTrack))
                                 }
                             )
                             // 全局 FPS 显示 —— 游戏画面左上角实时显示模拟帧率
@@ -437,7 +540,7 @@ fun SettingsScreen(
                                 trailing = {
                                     Switch(checked = padLayout.showFps, onCheckedChange = {
                                         updateLayout(padLayout.copy {showFps = it})
-                                    }, colors = SwitchDefaults.colors(checkedThumbColor = Color.White, checkedTrackColor = Color(0xFFE74C3C)))
+                                    }, colors = SwitchDefaults.colors(checkedThumbColor = Color.White, checkedTrackColor = switchTrack))
                                 }
                             )
                         }
@@ -455,7 +558,7 @@ fun SettingsScreen(
                                     trailing = {
                                         Switch(checked = padLayout.showPad, onCheckedChange = {
                                             updateLayout(padLayout.copy {showPad = it})
-                                        }, colors = SwitchDefaults.colors(checkedThumbColor = Color.White, checkedTrackColor = Color(0xFFE74C3C)))
+                                        }, colors = SwitchDefaults.colors(checkedThumbColor = Color.White, checkedTrackColor = switchTrack))
                                     }
                                 )
                                 // 1P/2P/3P/4P 玩家切换悬浮球（小圆形、可拖动）
@@ -464,7 +567,7 @@ fun SettingsScreen(
                                     trailing = {
                                         Switch(checked = padLayout.showPlayerSwitch, onCheckedChange = {
                                             updateLayout(padLayout.copy {showPlayerSwitch = it})
-                                        }, colors = SwitchDefaults.colors(checkedThumbColor = Color.White, checkedTrackColor = Color(0xFFE74C3C)))
+                                        }, colors = SwitchDefaults.colors(checkedThumbColor = Color.White, checkedTrackColor = switchTrack))
                                     }
                                 )
                             } else {
@@ -474,7 +577,6 @@ fun SettingsScreen(
                                 )
                             }
                             SettingsRow(context.getString(R.string.ui_keymap), if (isTv) context.getString(R.string.ui_keymap_tv) else context.getString(R.string.ui_keymap_sub), trailing = { Arrow() }) { onOpenKeyMap() }
-                            SettingsRow(context.getString(R.string.v6_core_update_title), context.getString(R.string.v6_core_update_subtitle), trailing = { Arrow() }) { onOpenCoreUpdate() }
                             // Controles físicos conectados (USB-C/OTG e Bluetooth).
                             // O Android entrega os dois transportes como KeyEvent,
                             // então o mapeamento em "按键映射" vale para ambos.
@@ -577,6 +679,16 @@ fun SettingsScreen(
                         }
                     }
 
+                    // === v7: manual do usuario (em portugues) ===
+                    // Abre a tela do manual (ManualScreen): biblioteca,
+                    // importar ROMs, mapear controles, overlay, filtros,
+                    // formatos de tela, temas, save states, cheats e netplay.
+                    item {
+                        SettingsSection(context.getString(R.string.v7_manual_section)) {
+                            SettingsRow(context.getString(R.string.v7_manual_title), context.getString(R.string.v7_manual_sub), trailing = { Arrow() }) { onOpenManual() }
+                        }
+                    }
+
                     // === 关于 ===
                     item {
                         SettingsSection(context.getString(R.string.ui_about)) {
@@ -585,6 +697,9 @@ fun SettingsScreen(
                                 trailing = { ValueText(context.getString(R.string.ui_cores_count)) })
                             SettingsRow(context.getString(R.string.ui_license), "MIT License", trailing = { Arrow() }) {
                                 dialogText = context.getString(R.string.ui_license_text)
+                            }
+                            SettingsRow(context.getString(R.string.v7_image_credits_title), context.getString(R.string.v7_image_credits_sub), trailing = { Arrow() }) {
+                                dialogText = context.getString(R.string.v7_image_credits_text)
                             }
                         }
                     }
@@ -617,6 +732,20 @@ private fun isAmoledTheme(): Boolean {
     return themeMode == AppThemeMode.AMOLED
 }
 
+// v7: true no tema Moderno e no Moderno AMOLED (acentos ciano + violeta).
+@Composable
+private fun isModernTheme(): Boolean {
+    val themeMode by SettingsRepository.themeSafe.collectAsState(initial = "system")
+    return themeMode == AppThemeMode.MODERN || themeMode == AppThemeMode.MODERN_AMOLED
+}
+
+// v7: true nos temas de preto puro (AMOLED da v6 e Moderno AMOLED).
+@Composable
+private fun isPureBlackTheme(): Boolean {
+    val themeMode by SettingsRepository.themeSafe.collectAsState(initial = "system")
+    return themeMode == AppThemeMode.AMOLED || themeMode == AppThemeMode.MODERN_AMOLED
+}
+
 @Composable
 internal fun SettingsSection(title: String, content: @Composable () -> Unit) {
     // 自定义背景(图片/视频)激活时改用半透明深色玻璃卡片；★ Neon 新UI 模式下
@@ -624,15 +753,21 @@ internal fun SettingsSection(title: String, content: @Composable () -> Unit) {
     val onCustomBg = AppBackgroundState.active
     val neon = NeonUi.isNeon
     val amoled = isAmoledTheme()
+    // v7: temas novos — preto puro usa cartao quase preto; Moderno usa
+    // cartao ardosia; nos dois o titulo e branco para continuar legivel.
+    val pureBlack = isPureBlackTheme()
+    val modern = isModernTheme()
     val cardBg = when {
         neon -> Color(0xE60A1020)
-        amoled -> Color(0xFF0D0D0D)
+        pureBlack -> Color(0xFF0D0D0D)
+        modern -> Color(0xFF1A2436)
         onCustomBg -> Color.Black.copy(alpha = 0.42f)
         else -> Color.White.copy(alpha = 0.65f)
     }
     val titleColor = when {
         neon -> Neon.Text
-        amoled -> Color.White
+        pureBlack -> Color.White
+        modern -> Color.White
         onCustomBg -> Color.White
         else -> Color(0xFF1E2A3A)
     }
@@ -662,9 +797,11 @@ internal fun SettingsRow(
     val onCustomBg = AppBackgroundState.active
     val neon = NeonUi.isNeon
     val amoled = isAmoledTheme()
+    val modern = isModernTheme()
     val rowBg = when {
         focused && neon -> Neon.BgPanelHi
         focused && amoled -> Color.White.copy(alpha = 0.08f)
+        focused && modern -> Color.White.copy(alpha = 0.08f)
         focused && onCustomBg -> Color.White.copy(alpha = 0.14f)
         focused -> Color.White.copy(alpha = 0.85f)
         else -> Color.Transparent
@@ -672,12 +809,14 @@ internal fun SettingsRow(
     val titleColor = when {
         neon -> Neon.TextHi
         amoled -> Color(0xFFF2F2F2)
+        modern -> Color(0xFFF1F5F9)
         onCustomBg -> Color.White
         else -> Color(0xFF1E2A3A)
     }
     val subtitleColor = when {
         neon -> Neon.TextDim
         amoled -> Color(0xFFC9C9C9)
+        modern -> Color(0xFFCBD5E1)
         onCustomBg -> Color.White.copy(alpha = 0.72f)
         else -> Color(0xFF4A5568)
     }
@@ -714,9 +853,11 @@ internal fun DropdownRow(
     val onCustomBg = AppBackgroundState.active
     val neon = NeonUi.isNeon
     val amoled = isAmoledTheme()
+    val modern = isModernTheme()
     val rowBg = when {
         focused && neon -> Neon.BgPanelHi
         focused && amoled -> Color.White.copy(alpha = 0.08f)
+        focused && modern -> Color.White.copy(alpha = 0.08f)
         focused && onCustomBg -> Color.White.copy(alpha = 0.14f)
         focused -> Color.White.copy(alpha = 0.85f)
         else -> Color.Transparent
@@ -724,11 +865,13 @@ internal fun DropdownRow(
     val labelColor = when {
         neon -> Neon.TextHi
         amoled -> Color(0xFFF2F2F2)
+        modern -> Color(0xFFF1F5F9)
         onCustomBg -> Color.White
         else -> Color(0xFF1E2A3A)
     }
     val valueColor = when {
         neon -> Neon.Accent
+        modern -> Color(0xFF7DD3FC)
         amoled -> Color(0xFFFF8A7A)
         else -> Color(0xFFE74C3C)
     }
@@ -756,10 +899,12 @@ internal fun DropdownRow(
 
 @Composable internal fun Arrow() {
     val amoled = isAmoledTheme()
+    val modern = isModernTheme()
     Icon(Icons.Rounded.ChevronRight, contentDescription = null,
         tint = when {
             NeonUi.isNeon -> Neon.TextDim
             amoled -> Color(0xFFC9C9C9)
+            modern -> Color(0xFFCBD5E1)
             AppBackgroundState.active -> Color.White.copy(alpha = 0.72f)
             else -> Color(0xFF4A5568)
         },
@@ -767,10 +912,12 @@ internal fun DropdownRow(
 }
 @Composable internal fun ValueText(v: String) {
     val amoled = isAmoledTheme()
+    val modern = isModernTheme()
     Text(v,
         color = when {
             NeonUi.isNeon -> Neon.Text
             amoled -> Color(0xFFC9C9C9)
+            modern -> Color(0xFFCBD5E1)
             AppBackgroundState.active -> Color.White.copy(alpha = 0.72f)
             else -> Color(0xFF4A5568)
         },

@@ -260,6 +260,20 @@ object NativeLibrary {
     external fun getVulkanApiVersion(): String
     external fun getGpuModel(): String
 
+    /**
+     * ★★ v7 (Turnip): biblioteca do driver personalizado que o adrenotools
+     * carregou de fato (ex.: "vulkan.adreno.so"); vazio = o núcleo caiu
+     * para o driver do sistema (o .so personalizado falhou ao carregar).
+     * Native: EmulationSession::GetActiveCustomDriverName.
+     */
+    external fun getActiveCustomDriverName(): String
+
+    /**
+     * ★★ v7 (FG): o aparelho suporta geração de quadros (Vulkan com
+     * float16 + memory model). Native: GetFrameGenerationSupport.
+     */
+    external fun supportsFrameGeneration(): Boolean
+
     external fun applySettings()
     external fun logSettings()
     external fun logDeviceInfo()

@@ -29,6 +29,8 @@ gson = "2.9.0"
 guava = "31.0.1-android"
 rxandroid = "2.1.1"
 zip4j = "2.10.0"
+commons-compress = "1.27.1"
+xz = "1.9"
 constraintlayout = "2.1.4"
 acra = "5.9.3"
 volley = "1.2.1"
@@ -88,6 +90,8 @@ gson = { group = "com.google.code.gson", name = "gson", version.ref = "gson" }
 guava = { group = "com.google.guava", name = "guava", version.ref = "guava" }
 rxandroid = { group = "io.reactivex.rxjava2", name = "rxandroid", version.ref = "rxandroid" }
 zip4j = { group = "net.lingala.zip4j", name = "zip4j", version.ref = "zip4j" }
+commons-compress = { group = "org.apache.commons", name = "commons-compress", version.ref = "commons-compress" }
+xz = { group = "org.tukaani", name = "xz", version.ref = "xz" }
 # J2ME additional dependencies
 acra = { group = "ch.acra", name = "acra-dialog", version.ref = "acra" }
 volley = { group = "com.android.volley", name = "volley", version.ref = "volley" }

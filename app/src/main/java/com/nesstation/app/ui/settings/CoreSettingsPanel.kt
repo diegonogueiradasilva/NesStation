@@ -2559,6 +2559,10 @@ fun CoreSettingsPanel(
                                "quality" to "Qualidade (lento · melhor)"),
                         padLayout.cwFrameGenQuality
                     ) { updateLayout(padLayout.copy {cwFrameGenQuality = it}) }
+                    // ★★ v7: nota honesta — LSFG exige o Lossless.dll do usuário
+                    //   (licença proprietária, não acompanha o app); sem a DLL
+                    //   a geração fica desligada (ver seção do Lossless.dll abaixo).
+                    InfoRow(context.getString(R.string.v7_fg_cemu_note))
                     DropdownRow("Cancelar renderização de sombras",
                         // ★★★ R7: 阴影比较采样全部替换为“完全受光”—— 阴影消失、
                         //   画面正常亮度（不是变黑）。非原生分辨率阴影发黑的
@@ -2874,6 +2878,33 @@ fun CoreSettingsPanel(
                     listOf("0" to "Automático (padrão)", "60" to "60", "90" to "90", "120" to "120"),
                     padLayout.edFrameGenTarget
                 ) { updateLayout(padLayout.copy {edFrameGenTarget = it}) }
+                // ★★ v7: multiplicador da geração de quadros (frame_gen_multiplier
+                //   2..4, settings.h) — aplicado pelo EdenEngine junto com
+                //   frameGen/frameGenTarget a cada início de jogo.
+                DropdownRow(context.getString(R.string.v7_fg_multiplier),
+                    listOf("2" to "2x (padrão · 30→60 percebidos)",
+                           "3" to "3x (30→90 percebidos · precisa de GPU forte)",
+                           "4" to "4x (30→120 percebidos · só para telas de 120 Hz)"),
+                    padLayout.edFrameGenMultiplier
+                ) { updateLayout(padLayout.copy {edFrameGenMultiplier = it}) }
+                // ★★ v7: gate de suporte + nota honesta (latência, FPS real não
+                //   muda, FIFO forçado com FG ligado — ver EdenEngine).
+                var fgSupported by remember { mutableStateOf<Boolean?>(null) }
+                LaunchedEffect(Unit) {
+                    fgSupported = withContext(Dispatchers.IO) {
+                        try {
+                            if (!com.nesstation.app.core.jni.EdenNative.ensureLoaded()) null
+                            else org.yuzu.yuzu_emu.NativeLibrary.supportsFrameGeneration()
+                        } catch (_: Throwable) { null }
+                    }
+                }
+                val fgGate = when (fgSupported) {
+                    true -> context.getString(R.string.v7_fg_eden_supported)
+                    false -> context.getString(R.string.v7_fg_eden_unsupported)
+                    null -> null
+                }
+                val fgNote = context.getString(R.string.v7_fg_eden_note)
+                InfoRow(if (fgGate != null) fgGate + "\n" + fgNote else fgNote)
                 DropdownRow("Patch para drivers Qualcomm antigos",
                     // "patch_old_qcom_drivers"：老 Adreno 驱动纹理花屏修复
                     listOf("false" to "Desligado (padrão)", "true" to "Ligado (experimente se a imagem falhar em drivers antigos)"),
@@ -4053,8 +4084,25 @@ fun EdenDriverSection(
                 driverSupported = try {
                     org.yuzu.yuzu_emu.utils.GpuDriverHelper.supportsCustomDriverLoading()
                 } catch (_: Throwable) { false }
+                // ★★ v7 (Turnip tem que funcionar de verdade): mostra qual driver
+                //   o adrenotools CARREGOU de fato — o fallback para o sistema é
+                //   silencioso no native, e sem isto um driver instalado que
+                //   falhou ao carregar pareceria ativo.
+                val activeLib = try { engine.activeCustomDriverName() } catch (_: Throwable) { null }
+                val installedName = try {
+                    org.yuzu.yuzu_emu.utils.GpuDriverHelper.installedCustomDriverData.name
+                } catch (_: Throwable) { null }
+                // null = lib nativa antiga sem a verificação (some na próxima
+                // build); nesse caso não afirma nada sobre o driver ativo.
+                val driverVerdict = when {
+                    activeLib == null -> null
+                    activeLib.isNotBlank() -> ctx.getString(R.string.v7_driver_loaded, activeLib)
+                    installedName != null -> ctx.getString(R.string.v7_driver_fallback, installedName)
+                    else -> ctx.getString(R.string.v7_driver_system)
+                }
                 infoLine = "Driver atual: ${engine.currentGpuDriver()}\n" +
-                    engine.vulkanInfo() + "\nBackend da CPU: " + engine.cpuBackend()
+                    engine.vulkanInfo() + "\nBackend da CPU: " + engine.cpuBackend() +
+                    (if (driverVerdict != null) "\n" + driverVerdict else "")
             } catch (_: Throwable) {}
         }
     }
@@ -4075,7 +4123,8 @@ fun EdenDriverSection(
         }
         Text(
             "Drivers personalizados são carregados via adrenotools na inicialização do núcleo — depois de trocar, reinicie o jogo para valer." +
-                "O zip do driver precisa ter meta.json (name/library/minApi) e o .so correspondente." +
+                "O zip do driver precisa ter meta.json (name/library/minApi) e o .so correspondente (zips Turnip sem meta.json são aceitos: o app gera os metadados a partir do .so)." +
+                "\nSem um driver? Em Configurações → Buscar drivers Turnip, pesquise um compatível com seu aparelho no GitHub." +
                 (if (!driverSupported) "\nO aparelho atual não suporta carregar drivers personalizados (não Adreno/sem KGSL)." else ""),
             color = dimColor, fontSize = 10.sp, lineHeight = 15.sp)
 

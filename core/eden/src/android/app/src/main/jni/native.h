@@ -43,6 +43,10 @@ public:
                              const std::string& custom_driver_name,
                              const std::string& file_redirect_dir);
 
+    // Nome da biblioteca do driver personalizado carregado de fato
+    // (vazio = caiu para o driver do sistema). Ver InitializeGpuDriver.
+    std::string GetActiveCustomDriverName() const;
+
     bool IsRunning() const;
     bool IsPaused() const;
     void PauseEmulation();
@@ -102,6 +106,7 @@ private:
 
     // GPU driver parameters
     std::shared_ptr<Common::DynamicLibrary> m_vulkan_library;
+    std::string m_active_custom_driver_name;
 
     // Synchronization
     std::condition_variable_any m_cv;

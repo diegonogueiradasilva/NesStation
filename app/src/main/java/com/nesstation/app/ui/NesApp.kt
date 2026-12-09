@@ -43,7 +43,6 @@ import com.nesstation.app.ui.home.HomeScreen
 import com.nesstation.app.ui.library.LibraryScreen
 import com.nesstation.app.ui.library.scanForRoms
 import com.nesstation.app.ui.settings.KeyMapScreen
-import com.nesstation.app.ui.settings.CoreUpdateScreen
 import com.nesstation.app.ui.settings.SettingsScreen
 import com.nesstation.app.ui.tv.TvHomeScreen
 import com.nesstation.app.ui.files.FileListScreen
@@ -70,7 +69,6 @@ object Routes {
     const val HISTORY = "history"
     const val SETTINGS = "settings"
     const val KEYMAP = "keymap"
-    const val CORE_UPDATE = "core_update"
     const val FILE_LIST = "file_list"
     const val SWF_LIST = "swf_list"
     const val ONLINE_GAMES = "online_games"
@@ -79,6 +77,21 @@ object Routes {
     const val BATTLE_MATCH = "battle_match/{roomId}/{gameId}/{isHost}/{tcpAddr}/{platform}/{fileName}/{spectate}/{wantSlot}"
     const val WEB_GAME = "web_game/{url}/{uaMode}"
     const val ABOUT = "about"
+    // v7: manual do usuario em portugues (ManualScreen).
+    const val MANUAL = "manual"
+    // v7: busca de drivers Turnip no GitHub (TurnipDriverSearchScreen).
+    const val TURNIP_SEARCH = "turnip_search"
+    // ★★ v7: save states por jogo, backup, convite netplay, conquistas,
+    //   gerenciador de BIOS e perfis por jogo.
+    const val SAVE_STATES = "save_states/{gameId}"
+    const val BACKUP = "backup"
+    const val NETPLAY_INVITE = "netplay_invite"
+    const val ACHIEVEMENTS = "achievements"
+    const val BIOS_MANAGER = "bios_manager"
+    const val GAME_PROFILES = "game_profiles"
+    const val GAME_PROFILE = "game_profile/{gameId}"
+    fun saveStates(gameId: String) = "save_states/$gameId"
+    fun gameProfile(gameId: String) = "game_profile/$gameId"
     const val EMULATOR = "emulator/{gameId}"
     const val SWF_PLAYER = "swf_player/{swfPath}"
     fun library(platform: GamePlatform? = null): String =
@@ -411,7 +424,8 @@ private fun PhoneNavHost(
                 onHome = { nav.popBackStack(Routes.HOME, inclusive = false) },
                 onOpenMatch = { args ->
                     nav.navigate(Routes.battleMatch(args.roomId, args.gameId, args.isHost, args.tcpAddr, args.platform.name, args.fileName, args.spectate, args.wantSlot))
-                }
+                },
+                onOpenInvite = { nav.navigate(Routes.NETPLAY_INVITE) }
             )
         }
         composable(
@@ -482,7 +496,9 @@ private fun PhoneNavHost(
                 },
                 onGamesChanged = reloadGames,
                 initialPlatform = platformStr?.takeIf { it.isNotBlank() }
-                    ?.let { GamePlatform.fromString(it) }
+                    ?.let { GamePlatform.fromString(it) },
+                onOpenManual = { nav.navigate(Routes.MANUAL) },
+                onOpenSaves = { game -> nav.navigate(Routes.saveStates(game.id)) }
             )
         }
         composable(Routes.FILE_LIST) {
@@ -546,7 +562,9 @@ private fun PhoneNavHost(
                     onOpenGame = openGame,
                     onBack = { nav.popBackStack() },
                     onHome = { nav.popBackStack(Routes.HOME, inclusive = false) },
-                    onGamesChanged = reloadGames
+                    onGamesChanged = reloadGames,
+                    onOpenManual = { nav.navigate(Routes.MANUAL) },
+                    onOpenSaves = { game -> nav.navigate(Routes.saveStates(game.id)) }
                 )
             }
         }
@@ -566,7 +584,9 @@ private fun PhoneNavHost(
                     onOpenGame = openGame,
                     onBack = { nav.popBackStack() },
                     onHome = { nav.popBackStack(Routes.HOME, inclusive = false) },
-                    onGamesChanged = reloadGames
+                    onGamesChanged = reloadGames,
+                    onOpenManual = { nav.navigate(Routes.MANUAL) },
+                    onOpenSaves = { game -> nav.navigate(Routes.saveStates(game.id)) }
                 )
             }
         }
@@ -575,21 +595,93 @@ private fun PhoneNavHost(
             if (com.nesstation.app.ui.neon.NeonUi.isNeon) {
                 com.nesstation.app.ui.neon.NeonSettingsScreen(
                     onBack = { nav.popBackStack() },
-                    onOpenKeyMap = { nav.navigate(Routes.KEYMAP) }
+                    onOpenKeyMap = { nav.navigate(Routes.KEYMAP) },
+                    onOpenTurnipSearch = { nav.navigate(Routes.TURNIP_SEARCH) }
                 )
             } else {
                 SettingsScreen(
                     onBack = { nav.popBackStack() },
                     onOpenKeyMap = { nav.navigate(Routes.KEYMAP) },
-                    onOpenCoreUpdate = { nav.navigate(Routes.CORE_UPDATE) }
+                    onOpenManual = { nav.navigate(Routes.MANUAL) },
+                    onOpenTurnipSearch = { nav.navigate(Routes.TURNIP_SEARCH) },
+                    onOpenBackup = { nav.navigate(Routes.BACKUP) },
+                    onOpenBiosManager = { nav.navigate(Routes.BIOS_MANAGER) },
+                    onOpenGameProfiles = { nav.navigate(Routes.GAME_PROFILES) },
+                    onOpenAchievements = { nav.navigate(Routes.ACHIEVEMENTS) }
                 )
             }
         }
         composable(Routes.KEYMAP) {
             KeyMapScreen(onBack = { nav.popBackStack() })
         }
-        composable(Routes.CORE_UPDATE) {
-            CoreUpdateScreen(onBack = { nav.popBackStack() })
+        composable(Routes.MANUAL) {
+            com.nesstation.app.ui.settings.ManualScreen(
+                onBack = { nav.popBackStack() }
+            )
+        }
+        composable(Routes.TURNIP_SEARCH) {
+            com.nesstation.app.ui.settings.TurnipDriverSearchScreen(
+                onBack = { nav.popBackStack() }
+            )
+        }
+        composable(
+            Routes.SAVE_STATES,
+            arguments = listOf(navArgument("gameId") { type = NavType.StringType })
+        ) { entry ->
+            val id = entry.arguments?.getString("gameId") ?: ""
+            val game = games.firstOrNull { it.id == id }
+                ?: RomStore.loadAll(ctx).firstOrNull { it.id == id }
+            if (game != null) {
+                com.nesstation.app.ui.saves.SaveStatesScreen(
+                    game = game,
+                    onBack = { nav.popBackStack() },
+                    onPlayWithSlot = { g, slot ->
+                        com.nesstation.app.core.storage.SaveStateStore.setPendingLoad(ctx, g.id, slot)
+                        nav.navigate(Routes.emulator(g.id))
+                    }
+                )
+            } else {
+                androidx.compose.runtime.LaunchedEffect(Unit) { nav.popBackStack() }
+            }
+        }
+        composable(Routes.BACKUP) {
+            com.nesstation.app.ui.saves.BackupScreen(
+                onBack = { nav.popBackStack() }
+            )
+        }
+        composable(Routes.NETPLAY_INVITE) {
+            com.nesstation.app.ui.battle.NetplayInviteScreen(
+                room = null,
+                onBack = { nav.popBackStack() },
+                onOpenMatch = { args ->
+                    nav.navigate(Routes.battleMatch(args.roomId, args.gameId, args.isHost, args.tcpAddr, args.platform.name, args.fileName, args.spectate, args.wantSlot))
+                }
+            )
+        }
+        composable(Routes.ACHIEVEMENTS) {
+            com.nesstation.app.ui.achievements.AchievementsScreen(
+                onBack = { nav.popBackStack() }
+            )
+        }
+        composable(Routes.BIOS_MANAGER) {
+            com.nesstation.app.ui.settings.BiosManagerScreen(
+                onBack = { nav.popBackStack() }
+            )
+        }
+        composable(Routes.GAME_PROFILES) {
+            com.nesstation.app.ui.settings.GameProfilesScreen(
+                onBack = { nav.popBackStack() },
+                onOpenProfile = { id -> nav.navigate(Routes.gameProfile(id)) }
+            )
+        }
+        composable(
+            Routes.GAME_PROFILE,
+            arguments = listOf(navArgument("gameId") { type = NavType.StringType })
+        ) { entry ->
+            com.nesstation.app.ui.settings.GameProfileScreen(
+                gameId = entry.arguments?.getString("gameId") ?: "",
+                onBack = { nav.popBackStack() }
+            )
         }
         composable(
             Routes.EMULATOR,
@@ -669,7 +761,8 @@ private fun TvNavHost(
                 onHome = { nav.popBackStack(Routes.HOME, inclusive = false) },
                 onOpenMatch = { args ->
                     nav.navigate(Routes.battleMatch(args.roomId, args.gameId, args.isHost, args.tcpAddr, args.platform.name, args.fileName, args.spectate, args.wantSlot))
-                }
+                },
+                onOpenInvite = { nav.navigate(Routes.NETPLAY_INVITE) }
             )
         }
         composable(
@@ -737,7 +830,9 @@ private fun TvNavHost(
                 onHome = { nav.popBackStack(Routes.HOME, inclusive = false) },
                 onGamesChanged = reloadGames,
                 initialPlatform = platformStr?.takeIf { it.isNotBlank() }
-                    ?.let { GamePlatform.fromString(it) }
+                    ?.let { GamePlatform.fromString(it) },
+                onOpenManual = { nav.navigate(Routes.MANUAL) },
+                onOpenSaves = { game -> nav.navigate(Routes.saveStates(game.id)) }
             )
         }
         composable(Routes.SWF_LIST) {
@@ -778,14 +873,85 @@ private fun TvNavHost(
             SettingsScreen(
                 onBack = { nav.popBackStack() },
                 onOpenKeyMap = { nav.navigate(Routes.KEYMAP) },
-                onOpenCoreUpdate = { nav.navigate(Routes.CORE_UPDATE) }
+                onOpenManual = { nav.navigate(Routes.MANUAL) },
+                onOpenTurnipSearch = { nav.navigate(Routes.TURNIP_SEARCH) },
+                onOpenBackup = { nav.navigate(Routes.BACKUP) },
+                onOpenBiosManager = { nav.navigate(Routes.BIOS_MANAGER) },
+                onOpenGameProfiles = { nav.navigate(Routes.GAME_PROFILES) },
+                onOpenAchievements = { nav.navigate(Routes.ACHIEVEMENTS) }
+            )
+        }
+        composable(Routes.MANUAL) {
+            com.nesstation.app.ui.settings.ManualScreen(
+                onBack = { nav.popBackStack() }
+            )
+        }
+        composable(Routes.TURNIP_SEARCH) {
+            com.nesstation.app.ui.settings.TurnipDriverSearchScreen(
+                onBack = { nav.popBackStack() }
+            )
+        }
+        composable(
+            Routes.SAVE_STATES,
+            arguments = listOf(navArgument("gameId") { type = NavType.StringType })
+        ) { entry ->
+            val id = entry.arguments?.getString("gameId") ?: ""
+            val game = games.firstOrNull { it.id == id }
+                ?: RomStore.loadAll(ctx).firstOrNull { it.id == id }
+            if (game != null) {
+                com.nesstation.app.ui.saves.SaveStatesScreen(
+                    game = game,
+                    onBack = { nav.popBackStack() },
+                    onPlayWithSlot = { g, slot ->
+                        com.nesstation.app.core.storage.SaveStateStore.setPendingLoad(ctx, g.id, slot)
+                        nav.navigate(Routes.emulator(g.id))
+                    }
+                )
+            } else {
+                androidx.compose.runtime.LaunchedEffect(Unit) { nav.popBackStack() }
+            }
+        }
+        composable(Routes.BACKUP) {
+            com.nesstation.app.ui.saves.BackupScreen(
+                onBack = { nav.popBackStack() }
+            )
+        }
+        composable(Routes.NETPLAY_INVITE) {
+            com.nesstation.app.ui.battle.NetplayInviteScreen(
+                room = null,
+                onBack = { nav.popBackStack() },
+                onOpenMatch = { args ->
+                    nav.navigate(Routes.battleMatch(args.roomId, args.gameId, args.isHost, args.tcpAddr, args.platform.name, args.fileName, args.spectate, args.wantSlot))
+                }
+            )
+        }
+        composable(Routes.ACHIEVEMENTS) {
+            com.nesstation.app.ui.achievements.AchievementsScreen(
+                onBack = { nav.popBackStack() }
+            )
+        }
+        composable(Routes.BIOS_MANAGER) {
+            com.nesstation.app.ui.settings.BiosManagerScreen(
+                onBack = { nav.popBackStack() }
+            )
+        }
+        composable(Routes.GAME_PROFILES) {
+            com.nesstation.app.ui.settings.GameProfilesScreen(
+                onBack = { nav.popBackStack() },
+                onOpenProfile = { id -> nav.navigate(Routes.gameProfile(id)) }
+            )
+        }
+        composable(
+            Routes.GAME_PROFILE,
+            arguments = listOf(navArgument("gameId") { type = NavType.StringType })
+        ) { entry ->
+            com.nesstation.app.ui.settings.GameProfileScreen(
+                gameId = entry.arguments?.getString("gameId") ?: "",
+                onBack = { nav.popBackStack() }
             )
         }
         composable(Routes.KEYMAP) {
             KeyMapScreen(onBack = { nav.popBackStack() })
-        }
-        composable(Routes.CORE_UPDATE) {
-            CoreUpdateScreen(onBack = { nav.popBackStack() })
         }
         composable(
             Routes.EMULATOR,

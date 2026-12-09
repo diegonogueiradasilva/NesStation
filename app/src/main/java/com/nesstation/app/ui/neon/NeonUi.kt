@@ -149,7 +149,8 @@ fun platformEra(p: GamePlatform): String = when (p) {
 fun neonFormatPlayTime(ms: Long): String = when {
     ms <= 0L -> "—"
     ms < 60 * 60 * 1000L -> "${ms / 60_000L} min"
-    else -> String.format("%.1f h", ms / 3_600_000.0)
+    // v7 polimento: Locale.US - em pt-BR "%.1f" gerava "3,2 h".
+    else -> String.format(java.util.Locale.US, "%.1f h", ms / 3_600_000.0)
 }
 
 /** 格式化「最近游玩」相对时间。 */

@@ -9,6 +9,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.SportsEsports
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -98,6 +99,8 @@ fun BattleMatchScreen(
     var romFile by remember { mutableStateOf<File?>(null) }
     var errorMsg by remember { mutableStateOf<String?>(null) }
     var showExitConfirm by remember { mutableStateOf(false) }
+    // v7: diálogo de convite da sala (código + compartilhar).
+    var showInvite by remember { mutableStateOf(false) }
     // ★★ v4.4：观战模式文案（不占座位，同画面观战）
     var roleText by remember {
         mutableStateOf(
@@ -318,12 +321,33 @@ fun BattleMatchScreen(
                 netReady && !args.isHost -> "Entrando na batalha…"
                 else -> "Conectando ao servidor de batalha…"
             }
-            LoadingScreen(
-                text = text,
-                subtext = roleText,
-                onExit = { showExitConfirm = true }
-            )
+            Box(modifier = Modifier.fillMaxSize()) {
+                LoadingScreen(
+                    text = text,
+                    subtext = roleText,
+                    onExit = { showExitConfirm = true }
+                )
+                // v7: convidar um amigo para a sala (só o anfitrião, com a ROM pronta).
+                if (args.isHost && rom != null) {
+                    Button(
+                        onClick = { showInvite = true },
+                        modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 32.dp)
+                    ) {
+                        Text(context.getString(R.string.v7_netplay_invite_title))
+                    }
+                }
+            }
         }
+    }
+
+    // v7: diálogo de convite (código da sala + compartilhar).
+    if (showInvite) {
+        com.nesstation.app.ui.battle.InviteRoomDialog(
+            roomId = args.roomId,
+            gameTitle = args.gameId,
+            gameId = args.gameId,
+            onDismiss = { showInvite = false }
+        )
     }
 
     // 退出确认弹窗（在 Loading / Error 态下使用；EmulatorScreen 内部有自己的退出菜单）

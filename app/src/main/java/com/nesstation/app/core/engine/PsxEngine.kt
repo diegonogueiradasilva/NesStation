@@ -58,6 +58,8 @@ class PsxEngine private constructor() : EmulatorEngine, RamCheatEngine {
         private set
 
     @Volatile private var _ffSpeed = 0
+    // ★ v7 economia de bateria: limite de FPS (0 = sem limite; fast-forward ignora).
+    @Volatile private var _frameLimitHz = 0
     @Volatile private var hasSurface = false
     @Volatile private var _paused = false
 
@@ -167,7 +169,10 @@ class PsxEngine private constructor() : EmulatorEngine, RamCheatEngine {
                     //    Native applySpeed() also skips blits on non-presented
                     //    frames, keeping ANativeWindow_lock off the hot path.
                     val ff = _ffSpeed
-                    val hz = if (ff > 0) _targetHz * ff else _targetHz
+                    var hz = if (ff > 0) _targetHz * ff else _targetHz
+                    // ★ v7 economia de bateria: limita a taxa (fast-forward ignora).
+                    val limit = _frameLimitHz
+                    if (limit > 0 && ff <= 0) hz = minOf(hz, limit)
                     val paced = FramePacer.pace(t0, hz.coerceIn(30, 600))
                     if (!paced) break
                 }
@@ -229,6 +234,11 @@ class PsxEngine private constructor() : EmulatorEngine, RamCheatEngine {
     override fun setFastForward(speed: Int) {
         _ffSpeed = speed
         if (isLoaded) PsxNative.setFastForward(speed)
+    }
+
+    // ★ v7 economia de bateria (ver EmulatorEngine.setFrameLimit).
+    override fun setFrameLimit(hz: Int) {
+        _frameLimitHz = hz.coerceIn(0, 120)
     }
 
     override fun setPaused(paused: Boolean) {

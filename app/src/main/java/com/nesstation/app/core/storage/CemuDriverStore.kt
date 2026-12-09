@@ -111,8 +111,32 @@ object CemuDriverStore {
                 unzipSafely(input, tempDir)
             } ?: return InstallStatus.ERROR_INSTALLING to null
 
-            val meta = parseMetaFile(File(tempDir, META_FILE_NAME))
-                ?: return InstallStatus.ERROR_INSTALLING to null
+            var meta = parseMetaFile(File(tempDir, META_FILE_NAME))
+            if (meta == null) {
+                // ★★ v7: zips Turnip sem meta.json (ex.: builds CI do Mesa) —
+                //   sintetiza metadados a partir do .so Vulkan do zip, como o
+                //   Eden (GpuDriverHelper), em vez de rejeitar o driver.
+                val soFile = findDriverSo(tempDir)
+                    ?: return InstallStatus.ERROR_INSTALLING to null
+                val libName = soFile.name
+                if (soFile.parentFile != tempDir) {
+                    soFile.copyTo(File(tempDir, libName), overwrite = true)
+                }
+                val zipName = queryDisplayName(ctx, zipUri) ?: "Turnip"
+                meta = CemuDriverMetadata(
+                    schemaVersion = SUPPORTED_SCHEMA_VERSION,
+                    name = zipName.removeSuffix(".zip").removeSuffix(".ZIP")
+                        .replace(Regex("[_\\-]+"), " ").trim().ifBlank { "Turnip" },
+                    description = "Turnip (meta.json gerado pelo app)",
+                    author = "",
+                    packageVersion = "",
+                    vendor = "Turnip (Mesa)",
+                    driverVersion = "",
+                    minApi = 30,
+                    libraryName = libName
+                )
+                File(tempDir, META_FILE_NAME).writeText(metaJsonFor(meta))
+            }
             if (meta.schemaVersion != SUPPORTED_SCHEMA_VERSION ||
                 meta.minApi > Build.VERSION.SDK_INT ||
                 meta.libraryName.isBlank() ||
@@ -138,6 +162,38 @@ object CemuDriverStore {
             tempDir.deleteRecursively()
         }
     }
+
+    /** Procura o .so Vulkan do driver no diretório descompactado. */
+    private fun findDriverSo(dir: File): File? {
+        val sos = dir.walkTopDown()
+            .filter { it.isFile && it.name.lowercase().endsWith(".so") }.toList()
+        return sos.firstOrNull { it.name == "vulkan.adreno.so" }
+            ?: sos.firstOrNull { it.name == "libvulkan_adreno.so" }
+            ?: sos.firstOrNull { it.name.lowercase().contains("vulkan") }
+            ?: sos.firstOrNull { it.name.lowercase().contains("adreno") }
+            ?: sos.firstOrNull()
+    }
+
+    private fun metaJsonFor(meta: CemuDriverMetadata): String {
+        val obj = JSONObject()
+        obj.put("schemaVersion", meta.schemaVersion)
+        obj.put("name", meta.name)
+        obj.put("description", meta.description)
+        obj.put("author", meta.author)
+        obj.put("packageVersion", meta.packageVersion)
+        obj.put("vendor", meta.vendor)
+        obj.put("driverVersion", meta.driverVersion)
+        obj.put("minApi", meta.minApi)
+        obj.put("libraryName", meta.libraryName)
+        return obj.toString()
+    }
+
+    private fun queryDisplayName(ctx: Context, uri: Uri): String? = try {
+        ctx.contentResolver.query(uri, null, null, null, null)?.use { cursor ->
+            val idx = cursor.getColumnIndex(android.provider.OpenableColumns.DISPLAY_NAME)
+            if (idx >= 0 && cursor.moveToFirst()) cursor.getString(idx) else null
+        }
+    } catch (_: Exception) { null }
 
     /** 删除驱动（若为当前选中，同时回退系统驱动）。 */
     fun deleteDriver(ctx: Context, driver: CemuDriver) {

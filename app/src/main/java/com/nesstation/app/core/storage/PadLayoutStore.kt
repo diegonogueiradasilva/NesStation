@@ -1059,6 +1059,7 @@ class PadLayout {
     var edSampleShading: String = "0"     // "sample_shading_fraction" 0..100（%）采样着色（额外抗锯齿）
     var edFrameGen: String = "false"       // "frame_gen" 插帧（实验；需较强 GPU）
     var edFrameGenTarget: String = "0"    // "frame_gen_target_rate" 0=自动 或 60/90/120
+    var edFrameGenMultiplier: String = "2" // ★★ v7: "frame_gen_multiplier" 2..4 (2x padrão)
     var edPatchOldQcom: String = "false"  // "patch_old_qcom_drivers" 旧高通驱动 BCn 兼容补丁（特定老驱动花屏修复）
 
     // === SWITCH (Eden) v4：专属虚拟按键布局（双摇杆 + ZL/ZR + HOME + 截屏） ===
@@ -2254,6 +2255,7 @@ class PadLayout {
         edSampleShading = another.edSampleShading
         edFrameGen = another.edFrameGen
         edFrameGenTarget = another.edFrameGenTarget
+        edFrameGenMultiplier = another.edFrameGenMultiplier
         edPatchOldQcom = another.edPatchOldQcom
         switchLStick = another.switchLStick
         switchLStickP = another.switchLStickP
@@ -3644,6 +3646,8 @@ object PadLayoutStore {
                 if (it in listOf("true", "false")) it else "false" }
             edFrameGenTarget = (p.getString("ed_frame_gen_target", "0") ?: "0").let {
                 if (it in listOf("0", "60", "90", "120")) it else "0" }
+            edFrameGenMultiplier = (p.getString("ed_frame_gen_multiplier", "2") ?: "2").let {
+                if (it in listOf("2", "3", "4")) it else "2" }
             edPatchOldQcom = (p.getString("ed_patch_old_qcom", "false") ?: "false").let {
                 if (it in listOf("true", "false")) it else "false" }
             switchLStick = loadBtn(p, "switch_lstick",
@@ -4633,6 +4637,7 @@ object PadLayoutStore {
             putString("ed_sample_shading", layout.edSampleShading)
             putString("ed_frame_gen", layout.edFrameGen)
             putString("ed_frame_gen_target", layout.edFrameGenTarget)
+            putString("ed_frame_gen_multiplier", layout.edFrameGenMultiplier)
             putString("ed_patch_old_qcom", layout.edPatchOldQcom)
             saveBtn("switch_lstick", layout.switchLStick)
             saveBtn("switch_p_lstick", layout.switchLStickP)

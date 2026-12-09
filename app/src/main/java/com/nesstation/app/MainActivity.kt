@@ -93,7 +93,8 @@ private fun Root() {
     val systemDark = isSystemInDarkTheme()
     NesTheme(
         darkTheme = themeMode == "dark" || (themeMode == "system" && systemDark),
-        amoled = themeMode == "amoled"
+        amoled = themeMode == "amoled",
+        themeMode = themeMode
     ) {
         androidx.compose.foundation.layout.Box(
             modifier = Modifier

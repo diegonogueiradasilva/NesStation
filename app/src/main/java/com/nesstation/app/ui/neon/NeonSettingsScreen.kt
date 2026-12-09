@@ -88,7 +88,8 @@ import com.nesstation.app.ui.settings.CoreSettingsPanel
 @Composable
 fun NeonSettingsScreen(
     onBack: () -> Unit,
-    onOpenKeyMap: () -> Unit
+    onOpenKeyMap: () -> Unit,
+    onOpenTurnipSearch: () -> Unit = {}
 ) {
     val context = LocalContext.current
     var padLayout by remember { mutableStateOf(PadLayoutStore.load(context)) }
@@ -469,6 +470,8 @@ fun NeonSettingsScreen(
                                 NeonSettingsRow(context.getString(R.string.ui_scan_rom), context.getString(R.string.ui_go_library_import)) {
                                     dialogText = context.getString(R.string.ui_go_library_hint)
                                 }
+                                // v7: busca de drivers Turnip no GitHub.
+                                NeonSettingsRow(context.getString(R.string.v7_turnip_search_button), context.getString(R.string.v7_turnip_subtitle), showArrow = true) { onOpenTurnipSearch() }
                             }
                             selectedCategory == "cores" -> NeonSettingsSection(context.getString(R.string.ui_core_settings)) {
                                 NeonSettingsRow("FC / NES", context.getString(R.string.ui_core_nes), showArrow = true) { selectedCore = GamePlatform.NES }

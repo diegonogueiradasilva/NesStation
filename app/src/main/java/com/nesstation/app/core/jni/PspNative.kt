@@ -83,10 +83,6 @@ object PspNative {
     private fun findCoreLibPath(): String? {
         return try {
             val ctx = appContext ?: return null
-            // v6: override baixado pelo atualizador de nucleos tem prioridade;
-            // sem override valido, usa o .so embutido no APK (fallback).
-            val override = com.nesstation.app.ui.settings.CoreUpdateManager.overridePathFor(ctx, "libppsspp_libretro_android.so")
-            if (override != null) return override
             val nativeDir = ctx.applicationInfo.nativeLibraryDir
             for (name in arrayOf(
                 "libppsspp_libretro_android.so",   // canonical (lib* convention)

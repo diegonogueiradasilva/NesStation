@@ -79,10 +79,6 @@ object PceNative {
     private fun findCoreLibPath(): String? {
         return try {
             val ctx = appContext ?: return null
-            // v6: override baixado pelo atualizador de nucleos tem prioridade;
-            // sem override valido, usa o .so embutido no APK (fallback).
-            val override = com.nesstation.app.ui.settings.CoreUpdateManager.overridePathFor(ctx, "libgeargrafx_libretro_android.so")
-            if (override != null) return override
             val nativeDir = ctx.applicationInfo.nativeLibraryDir
             val libFile = java.io.File(nativeDir, "libgeargrafx_libretro_android.so")
             if (libFile.exists()) libFile.absolutePath else null

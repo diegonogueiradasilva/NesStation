@@ -167,6 +167,14 @@ interface EmulatorEngine {
     /** Set fast-forward speed (0 = off, 2/4/6/8/16 = speed multiplier). */
     fun setFastForward(speed: Int)
 
+    /**
+     * ★ v7 economia de bateria: limite de FPS da emulação (0 = sem limite).
+     * Default no-op — só os motores com loop Kotlin honram (NES/SFC/GB/GBA/
+     * MD/PCE/PSX/NDS-melonds/DOS/FBN + DC/PSP, que já tinham o método nas
+     * suas interfaces). O limite é ignorado durante o fast-forward.
+     */
+    fun setFrameLimit(hz: Int) {}
+
     /** Pause or resume emulation. */
     fun setPaused(paused: Boolean)
 

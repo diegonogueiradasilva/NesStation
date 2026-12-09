@@ -1,6 +1,5 @@
 package com.nesstation.app.ui.components
 
-import android.graphics.BitmapFactory
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.Image
@@ -40,7 +39,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.tv.foundation.lazy.list.TvLazyColumn
 import com.nesstation.app.core.model.GamePlatform
 import java.io.File
 
@@ -144,11 +142,10 @@ fun GameCard(
         if (coverPath != null) {
             val file = File(coverPath)
             if (file.exists()) {
-                try {
-                    bmp = BitmapFactory.decodeFile(coverPath)
-                } catch (_: Exception) {
-                    bmp = null
-                }
+                // v7 polimento: decodificacao com amostragem - a capa ocupa
+                // no maximo ~85.dp de altura no card; decodificar em
+                // resolucao total na thread principal travava a rolagem.
+                bmp = com.nesstation.app.ui.fsd.FsdImaging.decodeFile(coverPath, 512, 512)
             }
         }
         // Fallback: generate a title-based cover if no icon available.

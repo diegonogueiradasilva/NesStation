@@ -4,5 +4,9 @@
     <files-path name="screenshots" path="screenshots/" />
     <files-path name="saves" path="saves/" />
     <external-files-path name="external-roms" path="roms/" />
+    <!-- ★ v7: galeria de capturas — prints (Pictures/screenshots) e vídeos
+         (Movies/recordings) compartilháveis via FileProvider. -->
+    <external-files-path name="external-screenshots" path="Pictures/screenshots/" />
+    <external-files-path name="external-recordings" path="Movies/recordings/" />
     <cache-path name="cache" path="." />
 </paths>

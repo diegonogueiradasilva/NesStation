@@ -2573,7 +2573,8 @@ private fun BrowserHomeOverlay(
     val bgBitmap = remember(bgImagePath) {
         if (bgImagePath.isNullOrBlank()) null
         else try {
-            if (java.io.File(bgImagePath).exists()) android.graphics.BitmapFactory.decodeFile(bgImagePath) else null
+            // v7 polimento: imagem de fundo com amostragem (era resolucao total).
+            if (java.io.File(bgImagePath).exists()) com.nesstation.app.ui.fsd.FsdImaging.decodeFile(bgImagePath, 1280, 1280) else null
         } catch (_: Exception) { null }
     }
 
@@ -3063,7 +3064,8 @@ private fun DesktopShortcut(
         val path = fav.iconPath
         if (path.isNullOrBlank()) null
         else try {
-            if (java.io.File(path).exists()) android.graphics.BitmapFactory.decodeFile(path) else null
+            // v7 polimento: icone de 40.dp com amostragem (era resolucao total).
+            if (java.io.File(path).exists()) com.nesstation.app.ui.fsd.FsdImaging.decodeFile(path, 256, 256) else null
         } catch (_: Exception) { null }
     }
     val accent = FavAccentPalette[displayTitle.hashCode().mod(FavAccentPalette.size)]

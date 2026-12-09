@@ -22,7 +22,6 @@ jniLibs/
 │   ├── libfbneo_libretro_android.so         # FBNeo (Arcade core)
 │   ├── libgenesis_plus_gx_libretro_android.so  # Genesis-Plus-GX (MD core)
 │   ├── libgeargrafx_libretro_android.so     # Geargrafx (PCE core)
-│   ├── libmelonds_libretro_android.so       # melonDS (NDS core)
 │   ├── libpcsx_rearmed_libretro_android.so  # PCSX-ReARMed (PSX core)
 │   ├── libflycast_libretro_android.so       # Flycast (Dreamcast/NAOMI libretro core)
 │   ├── libdrastic_arm64.so / libdrastic_cpu.so  # DraStic（激烈 NDS 备选核心）
@@ -94,6 +93,23 @@ and lets us update the prebuilt core independently of the app build.
 
 ## Updating the prebuilt .so files
 
+> Ultima atualizacao: **09/12/2026** - os 7 nucleos libretro abaixo foram
+> substituidos pelos nightlies do buildbot de **09/12/2026** (arm64-v8a,
+> armeabi-v7a e x86_64): FBNeo, Flycast, Genesis Plus GX, Geargrafx,
+> DOSBox-Pure, PCSX-ReARMed e PPSSPP. Todos validados como ELF da ABI
+> correta exportando `retro_init` / `retro_api_version` /
+> `retro_get_system_info`. O antigo `libmelonds_libretro_android.so`
+> (melonDS 0.9.3 pre-compilado) foi **removido**: ele nao era carregado por
+> nada - o NDS usa `libndscore.so`, compilado do fonte em `core/melonds`
+> (melonDS 1.1, estatico, sem dlopen; ver `core/jni/nds_loader.cpp`:
+> `loadCoreLib()`).
+>
+> ATENCAO: o zip do buildbot extrai o `.so` **sem** o prefixo `lib`
+> (ex.: `fbneo_libretro_android.so`). O arquivo instalado TEM que se chamar
+> `lib<core>_libretro_android.so` - e o nome que os `*_loader.cpp`
+> procuram via `findCoreLibPath()`. Copiar sem renomear cria um arquivo
+> morto ao lado do antigo (o app continua usando o `.so` velho).
+
 To update to a newer libretro buildbot version:
 
 ```bash
@@ -103,7 +119,7 @@ for abi in arm64-v8a armeabi-v7a x86_64; do
     "https://buildbot.libretro.com/nightly/android/latest/${abi}/fbneo_libretro_android.so.zip"
   unzip -o /tmp/fbneo.zip -d /tmp/fbneo_extract
   cp /tmp/fbneo_extract/fbneo_libretro_android.so \
-     app/src/main/jniLibs/${abi}/
+     app/src/main/jniLibs/${abi}/libfbneo_libretro_android.so
 done
 
 # Genesis-Plus-GX
@@ -112,7 +128,7 @@ for abi in arm64-v8a armeabi-v7a x86_64; do
     "https://buildbot.libretro.com/nightly/android/latest/${abi}/genesis_plus_gx_libretro_android.so.zip"
   unzip -o /tmp/genesis.zip -d /tmp/genesis_extract
   cp /tmp/genesis_extract/genesis_plus_gx_libretro_android.so \
-     app/src/main/jniLibs/${abi}/
+     app/src/main/jniLibs/${abi}/libgenesis_plus_gx_libretro_android.so
 done
 
 # DOSBox-Pure
@@ -121,7 +137,7 @@ for abi in arm64-v8a armeabi-v7a x86_64; do
     "https://buildbot.libretro.com/nightly/android/latest/${abi}/dosbox_pure_libretro_android.so.zip"
   unzip -o /tmp/dosbox.zip -d /tmp/dosbox_extract
   cp /tmp/dosbox_extract/dosbox_pure_libretro_android.so \
-     app/src/main/jniLibs/${abi}/
+     app/src/main/jniLibs/${abi}/libdosbox_pure_libretro_android.so
 done
 
 # Flycast (Dreamcast / NAOMI / AtomisWave)

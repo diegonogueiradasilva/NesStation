@@ -29,6 +29,10 @@ object RomStore {
     //   只存在于内存 GameEntry，saveAll 从不落盘 → 重启后封面/时长全丢。
     private const val KEY_PREFIX_COVER = "rom_cover_"
     private const val KEY_PREFIX_PLAYTIME = "rom_playtime_"
+    // v7: jogo oculto + descricao automatica + caminho do compactado original.
+    private const val KEY_PREFIX_HIDDEN = "rom_hidden_"
+    private const val KEY_PREFIX_DESCRIPTION = "rom_description_"
+    private const val KEY_PREFIX_ARCHIVE = "rom_archive_"
 
     private val ACCENT_COLORS = listOf(
         0xFFE74C3C.toInt(), 0xFF27AE60.toInt(), 0xFF3498DB.toInt(),
@@ -133,6 +137,9 @@ object RomStore {
             val customTitle = p.getString("${KEY_PREFIX_CUSTOM_TITLE}$i", null)
             val coverPath = p.getString("${KEY_PREFIX_COVER}$i", null)
             val playTimeMs = p.getLong("${KEY_PREFIX_PLAYTIME}$i", 0L)
+            val hidden = p.getBoolean("${KEY_PREFIX_HIDDEN}$i", false)
+            val description = p.getString("${KEY_PREFIX_DESCRIPTION}$i", null)
+            val archivePath = p.getString("${KEY_PREFIX_ARCHIVE}$i", null)
             list.add(GameEntry(
                 id = id, title = title, romPath = path,
                 accent = Color(accentInt.toLong() and 0xFFFFFFFF),
@@ -142,7 +149,10 @@ object RomStore {
                 isFavorite = favorite,
                 customTitle = customTitle,
                 coverPath = coverPath,
-                playTimeMs = playTimeMs
+                playTimeMs = playTimeMs,
+                isHidden = hidden,
+                description = description,
+                archiveRomPath = archivePath
             ))
         }
         return list
@@ -176,6 +186,9 @@ object RomStore {
                 putString("${KEY_PREFIX_CUSTOM_TITLE}$i", entry.customTitle)
                 putString("${KEY_PREFIX_COVER}$i", entry.coverPath)
                 putLong("${KEY_PREFIX_PLAYTIME}$i", entry.playTimeMs)
+                putBoolean("${KEY_PREFIX_HIDDEN}$i", entry.isHidden)
+                putString("${KEY_PREFIX_DESCRIPTION}$i", entry.description)
+                putString("${KEY_PREFIX_ARCHIVE}$i", entry.archiveRomPath)
             }
             // 恢复被 clear() 清掉的文件夹记忆键。
             if (importedFolders != null) putString(KEY_IMPORTED_FOLDERS, importedFolders)
@@ -403,6 +416,37 @@ object RomStore {
         val idx = list.indexOfFirst { it.id == gameId }
         if (idx >= 0) {
             list[idx] = list[idx].copy(isFavorite = !list[idx].isFavorite)
+            saveAll(ctx, list)
+        }
+    }
+
+    /** v7: esconde/mostra um jogo na biblioteca (filtro "Ocultos"). */
+    fun setHidden(ctx: Context, gameId: String, hidden: Boolean) {
+        val list = loadAll(ctx)
+        val idx = list.indexOfFirst { it.id == gameId }
+        if (idx >= 0) {
+            list[idx] = list[idx].copy(isHidden = hidden)
+            saveAll(ctx, list)
+        }
+    }
+
+    /** v7: alterna o estado oculto de um jogo. */
+    fun toggleHidden(ctx: Context, gameId: String) {
+        val list = loadAll(ctx)
+        val idx = list.indexOfFirst { it.id == gameId }
+        if (idx >= 0) {
+            list[idx] = list[idx].copy(isHidden = !list[idx].isHidden)
+            saveAll(ctx, list)
+        }
+    }
+
+    /** v7: salva a descricao automatica de um jogo (null limpa). */
+    fun setDescription(ctx: Context, gameId: String, description: String?) {
+        val list = loadAll(ctx)
+        val idx = list.indexOfFirst { it.id == gameId }
+        if (idx >= 0) {
+            val cleaned = description?.trim()
+            list[idx] = list[idx].copy(description = if (cleaned.isNullOrBlank()) null else cleaned)
             saveAll(ctx, list)
         }
     }

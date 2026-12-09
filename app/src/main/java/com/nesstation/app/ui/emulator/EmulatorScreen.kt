@@ -63,6 +63,11 @@ import com.nesstation.app.ui.swf.NdsScreenPositionEditor
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Description
 import androidx.compose.material.icons.rounded.FastForward
+import androidx.compose.material.icons.rounded.Group
+import androidx.compose.material.icons.rounded.History
+import androidx.compose.material.icons.rounded.Movie
+import androidx.compose.material.icons.rounded.PhotoLibrary
+import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material.icons.rounded.Fullscreen
 import androidx.compose.material.icons.rounded.Pause
 import androidx.compose.material.icons.rounded.PlayArrow
@@ -157,8 +162,10 @@ import com.nesstation.app.ui.swf.ScreenPositionEditor
 import com.nesstation.app.ui.fsd.FsdImaging
 import com.nesstation.app.R
 import com.nesstation.app.ui.settings.KeyMapStore
+import com.nesstation.app.ui.settings.KeymapScope
 import com.nesstation.app.ui.settings.CemuDriverSection
 import com.nesstation.app.ui.settings.EdenDriverSection
+import android.view.InputDevice
 import android.view.KeyEvent
 import android.view.View
 import info.cemu.cemu.nativeinterface.NativeQuickSave
@@ -237,11 +244,15 @@ private fun resolveKeyBits(
     val suffix = "_p${player + 1}"
     // Build the list of action IDs for this platform+player, then check
     // KeyMapStore for a custom keyCode match.
+    // ★ v7 macros: tecla com macro vinculada executa/para a macro e NÃO
+    //   vira bits (a macro vence o mapeamento normal).
+    if (v7KeymapGameId != null && v7MacroKeyTap?.invoke(keyCode) == true) return 0
     val actions = buildKeyActions(platform)
     // v6 multi-função: um mesmo botão pode disparar VÁRIAS ações.
     // getActionsForKey devolve todos os ids ligados a este keyCode;
     // somamos (OR) os bits de cada ação em vez de parar na primeira.
-    val customIds = KeyMapStore.getActionsForKey(context, keyCode).toSet()
+    // ★ v7: com alcance — vínculo do jogo vence o do núcleo.
+    val customIds = KeyMapStore.getActionsForKeyScoped(context, keyCode, v7KeymapGameId).toSet()
     var bits = 0
     var matchedCustom = false
     for (action in actions) {
@@ -297,7 +308,8 @@ private fun resolveKeyStickActionId(
     for (action in actions) {
         if (!isStickDirectionActionId(action.id)) continue
         val fullId = action.id + suffix
-        val custom = KeyMapStore.get(context, fullId)
+        // ★ v7: com alcance — vínculo do jogo vence o do núcleo.
+        val custom = KeyMapStore.getScoped(context, fullId, v7KeymapGameId)
         if (custom != null) {
             // 自定义绑定：只认自定义键，且屏蔽该动作的默认键
             if (custom == keyCode) return fullId
@@ -313,12 +325,14 @@ private fun resolveKeyStickActionId(
 
 // Internal action model used by resolveKeyBits — mirrors KeyAction but
 // without the Compose dependencies (Color, defaultKeyLabel).
-private data class KeyActionInternal(
+// ★ v7: internal junto com buildKeyActions (perfis de keymap por jogo).
+internal data class KeyActionInternal(
     val id: String,
     val defaultKeyCode: Int
 )
 
-private fun buildKeyActions(platform: GamePlatform): List<KeyActionInternal> {
+// ★ v7: internal para V7KeymapProfiles (snapshot dos vínculos por jogo).
+internal fun buildKeyActions(platform: GamePlatform): List<KeyActionInternal> {
     val base = when (platform) {
         GamePlatform.NES -> listOf(
             KeyActionInternal("nes_up", KeyEvent.KEYCODE_DPAD_UP),
@@ -2143,11 +2157,28 @@ fun EmulatorScreen(
     //   HardwareInput.getAxisMatch 逻辑：模拟轴按阈值转数字方向 + 边沿去重）
     val hwStickDirHolder = remember { intArrayOf(0, 0) }  // [0]=上次数字方向位 [1]=曾输出非零(0/1)
     var running by remember { mutableStateOf(true) }
-    var fastForwardSpeed by remember { mutableStateOf(0) } // 0=off, 6=default
+    var fastForwardSpeed by remember { mutableStateOf(com.nesstation.app.core.storage.GameProfileStore.effectiveFastForward(context, game.id)) } // 0=off, 6=default — v7: perfil por jogo
+    // v7: início da sessão (conquistas locais: tempo jogado / nº de sessões).
+    val v7SessionStartMs = remember { android.os.SystemClock.elapsedRealtime() }
     // Remembers the last non-zero FF speed so the toolbar toggle re-engages
     // at the user's chosen multiplier instead of always falling back to 6x.
     var lastNonZeroFFSpeed by remember { mutableStateOf(6) }
     var loaded by remember { mutableStateOf(false) }
+    // v7: save state pendente (aberto pela tela de save states da
+    //   biblioteca): quando o jogo terminar de carregar, aplica o slot.
+    LaunchedEffect(loaded) {
+        if (!loaded) return@LaunchedEffect
+        val pendingSlot = com.nesstation.app.core.storage.SaveStateStore.consumePendingLoad(context, game.id) ?: return@LaunchedEffect
+        val file = com.nesstation.app.core.storage.SaveStateStore.stateFile(context, game.id, pendingSlot)
+        val ok = withContext(Dispatchers.IO) {
+            try { engine.loadState(pendingSlot, file) } catch (t: Throwable) { false }
+        }
+        Toast.makeText(
+            context,
+            if (ok) "Save carregado [slot $pendingSlot]" else "Falha ao carregar o save [slot $pendingSlot]",
+            Toast.LENGTH_SHORT
+        ).show()
+    }
     var errorMsg by remember { mutableStateOf<String?>(null) }
 
     // ★★ v58 PGM3 启动进度（三国战记3HD 大 CHD 首次解压 + 分段开机影片需要
@@ -2305,6 +2336,72 @@ fun EmulatorScreen(
     //（如 “Could not load title=...”、“Failed to find title ... resetting”）。
     var showCoreLog by remember { mutableStateOf(false) }
 
+    // ★ v7 — recursos dentro do jogo (ver V7InGameFeatures.kt).
+    var v7RewindEnabled by remember { mutableStateOf(V7GamePrefs.isRewindEnabled(context, game.id)) }
+    var v7BatterySaver by remember { mutableStateOf(V7GamePrefs.isBatterySaver(context, game.id)) }
+    var v7KeyboardEnabled by remember { mutableStateOf(V7GamePrefs.isKeyboardEnabled(context, game.id)) }
+    var v7MouseEnabled by remember { mutableStateOf(V7GamePrefs.isMouseEnabled(context, game.id)) }
+    var v7ShowPadOnlyWithGamepad by remember { mutableStateOf(V7GamePrefs.isShowPadOnlyWithGamepad(context, game.id)) }
+    var v7ShowProfiles by remember { mutableStateOf(false) }
+    var v7ActiveProfile by remember { mutableStateOf(V7GamePrefs.activeKeymapProfile(context, game.id)) }
+    var v7ActiveMode by remember { mutableStateOf(V7GamePrefs.activeKeymapMode(context, game.id)) }
+    // ★ v7: macros / galeria de capturas / exportar-importar layout.
+    var v7ShowMacros by remember { mutableStateOf(false) }
+    var v7ShowCaptures by remember { mutableStateOf(false) }
+    var v7ShowLayoutShare by remember { mutableStateOf(false) }
+    val v7MacroSession = remember { V7MacroSession(platform, game.id) }
+    val v7MacroScope = rememberCoroutineScope()
+    // ★ v7: gravação de gameplay (MediaProjection + MediaRecorder).
+    val v7ProjectionManager = remember {
+        context.getSystemService(android.content.Context.MEDIA_PROJECTION_SERVICE)
+            as android.media.projection.MediaProjectionManager
+    }
+    var v7GameplayRecorder by remember { mutableStateOf<GameplayRecorder?>(null) }
+    var v7IsRecordingGameplay by remember { mutableStateOf(false) }
+    val v7RecordPermissionLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.StartActivityForResult()
+    ) { result ->
+        if (result.resultCode == android.app.Activity.RESULT_OK && result.data != null) {
+            val file = CapturesStore.newVideoFile(context, game.title)
+            val rec = GameplayRecorder(context)
+            GameplayRecordingService.start(context)
+            val ok = rec.start(result.resultCode, result.data!!, file)
+            if (ok) {
+                v7GameplayRecorder = rec
+                v7IsRecordingGameplay = true
+                Toast.makeText(context, context.getString(R.string.v7_cap_record_started), Toast.LENGTH_SHORT).show()
+            } else {
+                GameplayRecordingService.stop(context)
+                Toast.makeText(context, context.getString(R.string.v7_cap_record_failed, ""), Toast.LENGTH_LONG).show()
+            }
+        } else {
+            Toast.makeText(context, context.getString(R.string.v7_cap_need_permission), Toast.LENGTH_LONG).show()
+        }
+    }
+    fun v7StopGameplayRecording() {
+        val rec = v7GameplayRecorder
+        v7GameplayRecorder = null
+        v7IsRecordingGameplay = false
+        val file = rec?.stop()
+        GameplayRecordingService.stop(context)
+        if (file != null) {
+            Toast.makeText(context, context.getString(R.string.v7_cap_record_stopped, file.name), Toast.LENGTH_LONG).show()
+        } else {
+            Toast.makeText(context, context.getString(R.string.v7_cap_record_failed, ""), Toast.LENGTH_LONG).show()
+        }
+    }
+    var v7ProfileAutoLoadedFor by remember { mutableStateOf("") }
+    var v7TouchPoints by remember { mutableStateOf(V7TouchPoints.load(context, game.id)) }
+    val v7TouchPointsMap = remember(v7TouchPoints) { v7TouchPoints.filter { it.keyCode != 0 }.associateBy { it.keyCode } }
+    val v7TouchInjector = remember { V7TouchInjector() }
+    var v7MouseCursor by remember { mutableStateOf<Pair<Float, Float>?>(null) }
+    var v7LastMousePx by remember { mutableStateOf<Pair<Float, Float>?>(null) }
+    var v7RewindManager by remember { mutableStateOf<V7RewindManager?>(null) }
+    val v7RunningState = rememberUpdatedState(running)
+    var v7EditorWasRunning by remember { mutableStateOf(true) }
+    var v7ReturnToButtonEditor by remember { mutableStateOf(false) }
+    val v7RewindScope = rememberCoroutineScope()
+
     // ★★ 3DS 软键盘（swkbd applet）真实输入桥 ★★
     //   游戏建档命名（时之笛 3D 等"部分游戏建档卡死"的根因）：原生 swkbd
     //   回调 SoftwareKeyboard.Execute 时旧桩返回空文本 → 需要非空名字的
@@ -2417,8 +2514,14 @@ fun EmulatorScreen(
     var javaHasOverride by remember { mutableStateOf(javaInit.third != null) }
     var padLayout by remember {
         mutableStateOf(
-            if (javaInit.third != null) javaInit.first.withJavaSettings(javaInit.third!!)
-            else javaInit.first
+            // v7: perfil por jogo (resolução, filtro, formato, velocidade...)
+            //   aplicado por cima do layout global ao abrir o jogo.
+            com.nesstation.app.core.storage.GameProfileStore.effectiveLayout(
+                context,
+                if (javaInit.third != null) javaInit.first.withJavaSettings(javaInit.third!!)
+                else javaInit.first,
+                platform, game.id
+            )
         )
     }
     // ★ v6: slots do overlay editados por jogo ("tecla|l|p") — o layout da
@@ -2602,6 +2705,12 @@ fun EmulatorScreen(
             if (latest !== sessionStartLayout) {
                 saveSessionLayout(latest)
             }
+            // v7: registra a sessão de jogo para as conquistas locais.
+            try {
+                com.nesstation.app.achievements.LocalAchievements.recordSession(
+                    context, game.id, android.os.SystemClock.elapsedRealtime() - v7SessionStartMs
+                )
+            } catch (_: Exception) { }
         }
     }
 
@@ -2610,7 +2719,13 @@ fun EmulatorScreen(
     // ★ PSP（libretro PPSSPP）与 DC/PSX 同构：核心无自带虚拟按键覆盖层，
     // NesStation 统一虚拟手柄照常显示（旧版因 PPSSPP 原生覆盖层而屏蔽的
     // 特判已随 libretro 化重写移除）。
-    val effectiveShowPad = padLayout.showPad && !padLayout.hideAllVirtualButtons && !isTv
+    // ★ v7 (Octopus): "mostrar botões só com controle conectado" — recalcula
+    //   quando o menu abre/fecha (o usuário conecta o controle e abre o menu).
+    val v7GamepadConnected = remember(showMenu, loaded, showOverlayEditor) {
+        com.nesstation.app.ui.settings.GamepadStatus.connectedGamepads().isNotEmpty()
+    }
+    val effectiveShowPad = padLayout.showPad && !padLayout.hideAllVirtualButtons && !isTv &&
+        (!v7ShowPadOnlyWithGamepad || v7GamepadConnected)
 
     // === NDS 触摸屏：游戏视图在窗口中的几何 ===
     // 虚拟手柄覆盖层（fillMaxSize + pointerInput）是游戏视图的高 z 兄弟节点，
@@ -2624,6 +2739,161 @@ fun EmulatorScreen(
     val gameViewTracker = Modifier.onGloballyPositioned { coords ->
         gameViewPosInRoot = coords.positionInRoot()
         gameViewSize = coords.size
+    }
+
+    // ★★★ v7: abrir o editor de overlay Octopus com o jogo PAUSADO.
+    //   DIVERGÊNCIA INTENCIONAL DE UX (decisão do diego): o Octopus edita com
+    //   o jogo RODANDO; aqui o jogo pausa ao abrir o editor e continua de
+    //   onde parou ao salvar/cancelar/voltar — não é um erro, é o pedido.
+    fun v7OpenOverlayEditorPaused() {
+        v7EditorWasRunning = running
+        running = false
+        showMenu = false
+        showSettings = false
+        showOverlayEditor = true
+        Toast.makeText(context, context.getString(R.string.v7_game_paused_for_mapping), Toast.LENGTH_SHORT).show()
+    }
+    fun v7CloseOverlayEditorResume() {
+        showOverlayEditor = false
+        running = v7EditorWasRunning
+    }
+    fun v7OpenJ2meMapperPaused() {
+        v7EditorWasRunning = running
+        running = false
+        showMenu = false
+        showJ2meGamepadMapper = true
+        Toast.makeText(context, context.getString(R.string.v7_game_paused_for_mapping), Toast.LENGTH_SHORT).show()
+    }
+    fun v7CloseJ2meMapperResume() {
+        showJ2meGamepadMapper = false
+        if (v7ReturnToButtonEditor) {
+            v7ReturnToButtonEditor = false
+            showJ2meButtonEditor = true
+        } else {
+            running = v7EditorWasRunning
+        }
+    }
+    fun v7OpenJ2meButtonEditorPaused() {
+        v7EditorWasRunning = running
+        running = false
+        showMenu = false
+        showJ2meButtonEditor = true
+    }
+    fun v7CloseJ2meButtonEditorResume() {
+        showJ2meButtonEditor = false
+        running = v7EditorWasRunning
+    }
+
+    // ★ v7: rewind de 10 s (pausa, carrega o snapshot, retoma de onde parou).
+    fun v7DoRewind() {
+        val mgr = v7RewindManager ?: return
+        if (mgr.secondsAvailable() <= 0) {
+            Toast.makeText(context, context.getString(R.string.v7_game_rewind_unavailable), Toast.LENGTH_SHORT).show()
+            return
+        }
+        val wasRunning = running
+        running = false
+        try { engine.setPaused(true) } catch (_: Throwable) {}
+        v7RewindScope.launch {
+            val ok = withContext(Dispatchers.IO) { mgr.rewind(10) }
+            try { engine.setPaused(!wasRunning) } catch (_: Throwable) {}
+            running = wasRunning
+            Toast.makeText(
+                context,
+                if (ok) context.getString(R.string.v7_game_rewind_done)
+                else context.getString(R.string.v7_game_rewind_unavailable),
+                Toast.LENGTH_SHORT
+            ).show()
+        }
+    }
+
+    // ★ v7: ponto de toque (Octopus) — (fx, fy) normalizados → toque no núcleo.
+    //   NDS: injeta MotionEvent na tela inferior; DOS: botão do mouse na
+    //   posição atual do cursor; demais núcleos não leem toque.
+    fun v7TouchPointSink(fx: Float, fy: Float, down: Boolean) {
+        when (platform) {
+            GamePlatform.NDS -> {
+                val ndsEngine = engine as? com.nesstation.app.core.engine.NdsCoreEngine ?: return
+                if (surfaceSize == IntSize.Zero) return
+                val action = if (down) MotionEvent.ACTION_DOWN else MotionEvent.ACTION_UP
+                val ev = MotionEvent.obtain(0L, 0L, action, fx * surfaceSize.width, fy * surfaceSize.height, 0)
+                try {
+                    handleNdsTouch(
+                        ndsEngine, ev, padLayout.ndsScreenLayout,
+                        padLayout.ndsScreenGap.toIntOrNull()?.coerceIn(0, 20) ?: 0,
+                        padLayout.ndsOpenGlRenderer == "enabled",
+                        surfaceSize.width, surfaceSize.height
+                    )
+                } catch (_: Throwable) {
+                } finally {
+                    ev.recycle()
+                }
+            }
+            GamePlatform.DOS -> {
+                val dosEngine = engine as? com.nesstation.app.core.engine.DosEngine ?: return
+                try { dosEngine.injectMouseButton(0, down) } catch (_: Throwable) {}
+            }
+            else -> {}
+        }
+    }
+
+    // ★ v7: mouse Bluetooth — hover move o cursor (e o mouse do DOS),
+    //   clique injeta toque (NDS/DOS); nos demais núcleos devolve false para
+    //   o framework sintetizar o toque a partir do clique do mouse.
+    fun v7OnMouseEvent(view: android.view.View, ev: MotionEvent): Boolean {
+        if (!v7MouseEnabled) return false
+        val w = view.width.coerceAtLeast(1)
+        val h = view.height.coerceAtLeast(1)
+        when (ev.actionMasked) {
+            MotionEvent.ACTION_HOVER_MOVE -> {
+                val nx = (ev.x / w).coerceIn(0f, 1f)
+                val ny = (ev.y / h).coerceIn(0f, 1f)
+                v7MouseCursor = nx to ny
+                if (platform == GamePlatform.DOS) {
+                    val dosEngine = engine as? com.nesstation.app.core.engine.DosEngine
+                    val last = v7LastMousePx
+                    if (dosEngine != null && last != null) {
+                        try { dosEngine.injectMouseMove((ev.x - last.first).toInt(), (ev.y - last.second).toInt()) } catch (_: Throwable) {}
+                    }
+                    v7LastMousePx = ev.x to ev.y
+                }
+                return true
+            }
+            MotionEvent.ACTION_BUTTON_PRESS, MotionEvent.ACTION_BUTTON_RELEASE -> {
+                if ((ev.buttonState and MotionEvent.BUTTON_PRIMARY) == 0 &&
+                    (ev.actionButton and MotionEvent.BUTTON_PRIMARY) == 0) return false
+                val down = ev.actionMasked == MotionEvent.ACTION_BUTTON_PRESS
+                val nx = (ev.x / w).coerceIn(0f, 1f)
+                val ny = (ev.y / h).coerceIn(0f, 1f)
+                when (platform) {
+                    GamePlatform.NDS -> {
+                        val ndsEngine = engine as? com.nesstation.app.core.engine.NdsCoreEngine ?: return false
+                        val action = if (down) MotionEvent.ACTION_DOWN else MotionEvent.ACTION_UP
+                        val touchEv = MotionEvent.obtain(0L, 0L, action, ev.x, ev.y, 0)
+                        try {
+                            handleNdsTouch(
+                                ndsEngine, touchEv, padLayout.ndsScreenLayout,
+                                padLayout.ndsScreenGap.toIntOrNull()?.coerceIn(0, 20) ?: 0,
+                                padLayout.ndsOpenGlRenderer == "enabled", w, h
+                            )
+                        } catch (_: Throwable) {
+                        } finally {
+                            touchEv.recycle()
+                        }
+                        v7MouseCursor = nx to ny
+                        return true
+                    }
+                    GamePlatform.DOS -> {
+                        val dosEngine = engine as? com.nesstation.app.core.engine.DosEngine ?: return false
+                        try { dosEngine.injectMouseButton(0, down) } catch (_: Throwable) {}
+                        v7MouseCursor = nx to ny
+                        return true
+                    }
+                    else -> return false
+                }
+            }
+            else -> return false
+        }
     }
     // Wii U 悬浮 GamePad 触摸换算用屏幕密度（组合期取值，供非组合 lambda 使用）
     val screenDensity = androidx.compose.ui.platform.LocalDensity.current.density
@@ -3100,7 +3370,7 @@ fun EmulatorScreen(
         showMenu = false
     }
     BackHandler(enabled = showLayoutEditor) { showLayoutEditor = false }
-    BackHandler(enabled = showOverlayEditor) { showOverlayEditor = false }
+    BackHandler(enabled = showOverlayEditor) { v7CloseOverlayEditorResume() }
     BackHandler(enabled = showSettings) { showSettings = false }
     BackHandler(enabled = showCustomLayoutEditor) { showCustomLayoutEditor = false }
     BackHandler(enabled = showNdsCustomLayoutEditor) { showNdsCustomLayoutEditor = false }
@@ -4372,6 +4642,73 @@ fun EmulatorScreen(
     LaunchedEffect(fastForwardSpeed) { engine.setFastForward(fastForwardSpeed) }
     LaunchedEffect(running) { engine.setPaused(!running) }
 
+    // ★ v7: o perfil de keymap ativo do jogo é carregado sozinho ao abrir o jogo.
+    LaunchedEffect(loaded, engine) {
+        if (!loaded) return@LaunchedEffect
+        if (v7ProfileAutoLoadedFor == game.id) return@LaunchedEffect
+        v7ProfileAutoLoadedFor = game.id
+        val active = V7GamePrefs.activeKeymapProfile(context, game.id)
+        if (active != null) {
+            val ok = try { V7KeymapProfiles.apply(context, platform, game.id, active) } catch (_: Throwable) { false }
+            if (!ok) V7GamePrefs.setActiveKeymapProfile(context, game.id, null)
+        } else {
+            // Sem perfil do jogo: vale o perfil ativo do núcleo, se houver.
+            val coreActive = V7GamePrefs.activeCoreKeymapProfile(context, platform)
+            if (coreActive != null) {
+                val ok = try {
+                    V7KeymapProfiles.apply(context, platform, game.id, coreActive, KeymapScope.CORE)
+                } catch (_: Throwable) { false }
+                if (!ok) V7GamePrefs.setActiveCoreKeymapProfile(context, platform, null)
+            }
+        }
+    }
+
+    // ★ v7: ganchos de entrada (alcance do keymap + gravação de macros).
+    LaunchedEffect(game.id) {
+        v7KeymapGameId = game.id
+        v7MacroBitsTap = { bits -> v7MacroSession.recorder.onBits(bits) }
+        v7MacroKeyTap = { keyCode -> v7MacroSession.onGamepadKey(context, keyCode, v7MacroScope) }
+        v7MacroSession.pushBits = { bits ->
+            gamepadBitsHolder[0] = bits
+            pushBitsToEngine(engine, currentPlayer, bits, netplayController)
+        }
+    }
+    DisposableEffect(Unit) {
+        onDispose {
+            v7MacroBitsTap = null
+            v7MacroKeyTap = null
+            v7KeymapGameId = null
+            v7GameplayRecorder?.stop()
+            GameplayRecordingService.stop(context)
+            v7MacroSession.player.stop(v7MacroSession.pushBits)
+        }
+    }
+
+    // ★ v7: economia de bateria — aplica o limite de FPS ao motor.
+    LaunchedEffect(loaded, v7BatterySaver) {
+        if (!loaded) return@LaunchedEffect
+        v7ApplyBatterySaver(engine, v7BatterySaver, V7GamePrefs.batteryFps(context, game.id))
+    }
+
+    // ★ v7: rewind — ciclo de vida do gerenciador de snapshots.
+    DisposableEffect(loaded, v7RewindEnabled, platform) {
+        val mgr = if (loaded && v7RewindEnabled && v7RewindSupported(platform)) {
+            val safeId = game.id.replace(Regex("[^A-Za-z0-9_-]"), "_")
+            V7RewindManager(
+                engine,
+                java.io.File(context.filesDir, "rewind/" + safeId),
+                v7RewindIntervalMs(platform),
+                v7RewindDepth(platform)
+            )
+        } else null
+        v7RewindManager = mgr
+        mgr?.start { v7RunningState.value }
+        onDispose {
+            mgr?.stop()
+            if (v7RewindManager === mgr) v7RewindManager = null
+        }
+    }
+
     // 当前核心的遮罩 / 按钮主题（每核心独立；未配置时用默认纯黑背景）。
     // GBA 回退：设置页里 mGBA 核心只有「GB / GBA」一个入口（写入 "GB" 键），
     // 没有单独配置 GBA 的 UI；当 "GBA" 键完全未自定义时回退读 "GB" 键，
@@ -4503,7 +4840,8 @@ fun EmulatorScreen(
         }
         val suffix = "_p${currentPlayer + 1}"
         val hasCustom = buildKeyActions(platform).any {
-            KeyMapStore.get(context, it.id + suffix) == keyCode
+            // ★ v7: com alcance — vínculo do jogo conta como personalizado.
+            KeyMapStore.getScoped(context, it.id + suffix, game.id) == keyCode
         }
         if (!hasCustom) return@j2mePreviewKeyHandler false
         val bits = resolveKeyBits(keyCode, platform, currentPlayer, context)
@@ -4665,6 +5003,12 @@ fun EmulatorScreen(
                     ndsTopRect = ndsTopRect,
                     ndsBottomRect = ndsBottomRect,
                     gameViewTracker = gameViewTracker,
+                    // ★ v7: mouse Bluetooth + pontos de toque (Octopus) + teclado.
+                    onMouseEvent = ::v7OnMouseEvent,
+                    v7TouchPoints = v7TouchPointsMap,
+                    v7TouchInjector = v7TouchInjector,
+                    onV7TouchPoint = ::v7TouchPointSink,
+                    v7KeyboardEnabled = v7KeyboardEnabled,
                     modifier = Modifier
                         .fillMaxSize()
                         .onSizeChanged { surfaceSize = it }
@@ -5387,6 +5731,8 @@ fun EmulatorScreen(
                                 val ok = engine.saveState(slot, stateFile)
                                 if (ok) {
                                     Toast.makeText(context, "Save rápido feito [slot $slot]", Toast.LENGTH_SHORT).show()
+                                    // v7: miniatura do save state (tela de save states).
+                                    resetScope.launch(Dispatchers.IO) { com.nesstation.app.core.storage.SaveStateStore.captureThumbnail(context, engine, game.id, slot) }
                                 } else {
                                     val reason = engine.lastError().takeIf { it.isNotBlank() } ?: "O núcleo não conseguiu gerar o save instantâneo"
                                     Toast.makeText(context, "Falha ao salvar: $reason", Toast.LENGTH_LONG).show()
@@ -5523,6 +5869,52 @@ fun EmulatorScreen(
             )
         }
 
+        // ★ v7: indicador de gravação (gameplay / macro) — visível durante o jogo.
+        if (loaded && (v7IsRecordingGameplay || v7MacroSession.recorder.isRecording || v7MacroSession.player.isPlaying) &&
+            !showMenu && !showLayoutEditor && !showSettings) {
+            val v7IndicatorLabel = when {
+                v7IsRecordingGameplay -> context.getString(R.string.v7_cap_recording_indicator)
+                v7MacroSession.recorder.isRecording -> context.getString(R.string.v7_macro_recording_indicator)
+                else -> context.getString(R.string.v7_macro_playing, v7MacroSession.player.playingName ?: "")
+            }
+            Row(
+                modifier = Modifier.align(Alignment.TopCenter)
+                    .padding(top = 8.dp)
+                    .background(Color(0xCC000000), RoundedCornerShape(12.dp))
+                    .padding(horizontal = 10.dp, vertical = 4.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    v7IndicatorLabel,
+                    color = Color(0xFFFF6B6B),
+                    fontSize = 12.sp,
+                    fontWeight = androidx.compose.ui.text.font.FontWeight.Bold
+                )
+            }
+        }
+
+        // ★ v7: botão virtual "M" da macro atribuída (bola flutuante, arrastável).
+        val v7BallAssigned = remember(v7ShowMacros) {
+            V7MacroStore.ballMacro(context, game.id)?.let { (_, name) ->
+                V7MacroStore.get(context, platform, game.id, name)
+            }
+        }
+        val v7BallPos = remember(v7ShowMacros) { V7MacroStore.ballPos(context, game.id) }
+        if (loaded && v7BallAssigned != null && !showMenu && !showLayoutEditor && !showSettings &&
+            !showCustomLayoutEditor && !showNdsCustomLayoutEditor &&
+            surfaceSize != IntSize.Zero) {
+            V7MacroBall(
+                macroName = v7BallAssigned.name,
+                isPlaying = v7MacroSession.player.isPlaying &&
+                    v7MacroSession.player.playingName == v7BallAssigned.name,
+                surfaceSize = surfaceSize,
+                initialX = v7BallPos.first,
+                initialY = v7BallPos.second,
+                onTap = { v7MacroSession.toggle(v7BallAssigned, v7MacroScope) },
+                onMove = { nx, ny -> V7MacroStore.setBallPos(context, game.id, nx, ny) }
+            )
+        }
+
         // ★★ v54 黑屏极速追赶浮层（用户实测反馈："加入对战的一人或者多人应该
         //   黑屏快速直接追赶而不是启动游戏慢慢追赶，追赶成功再同步画面"）：
         //   追赶期间引擎线程紧循环离屏快放（不渲染不出声），全屏黑底 + 进度；
@@ -5576,6 +5968,22 @@ fun EmulatorScreen(
             )
         }
 
+        // ★ v7: cursor do mouse Bluetooth (posição normalizada na vista do jogo).
+        val v7Cursor = v7MouseCursor
+        if (loaded && v7Cursor != null && v7MouseEnabled && !showMenu && !showLayoutEditor && !showSettings &&
+            !showCustomLayoutEditor && !showNdsCustomLayoutEditor) {
+            val cx = gameViewPosInRoot.x + v7Cursor.first * gameViewSize.width
+            val cy = gameViewPosInRoot.y + v7Cursor.second * gameViewSize.height
+            Box(
+                modifier = Modifier.offset { IntOffset(cx.toInt() - 12, cy.toInt() - 12) }.size(24.dp)
+            ) {
+                Canvas(modifier = Modifier.fillMaxSize()) {
+                    drawCircle(Color.White, radius = size.minDimension / 2, style = Stroke(width = 3f))
+                    drawCircle(Color.Black, radius = size.minDimension / 6)
+                }
+            }
+        }
+
         // ★ 自定义缩放拖动界面去上下菜单：编辑器打开期间隐藏游戏内菜单栏
         // （竖屏顶部 / 横屏底部的 MenuOverlay），否则菜单条叠在拖动界面
         // 上方/下方挡住画面。退出编辑器（返回键）后菜单自动恢复。
@@ -5594,8 +6002,8 @@ fun EmulatorScreen(
                     },
                     onLayoutEditor = { showLayoutEditor = true },
                     onSettings = { showSettings = true },
-                    onMapGamepad = { showMenu = false; showJ2meGamepadMapper = true },
-                    onEditControls = { showMenu = false; showJ2meButtonEditor = true },
+                    onMapGamepad = { v7OpenJ2meMapperPaused() },
+                    onEditControls = { v7OpenJ2meButtonEditorPaused() },
                     padButtonsHidden = j2mePadHidden,
                     onToggleHidePadButtons = {
                         val next = !j2mePadHidden
@@ -5678,12 +6086,30 @@ fun EmulatorScreen(
                     //   NES/SFC/GB/GBA/MD/PCE/PSX/DC/NDS；FBN/PGM3/Cemu 走各自
                     //   原生金手指；其余核心面板内给出指引）。
                     onCheats = { showCheats = true },
+                    // ★ v7: rewind / FPS / perfis (o editor de overlay abre pausado).
+                    rewindAvailable = (v7RewindManager?.secondsAvailable() ?: 0) > 0,
+                    onRewind = if (v7RewindSupported(platform)) { { v7DoRewind() } } else null,
+                    showFps = padLayout.showFps,
+                    onToggleFps = { padLayout = padLayout.copy { showFps = !showFps } },
+                    onOpenProfiles = { showMenu = false; v7ShowProfiles = true },
+                    // ★ v7: macros / gravação de gameplay / galeria / layout.
+                    onOpenMacros = { showMenu = false; v7ShowMacros = true },
+                    macroRecording = v7MacroSession.recorder.isRecording,
+                    macroPlaying = v7MacroSession.player.isPlaying,
+                    onOpenCaptures = { showMenu = false; v7ShowCaptures = true },
+                    isRecordingGameplay = v7IsRecordingGameplay,
+                    onToggleGameplayRecording = {
+                        showMenu = false
+                        if (v7IsRecordingGameplay) v7StopGameplayRecording()
+                        else v7RecordPermissionLauncher.launch(v7ProjectionManager.createScreenCaptureIntent())
+                    },
+                    onOpenLayoutShare = { showMenu = false; v7ShowLayoutShare = true },
                     hideAllButtons = padLayout.hideAllVirtualButtons,
                     onToggleHideAllButtons = {
                         padLayout = PadLayoutStore.setHideAllVirtualButtons(padLayout, !padLayout.hideAllVirtualButtons)
                     },
                     onOpenOverlayEditor = if (platform == GamePlatform.DOS || platform == GamePlatform.JAVA) null else {
-                        { showMenu = false; showOverlayEditor = true }
+                        { v7OpenOverlayEditorPaused() }
                     },
                     onClose = { showMenu = false },
                     onExit = { onExit() }
@@ -5695,7 +6121,7 @@ fun EmulatorScreen(
         if (showJ2meGamepadMapper && platform == GamePlatform.JAVA) {
             J2meGamepadMapperScreen(
                 gameKey = javaGameKey, gameTitle = game.title,
-                onClose = { showJ2meGamepadMapper = false }
+                onClose = { v7CloseJ2meMapperResume() }
             )
         }
         if (showJ2meButtonEditor && platform == GamePlatform.JAVA) {
@@ -5703,10 +6129,10 @@ fun EmulatorScreen(
                 gameKey = javaGameKey, gameTitle = game.title, padLayout = padLayout,
                 surfaceSize = surfaceSize, isPortrait = isPortrait,
                 onClose = {
-                    showJ2meButtonEditor = false
+                    v7CloseJ2meButtonEditorResume()
                     j2mePadHidden = J2meButtonLayoutStore.load(context, javaGameKey).hideAll
                 },
-                onOpenMapper = { showJ2meButtonEditor = false; showJ2meGamepadMapper = true }
+                onOpenMapper = { showJ2meButtonEditor = false; v7ReturnToButtonEditor = true; v7OpenJ2meMapperPaused() }
             )
         }
 
@@ -5718,6 +6144,50 @@ fun EmulatorScreen(
                 onDismiss = { showCheats = false },
                 cheatKey = game.id,
                 platform = platform
+            )
+        }
+
+        // ★ v7: macros / galeria de capturas / exportar-importar layout.
+        if (v7ShowMacros) {
+            V7MacroDialog(
+                session = v7MacroSession,
+                onDismiss = { v7ShowMacros = false }
+            )
+        }
+        if (v7ShowCaptures) {
+            V7CapturesGalleryDialog(
+                onDismiss = { v7ShowCaptures = false }
+            )
+        }
+        if (v7ShowLayoutShare) {
+            V7LayoutShareDialog(
+                platform = platform,
+                gameId = game.id,
+                gameTitle = game.title,
+                padLayout = padLayout,
+                onLayoutImported = { padLayout = it },
+                onDismiss = { v7ShowLayoutShare = false }
+            )
+        }
+
+        // ★ v7: perfis de keymap por jogo (troca no menu durante o jogo).
+        if (v7ShowProfiles) {
+            V7KeymapProfileDialog(
+                platform = platform,
+                gameId = game.id,
+                activeProfile = v7ActiveProfile,
+                activeMode = v7ActiveMode,
+                onApply = { name, mode, scope ->
+                    if (scope == KeymapScope.CORE) {
+                        V7GamePrefs.setActiveCoreKeymapProfile(context, platform, name)
+                    } else {
+                        v7ActiveProfile = name
+                        v7ActiveMode = mode
+                        V7GamePrefs.setActiveKeymapProfile(context, game.id, name)
+                        V7GamePrefs.setActiveKeymapMode(context, game.id, mode)
+                    }
+                },
+                onDismiss = { v7ShowProfiles = false }
             )
         }
 
@@ -5855,6 +6325,8 @@ fun EmulatorScreen(
                             val ok = engine.saveState(slot, stateFile)
                             if (ok) {
                                 Toast.makeText(context, "Save salvo [slot $slot]", Toast.LENGTH_SHORT).show()
+                                // v7: miniatura do save state (tela de save states).
+                                resetScope.launch(Dispatchers.IO) { com.nesstation.app.core.storage.SaveStateStore.captureThumbnail(context, engine, game.id, slot) }
                             } else {
                                 Toast.makeText(context, "Falha ao salvar: o núcleo não conseguiu gerar o save instantâneo", Toast.LENGTH_SHORT).show()
                             }
@@ -6057,10 +6529,10 @@ fun EmulatorScreen(
                     padLayout = newLayout
                     gameButtonOverrides = ids
                     PadLayoutStore.saveGameLayout(context, newLayout, platform, game.id, ngcWiiMode)
-                    showOverlayEditor = false
-                    Toast.makeText(context, context.getString(R.string.v6_overlay_editor_saved), Toast.LENGTH_SHORT).show()
+                    v7CloseOverlayEditorResume()
+                    Toast.makeText(context, context.getString(R.string.v7_game_mapping_saved), Toast.LENGTH_SHORT).show()
                 },
-                onCancel = { showOverlayEditor = false },
+                onCancel = { v7CloseOverlayEditorResume() },
                 onReset = { fresh ->
                     gameButtonOverrides = emptySet()
                     padLayout = fresh
@@ -6149,8 +6621,21 @@ fun EmulatorScreen(
                 // ★★ v69 全核心金手指入口（设置面板 = 「核心设置」）
                 onOpenCheats = { showSettings = false; showCheats = true },
                 onOpenOverlayEditor = if (platform == GamePlatform.DOS || platform == GamePlatform.JAVA) null else {
-                    { showSettings = false; showOverlayEditor = true }
+                    { v7OpenOverlayEditorPaused() }
                 },
+                // ★ v7: recursos dentro do jogo.
+                v7RewindEnabled = v7RewindEnabled,
+                onToggleV7Rewind = { v7RewindEnabled = it; V7GamePrefs.setRewindEnabled(context, game.id, it) },
+                v7RewindSupported = v7RewindSupported(platform),
+                v7BatterySaver = v7BatterySaver,
+                onToggleV7BatterySaver = { v7BatterySaver = it; V7GamePrefs.setBatterySaver(context, game.id, it) },
+                v7BatterySaverSupported = v7FrameLimitSupported(platform),
+                v7KeyboardEnabled = v7KeyboardEnabled,
+                onToggleV7Keyboard = { v7KeyboardEnabled = it; V7GamePrefs.setKeyboardEnabled(context, game.id, it) },
+                v7MouseEnabled = v7MouseEnabled,
+                onToggleV7Mouse = { v7MouseEnabled = it; V7GamePrefs.setMouseEnabled(context, game.id, it) },
+                v7ShowPadOnlyWithGamepad = v7ShowPadOnlyWithGamepad,
+                onToggleV7ShowPadOnlyWithGamepad = { v7ShowPadOnlyWithGamepad = it; V7GamePrefs.setShowPadOnlyWithGamepad(context, game.id, it) },
                 onClose = { showSettings = false }
             )
         }
@@ -6748,6 +7233,17 @@ private fun dcToLibretroLayout(bits: Int): Int {
     return r
 }
 
+// ★ v7: jogo atual para o KeyMapStore com alcance (resolveKeyBits /
+//   resolveKeyStickActionId leem a camada do jogo antes da do núcleo).
+//   Preenchido pelo EmulatorScreen ao abrir o jogo; limpo ao sair.
+private var v7KeymapGameId: String? = null
+
+/** ★ v7 macros: recebe os bits JÁ roteados (o que o jogo realmente vê). */
+private var v7MacroBitsTap: ((Int) -> Unit)? = null
+
+/** ★ v7 macros: tecla do gamepad com macro vinculada (resolveKeyBits). */
+private var v7MacroKeyTap: ((Int) -> Boolean)? = null
+
 private fun routePadBits(
     engine: EmulatorEngine,
     player: Int,
@@ -6797,21 +7293,38 @@ private fun routePadBits(
             rotateWiiHorizontalDpad(ndsBits)
         } else ndsBits
     } else ndsBits
+    // ★ v7 macros: registra os bits roteados (o que o jogo realmente recebe).
+    v7MacroBitsTap?.invoke(routedBits)
+    pushBitsToEngine(engine, player, routedBits, netplayController)
+}
+
+/**
+ * Empurra bits JÁ convertidos para o layout do motor (sem passar pela
+ * conversão de routePadBits). Usado pela execução de macros: os bits
+ * gravados já estão no layout do motor e não podem ser convertidos
+ * de novo (NDS/PSX/PS2/ARCADE/DC/PSP dobrariam a conversão).
+ */
+private fun pushBitsToEngine(
+    engine: EmulatorEngine,
+    player: Int,
+    bits: Int,
+    netplayController: com.nesstation.app.battle.NetplayController? = null
+) {
     if (netplayController != null) {
         // 联机对战：只接受本地 1P 输入；2P 由远端玩家控制
-        if (player == 0) netplayController.setLocalPad(routedBits)
+        if (player == 0) netplayController.setLocalPad(bits)
         return
     }
     when (player) {
-        0 -> engine.setPad1(routedBits)
-        1 -> engine.setPad2(routedBits)
-        2 -> (engine as? com.nesstation.app.core.engine.FbNeoEngine)?.setPad3(routedBits)
-             ?: (engine as? com.nesstation.app.core.engine.DcEngine)?.setPad3(routedBits)
-             ?: (engine as? com.nesstation.app.core.engine.PsxEngine)?.setPad3(routedBits)
+        0 -> engine.setPad1(bits)
+        1 -> engine.setPad2(bits)
+        2 -> (engine as? com.nesstation.app.core.engine.FbNeoEngine)?.setPad3(bits)
+             ?: (engine as? com.nesstation.app.core.engine.DcEngine)?.setPad3(bits)
+             ?: (engine as? com.nesstation.app.core.engine.PsxEngine)?.setPad3(bits)
              ?: Unit
-        3 -> (engine as? com.nesstation.app.core.engine.FbNeoEngine)?.setPad4(routedBits)
-             ?: (engine as? com.nesstation.app.core.engine.DcEngine)?.setPad4(routedBits)
-             ?: (engine as? com.nesstation.app.core.engine.PsxEngine)?.setPad4(routedBits)
+        3 -> (engine as? com.nesstation.app.core.engine.FbNeoEngine)?.setPad4(bits)
+             ?: (engine as? com.nesstation.app.core.engine.DcEngine)?.setPad4(bits)
+             ?: (engine as? com.nesstation.app.core.engine.PsxEngine)?.setPad4(bits)
              ?: Unit
     }
 }
@@ -8019,7 +8532,13 @@ private fun GameSurfaceView(
     // 追踪游戏视图在窗口中位置/尺寸的 Modifier（onGloballyPositioned）。
     // 声明在 EmulatorScreen 中，游戏视图两个分支（NdsDualScreenView /
     // SurfaceView）都要挂上，供手柄覆盖层的 GAME_AREA 触摸转发换算坐标。
-    gameViewTracker: Modifier = Modifier
+    gameViewTracker: Modifier = Modifier,
+    // ★ v7: mouse Bluetooth (hover/click), pontos de toque Octopus e teclado.
+    onMouseEvent: ((android.view.View, MotionEvent) -> Boolean)? = null,
+    v7TouchPoints: Map<Int, V7TouchPoint> = emptyMap(),
+    v7TouchInjector: V7TouchInjector? = null,
+    onV7TouchPoint: ((Float, Float, Boolean) -> Unit)? = null,
+    v7KeyboardEnabled: Boolean = true
 ) {
     val ctx = LocalContext.current
     val isCustom = videoScale == "custom"
@@ -8219,6 +8738,21 @@ private fun GameSurfaceView(
                     // UI is blocking — let Compose handle all keys
                     // (including Back, which the BackHandler will catch).
                     false
+                } else if (!v7KeyboardEnabled &&
+                    (event.source and InputDevice.SOURCE_KEYBOARD) != 0 &&
+                    (event.source and InputDevice.SOURCE_GAMEPAD) == 0 &&
+                    (event.source and InputDevice.SOURCE_JOYSTICK) == 0) {
+                    // ★ v7: teclado Bluetooth desligado nas opções do jogo.
+                    false
+                } else if (v7TouchInjector != null && v7TouchPoints.containsKey(keyCode)) {
+                    // ★ v7: ponto de toque (Octopus) — a tecla vira toque na
+                    //   coordenada do ponto; não gera bits de controle.
+                    if (event.action == KeyEvent.ACTION_DOWN || event.action == KeyEvent.ACTION_UP) {
+                        v7TouchInjector.onKey(keyCode, event.action == KeyEvent.ACTION_DOWN, v7TouchPoints) { fx, fy, pressed ->
+                            onV7TouchPoint?.invoke(fx, fy, pressed)
+                        }
+                    }
+                    true
                 } else {
                     val bits = resolveKeyBits(keyCode, platform, currentPlayer, ctx)
                     // ★★ v61 摇杆方向与普通按键【并行】解析：十字键默认同时
@@ -8270,6 +8804,12 @@ private fun GameSurfaceView(
                     if (event.action == KeyEvent.ACTION_UP) {
                         resolveKeyStickActionId(keyCode, platform, currentPlayer, ctx)?.let { id ->
                             if (stickHeldKeys.remove(id)) pushKeyStickAxes()
+                        }
+                    }
+                    // ★ v7: soltar ponto de toque ao abrir o menu com a tecla presa.
+                    if (event.action == KeyEvent.ACTION_UP && v7TouchInjector != null) {
+                        v7TouchInjector.onKey(keyCode, false, v7TouchPoints) { fx, fy, pressed ->
+                            onV7TouchPoint?.invoke(fx, fy, pressed)
                         }
                     }
                     // Don't consume — let Compose UI navigate
@@ -8329,8 +8869,11 @@ private fun GameSurfaceView(
         //        街机摇杆本质是 8 向数字输入，阈值判向比连续轴更准
         //        （0.32 触发 / 0.24 释放滞回，防临界抖动）。
         val hardwareAnalogListener: (android.view.View, android.view.MotionEvent) -> Boolean =
-            { _, ev ->
-                if (uiBlocked) {
+            { v, ev ->
+                // ★ v7: mouse Bluetooth — hover/click viram ponteiro/toque.
+                if ((ev.source and InputDevice.SOURCE_MOUSE) == InputDevice.SOURCE_MOUSE) {
+                    onMouseEvent?.invoke(v, ev) ?: false
+                } else if (uiBlocked) {
                     false
                 } else {
                     val src = ev.source and
@@ -12739,6 +13282,20 @@ private fun MenuOverlay(
     hideAllButtons: Boolean = false,
     onToggleHideAllButtons: (() -> Unit)? = null,
     onOpenOverlayEditor: (() -> Unit)? = null,
+    // ★ v7: rewind / FPS / perfis de controle.
+    rewindAvailable: Boolean = false,
+    onRewind: (() -> Unit)? = null,
+    showFps: Boolean = false,
+    onToggleFps: (() -> Unit)? = null,
+    onOpenProfiles: (() -> Unit)? = null,
+    // ★ v7: macros / gravação de gameplay / galeria / layout.
+    onOpenMacros: (() -> Unit)? = null,
+    macroRecording: Boolean = false,
+    macroPlaying: Boolean = false,
+    onOpenCaptures: (() -> Unit)? = null,
+    isRecordingGameplay: Boolean = false,
+    onToggleGameplayRecording: (() -> Unit)? = null,
+    onOpenLayoutShare: (() -> Unit)? = null,
     onClose: () -> Unit,
     onExit: () -> Unit
 ) {
@@ -12789,6 +13346,44 @@ private fun MenuOverlay(
                 color = if (fastForwardSpeed > 0) Color(0xFFFFD66B) else Color.White,
                 fontSize = 13.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold
             ) }
+            // ★ v7: rewind (10 s) / FPS / perfis de controle.
+            if (onRewind != null) {
+                FocusableIconButton(onClick = onRewind, label = context.getString(R.string.v7_game_rewind)) { Icon(Icons.Rounded.History, context.getString(R.string.v7_game_rewind), tint = if (rewindAvailable) Color.White else Color(0xFF6B7A8C)) }
+            }
+            if (onToggleFps != null) {
+                FocusableIconButton(onClick = onToggleFps, label = context.getString(R.string.v7_game_fps)) { Text("FPS", color = if (showFps) Color(0xFFFFD66B) else Color.White, fontSize = 12.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold) }
+            }
+            if (onOpenProfiles != null) {
+                FocusableIconButton(onClick = onOpenProfiles, label = context.getString(R.string.v7_game_profiles)) { Icon(Icons.Rounded.Group, context.getString(R.string.v7_game_profiles), tint = Color.White) }
+            }
+            // ★ v7: macros (M) / gravar gameplay / galeria / enviar layout.
+            if (onOpenMacros != null) {
+                FocusableIconButton(onClick = onOpenMacros, label = context.getString(R.string.v7_macro_title)) {
+                    Text(
+                        "M",
+                        color = if (macroRecording) Color(0xFFFF6B6B) else if (macroPlaying) Color(0xFFFFD66B) else Color.White,
+                        fontSize = 13.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold
+                    )
+                }
+            }
+            if (onToggleGameplayRecording != null) {
+                FocusableIconButton(
+                    onClick = onToggleGameplayRecording,
+                    label = if (isRecordingGameplay) context.getString(R.string.v7_cap_stop_record) else context.getString(R.string.v7_cap_record)
+                ) {
+                    Icon(
+                        Icons.Rounded.Movie,
+                        context.getString(R.string.v7_cap_record),
+                        tint = if (isRecordingGameplay) Color(0xFFFF6B6B) else Color.White
+                    )
+                }
+            }
+            if (onOpenCaptures != null) {
+                FocusableIconButton(onClick = onOpenCaptures, label = context.getString(R.string.v7_cap_gallery)) { Icon(Icons.Rounded.PhotoLibrary, context.getString(R.string.v7_cap_gallery), tint = Color.White) }
+            }
+            if (onOpenLayoutShare != null) {
+                FocusableIconButton(onClick = onOpenLayoutShare, label = context.getString(R.string.v7_menu_layout_share)) { Icon(Icons.Rounded.Share, context.getString(R.string.v7_menu_layout_share), tint = Color.White) }
+            }
             FocusableIconButton(onClick = onScreenshot, label = "Captura") { Icon(Icons.Rounded.CameraAlt, "Captura", tint = Color.White) }
             FocusableIconButton(onClick = onSaveState, label = "Salvar") { Icon(Icons.Rounded.Save, "Salvar", tint = Color.White) }
             FocusableIconButton(onClick = onLoadState, label = "Carregar") { Icon(Icons.Rounded.Upload, "Carregar", tint = Color.White) }
@@ -12959,7 +13554,22 @@ private fun OverlayEditor(
     var listening by remember { mutableStateOf(false) }
     var dpadListenIndex by remember { mutableStateOf(0) }
     var bindVersion by remember { mutableStateOf(0) }
+    // ★ v7: alcance do vínculo capturado — jogo (só este jogo) ou núcleo.
+    var bindScope by remember { mutableStateOf(KeymapScope.GAME) }
     val focusRequester = remember { FocusRequester() }
+    // ★ v7: pontos de toque Octopus (só NDS/DOS — demais núcleos não leem toque).
+    val touchSupported = v7TouchPointsSupported(platform)
+    var touchPoints by remember { mutableStateOf(V7TouchPoints.load(context, gameId)) }
+    var selectedTouchPoint by remember { mutableStateOf<Int?>(null) }
+    var addTouchPointMode by remember { mutableStateOf(false) }
+    // ★ v7 (Octopus): rótulo do botão físico vinculado a cada botão virtual.
+    val boundLabels = remember(bindVersion) {
+        keys.associateWith { k ->
+            overlayEditorActionIds(platform, k, ngcWiiMode).firstOrNull()
+                ?.let { KeyMapStore.getScoped(context, it + "_p1", gameId) }
+                ?.let { KeyMapStore.keyCodeToLabel(context, it) }
+        }
+    }
 
     fun updateSlot(key: String, transform: (ButtonLayout) -> ButtonLayout) {
         val slot = PadLayoutStore.editorButtonSlot(platform, key, isPortrait, ngcWiiMode) ?: return
@@ -12984,6 +13594,19 @@ private fun OverlayEditor(
                 if (event.type != KeyEventType.KeyUp) return@onKeyEvent true
                 val keyCode = event.nativeKeyEvent.keyCode
                 if (keyCode == 0) return@onKeyEvent true
+                // ★ v7: vincular tecla ao ponto de toque selecionado (sem pop-up —
+                //   o novo vínculo substitui o antigo, como no Octopus).
+                val tpIdx = selectedTouchPoint
+                if (tpIdx != null) {
+                    val cur = touchPoints.getOrNull(tpIdx)
+                    if (cur != null) {
+                        touchPoints = touchPoints.toMutableList().also { it[tpIdx] = cur.copy(keyCode = keyCode) }
+                        bindVersion++
+                    }
+                    listening = false
+                    selectedTouchPoint = null
+                    return@onKeyEvent true
+                }
                 val targets = selectedKey?.let { overlayEditorActionIds(platform, it, ngcWiiMode) } ?: emptyList()
                 if (targets.isEmpty()) {
                     listening = false
@@ -12991,8 +13614,9 @@ private fun OverlayEditor(
                 }
                 val idx = if (selectedKey == "dpad") dpadListenIndex else 0
                 val target = targets.getOrNull(idx) ?: targets.last()
-                KeyMapStore.put(context, target + "_p1", keyCode)
-                KeyMapStore.markManual(context, target + "_p1")
+                // ★ v7: salva no alcance escolhido (jogo ou núcleo).
+                KeyMapStore.putScoped(context, target + "_p1", keyCode, bindScope, gameId)
+                KeyMapStore.markManualScoped(context, target + "_p1", bindScope, gameId)
                 bindVersion++
                 if (selectedKey == "dpad") {
                     if (idx + 1 >= targets.size) {
@@ -13010,8 +13634,32 @@ private fun OverlayEditor(
             val hPx = with(density) { maxHeight.toPx() }.coerceAtLeast(1f)
             Box(
                 modifier = Modifier.fillMaxSize()
-                    .pointerInput(selectedKey) {
+                    .pointerInput(selectedKey, selectedTouchPoint, addTouchPointMode) {
                         detectTapGestures { offset ->
+                            // ★ v7: modo "adicionar ponto de toque" — toque no vazio cria o ponto.
+                            if (addTouchPointMode && touchSupported) {
+                                touchPoints = touchPoints + V7TouchPoint(
+                                    keyCode = 0,
+                                    fx = (offset.x / wPx).coerceIn(0f, 1f),
+                                    fy = (offset.y / hPx).coerceIn(0f, 1f)
+                                )
+                                selectedTouchPoint = touchPoints.lastIndex
+                                selectedKey = null
+                                addTouchPointMode = false
+                                return@detectTapGestures
+                            }
+                            // ★ v7: toque num ponto de toque existente seleciona o ponto.
+                            val tpHit = touchPoints.indexOfLast { p ->
+                                val px = wPx * p.fx
+                                val py = hPx * p.fy
+                                val r = with(density) { 28.dp.toPx() }
+                                offset.x in (px - r)..(px + r) && offset.y in (py - r)..(py + r)
+                            }.takeIf { it >= 0 }
+                            if (tpHit != null) {
+                                selectedTouchPoint = tpHit
+                                selectedKey = null
+                                return@detectTapGestures
+                            }
                             val hit = keys.lastOrNull { k ->
                                 val slot = PadLayoutStore.editorButtonSlot(platform, k, isPortrait, ngcWiiMode) ?: return@lastOrNull false
                                 val b = slot.get(draft)
@@ -13021,11 +13669,24 @@ private fun OverlayEditor(
                                 offset.x in px..(px + sizePx) && offset.y in py..(py + sizePx)
                             }
                             selectedKey = hit
+                            selectedTouchPoint = null
                             if (hit == null) listening = false
                         }
                     }
-                    .pointerInput(selectedKey) {
+                    .pointerInput(selectedKey, selectedTouchPoint) {
                         detectTransformGestures { _, pan, zoom, _ ->
+                            // ★ v7: arrastar move o ponto de toque selecionado.
+                            val tpIdx = selectedTouchPoint
+                            if (tpIdx != null) {
+                                val cur = touchPoints.getOrNull(tpIdx) ?: return@detectTransformGestures
+                                touchPoints = touchPoints.toMutableList().also {
+                                    it[tpIdx] = cur.copy(
+                                        fx = (cur.fx + pan.x / wPx).coerceIn(0f, 1f),
+                                        fy = (cur.fy + pan.y / hPx).coerceIn(0f, 1f)
+                                    )
+                                }
+                                return@detectTransformGestures
+                            }
                             val k = selectedKey ?: return@detectTransformGestures
                             updateSlot(k) { cur ->
                                 cur.copy(
@@ -13057,10 +13718,50 @@ private fun OverlayEditor(
                             ),
                         contentAlignment = Alignment.Center
                     ) {
+                        // ★ v7 (Octopus): o botão mostra o nome do botão físico vinculado.
+                        val boundLabel = boundLabels[k]
+                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                            Text(
+                                text = k.uppercase(),
+                                color = if (selectedKey == k) Color.Black else Color.White,
+                                fontSize = 11.sp,
+                                fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
+                                maxLines = 1
+                            )
+                            if (boundLabel != null) {
+                                Text(
+                                    text = boundLabel,
+                                    color = if (selectedKey == k) Color.Black else Color.White.copy(alpha = 0.85f),
+                                    fontSize = 8.sp,
+                                    maxLines = 1
+                                )
+                            }
+                        }
+                    }
+                }
+                // ★ v7: pontos de toque (círculo âmbar + tecla vinculada).
+                for ((tpIdx, p) in touchPoints.withIndex()) {
+                    val px = wPx * p.fx
+                    val py = hPx * p.fy
+                    val r = with(density) { 24.dp.toPx() }
+                    val tpLabel = if (p.keyCode != 0) KeyMapStore.keyCodeToLabel(context, p.keyCode) else "?"
+                    Box(
+                        modifier = Modifier
+                            .offset { IntOffset((px - r).toInt(), (py - r).toInt()) }
+                            .size(with(density) { (r * 2).toDp() })
+                            .clip(androidx.compose.foundation.shape.CircleShape)
+                            .background(if (selectedTouchPoint == tpIdx) Color(0xFFFFD66B).copy(alpha = 0.9f) else Color(0xFFFF9800).copy(alpha = 0.55f))
+                            .border(
+                                width = if (selectedTouchPoint == tpIdx) 2.dp else 1.dp,
+                                color = Color.White.copy(alpha = 0.8f),
+                                shape = androidx.compose.foundation.shape.CircleShape
+                            ),
+                        contentAlignment = Alignment.Center
+                    ) {
                         Text(
-                            text = k.uppercase(),
-                            color = if (selectedKey == k) Color.Black else Color.White,
-                            fontSize = 11.sp,
+                            text = tpLabel,
+                            color = Color.Black,
+                            fontSize = 9.sp,
                             fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
                             maxLines = 1
                         )
@@ -13079,14 +13780,73 @@ private fun OverlayEditor(
             Text(context.getString(R.string.v6_overlay_editor_title), color = Color.White, fontSize = 15.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
             Spacer(Modifier.size(6.dp))
             Text(context.getString(R.string.v6_overlay_editor_hint), color = Color.White.copy(alpha = 0.7f), fontSize = 11.sp)
+            Text(context.getString(R.string.v7_game_editor_keyboard_hint), color = Color.White.copy(alpha = 0.7f), fontSize = 11.sp)
             Spacer(Modifier.size(8.dp))
+            // ★ v7: ponto de toque selecionado (só NDS/DOS).
+            val tpSel = selectedTouchPoint
+            if (touchSupported && tpSel != null) {
+                val tp = touchPoints.getOrNull(tpSel)
+                if (tp != null) {
+                    Text(
+                        text = context.getString(R.string.v7_game_editor_touch_point) + ": " +
+                            (if (tp.keyCode != 0) KeyMapStore.keyCodeToLabel(context, tp.keyCode)
+                            else context.getString(R.string.v7_game_editor_touch_unbound)),
+                        color = Color.White, fontSize = 13.sp,
+                        fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold
+                    )
+                    Spacer(Modifier.size(6.dp))
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        androidx.compose.material3.Button(
+                            onClick = {
+                                if (listening) {
+                                    listening = false
+                                } else {
+                                    listening = true
+                                    try { focusRequester.requestFocus() } catch (_: Exception) {}
+                                }
+                            }
+                        ) {
+                            Text(
+                                if (listening) context.getString(R.string.v7_game_editor_listening_touch)
+                                else context.getString(R.string.v7_game_editor_bind_touch)
+                            )
+                        }
+                        androidx.compose.material3.Button(
+                            onClick = {
+                                touchPoints = touchPoints.filterIndexed { idx, _ -> idx != tpSel }
+                                selectedTouchPoint = null
+                                listening = false
+                            }
+                        ) { Text(context.getString(R.string.v7_game_editor_touch_delete)) }
+                    }
+                    Spacer(Modifier.size(8.dp))
+                }
+            }
+            if (touchSupported) {
+                androidx.compose.material3.Button(
+                    onClick = {
+                        addTouchPointMode = !addTouchPointMode
+                        selectedTouchPoint = null
+                        selectedKey = null
+                    }
+                ) {
+                    Text(context.getString(R.string.v7_game_editor_add_touch_point))
+                }
+                if (addTouchPointMode) {
+                    Text(context.getString(R.string.v7_game_editor_touch_hint), color = Color.White.copy(alpha = 0.7f), fontSize = 11.sp)
+                }
+                Spacer(Modifier.size(8.dp))
+            }
             val sel = selectedKey
             if (sel != null) {
                 val slot = PadLayoutStore.editorButtonSlot(platform, sel, isPortrait, ngcWiiMode)
                 val b = slot?.get?.invoke(draft)
                 val targets = overlayEditorActionIds(platform, sel, ngcWiiMode)
                 val boundCode = remember(sel, bindVersion) {
-                    targets.firstOrNull()?.let { KeyMapStore.get(context, it + "_p1") }
+                    targets.firstOrNull()?.let { KeyMapStore.getScoped(context, it + "_p1", gameId) }
+                }
+                val boundScope = remember(sel, bindVersion) {
+                    targets.firstOrNull()?.let { KeyMapStore.scopeOf(context, it + "_p1", gameId) }
                 }
                 val defaultCode = remember(sel) {
                     targets.firstOrNull()?.let { id ->
@@ -13104,7 +13864,8 @@ private fun OverlayEditor(
                         text = context.getString(R.string.v6_overlay_editor_bound) + ": " +
                             (boundCode?.let { KeyMapStore.keyCodeToLabel(context, it) }
                                 ?: context.getString(R.string.v6_overlay_editor_no_bind)) +
-                            (defaultCode?.let { " · " + context.getString(R.string.v6_overlay_editor_default_bind) + ": " + KeyMapStore.keyCodeToLabel(context, it) } ?: ""),
+                            (defaultCode?.let { " · " + context.getString(R.string.v6_overlay_editor_default_bind) + ": " + KeyMapStore.keyCodeToLabel(context, it) } ?: "") +
+                            (boundScope?.let { " · " + context.getString(if (it == KeymapScope.GAME) R.string.v7_scope_game_short else R.string.v7_scope_core_short) } ?: ""),
                         color = Color.White.copy(alpha = 0.8f), fontSize = 12.sp
                     )
                     Spacer(Modifier.size(6.dp))
@@ -13121,6 +13882,11 @@ private fun OverlayEditor(
                         valueRange = 0.05f..1f
                     )
                     if (targets.isNotEmpty()) {
+                        // ★ v7: alcance do vínculo (duas opções visíveis ao salvar).
+                        V7ScopeSelector(
+                            selected = bindScope,
+                            onSelect = { bindScope = it }
+                        )
                         androidx.compose.material3.Button(
                             onClick = {
                                 if (listening) {
@@ -13146,7 +13912,11 @@ private fun OverlayEditor(
             }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 androidx.compose.material3.Button(
-                    onClick = { onSave(draft, PadLayoutStore.gameLayoutSlotIds(draft, platform, ngcWiiMode)) },
+                    onClick = {
+                        // ★ v7: pontos de toque salvos por jogo junto com o layout.
+                        V7TouchPoints.save(context, gameId, touchPoints)
+                        onSave(draft, PadLayoutStore.gameLayoutSlotIds(draft, platform, ngcWiiMode))
+                    },
                     modifier = Modifier.weight(1f)
                 ) { Text(context.getString(R.string.v6_overlay_editor_save)) }
                 androidx.compose.material3.Button(
@@ -13156,6 +13926,11 @@ private fun OverlayEditor(
                 androidx.compose.material3.Button(
                     onClick = {
                         PadLayoutStore.clearGameLayout(context, platform, gameId)
+                        // ★ v7: redefinir limpa também os pontos de toque do jogo.
+                        V7TouchPoints.save(context, gameId, emptyList())
+                        touchPoints = emptyList()
+                        selectedTouchPoint = null
+                        addTouchPointMode = false
                         val fresh = PadLayoutStore.load(context, platform)
                         draft = fresh
                         selectedKey = null
@@ -16717,7 +17492,20 @@ private fun SettingsPanel(
     // ★★ v69 全核心金手指入口（非空时在面板顶部显示金手指行）。
     onOpenCheats: (() -> Unit)? = null,
     // ★ v6: editor de overlay Octopus (null = sem editor nesta plataforma).
-    onOpenOverlayEditor: (() -> Unit)? = null
+    onOpenOverlayEditor: (() -> Unit)? = null,
+    // ★ v7: recursos dentro do jogo (rewind / bateria / teclado / mouse).
+    v7RewindEnabled: Boolean = false,
+    onToggleV7Rewind: ((Boolean) -> Unit)? = null,
+    v7RewindSupported: Boolean = false,
+    v7BatterySaver: Boolean = false,
+    onToggleV7BatterySaver: ((Boolean) -> Unit)? = null,
+    v7BatterySaverSupported: Boolean = false,
+    v7KeyboardEnabled: Boolean = true,
+    onToggleV7Keyboard: ((Boolean) -> Unit)? = null,
+    v7MouseEnabled: Boolean = true,
+    onToggleV7Mouse: ((Boolean) -> Unit)? = null,
+    v7ShowPadOnlyWithGamepad: Boolean = false,
+    onToggleV7ShowPadOnlyWithGamepad: ((Boolean) -> Unit)? = null
 ) {
     val context = LocalContext.current
     var biosStatus by remember { mutableStateOf(checkFdsBiosStatus(context)) }
@@ -16863,6 +17651,41 @@ private fun SettingsPanel(
             description = if (padLayout.hideAllVirtualButtons) context.getString(R.string.v6_show_virtual_buttons) else context.getString(R.string.v6_hide_virtual_buttons),
             checked = padLayout.hideAllVirtualButtons
         ) { onLayoutChange(padLayout.copy {hideAllVirtualButtons = it}) }
+
+        // ★ v7: recursos dentro do jogo (todos os núcleos, salvo indicação).
+        Text("Recursos dentro do jogo (v7)", color = Color(0xFFFFD66B), fontSize = 13.sp,
+            fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
+        Spacer(Modifier.size(6.dp))
+        if (v7RewindSupported) {
+            SwitchSetting(
+                label = context.getString(R.string.v7_game_rewind_title),
+                description = context.getString(R.string.v7_game_rewind_desc),
+                checked = v7RewindEnabled
+            ) { onToggleV7Rewind?.invoke(it) }
+        }
+        if (v7BatterySaverSupported) {
+            SwitchSetting(
+                label = context.getString(R.string.v7_game_battery_title),
+                description = context.getString(R.string.v7_game_battery_desc),
+                checked = v7BatterySaver
+            ) { onToggleV7BatterySaver?.invoke(it) }
+        }
+        SwitchSetting(
+            label = context.getString(R.string.v7_game_keyboard_title),
+            description = context.getString(R.string.v7_game_keyboard_desc),
+            checked = v7KeyboardEnabled
+        ) { onToggleV7Keyboard?.invoke(it) }
+        SwitchSetting(
+            label = context.getString(R.string.v7_game_mouse_title),
+            description = context.getString(R.string.v7_game_mouse_desc),
+            checked = v7MouseEnabled
+        ) { onToggleV7Mouse?.invoke(it) }
+        SwitchSetting(
+            label = context.getString(R.string.v7_game_pad_only_gamepad_title),
+            description = context.getString(R.string.v7_game_pad_only_gamepad_desc),
+            checked = v7ShowPadOnlyWithGamepad
+        ) { onToggleV7ShowPadOnlyWithGamepad?.invoke(it) }
+        Spacer(Modifier.size(8.dp))
 
         // ★ v6: editor de overlay Octopus (não-DOS / não-JAVA).
         if (onOpenOverlayEditor != null && platform != GamePlatform.DOS && platform != GamePlatform.JAVA) {

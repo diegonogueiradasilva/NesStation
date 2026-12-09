@@ -57,6 +57,8 @@ class FbNeoEngine private constructor() : EmulatorEngine {
         private set
 
     @Volatile private var _ffSpeed = 0
+    // ★ v7 economia de bateria: limite de FPS (0 = sem limite; fast-forward ignora).
+    @Volatile private var _frameLimitHz = 0
     @Volatile private var hasSurface = false
     @Volatile private var _paused = false
 
@@ -203,8 +205,12 @@ class FbNeoEngine private constructor() : EmulatorEngine {
                     // deadline strategy — far less jitter than raw
                     // Thread.sleep, which measurably reduced micro-stutter.
                     val ff = _ffSpeed
-                    val paced = if (ff > 0) FramePacer.pace(t0, 60 * ff)
-                                else FramePacer.pace(t0, 60)
+                    val paceHz = when {
+                        ff > 0 -> 60 * ff
+                        _frameLimitHz > 0 -> minOf(60, _frameLimitHz)
+                        else -> 60
+                    }
+                    val paced = FramePacer.pace(t0, paceHz)
                     if (!paced) break
                 }
             } catch (t: Throwable) {
@@ -236,6 +242,11 @@ class FbNeoEngine private constructor() : EmulatorEngine {
     override fun setFastForward(speed: Int) {
         _ffSpeed = speed
         if (isLoaded) FbNeoNative.setFastForward(speed)
+    }
+
+    // ★ v7 economia de bateria (ver EmulatorEngine.setFrameLimit).
+    override fun setFrameLimit(hz: Int) {
+        _frameLimitHz = hz.coerceIn(0, 120)
     }
 
     override fun setPaused(paused: Boolean) {

@@ -16,6 +16,7 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -29,10 +30,14 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items as lazyItems
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items as lazyGridItems
 
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -47,7 +52,9 @@ import androidx.compose.material.icons.rounded.Home
 import androidx.compose.material.icons.rounded.Image as ImageIcon
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.Search
+import androidx.compose.material.icons.rounded.SportsEsports
 import androidx.compose.material.icons.rounded.Storage
+import androidx.compose.material.icons.rounded.TextFields
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.AlertDialog
@@ -77,7 +84,9 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -93,6 +102,14 @@ import com.nesstation.app.core.storage.JavaGameSettingsStore
 import com.nesstation.app.core.storage.JavaGameStore
 import com.nesstation.app.core.storage.PadLayoutStore
 import com.nesstation.app.core.storage.RomStore
+import com.nesstation.app.core.storage.SystemIconMode
+import com.nesstation.app.core.storage.SystemIconPrefs
+import com.nesstation.app.core.storage.ArchiveRomExtractor
+import com.nesstation.app.core.storage.GameDescriptionFetcher
+import com.nesstation.app.core.storage.GameShortcutHelper
+import com.nesstation.app.core.storage.LibraryBgMode
+import com.nesstation.app.core.storage.LibraryFilter
+import com.nesstation.app.core.storage.LibraryPrefs
 import com.nesstation.app.ui.components.AppBackgroundState
 import com.nesstation.app.ui.components.PixelBackdrop
 import com.nesstation.app.ui.fsd.Fsd
@@ -186,6 +203,26 @@ val ROM_EXTENSIONS = listOf(
     "zip", "7z", "gz"
 )
 
+/** Plataformas na ordem das abas da Biblioteca (v7: usada também na vista de pastas por sistema). */
+private val LIBRARY_PLATFORMS = listOf(
+    GamePlatform.NES, GamePlatform.SFC,
+    GamePlatform.GB, GamePlatform.GBA,
+    GamePlatform.DOS,
+    GamePlatform.ARCADE,
+    GamePlatform.MD,
+    GamePlatform.PCE,
+    GamePlatform.NDS,
+    GamePlatform.N3DS,
+    GamePlatform.NGCWII,
+    GamePlatform.WIIU,
+    GamePlatform.PSX,
+    GamePlatform.PS2,
+    GamePlatform.JAVA,
+    GamePlatform.DC,
+    GamePlatform.PSP,
+    GamePlatform.NSWITCH
+)
+
 /// DOSBox launcher extensions (only these are imported as game entries when
 /// a user picks a folder — data files like .DAT, .CFG, .PIC etc. are skipped).
 val DOS_LAUNCHER_EXTENSIONS = setOf("bat", "exe", "com")
@@ -206,6 +243,8 @@ fun LibraryScreen(
     onBack: () -> Unit = {},
     onHome: () -> Unit = onBack,
     onGamesChanged: (() -> Unit)? = null,
+    onOpenManual: () -> Unit = {},
+    onOpenSaves: (GameEntry) -> Unit = {},
     initialPlatform: GamePlatform? = null,
     modifier: Modifier = Modifier
 ) {
@@ -227,6 +266,45 @@ fun LibraryScreen(
 
     // 选中的平台分类标签（NES / Java）
     var selectedPlatform by remember { mutableStateOf(initialPlatform ?: GamePlatform.NES) }
+
+    // v7: modo de exibição dos ícones de sistema (console / controle / sigla).
+    // O padrão global é salvo em SharedPreferences (SystemIconPrefs) e vale
+    // para a lista inteira; cada sistema pode ter o seu próprio modo e o
+    // seu próprio nome (modo sigla), também salvos por sistema.
+    var globalIconMode by remember { mutableStateOf(SystemIconPrefs.getGlobalMode(context)) }
+    var platformIconModes by remember {
+        mutableStateOf(
+            GamePlatform.values().mapNotNull { p ->
+                SystemIconPrefs.getModeOverride(context, p)?.let { p to it }
+            }.toMap()
+        )
+    }
+    var platformCustomNames by remember {
+        mutableStateOf(
+            GamePlatform.values().mapNotNull { p ->
+                SystemIconPrefs.getCustomName(context, p)?.let { p to it }
+            }.toMap()
+        )
+    }
+    // v7 (biblioteca): filtro (todos/favoritos/recentes/ocultos), vista de
+    // pastas por sistema e fundo do menu. Tudo salvo em LibraryPrefs
+    // (SharedPreferences próprio, independente do tema).
+    var libraryFilter by remember { mutableStateOf(LibraryPrefs.getFilter(context)) }
+    var showFoldersView by remember { mutableStateOf(LibraryPrefs.getFoldersView(context)) }
+    var bgVisible by remember { mutableStateOf(LibraryPrefs.getBgVisible(context)) }
+    var bgModeOverrides by remember {
+        mutableStateOf(
+            GamePlatform.values().mapNotNull { p ->
+                LibraryPrefs.getBgModeOverride(context, p)?.let { p to it }
+            }.toMap()
+        )
+    }
+    var showBgSettings by remember { mutableStateOf(false) }
+    var pendingDescGame by remember { mutableStateOf<GameEntry?>(null) }
+    var extractingGameTitle by remember { mutableStateOf<String?>(null) }
+    // v7: prévia do sistema (long-press no ícone) e edição do nome do emulador.
+    var previewPlatform by remember { mutableStateOf<GamePlatform?>(null) }
+    var renamePlatform by remember { mutableStateOf<GamePlatform?>(null) }
 
     // 搜索关键字 — 空字符串表示不搜索，显示当前平台所有游戏
     var searchQuery by remember { mutableStateOf("") }
@@ -348,7 +426,20 @@ fun LibraryScreen(
                                 // 避免每次刷新都把文件夹里的垃圾重新灌进游戏库
                                 val platform = com.nesstation.app.core.storage.PlatformDetector
                                     .detectForRefreshUri(context, fileUri, name, hintPlatform = hintPlatform)
-                                    ?: return@forEach
+                                    ?: run {
+                                        // v7: .7z fora da aba arcade é ignorado
+                                        // pelo detector (não espiava o conteúdo).
+                                        // Espia agora: com ROM reconhecível,
+                                        // importa na plataforma certa; a
+                                        // extração acontece ao abrir o jogo.
+                                        val ext = name.substringAfterLast('.', "").lowercase()
+                                        if (ext == "7z" && hintPlatform != GamePlatform.ARCADE &&
+                                            hintPlatform != GamePlatform.NSWITCH) {
+                                            ArchiveRomExtractor.probePlatform(
+                                                context, fileUri.toString(), name, hintPlatform
+                                            )
+                                        } else null
+                                    } ?: return@forEach
                                 val title = when (platform) {
                                     GamePlatform.ARCADE -> ArcadeTitleMapper.resolveDisplayTitle(name)
                                     GamePlatform.PSX -> {
@@ -436,7 +527,19 @@ fun LibraryScreen(
                                     // ★ 收紧判定：与上方 SAF 路径同规则，不可信识别直接跳过
                                     val platform = com.nesstation.app.core.storage.PlatformDetector
                                         .detectForRefresh(file, hintPlatform = hintPlatform)
-                                        ?: return@forEach
+                                        ?: run {
+                                            // v7: .7z fora da aba arcade é ignorado
+                                            // pelo detector (não espiava o conteúdo).
+                                            // Espia agora: com ROM reconhecível,
+                                            // importa na plataforma certa.
+                                            if (file.extension.lowercase() == "7z" &&
+                                                hintPlatform != GamePlatform.ARCADE &&
+                                                hintPlatform != GamePlatform.NSWITCH) {
+                                                ArchiveRomExtractor.probePlatform(
+                                                    context, path, file.name, hintPlatform
+                                                )
+                                            } else null
+                                        } ?: return@forEach
                                     val title = when (platform) {
                                         GamePlatform.ARCADE -> ArcadeTitleMapper.resolveDisplayTitle(file.name)
                                         GamePlatform.PSX -> {
@@ -544,6 +647,9 @@ fun LibraryScreen(
             } else if (local.customIconPath != ext.customIconPath ||
                        local.coverPath != ext.coverPath ||
                        local.customTitle != ext.customTitle ||
+                       local.isHidden != ext.isHidden ||
+                       local.description != ext.description ||
+                       local.archiveRomPath != ext.archiveRomPath ||
                        local.title != ext.title) {
                 byId[ext.id] = ext
                 changed = true
@@ -627,7 +733,18 @@ fun LibraryScreen(
             // ambiguous CD-image extensions (.cue/.img/.iso/.ccd/.sub)
             // are resolved in favor of the user's intent. Without a hint,
             // SEGA-CD games would default to DOS.
-            val platform = detectPlatformFromUri(context, pf.uri, pf.name, hintPlatform = hintPlatform)
+            var platform = detectPlatformFromUri(context, pf.uri, pf.name, hintPlatform = hintPlatform)
+            // v7: .7z é sempre classificado como arcade pelo detector (não
+            // dá para espiar o conteúdo sem a biblioteca 7z). Com a
+            // extração disponível, espiamos o conteúdo: se houver ROM de
+            // outro sistema, o jogo vai para a plataforma certa e a ROM é
+            // extraída ao abrir. Switch continua sem aceitar compactados.
+            if (pf.ext == "7z" && hintPlatform != GamePlatform.ARCADE &&
+                hintPlatform != GamePlatform.NSWITCH) {
+                ArchiveRomExtractor.probePlatform(
+                    context, pf.uri.toString(), pf.name, hintPlatform
+                )?.let { platform = it }
+            }
             // 街机游戏使用中文名映射（kof98h → 拳皇98 - ...）
             // PSX游戏从ISO/CUE头提取真实游戏名
             val title = when (platform) {
@@ -933,6 +1050,55 @@ fun LibraryScreen(
         }
     }
 
+    /**
+     * v7: abre um jogo, descompactando antes quando a ROM está dentro de
+     * .zip/.7z e o núcleo não lê o arquivo compactado (NES/SFC/GB/GBA/MD/
+     * PCE/NDS/3DS/NGC-Wii/Wii U/PSX/PS2/PSP). A ROM extraída vai para
+     * <filesDir>/extracted-roms/<gameId>/ e o caminho do arquivo original
+     * fica guardado em [GameEntry.archiveRomPath] para re-extrair se o
+     * arquivo sumir. Arcade e Dreamcast já leem o compactado nativamente
+     * e não passam por aqui; Switch rejeita compactados na importação.
+     */
+    fun launchGame(game: GameEntry) {
+        val archivePath = if (ArchiveRomExtractor.isArchivePath(game.romPath)) game.romPath
+            else game.archiveRomPath
+        if (archivePath == null || !ArchiveRomExtractor.platformNeedsExtraction(game.platform)) {
+            onOpenGame(game)
+            return
+        }
+        val currentFile = game.romPath?.let { File(it) }
+        if (game.archiveRomPath != null && currentFile != null &&
+            currentFile.isFile && currentFile.length() > 0) {
+            onOpenGame(game)
+            return
+        }
+        val title = game.customTitle?.takeIf { it.isNotBlank() } ?: game.title
+        extractingGameTitle = title
+        scope.launch(Dispatchers.IO) {
+            val extracted = try {
+                ArchiveRomExtractor.extractForGame(context, game, archivePath)
+            } catch (_: Throwable) {
+                null
+            }
+            withContext(Dispatchers.Main) {
+                extractingGameTitle = null
+                if (extracted != null) {
+                    val updated = game.copy(
+                        romPath = extracted.absolutePath,
+                        archiveRomPath = archivePath
+                    )
+                    RomStore.update(context, updated)
+                    val idx = importedGames.indexOfFirst { it.id == game.id }
+                    if (idx >= 0) importedGames[idx] = updated
+                    onGamesChanged?.invoke()
+                    onOpenGame(updated)
+                } else {
+                    dialogMsg = context.getString(R.string.v7_lib_archive_extract_failed)
+                }
+            }
+        }
+    }
+
     // ===== ★ 封面自动获取（全核心，flycast 式）=====
     // 手动入口：工具栏「获取封面」按钮（后台下载当前平台缺失的封面）。
     // 自动入口：进入平台页时 LaunchedEffect 静默补齐（见下方）。
@@ -949,9 +1115,24 @@ fun LibraryScreen(
                     context, platformGames, onlyMissing = true, limit = 400,
                     onProgress = { done, total -> coverProgress = done to total }
                 )
-                if (fetched > 0) {
+                // v7: mesmo lote aproveita para buscar as descrições
+                // que faltam (Wikipédia, sem chave) nos jogos da
+                // plataforma atual.
+                val descFetched = try {
+                    GameDescriptionFetcher.fetchMissingDescriptions(context, platformGames)
+                } catch (_: Throwable) {
+                    0
+                }
+                if (fetched > 0 || descFetched > 0) {
                     withContext(Dispatchers.Main) {
-                        refreshList(postMessage = "$fetched capas de jogos obtidas")
+                        val msg = buildString {
+                            if (fetched > 0) append("$fetched capas de jogos obtidas")
+                            if (descFetched > 0) {
+                                if (isNotEmpty()) append(" • ")
+                                append(context.getString(R.string.v7_lib_desc_fetched, descFetched))
+                            }
+                        }
+                        refreshList(postMessage = msg)
                     }
                 } else {
                     // ★ 诊断提示（附批量统计 + 通道健康，用户/日志可直接看到卡在哪一环）
@@ -1015,7 +1196,16 @@ fun LibraryScreen(
                 0
             }
         }
-        if (fetched > 0) {
+        // v7: descrições automáticas junto com as capas (silencioso).
+        val descFetched = withContext(Dispatchers.IO) {
+            try {
+                GameDescriptionFetcher.fetchMissingDescriptions(context, platformGames)
+            } catch (t: Throwable) {
+                if (t is kotlinx.coroutines.CancellationException) throw t
+                0
+            }
+        }
+        if (fetched > 0 || descFetched > 0) {
             // 静默重载：不弹提示、不重扫文件夹，只重读库并同步外部列表
             val reloaded = RomStore.loadAll(context)
             importedGames.clear()
@@ -1321,12 +1511,30 @@ fun LibraryScreen(
     val allGames = importedGames.distinctBy { it.id }
     val platformGames = allGames.filter { it.platform == selectedPlatform }
     // When searching, search across ALL platforms for better discoverability
-    val displayGames = if (searchQuery.isBlank()) {
+    // v7: filtro da biblioteca (todos/favoritos/recentes/ocultos) + jogos
+    // ocultos fora da lista normal e da busca (só aparecem no filtro
+    // "Ocultos"). Recentes = já jogados, do mais recente ao mais antigo.
+    val searchedGames = if (searchQuery.isBlank()) {
         platformGames
     } else {
         allGames.filter { it.title.contains(searchQuery, ignoreCase = true) ||
                             (it.customTitle?.contains(searchQuery, ignoreCase = true) ?: false) }
     }
+    val displayGames = searchedGames
+        .filter { game ->
+            when {
+                libraryFilter == LibraryFilter.HIDDEN -> game.isHidden
+                game.isHidden -> false
+                libraryFilter == LibraryFilter.FAVORITES -> game.isFavorite
+                else -> true
+            }
+        }
+        .let { list ->
+            if (libraryFilter == LibraryFilter.RECENT) {
+                list.filter { it.lastPlayedAt > 0L }
+                    .sortedByDescending { it.lastPlayedAt }
+            } else list
+        }
 
     // === FSD 封面流 UI（Xbox 360 Freestyle Dash 风格）===
 
@@ -1337,7 +1545,7 @@ fun LibraryScreen(
     // 封面流选中索引
     var selectedIndex by remember { mutableStateOf(0) }
     // 切换平台 / 修改搜索词时回到第一个
-    LaunchedEffect(selectedPlatform, searchQuery) { selectedIndex = 0 }
+    LaunchedEffect(selectedPlatform, searchQuery, libraryFilter, showFoldersView) { selectedIndex = 0 }
     // 列表变化（导入/删除）后收敛到有效范围
     LaunchedEffect(displayGames.size) {
         if (selectedIndex >= displayGames.size) selectedIndex = 0
@@ -1353,7 +1561,7 @@ fun LibraryScreen(
                 // 手柄按键（TV / 蓝牙手柄）：A=启动 B=返回主页 X=搜索 Y=选项
                 if (e.type != KeyEventType.KeyUp) return@onPreviewKeyEvent false
                 when (e.key) {
-                    Key.ButtonA -> { curGame?.let(onOpenGame); true }
+                    Key.ButtonA -> { curGame?.let { launchGame(it) }; true }
                     Key.ButtonB -> { onHome(); true }
                     Key.ButtonX, Key.X -> { showSearch = !showSearch; true }
                     Key.ButtonY, Key.Y -> { curGame?.let { longPressGame = it }; true }
@@ -1416,6 +1624,32 @@ fun LibraryScreen(
                 FsdToolButton(Icons.Rounded.ImageIcon, if (coverFetching) {
                     "Capas ${coverProgress?.first ?: 0}/${coverProgress?.second ?: 0}"
                 } else "Obter capas") { fetchCoversManual() }
+                // v7: troca o modo dos ícones de sistema com um toque
+                // (console -> controle -> sigla). Vale para a lista inteira
+                // e é lembrado ao sair e voltar ao app; os modos próprios
+                // de cada sistema são limpos para todos mudarem juntos.
+                FsdToolButton(
+                    when (globalIconMode) {
+                        SystemIconMode.CONSOLE -> Icons.Rounded.ImageIcon
+                        SystemIconMode.CONTROLLER -> Icons.Rounded.SportsEsports
+                        SystemIconMode.ABBREV -> Icons.Rounded.TextFields
+                    },
+                    context.getString(
+                        when (globalIconMode) {
+                            SystemIconMode.CONSOLE -> R.string.v7_mode_console
+                            SystemIconMode.CONTROLLER -> R.string.v7_mode_controller
+                            SystemIconMode.ABBREV -> R.string.v7_mode_abbrev
+                        }
+                    )
+                ) {
+                    val nextMode = globalIconMode.next()
+                    globalIconMode = nextMode
+                    SystemIconPrefs.setGlobalMode(context, nextMode)
+                    platformIconModes = emptyMap()
+                    SystemIconPrefs.clearAllOverrides(context)
+                }
+                // v7: abre o manual do usuário (todas as funções do app).
+                FsdToolButton(Icons.Rounded.MenuBook, context.getString(R.string.v7_manual_title)) { onOpenManual() }
                 Spacer(Modifier.size(6.dp))
                 FsdToolButton(Icons.Rounded.Home, context.getString(R.string.ui_home)) { onHome() }
             }
@@ -1428,28 +1662,100 @@ fun LibraryScreen(
                     .fillMaxWidth()
                     .padding(vertical = 2.dp)
             ) {
-                lazyItems(listOf(
-                    GamePlatform.NES, GamePlatform.SFC,
-                    GamePlatform.GB, GamePlatform.GBA,
-                    GamePlatform.DOS,
-                    GamePlatform.ARCADE,
-                    GamePlatform.MD,
-                    GamePlatform.PCE,
-                    GamePlatform.NDS,
-                    GamePlatform.N3DS,
-                    GamePlatform.NGCWII,
-                    GamePlatform.WIIU,
-                    GamePlatform.PSX,
-                    GamePlatform.PS2,
-                    GamePlatform.JAVA,
-                    GamePlatform.DC,
-                    GamePlatform.PSP,
-                    GamePlatform.NSWITCH
-                )) { platform ->
-                    FilterChip(
-                        text = platform.displayName,
+                lazyItems(LIBRARY_PLATFORMS) { platform ->
+                    PlatformChip(
+                        platform = platform,
+                        mode = platformIconModes[platform] ?: globalIconMode,
+                        displayName = platformCustomNames[platform]
+                            ?: SystemIconPrefs.fullName(platform),
                         selected = selectedPlatform == platform,
-                        onClick = { selectedPlatform = platform }
+                        onClick = { selectedPlatform = platform },
+                        onLongClick = { previewPlatform = platform }
+                    )
+                }
+            }
+
+            // ===== v7: filtro da biblioteca + vista de pastas por sistema =====
+            LazyRow(
+                contentPadding = PaddingValues(horizontal = 34.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(vertical = 2.dp)
+            ) {
+                item {
+                    FilterChip(
+                        text = context.getString(R.string.v7_lib_folders),
+                        selected = showFoldersView,
+                        onClick = {
+                            showFoldersView = !showFoldersView
+                            LibraryPrefs.setFoldersView(context, showFoldersView)
+                        }
+                    )
+                }
+                item {
+                    FilterChip(
+                        text = context.getString(R.string.v7_lib_filter_all),
+                        selected = libraryFilter == LibraryFilter.ALL,
+                        onClick = {
+                            libraryFilter = LibraryFilter.ALL
+                            LibraryPrefs.setFilter(context, LibraryFilter.ALL)
+                            showFoldersView = false
+                            LibraryPrefs.setFoldersView(context, false)
+                        }
+                    )
+                }
+                item {
+                    FilterChip(
+                        text = context.getString(R.string.v7_lib_filter_favorites),
+                        selected = libraryFilter == LibraryFilter.FAVORITES,
+                        onClick = {
+                            libraryFilter = LibraryFilter.FAVORITES
+                            LibraryPrefs.setFilter(context, LibraryFilter.FAVORITES)
+                            showFoldersView = false
+                            LibraryPrefs.setFoldersView(context, false)
+                        }
+                    )
+                }
+                item {
+                    FilterChip(
+                        text = context.getString(R.string.v7_lib_filter_recent),
+                        selected = libraryFilter == LibraryFilter.RECENT,
+                        onClick = {
+                            libraryFilter = LibraryFilter.RECENT
+                            LibraryPrefs.setFilter(context, LibraryFilter.RECENT)
+                            showFoldersView = false
+                            LibraryPrefs.setFoldersView(context, false)
+                        }
+                    )
+                }
+                item {
+                    FilterChip(
+                        text = context.getString(R.string.v7_lib_filter_hidden),
+                        selected = libraryFilter == LibraryFilter.HIDDEN,
+                        onClick = {
+                            libraryFilter = LibraryFilter.HIDDEN
+                            LibraryPrefs.setFilter(context, LibraryFilter.HIDDEN)
+                            showFoldersView = false
+                            LibraryPrefs.setFoldersView(context, false)
+                        }
+                    )
+                }
+                item {
+                    FilterChip(
+                        text = context.getString(R.string.v7_lib_bg),
+                        selected = bgVisible,
+                        onClick = {
+                            bgVisible = !bgVisible
+                            LibraryPrefs.setBgVisible(context, bgVisible)
+                        }
+                    )
+                }
+                item {
+                    FilterChip(
+                        text = context.getString(R.string.v7_lib_bg_settings),
+                        selected = false,
+                        onClick = { showBgSettings = true }
                     )
                 }
             }
@@ -1589,7 +1895,37 @@ fun LibraryScreen(
                     .fillMaxWidth()
                     .clipToBounds()
             ) {
-                if (displayGames.isEmpty()) {
+                // v7: fundo do menu — imagem do videogame do sistema
+                // selecionado com o controle embaixo; segue o sistema
+                // selecionado e fica atrás da lista, com véu escuro para
+                // não atrapalhar a leitura dos textos.
+                val bgMode = bgModeOverrides[selectedPlatform] ?: LibraryBgMode.DEFAULT
+                if (bgVisible && bgMode != LibraryBgMode.NONE) {
+                    LibrarySystemBackground(
+                        platform = selectedPlatform,
+                        mode = bgMode,
+                        modifier = Modifier.fillMaxSize()
+                    )
+                }
+                if (showFoldersView) {
+                    // v7: pastas por sistema — um cartão por emulador, com a
+                    // imagem do console, o nome completo e a quantidade de
+                    // jogos (e de favoritos). Toque abre a pasta do sistema.
+                    LibraryFolderGrid(
+                        games = allGames,
+                        selectedPlatform = selectedPlatform,
+                        displayNameFor = { p ->
+                            platformCustomNames[p] ?: SystemIconPrefs.fullName(p)
+                        },
+                        onOpenPlatform = { p ->
+                            selectedPlatform = p
+                            showFoldersView = false
+                            LibraryPrefs.setFoldersView(context, false)
+                        },
+                        onPreviewPlatform = { p -> previewPlatform = p },
+                        modifier = Modifier.fillMaxSize()
+                    )
+                } else if (displayGames.isEmpty()) {
                     // 空状态
                     Column(
                         modifier = Modifier
@@ -1599,26 +1935,33 @@ fun LibraryScreen(
                         verticalArrangement = Arrangement.Center
                     ) {
                         Text(
-                            if (searchQuery.isNotBlank()) "Nenhum jogo correspondente a \"$searchQuery\""
-                            else context.getString(R.string.ui_no_games_platform),
+                            when {
+                                searchQuery.isNotBlank() -> "Nenhum jogo correspondente a \"$searchQuery\""
+                                libraryFilter == LibraryFilter.FAVORITES -> context.getString(R.string.v7_lib_empty_favorites)
+                                libraryFilter == LibraryFilter.RECENT -> context.getString(R.string.v7_lib_empty_recent)
+                                libraryFilter == LibraryFilter.HIDDEN -> context.getString(R.string.v7_lib_empty_hidden)
+                                else -> context.getString(R.string.ui_no_games_platform)
+                            },
                             color = Fsd.BarText,
                             fontSize = 17.sp,
                             fontWeight = FontWeight.SemiBold
                         )
-                        Spacer(Modifier.size(8.dp))
-                        Text(
-                            if (selectedPlatform == GamePlatform.JAVA) "Toque em \"Instalar JAR\" no canto superior direito para importar jogos Java"
-                            else "Toque em \"Importar ROM / Importar pasta\" no canto superior direito para adicionar jogos",
-                            color = Fsd.BarTextDim,
-                            fontSize = 13.sp
-                        )
+                        if (libraryFilter == LibraryFilter.ALL) {
+                            Spacer(Modifier.size(8.dp))
+                            Text(
+                                if (selectedPlatform == GamePlatform.JAVA) "Toque em \"Instalar JAR\" no canto superior direito para importar jogos Java"
+                                else "Toque em \"Importar ROM / Importar pasta\" no canto superior direito para adicionar jogos",
+                                color = Fsd.BarTextDim,
+                                fontSize = 13.sp
+                            )
+                        }
                     }
                 } else {
                     FsdCoverFlow(
                         count = displayGames.size,
                         selectedIndex = selIdx,
                         onIndexChange = { selectedIndex = it },
-                        onItemClick = { idx -> displayGames.getOrNull(idx)?.let(onOpenGame) },
+                        onItemClick = { idx -> displayGames.getOrNull(idx)?.let { launchGame(it) } },
                         onItemLongClick = { idx ->
                             displayGames.getOrNull(idx)?.let { longPressGame = it }
                         },
@@ -1653,6 +1996,22 @@ fun LibraryScreen(
                                 .padding(bottom = 38.dp)
                         )
                     }
+                    // v7: descrição automática do jogo atual (quando houver),
+                    // acima do título para não cobrir os botões de baixo.
+                    curGame?.description?.takeIf { it.isNotBlank() }?.let { desc ->
+                        Text(
+                            text = desc,
+                            color = Fsd.BarTextDim,
+                            fontSize = 12.sp,
+                            lineHeight = 16.sp,
+                            maxLines = 2,
+                            overflow = TextOverflow.Ellipsis,
+                            textAlign = TextAlign.Center,
+                            modifier = Modifier
+                                .align(Alignment.BottomCenter)
+                                .padding(start = 34.dp, end = 34.dp, bottom = 80.dp)
+                        )
+                    }
 
                     // 右侧：N of M 计数
                     FsdCounter(
@@ -1665,7 +2024,13 @@ fun LibraryScreen(
                 }
             }
 
-            FsdBottomBar(status = if (displayGames.isEmpty()) "Vazio" else context.getString(R.string.ui_library))
+            FsdBottomBar(
+                status = when {
+                    showFoldersView -> context.getString(R.string.v7_lib_folders)
+                    displayGames.isEmpty() -> "Vazio"
+                    else -> context.getString(R.string.ui_library)
+                }
+            )
         }
     }
 
@@ -1761,7 +2126,17 @@ fun LibraryScreen(
         var failed = 0
         romFiles.forEach { file ->
             try {
-                val platform = detectPlatformFromFile(file, hintPlatform = hintPlatform)
+                val detectedPlatform = detectPlatformFromFile(file, hintPlatform = hintPlatform)
+                // v7: .7z é sempre classificado como arcade pelo detector.
+                // Espia o conteúdo: se houver ROM de outro sistema, o jogo
+                // vai para a plataforma certa e a ROM é extraída ao abrir.
+                val platform = if (file.extension.lowercase() == "7z" &&
+                    hintPlatform != GamePlatform.ARCADE &&
+                    hintPlatform != GamePlatform.NSWITCH) {
+                    ArchiveRomExtractor.probePlatform(
+                        context, file.absolutePath, file.name, hintPlatform
+                    ) ?: detectedPlatform
+                } else detectedPlatform
                 // 街机游戏使用中文名映射（与 SAF 路径保持一致）
                 val title = when (platform) {
                     GamePlatform.ARCADE -> ArcadeTitleMapper.resolveDisplayTitle(file.name)
@@ -1805,6 +2180,35 @@ fun LibraryScreen(
             },
             onDismiss = { showFileBrowser = false }
         )
+    }
+
+    // v7: extração da ROM de dentro de .zip/.7z ao abrir o jogo.
+    extractingGameTitle?.let { title ->
+        Dialog(onDismissRequest = { }) {
+            Surface(
+                shape = RoundedCornerShape(20.dp),
+                color = Color.White,
+                tonalElevation = 6.dp
+            ) {
+                Row(
+                    modifier = Modifier.padding(horizontal = 24.dp, vertical = 20.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    CircularProgressIndicator(
+                        color = Color(0xFFE74C3C),
+                        strokeWidth = 3.dp,
+                        modifier = Modifier.size(28.dp)
+                    )
+                    Spacer(Modifier.width(16.dp))
+                    Text(
+                        context.getString(R.string.v7_lib_archive_extracting, title),
+                        color = Color(0xFF1E2A3A),
+                        fontSize = 13.sp,
+                        lineHeight = 18.sp
+                    )
+                }
+            }
+        }
     }
 
     // 导入进行中 —— 不可关闭的进度对话框（扫描已移到后台线程，
@@ -1873,7 +2277,7 @@ fun LibraryScreen(
                     ) {
                         MenuOption(context.getString(R.string.ui_start_game)) {
                             longPressGame = null
-                            onOpenGame(game)
+                            launchGame(game)
                         }
                         MenuOption(context.getString(R.string.ui_game_settings)) {
                             longPressGame = null
@@ -1884,7 +2288,7 @@ fun LibraryScreen(
                                 // 每游戏设置界面。
                                 pendingJavaSettingsGame = game
                             } else {
-                                onOpenGame(game)
+                                launchGame(game)
                             }
                         }
                         MenuOption(context.getString(R.string.ui_custom_icon)) {
@@ -1902,6 +2306,45 @@ fun LibraryScreen(
                             longPressGame = null
                             RomStore.toggleFavorite(context, game.id)
                             refreshList()
+                        }
+                        // v7: ocultar o jogo da lista (reaparece no filtro
+                        // "Ocultos", de onde pode ser mostrado de novo).
+                        MenuOption(
+                            if (game.isHidden) context.getString(R.string.v7_lib_show_game)
+                            else context.getString(R.string.v7_lib_hide_game)
+                        ) {
+                            longPressGame = null
+                            RomStore.toggleHidden(context, game.id)
+                            refreshList()
+                        }
+                        // v7: atalho do jogo na tela inicial do celular.
+                        MenuOption(context.getString(R.string.v7_lib_create_shortcut)) {
+                            longPressGame = null
+                            scope.launch(Dispatchers.IO) {
+                                val result = GameShortcutHelper.createGameShortcut(context, game)
+                                withContext(Dispatchers.Main) {
+                                    dialogMsg = when (result) {
+                                        GameShortcutHelper.ShortcutResult.CREATED ->
+                                            context.getString(R.string.v7_lib_shortcut_created)
+                                        GameShortcutHelper.ShortcutResult.NOT_SUPPORTED ->
+                                            context.getString(R.string.v7_lib_shortcut_not_supported)
+                                        GameShortcutHelper.ShortcutResult.ANDROID_TOO_OLD ->
+                                            context.getString(R.string.v7_lib_shortcut_android_old)
+                                        GameShortcutHelper.ShortcutResult.FAILED ->
+                                            context.getString(R.string.v7_lib_shortcut_failed)
+                                    }
+                                }
+                            }
+                        }
+                        // v7: descrição automática do jogo.
+                        MenuOption(context.getString(R.string.v7_lib_description)) {
+                            longPressGame = null
+                            pendingDescGame = game
+                        }
+                        // v7: save states do jogo (10 slots com miniatura).
+                        MenuOption(context.getString(R.string.v7_saves_menu)) {
+                            longPressGame = null
+                            onOpenSaves(game)
                         }
                         MenuOption(context.getString(R.string.ui_rename)) {
                             longPressGame = null
@@ -1931,6 +2374,410 @@ fun LibraryScreen(
                         contentAlignment = Alignment.CenterEnd
                     ) {
                         TextButton(onClick = { longPressGame = null }) { Text(context.getString(R.string.ui_close)) }
+                    }
+                }
+            }
+        }
+    }
+
+    // v7: descrição do jogo (automática, via Wikipédia; salva no RomStore).
+    // Mostra o texto completo e, quando ainda não há descrição, busca online.
+    pendingDescGame?.let { game ->
+        var descText by remember(game.id) { mutableStateOf(game.description) }
+        var descLoading by remember(game.id) { mutableStateOf(false) }
+        val descTitle = game.customTitle?.takeIf { it.isNotBlank() } ?: game.title
+        Dialog(onDismissRequest = { pendingDescGame = null }) {
+            Surface(
+                shape = RoundedCornerShape(20.dp),
+                color = Color.White,
+                tonalElevation = 6.dp,
+                modifier = Modifier.fillMaxWidth(0.88f)
+            ) {
+                Column(
+                    modifier = Modifier.padding(20.dp)
+                ) {
+                    Text(
+                        text = descTitle,
+                        fontWeight = FontWeight.SemiBold,
+                        fontSize = 16.sp,
+                        color = Color(0xFF1E2A3A),
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                    Spacer(Modifier.size(10.dp))
+                    if (descLoading) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            CircularProgressIndicator(
+                                color = Color(0xFFE74C3C),
+                                strokeWidth = 3.dp,
+                                modifier = Modifier.size(24.dp)
+                            )
+                            Spacer(Modifier.width(12.dp))
+                            Text(
+                                context.getString(R.string.v7_lib_fetching_description),
+                                color = Color(0xFF1E2A3A),
+                                fontSize = 13.sp
+                            )
+                        }
+                    } else if (!descText.isNullOrBlank()) {
+                        Text(
+                            text = descText ?: "",
+                            color = Color(0xFF1E2A3A),
+                            fontSize = 13.sp,
+                            lineHeight = 19.sp,
+                            modifier = Modifier
+                                .heightIn(max = 320.dp)
+                                .verticalScroll(rememberScrollState())
+                        )
+                    } else {
+                        Text(
+                            text = context.getString(R.string.v7_lib_no_description),
+                            color = Color(0xFF5A6A7A),
+                            fontSize = 13.sp,
+                            lineHeight = 19.sp
+                        )
+                    }
+                    Spacer(Modifier.size(12.dp))
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.End
+                    ) {
+                        if (descText.isNullOrBlank() && !descLoading) {
+                            TextButton(onClick = {
+                                descLoading = true
+                                scope.launch(Dispatchers.IO) {
+                                    val fetched = try {
+                                        GameDescriptionFetcher.fetchAndSaveDescription(context, game)
+                                    } catch (_: Throwable) {
+                                        null
+                                    }
+                                    withContext(Dispatchers.Main) {
+                                        descLoading = false
+                                        if (!fetched.isNullOrBlank()) {
+                                            descText = fetched
+                                            val idx = importedGames.indexOfFirst { it.id == game.id }
+                                            if (idx >= 0) importedGames[idx] =
+                                                importedGames[idx].copy(description = fetched)
+                                            onGamesChanged?.invoke()
+                                        }
+                                    }
+                                }
+                            }) { Text(context.getString(R.string.v7_lib_fetch_description)) }
+                        }
+                        TextButton(onClick = { pendingDescGame = null }) {
+                            Text(context.getString(R.string.ui_close))
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    // v7: ajuste do fundo da biblioteca — mostrar/ocultar (vale para todos)
+    // e modo por sistema (padrão / só console / só controle / nenhum).
+    // As preferências ficam em LibraryPrefs, independentes do tema.
+    if (showBgSettings) {
+        val bgCurrentName = platformCustomNames[selectedPlatform]
+            ?: SystemIconPrefs.fullName(selectedPlatform)
+        val bgCurrentMode = bgModeOverrides[selectedPlatform] ?: LibraryBgMode.DEFAULT
+        Dialog(onDismissRequest = { showBgSettings = false }) {
+            Surface(
+                shape = RoundedCornerShape(20.dp),
+                color = Color.White,
+                tonalElevation = 6.dp,
+                modifier = Modifier.fillMaxWidth(0.88f)
+            ) {
+                Column(
+                    modifier = Modifier.padding(vertical = 8.dp)
+                ) {
+                    Text(
+                        text = context.getString(R.string.v7_lib_bg_title),
+                        fontWeight = FontWeight.SemiBold,
+                        fontSize = 16.sp,
+                        color = Color(0xFF1E2A3A),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 20.dp, vertical = 12.dp)
+                    )
+                    Column(
+                        modifier = Modifier
+                            .verticalScroll(rememberScrollState())
+                            .weight(1f, fill = false)
+                    ) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 20.dp, vertical = 6.dp)
+                        ) {
+                            Text(
+                                text = context.getString(R.string.v7_lib_bg_show),
+                                color = Color(0xFF1E2A3A),
+                                fontSize = 14.sp,
+                                modifier = Modifier.weight(1f)
+                            )
+                            androidx.compose.material3.Switch(
+                                checked = bgVisible,
+                                onCheckedChange = { checked ->
+                                    bgVisible = checked
+                                    LibraryPrefs.setBgVisible(context, checked)
+                                }
+                            )
+                        }
+                        Text(
+                            text = context.getString(R.string.v7_lib_bg_for_system, bgCurrentName),
+                            color = Color(0xFF5A6A7A),
+                            fontSize = 12.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 20.dp, vertical = 8.dp)
+                        )
+                        LibraryBgMode.values().forEach { mode ->
+                            BgOptionRow(
+                                label = context.getString(
+                                    when (mode) {
+                                        LibraryBgMode.DEFAULT -> R.string.v7_lib_bg_mode_default
+                                        LibraryBgMode.CONSOLE -> R.string.v7_lib_bg_mode_console
+                                        LibraryBgMode.CONTROLLER -> R.string.v7_lib_bg_mode_controller
+                                        LibraryBgMode.NONE -> R.string.v7_lib_bg_mode_none
+                                    }
+                                ),
+                                selected = bgCurrentMode == mode,
+                                onClick = {
+                                    LibraryPrefs.setBgModeFor(context, selectedPlatform, mode)
+                                    bgModeOverrides = if (mode == LibraryBgMode.DEFAULT) {
+                                        bgModeOverrides - selectedPlatform
+                                    } else {
+                                        bgModeOverrides + (selectedPlatform to mode)
+                                    }
+                                }
+                            )
+                        }
+                        TextButton(
+                            onClick = {
+                                val mode = bgModeOverrides[selectedPlatform]
+                                    ?: LibraryBgMode.DEFAULT
+                                GamePlatform.values().forEach { p ->
+                                    LibraryPrefs.setBgModeFor(context, p, mode)
+                                }
+                                bgModeOverrides = if (mode == LibraryBgMode.DEFAULT) {
+                                    emptyMap()
+                                } else {
+                                    GamePlatform.values().associateWith { mode }
+                                }
+                            },
+                            modifier = Modifier.padding(horizontal = 12.dp)
+                        ) {
+                            Text(context.getString(R.string.v7_lib_bg_apply_all), fontSize = 13.sp)
+                        }
+                    }
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 12.dp, vertical = 4.dp),
+                        contentAlignment = Alignment.CenterEnd
+                    ) {
+                        TextButton(onClick = { showBgSettings = false }) {
+                            Text(context.getString(R.string.ui_close))
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    // v7: prévia do sistema (long-press no ícone da plataforma).
+    // Mostra a imagem do videogame em miniatura e permite alternar para a
+    // imagem do controle (quando houver). É só uma prévia — a troca de modo
+    // da lista é feita pelo botão da barra de ferramentas; aqui o usuário
+    // também pode fixar o modo só para este sistema.
+    previewPlatform?.let { platform ->
+        val effectiveMode = platformIconModes[platform] ?: globalIconMode
+        val platformName = platformCustomNames[platform]
+            ?: SystemIconPrefs.fullName(platform)
+        var previewKind by remember(platform) {
+            mutableStateOf(
+                if (effectiveMode == SystemIconMode.ABBREV) SystemIconMode.CONSOLE
+                else effectiveMode
+            )
+        }
+        Dialog(onDismissRequest = { previewPlatform = null }) {
+            Surface(
+                shape = RoundedCornerShape(20.dp),
+                color = Color.White,
+                tonalElevation = 6.dp,
+                modifier = Modifier.fillMaxWidth(0.88f)
+            ) {
+                Column(
+                    modifier = Modifier.padding(20.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    Text(
+                        text = platformName,
+                        fontWeight = FontWeight.SemiBold,
+                        fontSize = 17.sp,
+                        color = Color(0xFF1E2A3A),
+                        textAlign = TextAlign.Center,
+                        maxLines = 2
+                    )
+                    Text(
+                        text = platform.displayName,
+                        fontSize = 12.sp,
+                        color = Color.Gray,
+                        modifier = Modifier.padding(top = 2.dp)
+                    )
+                    Spacer(Modifier.size(12.dp))
+                    // Miniatura do console / controle (fundo claro: as fotos são claras).
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(12.dp))
+                            .background(Color(0xFFF2F4F7))
+                            .padding(12.dp),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Image(
+                            painter = painterResource(
+                                id = SystemIconPrefs.imageResId(platform, previewKind)
+                            ),
+                            contentDescription = platformName,
+                            contentScale = ContentScale.Fit,
+                            modifier = Modifier.height(150.dp)
+                        )
+                    }
+                    Spacer(Modifier.size(12.dp))
+                    if (SystemIconPrefs.hasControllerImage(platform)) {
+                        Row(
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            Button(
+                                onClick = { previewKind = SystemIconMode.CONSOLE },
+                                colors = ButtonDefaults.buttonColors(
+                                    containerColor = if (previewKind == SystemIconMode.CONSOLE)
+                                        Color(0xFF1976D2) else Color(0xFFE3E8EE),
+                                    contentColor = if (previewKind == SystemIconMode.CONSOLE)
+                                        Color.White else Color(0xFF1E2A3A)
+                                )
+                            ) { Text(context.getString(R.string.v7_mode_console), fontSize = 13.sp) }
+                            Button(
+                                onClick = { previewKind = SystemIconMode.CONTROLLER },
+                                colors = ButtonDefaults.buttonColors(
+                                    containerColor = if (previewKind == SystemIconMode.CONTROLLER)
+                                        Color(0xFF1976D2) else Color(0xFFE3E8EE),
+                                    contentColor = if (previewKind == SystemIconMode.CONTROLLER)
+                                        Color.White else Color(0xFF1E2A3A)
+                                )
+                            ) { Text(context.getString(R.string.v7_mode_controller), fontSize = 13.sp) }
+                        }
+                    } else {
+                        Text(
+                            text = context.getString(R.string.v7_preview_no_controller),
+                            fontSize = 12.sp,
+                            color = Color.Gray,
+                            textAlign = TextAlign.Center,
+                            lineHeight = 16.sp
+                        )
+                    }
+                    Spacer(Modifier.size(12.dp))
+                    Button(
+                        onClick = {
+                            SystemIconPrefs.setModeFor(context, platform, previewKind)
+                            platformIconModes = platformIconModes + (platform to previewKind)
+                            previewPlatform = null
+                        },
+                        modifier = Modifier.fillMaxWidth()
+                    ) { Text(context.getString(R.string.v7_preview_use_mode), fontSize = 13.sp) }
+                    Spacer(Modifier.size(4.dp))
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(4.dp)
+                    ) {
+                        TextButton(onClick = { previewPlatform = null }) {
+                            Text(context.getString(R.string.ui_close))
+                        }
+                        if (effectiveMode == SystemIconMode.ABBREV) {
+                            TextButton(onClick = {
+                                previewPlatform = null
+                                renamePlatform = platform
+                            }) { Text(context.getString(R.string.v7_edit_name)) }
+                        }
+                        if (platformIconModes.containsKey(platform)) {
+                            TextButton(onClick = {
+                                SystemIconPrefs.clearModeFor(context, platform)
+                                platformIconModes = platformIconModes - platform
+                                previewPlatform = null
+                            }) { Text(context.getString(R.string.v7_preview_use_global)) }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    // v7: edição do nome do emulador (só no modo sigla). O nome é salvo por
+    // sistema e substitui o nome completo abaixo da sigla; vazio volta ao
+    // nome completo padrão.
+    renamePlatform?.let { platform ->
+        Dialog(onDismissRequest = { renamePlatform = null }) {
+            Surface(
+                shape = RoundedCornerShape(16.dp),
+                color = Color.White,
+                tonalElevation = 6.dp,
+                modifier = Modifier.fillMaxWidth(0.85f)
+            ) {
+                Column(modifier = Modifier.padding(20.dp)) {
+                    Text(
+                        context.getString(R.string.v7_edit_name_title),
+                        fontWeight = FontWeight.SemiBold, fontSize = 16.sp,
+                        color = Color(0xFF1E2A3A)
+                    )
+                    Text(
+                        context.getString(
+                            R.string.v7_edit_name_current,
+                            platformCustomNames[platform]
+                                ?: SystemIconPrefs.fullName(platform)
+                        ),
+                        fontSize = 12.sp, color = Color.Gray
+                    )
+                    Spacer(Modifier.size(12.dp))
+                    var name by remember {
+                        mutableStateOf(
+                            platformCustomNames[platform]
+                                ?: SystemIconPrefs.fullName(platform)
+                        )
+                    }
+                    OutlinedTextField(
+                        value = name,
+                        onValueChange = { name = it },
+                        label = { Text(context.getString(R.string.v7_edit_name_hint)) },
+                        singleLine = true,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                    Spacer(Modifier.size(12.dp))
+                    Row {
+                        TextButton(onClick = { renamePlatform = null }) {
+                            Text(context.getString(R.string.ui_cancel))
+                        }
+                        if (platformCustomNames.containsKey(platform)) {
+                            TextButton(onClick = {
+                                SystemIconPrefs.setCustomName(context, platform, null)
+                                platformCustomNames = platformCustomNames - platform
+                                renamePlatform = null
+                            }) { Text(context.getString(R.string.v7_edit_name_reset)) }
+                        }
+                        Spacer(Modifier.weight(1f))
+                        TextButton(onClick = {
+                            val trimmed = name.trim()
+                            SystemIconPrefs.setCustomName(
+                                context, platform, trimmed.ifBlank { null }
+                            )
+                            platformCustomNames = if (trimmed.isBlank()) {
+                                platformCustomNames - platform
+                            } else {
+                                platformCustomNames + (platform to trimmed)
+                            }
+                            renamePlatform = null
+                        }) { Text(context.getString(R.string.ui_save), color = Color(0xFF1976D2)) }
                     }
                 }
             }
@@ -2382,8 +3229,12 @@ private fun detectPlatformFromFile(
         file, hintPlatform, pathHint
     )
 
+/**
+ * v7: chip de filtro da biblioteca (Todos / Favoritos / Recentes /
+ * Ocultos / Pastas / Fundo), no mesmo estilo visual do PlatformChip.
+ */
 @Composable
-private fun FilterChip(text: String, selected: Boolean, onClick: () -> Unit = {}) {
+private fun FilterChip(text: String, selected: Boolean, onClick: () -> Unit) {
     Box(
         modifier = Modifier
             .clip(RoundedCornerShape(16.dp))
@@ -2399,14 +3250,280 @@ private fun FilterChip(text: String, selected: Boolean, onClick: () -> Unit = {}
                 shape = RoundedCornerShape(16.dp)
             )
             .clickable(onClick = onClick)
-            .padding(horizontal = 14.dp, vertical = 6.dp)
+            .padding(horizontal = 12.dp, vertical = 6.dp),
+        contentAlignment = Alignment.Center
     ) {
         Text(
             text,
             color = if (selected) Color.White else Fsd.BarTextDim,
             fontSize = 12.sp,
-            fontWeight = FontWeight.SemiBold
+            fontWeight = FontWeight.SemiBold,
+            maxLines = 1
         )
+    }
+}
+
+/**
+ * v7: fundo do menu de jogos — imagem do videogame do sistema selecionado
+ * com a imagem do controle embaixo (nos 6 sistemas portáteis/celular só o
+ * console, pois não há imagem de controle separada). Fica atrás da lista,
+ * com um véu escuro em gradiente para os textos continuarem legíveis.
+ */
+@Composable
+private fun LibrarySystemBackground(
+    platform: GamePlatform,
+    mode: LibraryBgMode,
+    modifier: Modifier = Modifier
+) {
+    Box(modifier = modifier) {
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(vertical = 24.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center
+        ) {
+            val showConsole = mode != LibraryBgMode.CONTROLLER
+            val showController = mode != LibraryBgMode.CONSOLE &&
+                SystemIconPrefs.hasControllerImage(platform)
+            if (showConsole) {
+                Image(
+                    painter = painterResource(id = SystemIconPrefs.consoleResId(platform)),
+                    contentDescription = null,
+                    contentScale = ContentScale.Fit,
+                    modifier = Modifier
+                        .fillMaxWidth(0.62f)
+                        .weight(1.25f, fill = true)
+                )
+            }
+            if (showController) {
+                Image(
+                    painter = painterResource(id = SystemIconPrefs.controllerResId(platform)),
+                    contentDescription = null,
+                    contentScale = ContentScale.Fit,
+                    modifier = Modifier
+                        .fillMaxWidth(0.5f)
+                        .weight(1f, fill = true)
+                )
+            }
+        }
+        // Véu escuro: garante contraste dos textos e das capas por cima.
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(
+                    Brush.verticalGradient(
+                        listOf(
+                            Color.Black.copy(alpha = 0.45f),
+                            Color.Black.copy(alpha = 0.55f),
+                            Color.Black.copy(alpha = 0.78f)
+                        )
+                    )
+                )
+        )
+    }
+}
+
+/**
+ * v7: pastas por sistema — um cartão por emulador, com a imagem do
+ * console, o nome completo e a quantidade de jogos (e de favoritos).
+ * Toque abre a pasta do sistema; long-press mostra a prévia do sistema.
+ */
+@Composable
+private fun LibraryFolderGrid(
+    games: List<GameEntry>,
+    selectedPlatform: GamePlatform,
+    displayNameFor: (GamePlatform) -> String,
+    onOpenPlatform: (GamePlatform) -> Unit,
+    onPreviewPlatform: (GamePlatform) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val counts = remember(games) {
+        games.filter { !it.isHidden }.groupingBy { it.platform }.eachCount()
+    }
+    val favCounts = remember(games) {
+        games.filter { !it.isHidden && it.isFavorite }
+            .groupingBy { it.platform }.eachCount()
+    }
+    LazyVerticalGrid(
+        columns = GridCells.Adaptive(minSize = 200.dp),
+        contentPadding = PaddingValues(horizontal = 34.dp, vertical = 12.dp),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+        modifier = modifier
+    ) {
+        lazyGridItems(LIBRARY_PLATFORMS) { platform ->
+            LibraryFolderCard(
+                platform = platform,
+                displayName = displayNameFor(platform),
+                gameCount = counts[platform] ?: 0,
+                favoriteCount = favCounts[platform] ?: 0,
+                selected = selectedPlatform == platform,
+                onClick = { onOpenPlatform(platform) },
+                onLongClick = { onPreviewPlatform(platform) }
+            )
+        }
+    }
+}
+
+@Composable
+private fun LibraryFolderCard(
+    platform: GamePlatform,
+    displayName: String,
+    gameCount: Int,
+    favoriteCount: Int,
+    selected: Boolean,
+    onClick: () -> Unit,
+    onLongClick: () -> Unit
+) {
+    val context = LocalContext.current
+    Box(
+        modifier = Modifier
+            .clip(RoundedCornerShape(16.dp))
+            .background(
+                if (selected) Brush.verticalGradient(
+                    listOf(Fsd.TileBlueTop, Fsd.TileBlueBottom)
+                ) else SolidColor(Color.White.copy(alpha = 0.12f))
+            )
+            .border(
+                width = 1.dp,
+                color = if (selected) Color.White.copy(alpha = 0.65f)
+                        else Color.White.copy(alpha = 0.22f),
+                shape = RoundedCornerShape(16.dp)
+            )
+            .combinedClickable(onClick = onClick, onLongClick = onLongClick)
+            .padding(horizontal = 12.dp, vertical = 10.dp),
+        contentAlignment = Alignment.Center
+    ) {
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            Image(
+                painter = painterResource(id = SystemIconPrefs.consoleResId(platform)),
+                contentDescription = displayName,
+                contentScale = ContentScale.Fit,
+                modifier = Modifier
+                    .height(56.dp)
+                    .widthIn(max = 140.dp)
+            )
+            Text(
+                displayName,
+                color = if (selected) Color.White else Fsd.BarText,
+                fontSize = 13.sp,
+                fontWeight = FontWeight.SemiBold,
+                textAlign = TextAlign.Center,
+                maxLines = 2,
+                overflow = TextOverflow.Clip,
+                softWrap = true,
+                modifier = Modifier.padding(top = 4.dp)
+            )
+            Text(
+                context.getString(R.string.v7_lib_folder_subtitle, gameCount, favoriteCount),
+                color = if (selected) Color.White else Fsd.BarTextDim,
+                fontSize = 11.sp,
+                modifier = Modifier.padding(top = 2.dp)
+            )
+        }
+    }
+}
+
+/** Linha de opção do diálogo de fundo (texto escuro + ✓ quando selecionada). */
+@Composable
+private fun BgOptionRow(label: String, selected: Boolean, onClick: () -> Unit) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(onClick = onClick)
+            .padding(horizontal = 20.dp, vertical = 10.dp)
+    ) {
+        Text(
+            label,
+            color = Color(0xFF1E2A3A),
+            fontSize = 14.sp,
+            modifier = Modifier.weight(1f)
+        )
+        if (selected) {
+            Text(
+                "✓",
+                color = Color(0xFFE74C3C),
+                fontSize = 14.sp,
+                fontWeight = FontWeight.Bold
+            )
+        }
+    }
+}
+
+/**
+ * v7: ícone de sistema na linha de plataformas da Biblioteca.
+ *
+ * - Modo sigla: sigla em destaque + nome completo abaixo.
+ * - Modo console/controle: imagem do videogame/controle + nome completo abaixo.
+ *
+ * O nome completo nunca é cortado com "...": o chip tem largura máxima e
+ * o texto quebra em até 2 linhas (ex.: "Game Boy" / "Advance"). Toque
+ * seleciona a plataforma; long-press abre a prévia do sistema.
+ */
+@Composable
+private fun PlatformChip(
+    platform: GamePlatform,
+    mode: SystemIconMode,
+    displayName: String,
+    selected: Boolean,
+    onClick: () -> Unit = {},
+    onLongClick: () -> Unit = {}
+) {
+    Box(
+        modifier = Modifier
+            .widthIn(min = 76.dp, max = 116.dp)
+            .clip(RoundedCornerShape(16.dp))
+            .background(
+                if (selected) Brush.verticalGradient(
+                    listOf(Fsd.TileBlueTop, Fsd.TileBlueBottom)
+                ) else SolidColor(Color.White.copy(alpha = 0.12f))
+            )
+            .border(
+                width = 1.dp,
+                color = if (selected) Color.White.copy(alpha = 0.65f)
+                        else Color.White.copy(alpha = 0.22f),
+                shape = RoundedCornerShape(16.dp)
+            )
+            .combinedClickable(onClick = onClick, onLongClick = onLongClick)
+            .padding(horizontal = 10.dp, vertical = 6.dp),
+        contentAlignment = Alignment.Center
+    ) {
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            if (mode == SystemIconMode.ABBREV) {
+                Text(
+                    platform.displayName,
+                    color = if (selected) Color.White else Fsd.BarText,
+                    fontSize = 13.sp,
+                    fontWeight = FontWeight.Bold,
+                    maxLines = 1
+                )
+            } else {
+                Image(
+                    painter = painterResource(
+                        id = SystemIconPrefs.imageResId(platform, mode)
+                    ),
+                    contentDescription = displayName,
+                    contentScale = ContentScale.Fit,
+                    modifier = Modifier
+                        .height(40.dp)
+                        .widthIn(max = 88.dp)
+                )
+            }
+            Text(
+                displayName,
+                color = if (selected) Color.White else Fsd.BarTextDim,
+                fontSize = 11.sp,
+                fontWeight = FontWeight.SemiBold,
+                lineHeight = 13.sp,
+                textAlign = TextAlign.Center,
+                maxLines = 2,
+                overflow = TextOverflow.Clip,
+                softWrap = true,
+                modifier = Modifier.padding(top = 2.dp)
+            )
+        }
     }
 }
 

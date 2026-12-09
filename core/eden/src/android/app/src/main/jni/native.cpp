@@ -175,10 +175,12 @@ void EmulationSession::InitializeGpuDriver(const std::string& hook_lib_dir,
     }
 
     // Try to load a custom driver.
+    bool custom_loaded = false;
     if (custom_driver_name.size()) {
         handle = adrenotools_open_libvulkan(
             RTLD_NOW, featureFlags | ADRENOTOOLS_DRIVER_CUSTOM, nullptr, hook_lib_dir.c_str(),
             custom_driver_dir.c_str(), custom_driver_name.c_str(), file_redirect_dir_, nullptr);
+        custom_loaded = (handle != nullptr);
     }
 
     // Try to load the system driver.
@@ -187,8 +189,17 @@ void EmulationSession::InitializeGpuDriver(const std::string& hook_lib_dir,
                                             nullptr, nullptr, file_redirect_dir_, nullptr);
     }
 
+    // Record which driver actually loaded: the fallback above is silent,
+    // so without this the frontend cannot tell a failed custom driver
+    // apart from an active one. Empty = system driver in use.
+    m_active_custom_driver_name = custom_loaded ? custom_driver_name : "";
+
     m_vulkan_library = std::make_shared<Common::DynamicLibrary>(handle);
 #endif
+}
+
+std::string EmulationSession::GetActiveCustomDriverName() const {
+    return m_active_custom_driver_name;
 }
 
 bool EmulationSession::IsRunning() const {
@@ -1116,6 +1127,17 @@ jstring Java_org_yuzu_yuzu_1emu_NativeLibrary_getGpuDriver(JNIEnv* env, jobject 
         return Common::Android::ToJString(env, vendor);
     } catch (...) {
         return Common::Android::ToJString(env, "Vulkan");
+    }
+}
+
+jstring Java_org_yuzu_yuzu_1emu_NativeLibrary_getActiveCustomDriverName(JNIEnv* env, jobject jobj) {
+    // Biblioteca do driver personalizado carregado de fato pelo adrenotools
+    // (ex.: "vulkan.adreno.so"); vazio = driver do sistema em uso.
+    try {
+        return Common::Android::ToJString(
+            env, EmulationSession::GetInstance().GetActiveCustomDriverName());
+    } catch (...) {
+        return Common::Android::ToJString(env, "");
     }
 }
 

@@ -355,6 +355,9 @@ dependencies {
     implementation(libs.guava)
     implementation(libs.rxandroid)
     implementation(libs.zip4j)
+    // v7: leitura de .7z (ArchiveRomExtractor) — xz cobre LZMA/LZMA2.
+    implementation(libs.commons.compress)
+    implementation(libs.xz)
 
     // J2ME additional dependencies
     implementation(libs.acra)

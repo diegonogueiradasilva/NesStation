@@ -25,6 +25,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.res.stringResource
+import com.nesstation.app.R
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -138,7 +140,7 @@ fun SecTopBar(modifier: Modifier = Modifier) {
  * 底栏：Neon=细条状态栏（网络 + 状态 + 日期时间）；FSD=原版状态条。
  */
 @Composable
-fun SecBottomBar(status: String = "空闲", modifier: Modifier = Modifier) {
+fun SecBottomBar(status: String = "", modifier: Modifier = Modifier) {
     if (SecChrome.neon) {
         var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
         LaunchedEffect(Unit) {
@@ -165,13 +167,13 @@ fun SecBottomBar(status: String = "空闲", modifier: Modifier = Modifier) {
                 tint = Neon.TextDim, modifier = Modifier.size(14.dp)
             )
             Text(
-                ip.ifEmpty { "未联网" },
+                ip.ifEmpty { stringResource(R.string.v7_neon_no_connection) },
                 color = Neon.Text,
                 fontSize = 11.sp,
                 fontWeight = FontWeight.Medium,
                 fontFamily = FontFamily.Monospace
             )
-            Text("状态: $status", color = Neon.TextDim, fontSize = 11.sp)
+            Text(stringResource(R.string.v7_neon_status, if (status.isEmpty()) stringResource(R.string.v7_neon_idle) else status), color = Neon.TextDim, fontSize = 11.sp)
             Spacer(Modifier.weight(1f))
             Text(date, color = Neon.TextDim, fontSize = 11.sp)
             Spacer(Modifier.width(12.dp))

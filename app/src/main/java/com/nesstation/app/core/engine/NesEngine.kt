@@ -57,6 +57,8 @@ class NesEngine private constructor() : EmulatorEngine, RamCheatEngine {
         private set
 
     @Volatile private var _ffSpeed = 0
+    // ★ v7 economia de bateria: limite de FPS (0 = sem limite; fast-forward ignora).
+    @Volatile private var _frameLimitHz = 0
     @Volatile private var hasSurface = false
     @Volatile private var _paused = false
 
@@ -171,7 +173,9 @@ class NesEngine private constructor() : EmulatorEngine, RamCheatEngine {
                     // Thread.sleep, which measurably reduced micro-stutter.
                     val ff = _ffSpeed
                     val hz = NesNative.videoRefreshRate().takeIf { it.isFinite() && it > 1.0 } ?: 60.0
-                    val period = (1_000_000_000.0 / (hz * ff.coerceAtLeast(1))).toLong()
+                    // ★ v7 economia de bateria: limita a taxa (fast-forward ignora).
+                    val effHz = if (_frameLimitHz > 0 && ff == 0) minOf(hz, _frameLimitHz.toDouble()) else hz
+                    val period = (1_000_000_000.0 / (effHz * ff.coerceAtLeast(1))).toLong()
                     val paced = FramePacer.paceTo(t0, period)
                     if (!paced) break
                 }
@@ -207,6 +211,11 @@ class NesEngine private constructor() : EmulatorEngine, RamCheatEngine {
     override fun setFastForward(speed: Int) {
         _ffSpeed = speed
         if (isLoaded) NesNative.setFastForward(speed)
+    }
+
+    // ★ v7 economia de bateria (ver EmulatorEngine.setFrameLimit).
+    override fun setFrameLimit(hz: Int) {
+        _frameLimitHz = hz.coerceIn(0, 120)
     }
 
     override fun setPaused(paused: Boolean) {

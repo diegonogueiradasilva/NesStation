@@ -1399,6 +1399,34 @@ class EdenEngine private constructor() : EmulatorEngine, EdenCoreEngine,
     private fun applyPersistedSettings() {
         // 由 EmulatorScreen.applyCoreOptions 在游戏启动前统一推送
         // （与 CemuEngine cw* 同策略），此处仅应用全局基线速度档兜底。
+        // ★★ v7: extras de frame_gen que o EmulatorScreen não empurra
+        //   (multiplicador + FIFO forçado com FG ligado).
+        applyPersistedFrameGenExtras()
+    }
+
+    /**
+     * ★★ v7: extras da geração de quadros (Eden, fluxo óptico no Vulkan).
+     *
+     * O EmulatorScreen empurra frameGen/frameGenTarget a cada início de jogo,
+     * mas NÃO o multiplicador — aqui ele é lido do PadLayout persistido e
+     * aplicado junto (o handler de frameGen/frameGenTarget também chama
+     * isto, então vale mesmo com o núcleo já inicializado).
+     *
+     * Regra de present (pesquisa FG v7): com FG ligado o present TEM que ser
+     * FIFO, senão os quadros gerados são descartados/rasgam — se o usuário
+     * deixou VSync em Immediate (0), força FIFO (2) enquanto o FG estiver on.
+     */
+    private fun applyPersistedFrameGenExtras() {
+        val ctx = appContext ?: return
+        try {
+            val layout = com.nesstation.app.core.storage.PadLayoutStore.load(ctx)
+            val mult = layout.edFrameGenMultiplier.toIntOrNull()?.coerceIn(2, 4) ?: 2
+            NativeConfig.setInt("frame_gen_multiplier", mult)
+            if (layout.edFrameGen == "true" && layout.edVsync == "0") {
+                NativeConfig.setInt("use_vsync", 2)
+            }
+        } catch (_: Throwable) {
+        }
     }
 
     private fun applyEdenOption(name: String, value: String) {
@@ -1452,8 +1480,20 @@ class EdenEngine private constructor() : EmulatorEngine, EdenCoreEngine,
             "fsrSharpening" -> NativeConfig.setInt("fsr_sharpening_slider", v.toIntOrNull() ?: 0)
             "astcRecompression" -> NativeConfig.setInt("astc_recompression", v.toIntOrNull() ?: 0)
             "sampleShading" -> NativeConfig.setInt("sample_shading_fraction", v.toIntOrNull() ?: 0)
-            "frameGen" -> NativeConfig.setBoolean("frame_gen", v.toBoolean())
-            "frameGenTarget" -> NativeConfig.setInt("frame_gen_target_rate", v.toIntOrNull() ?: 0)
+            "frameGen" -> {
+                NativeConfig.setBoolean("frame_gen", v.toBoolean())
+                applyPersistedFrameGenExtras()
+            }
+            "frameGenTarget" -> {
+                NativeConfig.setInt("frame_gen_target_rate", v.toIntOrNull() ?: 0)
+                applyPersistedFrameGenExtras()
+            }
+            // ★★ v7: multiplicador da geração de quadros (2..4, settings.h) —
+            //   o EmulatorScreen só empurra frameGen/frameGenTarget, por isso
+            //   o multiplicador é reaplicado junto (applyPersistedFrameGenExtras).
+            "frameGenMultiplier" -> NativeConfig.setInt(
+                "frame_gen_multiplier", v.toIntOrNull()?.coerceIn(2, 4) ?: 2
+            )
             "patchOldQcom" -> NativeConfig.setBoolean("patch_old_qcom_drivers", v.toBoolean())
             // "output_engine" AudioEngine 序数：0=Auto 2=SDL3 3=Null
             //   （Android 构建未编 Cubeb，选 1 会回退 Null —— 不提供该项）
@@ -1524,6 +1564,19 @@ class EdenEngine private constructor() : EmulatorEngine, EdenCoreEngine,
     /** 当前生效 GPU 驱动名（设置页显示）。 */
     fun currentGpuDriver(): String =
         try { NativeLibrary.getGpuDriver() } catch (_: Throwable) { "Desconhecido" }
+
+    /**
+     * ★★ v7 (Turnip): biblioteca do driver personalizado que o adrenotools
+     * carregou de fato (ex.: "vulkan.adreno.so"); "" = caiu para o driver
+     * do sistema; null = verificação indisponível (lib nativa antiga, sem
+     * o símbolo — some a partir da próxima build com o native.cpp v7).
+     * O fallback nativo é silencioso — sem isto a UI não teria como saber
+     * que o driver instalado não entrou em uso.
+     */
+    fun activeCustomDriverName(): String? =
+        try { NativeLibrary.getActiveCustomDriverName() }
+        catch (_: UnsatisfiedLinkError) { null }
+        catch (_: Throwable) { "" }
 
     /** Vulkan 信息（设置页显示）。 */
     fun vulkanInfo(): String =

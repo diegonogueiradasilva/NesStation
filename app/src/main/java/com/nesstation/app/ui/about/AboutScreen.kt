@@ -30,10 +30,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.nesstation.app.R
 import com.nesstation.app.ui.components.AppBackgroundState
 
 // ---------------------------------------------------------------------------
@@ -60,6 +62,7 @@ fun AboutScreen(
     onBack: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val context = LocalContext.current
     Box(
         modifier = modifier
             .fillMaxSize()
@@ -182,6 +185,20 @@ fun AboutScreen(
                     BulletItem("Ruffle by ruffle-rs")
                     BulletItem("HQX by Maxim Stepin")
                     BulletItem("2xBR by Hyllian")
+                }
+
+                Spacer(Modifier.height(16.dp))
+
+                // ===== v7: créditos das imagens dos consoles/controles =====
+                // 6 imagens exigem atribuição CC BY-SA (Wikimedia Commons);
+                // as outras 24 são de domínio público.
+                InfoCard(title = context.getString(R.string.v7_image_credits_title)) {
+                    Text(
+                        text = context.getString(R.string.v7_image_credits_text),
+                        color = SecondaryText,
+                        fontSize = 13.sp,
+                        lineHeight = 20.sp
+                    )
                 }
 
                 Spacer(Modifier.height(16.dp))

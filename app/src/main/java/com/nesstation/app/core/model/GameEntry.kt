@@ -285,5 +285,25 @@ data class GameEntry(
      * menus. The underlying ROM file name is NEVER changed — this is purely
      * an app-level cosmetic override.
      */
-    val customTitle: String? = null
+    val customTitle: String? = null,
+    /**
+     * v7: jogo oculto da biblioteca. Jogos ocultos não aparecem na lista
+     * normal nem na busca; só aparecem no filtro "Ocultos", de onde podem
+     * ser mostrados novamente. Persistido no [RomStore].
+     */
+    val isHidden: Boolean = false,
+    /**
+     * v7: descrição automática do jogo (ex.: resumo da Wikipedia, buscado
+     * pelo [com.nesstation.app.core.storage.GameDescriptionFetcher]).
+     * Null quando ainda não foi buscada ou não foi encontrada.
+     */
+    val description: String? = null,
+    /**
+     * v7: caminho do arquivo compactado original (.zip/.7z) quando [romPath]
+     * aponta para a ROM já extraída dele (ver
+     * [com.nesstation.app.core.storage.ArchiveRomExtractor]). Permite
+     * re-extrair se o arquivo extraído sumir. Null quando o jogo não veio
+     * de um arquivo compactado.
+     */
+    val archiveRomPath: String? = null
 )

@@ -45,6 +45,9 @@
     <!-- Foreground service -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
+    <!-- ★ v7: gravação de gameplay (MediaProjection exige foreground service
+         do tipo mediaProjection no Android 14+). -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PROJECTION" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.WAKE_LOCK" />
 
@@ -185,6 +188,13 @@
             android:name=".core.engine.EmulatorService"
             android:exported="false"
             android:foregroundServiceType="mediaPlayback" />
+
+        <!-- ★ v7: gravação de gameplay — só segura a notificação enquanto o
+             MediaProjection grava (ver GameplayRecordingService). -->
+        <service
+            android:name=".ui.emulator.GameplayRecordingService"
+            android:exported="false"
+            android:foregroundServiceType="mediaProjection" />
 
         <!-- FileProvider for GameBox -->
         <provider

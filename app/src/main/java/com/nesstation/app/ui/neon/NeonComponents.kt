@@ -42,7 +42,6 @@ import androidx.compose.material.icons.rounded.SportsEsports
 import androidx.compose.material.icons.rounded.TabletAndroid
 import androidx.compose.material.icons.rounded.Terminal
 import androidx.compose.material.icons.rounded.Tv
-import androidx.compose.material.icons.rounded.VideogameAsset
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -63,6 +62,8 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import com.nesstation.app.R
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -215,9 +216,11 @@ fun neonResolveCoverBitmap(
         com.nesstation.app.core.storage.GameIconExtractor.resolveIconPath(context, game)
     } catch (_: Exception) { null }
     if (path != null) {
-        try {
-            b = android.graphics.BitmapFactory.decodeFile(path)
-        } catch (_: Exception) { b = null }
+        // v7 polimento: decodificacao com amostragem (FsdImaging) em vez de
+        // BitmapFactory.decodeFile em resolucao total - capas de 2000px+
+        // alocavam dezenas de MB na thread principal e travavam a rolagem.
+        // 1024px basta para o card 3:4 e para o backdrop em tela cheia.
+        b = com.nesstation.app.ui.fsd.FsdImaging.decodeFile(path, 1024, 1024)
     }
     if (b == null) {
         try {
@@ -471,7 +474,7 @@ fun NeonSearchField(
     value: String,
     onValueChange: (String) -> Unit,
     modifier: Modifier = Modifier,
-    hint: String = "搜索游戏…"
+    hint: String = ""
 ) {
     Row(
         modifier = modifier
@@ -484,7 +487,7 @@ fun NeonSearchField(
         Spacer(Modifier.width(7.dp))
         Box(modifier = Modifier.weight(1f)) {
             if (value.isEmpty()) {
-                Text(hint, color = Neon.TextDim, fontSize = 11.sp)
+                Text(if (hint.isEmpty()) stringResource(R.string.v7_neon_search_hint) else hint, color = Neon.TextDim, fontSize = 11.sp)
             }
             BasicTextField(
                 value = value,
@@ -499,12 +502,14 @@ fun NeonSearchField(
             Spacer(Modifier.width(5.dp))
             Box(
                 modifier = Modifier
-                    .size(15.dp)
+                    // v7 polimento: alvo de toque minimo 24.dp (era 15.dp,
+                    // abaixo do minimo de acessibilidade).
+                    .size(24.dp)
                     .background(Neon.Line, CircleShape)
                     .clickable { onValueChange("") },
                 contentAlignment = Alignment.Center
             ) {
-                Icon(Icons.Rounded.Close, null, tint = Neon.Text, modifier = Modifier.size(10.dp))
+                Icon(Icons.Rounded.Close, null, tint = Neon.Text, modifier = Modifier.size(12.dp))
             }
         }
     }

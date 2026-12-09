@@ -204,180 +204,354 @@
     <string name="default_label">"%s (padrão)"</string>
     <string name="not_saved_exists">Já existe</string>
     <string name="alert_rewrite_profile">Um perfil chamado \"%1$s\" já existe.\nVocê deseja substituí-lo?</string>
-    <string name="a_button">A</string>
-    <string name="app_name">NesStation</string>
-    <string name="app_subtitle">Emulador FC / NES de alta qualidade</string>
-    <string name="b_button">B</string>
-    <string name="back">Voltar</string>
-    <string name="cover_art_desc">Capa</string>
-    <string name="engine_running">Emulador em execução</string>
-    <string name="error_no_picker">Instale um aplicativo seletor de arquivos</string>
-    <string name="fast_forward">Avanço rápido</string>
-    <string name="favorites">Favoritos</string>
-    <string name="filter">Filtro</string>
-    <string name="import_rom">Importar ROM</string>
-    <string name="library">Biblioteca de jogos</string>
-    <string name="load_state">Carregar estado</string>
-    <string name="notification_channel">NesStation em execução</string>
-    <string name="pause">Pausar</string>
-    <string name="play">Jogar</string>
-    <string name="pref_add_cutout_area_title">Adicionar área do recorte</string>
-    <string name="pref_black_background_summary">Para o tema escuro</string>
-    <string name="pref_black_background_title">Fundo preto</string>
-    <string name="recent">Jogados recentemente</string>
-    <string name="region_ntsc">NTSC</string>
-    <string name="region_pal">PAL</string>
-    <string name="save_state">Salvar estado</string>
-    <string name="screenshot">Captura de tela</string>
-    <string name="select_button">SELECT</string>
-    <string name="settings">Configurações</string>
-    <string name="show">Mostrar</string>
-    <string name="start_button">START</string>
-    <string name="tv_mode">Modo TV</string>
-    <string name="gamepad_connected">Controle conectado: %1$s</string>
-    <string name="gamepad_hint">Conecte um controle Bluetooth ou USB-C para jogar com os botões físicos. O mapeamento de cada botão pode ser personalizado em “Mapeamento de teclas”.</string>
-    <string name="gamepad_none">Nenhum controle conectado</string>
-    <string name="gamepad_title">Controle / Gamepad</string>
-    <string name="key_label_confirm">Confirmar</string>
-    <string name="key_label_down">Para baixo</string>
-    <string name="key_label_gc_down">GC/Wii para baixo</string>
-    <string name="key_label_gc_left">GC/Wii para a esquerda</string>
-    <string name="key_label_gc_right">GC/Wii para a direita</string>
-    <string name="key_label_gc_up">GC/Wii para cima</string>
-    <string name="key_label_l1">L1</string>
-    <string name="key_label_l2">L2</string>
-    <string name="key_label_left">Para a esquerda</string>
-    <string name="key_label_left_alt">Alt esquerdo</string>
-    <string name="key_label_left_ctrl">Ctrl esquerdo</string>
-    <string name="key_label_left_shift">Shift esquerdo</string>
-    <string name="key_label_lstick">Analógico esquerdo</string>
-    <string name="key_label_mode">Mode</string>
-    <string name="key_label_pad_a">Controle A</string>
-    <string name="key_label_pad_b">Controle B</string>
-    <string name="key_label_pad_x">Controle X</string>
-    <string name="key_label_pad_y">Controle Y</string>
-    <string name="key_label_psp_ff">Avanço rápido PPSSPP (R2)</string>
-    <string name="key_label_psp_menu">Menu PPSSPP (L2)</string>
-    <string name="key_label_r1">R1</string>
-    <string name="key_label_r2">R2</string>
-    <string name="key_label_right">Para a direita</string>
-    <string name="key_label_right_alt">Alt direito</string>
-    <string name="key_label_right_ctrl">Ctrl direito</string>
-    <string name="key_label_right_shift">Shift direito</string>
-    <string name="key_label_rstick">Analógico direito</string>
-    <string name="key_label_select">Select</string>
-    <string name="key_label_start">Start</string>
-    <string name="key_label_up">Para cima</string>
-    <string name="key_label_wii_tilt_back">Wii inclinar para trás</string>
-    <string name="key_label_wii_tilt_forward">Wii inclinar para a frente</string>
-    <string name="key_label_wii_tilt_left">Wii inclinar para a esquerda</string>
-    <string name="key_label_wii_tilt_right">Wii inclinar para a direita</string>
-    <string name="key_name_a">A</string>
-    <string name="key_name_a_confirm">A / confirmar</string>
-    <string name="key_name_a_enter">A / Enter</string>
-    <string name="key_name_a_weak_punch">A / soco fraco</string>
-    <string name="key_name_b">B</string>
-    <string name="key_name_b_back">B / voltar</string>
-    <string name="key_name_b_esc">B / Esc</string>
-    <string name="key_name_b_mid_punch">B / soco médio</string>
-    <string name="key_name_c_strong_punch">C / soco forte</string>
-    <string name="key_name_cstick_down">Analógico C · para baixo</string>
-    <string name="key_name_cstick_left">Analógico C · para a esquerda</string>
-    <string name="key_name_cstick_right">Analógico C · para a direita</string>
-    <string name="key_name_cstick_up">Analógico C · para cima</string>
-    <string name="key_name_d_weak_kick">D / chute fraco</string>
-    <string name="key_name_directions">Direções (cima/baixo/esquerda/direita)</string>
-    <string name="key_name_down">Para baixo</string>
-    <string name="key_name_dpad_down">Direcional (disco) · para baixo</string>
-    <string name="key_name_dpad_left">Direcional (disco) · para a esquerda</string>
-    <string name="key_name_dpad_right">Direcional (disco) · para a direita</string>
-    <string name="key_name_dpad_up">Direcional (disco) · para cima</string>
-    <string name="key_name_fast_forward">Avanço rápido</string>
-    <string name="key_name_gc_l">Gatilho L do GC / balançar X</string>
-    <string name="key_name_gc_r">Gatilho R do GC / balançar Z</string>
-    <string name="key_name_gc_z">GC Z / ocultar IR do Wii</string>
-    <string name="key_name_l">L</string>
-    <string name="key_name_l2_coin">L2 / inserir moeda</string>
-    <string name="key_name_l2_mouse_mid">L2 / botão do meio do mouse</string>
-    <string name="key_name_l3_keyboard">L3 / alternar teclado</string>
-    <string name="key_name_l_mid_kick">L / chute médio</string>
-    <string name="key_name_l_mouse_left">L / botão esquerdo do mouse</string>
-    <string name="key_name_l_trigger">Gatilho L</string>
-    <string name="key_name_left">Para a esquerda</string>
-    <string name="key_name_left_soft">Tecla suave esquerda</string>
-    <string name="key_name_lstick_down">Analógico esquerdo · para baixo</string>
-    <string name="key_name_lstick_left">Analógico esquerdo · para a esquerda</string>
-    <string name="key_name_lstick_press">Analógico esquerdo (pressionar)</string>
-    <string name="key_name_lstick_right">Analógico esquerdo · para a direita</string>
-    <string name="key_name_lstick_up">Analógico esquerdo · para cima</string>
-    <string name="key_name_main_stick_down">Analógico principal · para baixo</string>
-    <string name="key_name_main_stick_left">Analógico principal · para a esquerda</string>
-    <string name="key_name_main_stick_right">Analógico principal · para a direita</string>
-    <string name="key_name_main_stick_up">Analógico principal · para cima</string>
-    <string name="key_name_menu">Menu</string>
-    <string name="key_name_mode_menu">Mode / menu</string>
-    <string name="key_name_nunchuk_c">Nunchuk C</string>
-    <string name="key_name_nunchuk_z">Nunchuk Z</string>
-    <string name="key_name_pce3">PCE III (bit9, controle de 6 botões)</string>
-    <string name="key_name_pce4">PCE IV (bit8, controle de 6 botões)</string>
-    <string name="key_name_pce5">PCE V (bit10, controle de 6 botões)</string>
-    <string name="key_name_pce6">PCE VI (bit11, controle de 6 botões)</string>
-    <string name="key_name_pce_turbo1">Alternar turbo I (bit13)</string>
-    <string name="key_name_pce_turbo2">Alternar turbo II (bit12)</string>
-    <string name="key_name_r">R</string>
-    <string name="key_name_r2_start">R2 / iniciar</string>
-    <string name="key_name_r3_menu">R3 / menu</string>
-    <string name="key_name_r_mouse_right">R / botão direito do mouse</string>
-    <string name="key_name_r_strong_kick">R / chute forte</string>
-    <string name="key_name_r_trigger">Gatilho R</string>
-    <string name="key_name_right">Para a direita</string>
-    <string name="key_name_right_soft">Tecla suave direita</string>
-    <string name="key_name_rstick_axis">Eixo do analógico direito</string>
-    <string name="key_name_rstick_down">Analógico direito · para baixo</string>
-    <string name="key_name_rstick_left">Analógico direito · para a esquerda</string>
-    <string name="key_name_rstick_press">Analógico direito (pressionar)</string>
-    <string name="key_name_rstick_right">Analógico direito · para a direita</string>
-    <string name="key_name_rstick_up">Analógico direito · para cima</string>
-    <string name="key_name_select">Select</string>
-    <string name="key_name_select_coin">Select / inserir moeda</string>
-    <string name="key_name_start">Start</string>
-    <string name="key_name_start_start">Start / iniciar</string>
-    <string name="key_name_stick_down">Analógico · para baixo</string>
-    <string name="key_name_stick_left">Analógico · para a esquerda</string>
-    <string name="key_name_stick_right">Analógico · para a direita</string>
-    <string name="key_name_stick_up">Analógico · para cima</string>
-    <string name="key_name_tilt_back">Inclinar · para trás</string>
-    <string name="key_name_tilt_forward">Inclinar · para a frente</string>
-    <string name="key_name_tilt_left">Inclinar · para a esquerda</string>
-    <string name="key_name_tilt_right">Inclinar · para a direita</string>
-    <string name="key_name_turbo_a">Turbo A</string>
-    <string name="key_name_turbo_b">Turbo B</string>
-    <string name="key_name_up">Para cima</string>
-    <string name="key_name_x">X</string>
-    <string name="key_name_x_space">X / Espaço</string>
-    <string name="key_name_y">Y</string>
-    <string name="key_name_y_tab">Y / Tab</string>
-    <string name="language_auto">Automático (idioma do celular)</string>
-    <string name="language_english">English</string>
-    <string name="language_note">A escolha vale já nesta abertura e nas próximas.</string>
-    <string name="language_portuguese">Português (Brasil)</string>
-    <string name="language_spanish">Español</string>
-    <string name="language_title">Idioma</string>
-    <string name="v6_theme_title">Tema</string>
-    <string name="v6_theme_system">Automático (sistema)</string>
-    <string name="v6_theme_light">Claro</string>
-    <string name="v6_theme_dark">Escuro</string>
-    <string name="v6_theme_amoled">AMOLED (preto puro)</string>
-    <string name="v6_theme_note">O tema AMOLED usa preto puro e economiza bateria em telas OLED. Vale na hora, no app inteiro.</string>
-    <string name="preset_applied">Predefinição aplicada: %1$s</string>
-    <string name="preset_default">Padrão</string>
-    <string name="preset_fighting">Luta</string>
-    <string name="preset_fighting_hint">Golpes nos botões de ombro</string>
-    <string name="preset_platform">Plataforma</string>
-    <string name="preset_platform_hint">Pulo no botão principal (A e B trocados)</string>
-    <string name="preset_racing">Corrida</string>
-    <string name="preset_racing_hint">Acelerar no R2, frear no L2</string>
-    <string name="preset_title">Predefinições de controle</string>
+    <string name="a_button">A</string>
+
+    <string name="app_name">NesStation</string>
+
+    <string name="app_subtitle">Emulador FC / NES de alta qualidade</string>
+
+    <string name="b_button">B</string>
+
+    <string name="back">Voltar</string>
+
+    <string name="cover_art_desc">Capa</string>
+
+    <string name="engine_running">Emulador em execução</string>
+
+    <string name="error_no_picker">Instale um aplicativo seletor de arquivos</string>
+
+    <string name="fast_forward">Avanço rápido</string>
+
+    <string name="favorites">Favoritos</string>
+
+    <string name="filter">Filtro</string>
+
+    <string name="import_rom">Importar ROM</string>
+
+    <string name="library">Biblioteca de jogos</string>
+
+    <string name="load_state">Carregar estado</string>
+
+    <string name="notification_channel">NesStation em execução</string>
+
+    <string name="pause">Pausar</string>
+
+    <string name="play">Jogar</string>
+
+    <string name="pref_add_cutout_area_title">Adicionar área do recorte</string>
+
+    <string name="pref_black_background_summary">Para o tema escuro</string>
+
+    <string name="pref_black_background_title">Fundo preto</string>
+
+    <string name="recent">Jogados recentemente</string>
+
+    <string name="region_ntsc">NTSC</string>
+
+    <string name="region_pal">PAL</string>
+
+    <string name="save_state">Salvar estado</string>
+
+    <string name="screenshot">Captura de tela</string>
+
+    <string name="select_button">SELECT</string>
+
+    <string name="settings">Configurações</string>
+
+    <string name="show">Mostrar</string>
+
+    <string name="start_button">START</string>
+
+    <string name="tv_mode">Modo TV</string>
+
+    <string name="gamepad_connected">Controle conectado: %1$s</string>
+
+    <string name="gamepad_hint">Conecte um controle Bluetooth ou USB-C para jogar com os botões físicos. O mapeamento de cada botão pode ser personalizado em “Mapeamento de teclas”.</string>
+
+    <string name="gamepad_none">Nenhum controle conectado</string>
+
+    <string name="gamepad_title">Controle / Gamepad</string>
+
+    <string name="key_label_confirm">Confirmar</string>
+
+    <string name="key_label_down">Para baixo</string>
+
+    <string name="key_label_gc_down">GC/Wii para baixo</string>
+
+    <string name="key_label_gc_left">GC/Wii para a esquerda</string>
+
+    <string name="key_label_gc_right">GC/Wii para a direita</string>
+
+    <string name="key_label_gc_up">GC/Wii para cima</string>
+
+    <string name="key_label_l1">L1</string>
+
+    <string name="key_label_l2">L2</string>
+
+    <string name="key_label_left">Para a esquerda</string>
+
+    <string name="key_label_left_alt">Alt esquerdo</string>
+
+    <string name="key_label_left_ctrl">Ctrl esquerdo</string>
+
+    <string name="key_label_left_shift">Shift esquerdo</string>
+
+    <string name="key_label_lstick">Analógico esquerdo</string>
+
+    <string name="key_label_mode">Mode</string>
+
+    <string name="key_label_pad_a">Controle A</string>
+
+    <string name="key_label_pad_b">Controle B</string>
+
+    <string name="key_label_pad_x">Controle X</string>
+
+    <string name="key_label_pad_y">Controle Y</string>
+
+    <string name="key_label_psp_ff">Avanço rápido PPSSPP (R2)</string>
+
+    <string name="key_label_psp_menu">Menu PPSSPP (L2)</string>
+
+    <string name="key_label_r1">R1</string>
+
+    <string name="key_label_r2">R2</string>
+
+    <string name="key_label_right">Para a direita</string>
+
+    <string name="key_label_right_alt">Alt direito</string>
+
+    <string name="key_label_right_ctrl">Ctrl direito</string>
+
+    <string name="key_label_right_shift">Shift direito</string>
+
+    <string name="key_label_rstick">Analógico direito</string>
+
+    <string name="key_label_select">Select</string>
+
+    <string name="key_label_start">Start</string>
+
+    <string name="key_label_up">Para cima</string>
+
+    <string name="key_label_wii_tilt_back">Wii inclinar para trás</string>
+
+    <string name="key_label_wii_tilt_forward">Wii inclinar para a frente</string>
+
+    <string name="key_label_wii_tilt_left">Wii inclinar para a esquerda</string>
+
+    <string name="key_label_wii_tilt_right">Wii inclinar para a direita</string>
+
+    <string name="key_name_a">A</string>
+
+    <string name="key_name_a_confirm">A / confirmar</string>
+
+    <string name="key_name_a_enter">A / Enter</string>
+
+    <string name="key_name_a_weak_punch">A / soco fraco</string>
+
+    <string name="key_name_b">B</string>
+
+    <string name="key_name_b_back">B / voltar</string>
+
+    <string name="key_name_b_esc">B / Esc</string>
+
+    <string name="key_name_b_mid_punch">B / soco médio</string>
+
+    <string name="key_name_c_strong_punch">C / soco forte</string>
+
+    <string name="key_name_cstick_down">Analógico C · para baixo</string>
+
+    <string name="key_name_cstick_left">Analógico C · para a esquerda</string>
+
+    <string name="key_name_cstick_right">Analógico C · para a direita</string>
+
+    <string name="key_name_cstick_up">Analógico C · para cima</string>
+
+    <string name="key_name_d_weak_kick">D / chute fraco</string>
+
+    <string name="key_name_directions">Direções (cima/baixo/esquerda/direita)</string>
+
+    <string name="key_name_down">Para baixo</string>
+
+    <string name="key_name_dpad_down">Direcional (disco) · para baixo</string>
+
+    <string name="key_name_dpad_left">Direcional (disco) · para a esquerda</string>
+
+    <string name="key_name_dpad_right">Direcional (disco) · para a direita</string>
+
+    <string name="key_name_dpad_up">Direcional (disco) · para cima</string>
+
+    <string name="key_name_fast_forward">Avanço rápido</string>
+
+    <string name="key_name_gc_l">Gatilho L do GC / balançar X</string>
+
+    <string name="key_name_gc_r">Gatilho R do GC / balançar Z</string>
+
+    <string name="key_name_gc_z">GC Z / ocultar IR do Wii</string>
+
+    <string name="key_name_l">L</string>
+
+    <string name="key_name_l2_coin">L2 / inserir moeda</string>
+
+    <string name="key_name_l2_mouse_mid">L2 / botão do meio do mouse</string>
+
+    <string name="key_name_l3_keyboard">L3 / alternar teclado</string>
+
+    <string name="key_name_l_mid_kick">L / chute médio</string>
+
+    <string name="key_name_l_mouse_left">L / botão esquerdo do mouse</string>
+
+    <string name="key_name_l_trigger">Gatilho L</string>
+
+    <string name="key_name_left">Para a esquerda</string>
+
+    <string name="key_name_left_soft">Tecla suave esquerda</string>
+
+    <string name="key_name_lstick_down">Analógico esquerdo · para baixo</string>
+
+    <string name="key_name_lstick_left">Analógico esquerdo · para a esquerda</string>
+
+    <string name="key_name_lstick_press">Analógico esquerdo (pressionar)</string>
+
+    <string name="key_name_lstick_right">Analógico esquerdo · para a direita</string>
+
+    <string name="key_name_lstick_up">Analógico esquerdo · para cima</string>
+
+    <string name="key_name_main_stick_down">Analógico principal · para baixo</string>
+
+    <string name="key_name_main_stick_left">Analógico principal · para a esquerda</string>
+
+    <string name="key_name_main_stick_right">Analógico principal · para a direita</string>
+
+    <string name="key_name_main_stick_up">Analógico principal · para cima</string>
+
+    <string name="key_name_menu">Menu</string>
+
+    <string name="key_name_mode_menu">Mode / menu</string>
+
+    <string name="key_name_nunchuk_c">Nunchuk C</string>
+
+    <string name="key_name_nunchuk_z">Nunchuk Z</string>
+
+    <string name="key_name_pce3">PCE III (bit9, controle de 6 botões)</string>
+
+    <string name="key_name_pce4">PCE IV (bit8, controle de 6 botões)</string>
+
+    <string name="key_name_pce5">PCE V (bit10, controle de 6 botões)</string>
+
+    <string name="key_name_pce6">PCE VI (bit11, controle de 6 botões)</string>
+
+    <string name="key_name_pce_turbo1">Alternar turbo I (bit13)</string>
+
+    <string name="key_name_pce_turbo2">Alternar turbo II (bit12)</string>
+
+    <string name="key_name_r">R</string>
+
+    <string name="key_name_r2_start">R2 / iniciar</string>
+
+    <string name="key_name_r3_menu">R3 / menu</string>
+
+    <string name="key_name_r_mouse_right">R / botão direito do mouse</string>
+
+    <string name="key_name_r_strong_kick">R / chute forte</string>
+
+    <string name="key_name_r_trigger">Gatilho R</string>
+
+    <string name="key_name_right">Para a direita</string>
+
+    <string name="key_name_right_soft">Tecla suave direita</string>
+
+    <string name="key_name_rstick_axis">Eixo do analógico direito</string>
+
+    <string name="key_name_rstick_down">Analógico direito · para baixo</string>
+
+    <string name="key_name_rstick_left">Analógico direito · para a esquerda</string>
+
+    <string name="key_name_rstick_press">Analógico direito (pressionar)</string>
+
+    <string name="key_name_rstick_right">Analógico direito · para a direita</string>
+
+    <string name="key_name_rstick_up">Analógico direito · para cima</string>
+
+    <string name="key_name_select">Select</string>
+
+    <string name="key_name_select_coin">Select / inserir moeda</string>
+
+    <string name="key_name_start">Start</string>
+
+    <string name="key_name_start_start">Start / iniciar</string>
+
+    <string name="key_name_stick_down">Analógico · para baixo</string>
+
+    <string name="key_name_stick_left">Analógico · para a esquerda</string>
+
+    <string name="key_name_stick_right">Analógico · para a direita</string>
+
+    <string name="key_name_stick_up">Analógico · para cima</string>
+
+    <string name="key_name_tilt_back">Inclinar · para trás</string>
+
+    <string name="key_name_tilt_forward">Inclinar · para a frente</string>
+
+    <string name="key_name_tilt_left">Inclinar · para a esquerda</string>
+
+    <string name="key_name_tilt_right">Inclinar · para a direita</string>
+
+    <string name="key_name_turbo_a">Turbo A</string>
+
+    <string name="key_name_turbo_b">Turbo B</string>
+
+    <string name="key_name_up">Para cima</string>
+
+    <string name="key_name_x">X</string>
+
+    <string name="key_name_x_space">X / Espaço</string>
+
+    <string name="key_name_y">Y</string>
+
+    <string name="key_name_y_tab">Y / Tab</string>
+
+    <string name="language_auto">Automático (idioma do celular)</string>
+
+    <string name="language_english">English</string>
+
+    <string name="language_note">A escolha vale já nesta abertura e nas próximas.</string>
+
+    <string name="language_portuguese">Português (Brasil)</string>
+
+    <string name="language_spanish">Español</string>
+
+    <string name="language_title">Idioma</string>
+
+    <string name="v6_theme_title">Tema</string>
+
+    <string name="v6_theme_system">Automático (sistema)</string>
+
+    <string name="v6_theme_light">Claro</string>
+
+    <string name="v6_theme_dark">Escuro</string>
+
+    <string name="v6_theme_amoled">AMOLED (preto puro)</string>
+
+    <string name="v6_theme_note">O tema AMOLED usa preto puro e economiza bateria em telas OLED. Vale na hora, no app inteiro.</string>
+
+    <string name="preset_applied">Predefinição aplicada: %1$s</string>
+
+    <string name="preset_default">Padrão</string>
+
+    <string name="preset_fighting">Luta</string>
+
+    <string name="preset_fighting_hint">Golpes nos botões de ombro</string>
+
+    <string name="preset_platform">Plataforma</string>
+
+    <string name="preset_platform_hint">Pulo no botão principal (A e B trocados)</string>
+
+    <string name="preset_racing">Corrida</string>
+
+    <string name="preset_racing_hint">Acelerar no R2, frear no L2</string>
+
+    <string name="preset_title">Predefinições de controle</string>
+
     <string name="v6_preset_shooter">Tiro</string>
     <string name="v6_preset_puzzle">Puzzle</string>
     <string name="v6_preset_sports">Esporte</string>
@@ -393,124 +567,242 @@
     <string name="v6_keymap_reset_title">Redefinir tudo?</string>
     <string name="v6_keymap_reset_args">Remover todos os mapeamentos personalizados de %1$s (Jogador %2$d)?</string>
     <string name="v6_keymap_reset_confirm">Redefinir</string>
-    <string name="ui_about">Sobre</string>
-    <string name="ui_all_files_granted">Já tem acesso a todos os arquivos</string>
-    <string name="ui_app_background">Fundo do app</string>
-    <string name="ui_app_details">Detalhes do app</string>
-    <string name="ui_appearance">Aparência</string>
-    <string name="ui_arcade">Arcade</string>
-    <string name="ui_back">Voltar</string>
-    <string name="ui_bg_already_default">O fundo já é o padrão</string>
-    <string name="ui_bg_custom_image">Imagem personalizada</string>
-    <string name="ui_bg_custom_video">Vídeo personalizado</string>
-    <string name="ui_bg_default">Papel de parede azul-escuro padrão</string>
-    <string name="ui_bg_restored">Fundo padrão restaurado</string>
-    <string name="ui_bg_updated_image">Fundo da página inicial atualizado (imagem)</string>
-    <string name="ui_bg_updated_video">Fundo da página inicial atualizado (vídeo em loop sem som)</string>
-    <string name="ui_cancel">Cancelar</string>
-    <string name="ui_clear">Limpar</string>
-    <string name="ui_close">Fechar</string>
-    <string name="ui_core_arcade">Núcleo FBNeo · rotação/pulo de quadros/NeoGeo</string>
-    <string name="ui_core_dc">Núcleo Flycast · resolução/tela larga/ordenação/região do console/GD-ROM</string>
-    <string name="ui_core_dos">Núcleo DOSBox-Pure · áudio/CPU/memória/vídeo</string>
-    <string name="ui_core_gb">Núcleo mGBA · modelo/cores/pulo de quadros</string>
-    <string name="ui_core_java">Máquina virtual J2ME · resolução/escala/mapeamento de teclas/teclado numérico</string>
-    <string name="ui_core_md">Núcleo Genesis-Plus-GX · região/vídeo/controle</string>
-    <string name="ui_core_n3ds">Núcleo Azahar · backend gráfico/resolução/layout de tela/3D/sistema</string>
-    <string name="ui_core_nds">Núcleo melonDS · tela/OpenGL/JIT/toque</string>
-    <string name="ui_core_nes">Núcleo FCEUmm · paleta/filtro/região/overclock</string>
-    <string name="ui_core_ngc">Núcleo Ishiiruka (Dolphin) · backend/resolução EFB/CPU/modo de controle</string>
-    <string name="ui_core_pce">Núcleo Geargrafx · console/vídeo/CD</string>
-    <string name="ui_core_ps2">Núcleo PCSX2 (PCEE2) · renderizador/multiplicador de resolução/analógicos/botões de ombro</string>
-    <string name="ui_core_psp">Núcleo PPSSPP · backend/resolução/texturas/CPU/online + entrada de configurações própria</string>
-    <string name="ui_core_psx">Núcleo PCSX-ReARMed · DRC/threads de GPU/overclock/SPU/controle</string>
-    <string name="ui_core_settings">Configurações do núcleo</string>
-    <string name="ui_core_settings_of">%1$s — configurações do núcleo</string>
-    <string name="ui_core_sfc">Núcleo Snes9x · vídeo/camadas/áudio/overclock</string>
-    <string name="ui_core_switch">Núcleo Eden (código-fonte) · chaves/firmware/gerenciamento de drivers/desempenho de vídeo/modo de console</string>
-    <string name="ui_core_wiiu">Núcleo Cemu-AZ (código-fonte) · sincronização vertical/filtro/áudio/idioma do console/velocidade do jogo</string>
-    <string name="ui_cores">Núcleos</string>
-    <string name="ui_cores_count">16 núcleos de emulação</string>
-    <string name="ui_custom_icon">Ícone personalizado</string>
-    <string name="ui_default">Padrão</string>
-    <string name="ui_delete">Excluir</string>
-    <string name="ui_delete_game">Excluir jogo</string>
-    <string name="ui_display">Tela</string>
-    <string name="ui_favorite">Favorito</string>
-    <string name="ui_file_not_found">Arquivo não encontrado</string>
-    <string name="ui_filter_4xbr_dot">4XBR + matriz de pontos</string>
-    <string name="ui_filter_dot">Matriz de pontos</string>
-    <string name="ui_filter_hq4x_dot">HQ4X + matriz de pontos</string>
-    <string name="ui_filter_scanline">Scanlines</string>
-    <string name="ui_filter_xbr_dot">XBR + matriz de pontos</string>
-    <string name="ui_game_settings">Configurações do jogo</string>
-    <string name="ui_go_library_hint">Na biblioteca de jogos, toque em “Importar ROM” ou “Importar pasta” para importar os arquivos dos jogos.</string>
-    <string name="ui_go_library_import">Importar pela biblioteca de jogos</string>
-    <string name="ui_hide">Ocultar</string>
-    <string name="ui_home">Início</string>
-    <string name="ui_home_style">Estilo da tela inicial</string>
-    <string name="ui_hq_off">Rápido (recomendado na TV)</string>
-    <string name="ui_hq_on">Nítido (recomendado no celular)</string>
-    <string name="ui_hq_scaling">Escala de alta qualidade</string>
-    <string name="ui_image">Imagem</string>
-    <string name="ui_import_folder">Importar pasta</string>
-    <string name="ui_import_rom">Importar ROM</string>
-    <string name="ui_importing">Importando…</string>
-    <string name="ui_input">Entrada</string>
-    <string name="ui_keymap">Mapeamento de teclas</string>
-    <string name="ui_keymap_hint">teclas · toque no quadro da tecla à direita para remapear</string>
-    <string name="ui_keymap_hint_args">%1$s · %2$dP teclas · toque no quadro da tecla à direita para remapear</string>
-    <string name="ui_keymap_sub">Personalizar por núcleo</string>
-    <string name="ui_keymap_tv">Personalizar por núcleo · TV</string>
-    <string name="ui_keymap_tv_hint">Modo TV · escolha o núcleo e o jogador e aperte OK para remapear</string>
-    <string name="ui_launch">Iniciar</string>
-    <string name="ui_library">Biblioteca de jogos</string>
-    <string name="ui_license">Licença de código aberto</string>
-    <string name="ui_license_text">O GameBox foi construído com os núcleos FCEUmm (NES), Snes9x (SFC), mGBA (GB/GBC/GBA), Genesis-Plus-GX (MD), Geargrafx (PCE), DOSBox-Pure (DOS), FBNeo (Arcade), melonDS (NDS), PCSX-ReARMed (PSX), PCEE2 / PCSX2 (PS2), Flycast (DC/NAOMI), PPSSPP (PSP), Azahar / AzaharPlus (3DS), Ishiiruka / Dolphin (NGC/WII) e Cemu-AZ (Wii U), seguindo as respectivas licenças de código aberto.</string>
-    <string name="ui_no_games_platform">Ainda não há jogos nesta plataforma</string>
-    <string name="ui_no_match_games">Nenhum jogo corresponde a “%1$s”</string>
-    <string name="ui_off">Desligado</string>
-    <string name="ui_ok">OK</string>
-    <string name="ui_on">Ativado</string>
-    <string name="ui_onscreen_pad">Controle na tela</string>
-    <string name="ui_open_file_failed">Falha ao abrir o arquivo</string>
-    <string name="ui_open_picker_failed">Não foi possível abrir o seletor: %1$s</string>
-    <string name="ui_options">Opções</string>
-    <string name="ui_orientation">Orientação da tela</string>
-    <string name="ui_orientation_auto">Automática (sensor)</string>
-    <string name="ui_orientation_landscape">Forçar paisagem</string>
-    <string name="ui_orientation_portrait">Forçar retrato</string>
-    <string name="ui_performance">Desempenho</string>
-    <string name="ui_permission_denied">Permissão negada. Use o botão “Importar ROM” para importar pelo seletor de arquivos do sistema, sem precisar da permissão de armazenamento.</string>
-    <string name="ui_pick_cover">Escolher capa</string>
-    <string name="ui_player_switch">Botão de troca de jogador</string>
-    <string name="ui_press_back_cancel">Aperte Back / Voltar para cancelar</string>
-    <string name="ui_press_key">Aperte a tecla que você quer vincular…</string>
-    <string name="ui_refresh">Atualizar</string>
-    <string name="ui_rename">Renomear</string>
-    <string name="ui_reset_core_keys">Restaurar as teclas padrão deste núcleo</string>
-    <string name="ui_restore_bg">Restaurar fundo padrão</string>
-    <string name="ui_restore_bg_hint">Voltar ao papel de parede azul-escuro do FSD.</string>
-    <string name="ui_save">Salvar</string>
-    <string name="ui_save_mode">Modo de salvamento</string>
-    <string name="ui_save_romdir">Mesma pasta da ROM, mesmo nome (.srm/.sav)</string>
-    <string name="ui_save_romdir_hint">“Mesma pasta da ROM” lê e grava o save com o mesmo nome ao lado da ROM (como no APK oficial do melonDS / RetroArch, prático para trocar saves com o PC). Depois de trocar, reentre no jogo.</string>
-    <string name="ui_save_unified">Pasta de saves unificada (recomendado)</string>
-    <string name="ui_save_unified_hint">A “pasta de saves unificada” concentra os saves na pasta saves interna do app (NDS: &lt;ID do jogo&gt;.sav; outros núcleos: .srm). Jogos importados via content:// não interferem uns nos outros.</string>
-    <string name="ui_scale_3_2">3:2 (nativo do GBA)</string>
-    <string name="ui_scale_8_7">8:7 (proporção de pixel do NES)</string>
-    <string name="ui_scale_custom">Personalizado (arraste os cantos)</string>
-    <string name="ui_scale_stretch">Esticar para tela cheia (padrão)</string>
-    <string name="ui_scan_rom">Escanear ROMs</string>
-    <string name="ui_search">Pesquisar</string>
-    <string name="ui_search_games_hint">Pesquisar nome do jogo…</string>
-    <string name="ui_set_bg_image">Definir imagem de fundo</string>
-    <string name="ui_set_bg_image_hint">Escolha uma imagem do arquivo como papel de parede global.</string>
-    <string name="ui_set_bg_video">Definir vídeo de fundo</string>
-    <string name="ui_set_bg_video_hint">Um vídeo em loop sem som como papel de parede global.</string>
-    <string name="ui_settings">Configurações</string>
-    <string name="ui_show">Mostrar</string>
-    <string name="ui_show_fps">Mostrar FPS</string>    <string name="v6_screen_fit_section">Formato de tela</string>
+    <string name="ui_about">Sobre</string>
+
+    <string name="ui_all_files_granted">Já tem acesso a todos os arquivos</string>
+
+    <string name="ui_app_background">Fundo do app</string>
+
+    <string name="ui_app_details">Detalhes do app</string>
+
+    <string name="ui_appearance">Aparência</string>
+
+    <string name="ui_arcade">Arcade</string>
+
+    <string name="ui_back">Voltar</string>
+
+    <string name="ui_bg_already_default">O fundo já é o padrão</string>
+
+    <string name="ui_bg_custom_image">Imagem personalizada</string>
+
+    <string name="ui_bg_custom_video">Vídeo personalizado</string>
+
+    <string name="ui_bg_default">Papel de parede azul-escuro padrão</string>
+
+    <string name="ui_bg_restored">Fundo padrão restaurado</string>
+
+    <string name="ui_bg_updated_image">Fundo da página inicial atualizado (imagem)</string>
+
+    <string name="ui_bg_updated_video">Fundo da página inicial atualizado (vídeo em loop sem som)</string>
+
+    <string name="ui_cancel">Cancelar</string>
+
+    <string name="ui_clear">Limpar</string>
+
+    <string name="ui_close">Fechar</string>
+
+    <string name="ui_core_arcade">Núcleo FBNeo · rotação/pulo de quadros/NeoGeo</string>
+
+    <string name="ui_core_dc">Núcleo Flycast · resolução/tela larga/ordenação/região do console/GD-ROM</string>
+
+    <string name="ui_core_dos">Núcleo DOSBox-Pure · áudio/CPU/memória/vídeo</string>
+
+    <string name="ui_core_gb">Núcleo mGBA · modelo/cores/pulo de quadros</string>
+
+    <string name="ui_core_java">Máquina virtual J2ME · resolução/escala/mapeamento de teclas/teclado numérico</string>
+
+    <string name="ui_core_md">Núcleo Genesis-Plus-GX · região/vídeo/controle</string>
+
+    <string name="ui_core_n3ds">Núcleo Azahar · backend gráfico/resolução/layout de tela/3D/sistema</string>
+
+    <string name="ui_core_nds">Núcleo melonDS · tela/OpenGL/JIT/toque</string>
+
+    <string name="ui_core_nes">Núcleo FCEUmm · paleta/filtro/região/overclock</string>
+
+    <string name="ui_core_ngc">Núcleo Ishiiruka (Dolphin) · backend/resolução EFB/CPU/modo de controle</string>
+
+    <string name="ui_core_pce">Núcleo Geargrafx · console/vídeo/CD</string>
+
+    <string name="ui_core_ps2">Núcleo PCSX2 (PCEE2) · renderizador/multiplicador de resolução/analógicos/botões de ombro</string>
+
+    <string name="ui_core_psp">Núcleo PPSSPP · backend/resolução/texturas/CPU/online + entrada de configurações própria</string>
+
+    <string name="ui_core_psx">Núcleo PCSX-ReARMed · DRC/threads de GPU/overclock/SPU/controle</string>
+
+    <string name="ui_core_settings">Configurações do núcleo</string>
+
+    <string name="ui_core_settings_of">%1$s — configurações do núcleo</string>
+
+    <string name="ui_core_sfc">Núcleo Snes9x · vídeo/camadas/áudio/overclock</string>
+
+    <string name="ui_core_switch">Núcleo Eden (código-fonte) · chaves/firmware/gerenciamento de drivers/desempenho de vídeo/modo de console</string>
+
+    <string name="ui_core_wiiu">Núcleo Cemu-AZ (código-fonte) · sincronização vertical/filtro/áudio/idioma do console/velocidade do jogo</string>
+
+    <string name="ui_cores">Núcleos</string>
+
+    <string name="ui_cores_count">16 núcleos de emulação</string>
+
+    <string name="ui_custom_icon">Ícone personalizado</string>
+
+    <string name="ui_default">Padrão</string>
+
+    <string name="ui_delete">Excluir</string>
+
+    <string name="ui_delete_game">Excluir jogo</string>
+
+    <string name="ui_display">Tela</string>
+
+    <string name="ui_favorite">Favorito</string>
+
+    <string name="ui_file_not_found">Arquivo não encontrado</string>
+
+    <string name="ui_filter_4xbr_dot">4XBR + matriz de pontos</string>
+
+    <string name="ui_filter_dot">Matriz de pontos</string>
+
+    <string name="ui_filter_hq4x_dot">HQ4X + matriz de pontos</string>
+
+    <string name="ui_filter_scanline">Scanlines</string>
+
+    <string name="ui_filter_xbr_dot">XBR + matriz de pontos</string>
+
+    <string name="ui_game_settings">Configurações do jogo</string>
+
+    <string name="ui_go_library_hint">Na biblioteca de jogos, toque em “Importar ROM” ou “Importar pasta” para importar os arquivos dos jogos.</string>
+
+    <string name="ui_go_library_import">Importar pela biblioteca de jogos</string>
+
+    <string name="ui_hide">Ocultar</string>
+
+    <string name="ui_home">Início</string>
+
+    <string name="ui_home_style">Estilo da tela inicial</string>
+
+    <string name="ui_hq_off">Rápido (recomendado na TV)</string>
+
+    <string name="ui_hq_on">Nítido (recomendado no celular)</string>
+
+    <string name="ui_hq_scaling">Escala de alta qualidade</string>
+
+    <string name="ui_image">Imagem</string>
+
+    <string name="ui_import_folder">Importar pasta</string>
+
+    <string name="ui_import_rom">Importar ROM</string>
+
+    <string name="ui_importing">Importando…</string>
+
+    <string name="ui_input">Entrada</string>
+
+    <string name="ui_keymap">Mapeamento de teclas</string>
+
+    <string name="ui_keymap_hint">teclas · toque no quadro da tecla à direita para remapear</string>
+
+    <string name="ui_keymap_hint_args">%1$s · %2$dP teclas · toque no quadro da tecla à direita para remapear</string>
+
+    <string name="ui_keymap_sub">Personalizar por núcleo</string>
+
+    <string name="ui_keymap_tv">Personalizar por núcleo · TV</string>
+
+    <string name="ui_keymap_tv_hint">Modo TV · escolha o núcleo e o jogador e aperte OK para remapear</string>
+
+    <string name="ui_launch">Iniciar</string>
+
+    <string name="ui_library">Biblioteca de jogos</string>
+
+    <string name="ui_license">Licença de código aberto</string>
+
+    <string name="ui_license_text">O GameBox foi construído com os núcleos FCEUmm (NES), Snes9x (SFC), mGBA (GB/GBC/GBA), Genesis-Plus-GX (MD), Geargrafx (PCE), DOSBox-Pure (DOS), FBNeo (Arcade), melonDS (NDS), PCSX-ReARMed (PSX), PCEE2 / PCSX2 (PS2), Flycast (DC/NAOMI), PPSSPP (PSP), Azahar / AzaharPlus (3DS), Ishiiruka / Dolphin (NGC/WII) e Cemu-AZ (Wii U), seguindo as respectivas licenças de código aberto.</string>
+
+    <string name="ui_no_games_platform">Ainda não há jogos nesta plataforma</string>
+
+    <string name="ui_no_match_games">Nenhum jogo corresponde a “%1$s”</string>
+
+    <string name="ui_off">Desligado</string>
+
+    <string name="ui_ok">OK</string>
+
+    <string name="ui_on">Ativado</string>
+
+    <string name="ui_onscreen_pad">Controle na tela</string>
+
+    <string name="ui_open_file_failed">Falha ao abrir o arquivo</string>
+
+    <string name="ui_open_picker_failed">Não foi possível abrir o seletor: %1$s</string>
+
+    <string name="ui_options">Opções</string>
+
+    <string name="ui_orientation">Orientação da tela</string>
+
+    <string name="ui_orientation_auto">Automática (sensor)</string>
+
+    <string name="ui_orientation_landscape">Forçar paisagem</string>
+
+    <string name="ui_orientation_portrait">Forçar retrato</string>
+
+    <string name="ui_performance">Desempenho</string>
+
+    <string name="ui_permission_denied">Permissão negada. Use o botão “Importar ROM” para importar pelo seletor de arquivos do sistema, sem precisar da permissão de armazenamento.</string>
+
+    <string name="ui_pick_cover">Escolher capa</string>
+
+    <string name="ui_player_switch">Botão de troca de jogador</string>
+
+    <string name="ui_press_back_cancel">Aperte Back / Voltar para cancelar</string>
+
+    <string name="ui_press_key">Aperte a tecla que você quer vincular…</string>
+
+    <string name="ui_refresh">Atualizar</string>
+
+    <string name="ui_rename">Renomear</string>
+
+    <string name="ui_reset_core_keys">Restaurar as teclas padrão deste núcleo</string>
+
+    <string name="ui_restore_bg">Restaurar fundo padrão</string>
+
+    <string name="ui_restore_bg_hint">Voltar ao papel de parede azul-escuro do FSD.</string>
+
+    <string name="ui_save">Salvar</string>
+
+    <string name="ui_save_mode">Modo de salvamento</string>
+
+    <string name="ui_save_romdir">Mesma pasta da ROM, mesmo nome (.srm/.sav)</string>
+
+    <string name="ui_save_romdir_hint">“Mesma pasta da ROM” lê e grava o save com o mesmo nome ao lado da ROM (como no APK oficial do melonDS / RetroArch, prático para trocar saves com o PC). Depois de trocar, reentre no jogo.</string>
+
+    <string name="ui_save_unified">Pasta de saves unificada (recomendado)</string>
+
+    <string name="ui_save_unified_hint">A “pasta de saves unificada” concentra os saves na pasta saves interna do app (NDS: &lt;ID do jogo&gt;.sav; outros núcleos: .srm). Jogos importados via content:// não interferem uns nos outros.</string>
+
+    <string name="ui_scale_3_2">3:2 (nativo do GBA)</string>
+
+    <string name="ui_scale_8_7">8:7 (proporção de pixel do NES)</string>
+
+    <string name="ui_scale_custom">Personalizado (arraste os cantos)</string>
+
+    <string name="ui_scale_stretch">Esticar para tela cheia (padrão)</string>
+
+    <string name="ui_scan_rom">Escanear ROMs</string>
+
+    <string name="ui_search">Pesquisar</string>
+
+    <string name="ui_search_games_hint">Pesquisar nome do jogo…</string>
+
+    <string name="ui_set_bg_image">Definir imagem de fundo</string>
+
+    <string name="ui_set_bg_image_hint">Escolha uma imagem do arquivo como papel de parede global.</string>
+
+    <string name="ui_set_bg_video">Definir vídeo de fundo</string>
+
+    <string name="ui_set_bg_video_hint">Um vídeo em loop sem som como papel de parede global.</string>
+
+    <string name="ui_settings">Configurações</string>
+
+    <string name="ui_show">Mostrar</string>
+
+    <string name="ui_show_fps">Mostrar FPS</string>
+    <string name="v6_screen_fit_section">Formato de tela</string>
     <string name="v6_screen_fit_mode">Formato de tela</string>
     <string name="v6_screen_fit_fit">Ajustar</string>
     <string name="v6_screen_fit_fill">Preencher</string>
@@ -555,101 +847,196 @@
     <string name="v6_filter_hq4x">HQ4X</string>
     <string name="v6_filter_4xbr">4XBR</string>
 
-    <string name="ui_start_game">Iniciar jogo</string>
-    <string name="ui_storage">Armazenamento</string>
-    <string name="ui_storage_granted">Permissão de armazenamento concedida</string>
-    <string name="ui_storage_perm">Permissão de armazenamento</string>
-    <string name="ui_style_fsd">FSD clássico (área de trabalho com blocos do Xbox 360)</string>
-    <string name="ui_style_neon">Neon 3D Game Station (nova interface)</string>
-    <string name="ui_success">Sucesso</string>
-    <string name="ui_system_settings">Configurações do sistema</string>
-    <string name="ui_tap_to_grant">Toque para autorizar</string>
-    <string name="ui_tile_icon_hint">Ícone personalizado do bloco: na tela inicial, pressione e segure qualquer bloco (ou aperte Y) para definir um ícone exclusivo. Vale na hora e fica salvo.</string>
-    <string name="ui_tv_autohide">Ocultado automaticamente no modo TV</string>
-    <string name="ui_unfavorite">Remover dos favoritos</string>
-    <string name="ui_up_to_date">Já está atualizado</string>
-    <string name="ui_version">Versão</string>
-    <string name="ui_video">Vídeo</string>
-    <string name="ui_video_filter">Filtro de vídeo</string>
-    <string name="ui_video_scale">Escala de vídeo</string>
-    <string name="ui_waiting_key">Aguardando tecla…</string>
-    <string name="key_label_circle">○ Circle</string>
-    <string name="key_label_cross">× Cross</string>
-    <string name="key_label_gp_home">GamePad HOME</string>
-    <string name="key_label_gp_minus">GamePad −</string>
-    <string name="key_label_gp_plus">GamePad +</string>
-    <string name="key_label_gp_zl">GamePad ZL</string>
-    <string name="key_label_gp_zr">GamePad ZR</string>
-    <string name="key_label_l1_z">L1 / Z</string>
-    <string name="key_label_pce_i">PCE I (bit0)</string>
-    <string name="key_label_pce_ii">PCE II (bit1)</string>
-    <string name="key_label_r1_c">R1 / C</string>
-    <string name="key_label_run_start">Run (Start)</string>
-    <string name="key_label_square">□ Square</string>
-    <string name="key_label_triangle">△ Triangle</string>
-    <string name="key_label_wii_1">Wii 1</string>
-    <string name="key_label_wii_2">Wii 2</string>
-    <string name="key_label_wii_home">Wii HOME</string>
-    <string name="key_label_wii_minus">Wii −</string>
-    <string name="key_label_wii_plus">Wii +</string>
-    <string name="key_label_zl_new3ds">ZL (New3DS)</string>
-    <string name="key_label_zr_new3ds">ZR (New3DS)</string>
-    <string name="key_name_c">C</string>
-    <string name="key_name_circle">○</string>
-    <string name="key_name_cross">×</string>
-    <string name="key_name_home">HOME</string>
-    <string name="key_name_i">I</string>
-    <string name="key_name_ii">II</string>
-    <string name="key_name_minus">−</string>
-    <string name="key_name_plus">+</string>
-    <string name="key_name_run">Run</string>
-    <string name="key_name_square">□</string>
-    <string name="key_name_triangle">△</string>
-    <string name="key_name_wii_1">Wii 1</string>
-    <string name="key_name_wii_2">Wii 2</string>
-    <string name="key_name_wii_home">Wii HOME</string>
-    <string name="key_name_wii_minus">Wii −</string>
-    <string name="key_name_wii_plus">Wii +</string>
-    <string name="key_name_z">Z</string>
-    <string name="key_name_zl">ZL</string>
-    <string name="key_name_zr">ZR</string>
-    <string name="key_label_a">A</string>
-    <string name="key_label_b">B</string>
-    <string name="key_label_gc_a">GC A / Wii A</string>
-    <string name="key_label_gc_b">GC B / Wii B</string>
-    <string name="key_label_gc_start">GC Start</string>
-    <string name="key_label_gc_x">GC X</string>
-    <string name="key_label_gc_y">GC Y</string>
-    <string name="key_label_gp_a">GamePad A</string>
-    <string name="key_label_gp_b">GamePad B</string>
-    <string name="key_label_gp_l">GamePad L</string>
-    <string name="key_label_gp_r">GamePad R</string>
-    <string name="key_label_gp_x">GamePad X</string>
-    <string name="key_label_gp_y">GamePad Y</string>
-    <string name="key_label_home">HOME</string>
-    <string name="key_label_l">L</string>
-    <string name="key_label_l_l1">L (L1)</string>
-    <string name="key_label_minus">−</string>
-    <string name="key_label_plus">+</string>
-    <string name="key_label_r">R</string>
-    <string name="key_label_r_r1">R (R1)</string>
-    <string name="key_label_x">X</string>
-    <string name="key_label_y">Y</string>
-    <string name="key_label_zl">ZL</string>
-    <string name="key_label_zr">ZR</string>
-    <string name="key_name_iii">III</string>
-    <string name="key_name_iv">IV</string>
-    <string name="key_name_l1">L1</string>
-    <string name="key_name_l2">L2</string>
-    <string name="key_name_l3">L3</string>
-    <string name="key_name_mode">Mode</string>
-    <string name="key_name_r1">R1</string>
-    <string name="key_name_r2">R2</string>
-    <string name="key_name_r3">R3</string>
-    <string name="key_name_turbo_i">TURBO I</string>
-    <string name="key_name_turbo_ii">TURBO II</string>
-    <string name="key_name_v">V</string>
-    <string name="key_name_vi">VI</string>
+    <string name="ui_start_game">Iniciar jogo</string>
+
+    <string name="ui_storage">Armazenamento</string>
+
+    <string name="ui_storage_granted">Permissão de armazenamento concedida</string>
+
+    <string name="ui_storage_perm">Permissão de armazenamento</string>
+
+    <string name="ui_style_fsd">FSD clássico (área de trabalho com blocos do Xbox 360)</string>
+
+    <string name="ui_style_neon">Neon 3D Game Station (nova interface)</string>
+
+    <string name="ui_success">Sucesso</string>
+
+    <string name="ui_system_settings">Configurações do sistema</string>
+
+    <string name="ui_tap_to_grant">Toque para autorizar</string>
+
+    <string name="ui_tile_icon_hint">Ícone personalizado do bloco: na tela inicial, pressione e segure qualquer bloco (ou aperte Y) para definir um ícone exclusivo. Vale na hora e fica salvo.</string>
+
+    <string name="ui_tv_autohide">Ocultado automaticamente no modo TV</string>
+
+    <string name="ui_unfavorite">Remover dos favoritos</string>
+
+    <string name="ui_up_to_date">Já está atualizado</string>
+
+    <string name="ui_version">Versão</string>
+
+    <string name="ui_video">Vídeo</string>
+
+    <string name="ui_video_filter">Filtro de vídeo</string>
+
+    <string name="ui_video_scale">Escala de vídeo</string>
+
+    <string name="ui_waiting_key">Aguardando tecla…</string>
+
+    <string name="key_label_circle">○ Circle</string>
+
+    <string name="key_label_cross">× Cross</string>
+
+    <string name="key_label_gp_home">GamePad HOME</string>
+
+    <string name="key_label_gp_minus">GamePad −</string>
+
+    <string name="key_label_gp_plus">GamePad +</string>
+
+    <string name="key_label_gp_zl">GamePad ZL</string>
+
+    <string name="key_label_gp_zr">GamePad ZR</string>
+
+    <string name="key_label_l1_z">L1 / Z</string>
+
+    <string name="key_label_pce_i">PCE I (bit0)</string>
+
+    <string name="key_label_pce_ii">PCE II (bit1)</string>
+
+    <string name="key_label_r1_c">R1 / C</string>
+
+    <string name="key_label_run_start">Run (Start)</string>
+
+    <string name="key_label_square">□ Square</string>
+
+    <string name="key_label_triangle">△ Triangle</string>
+
+    <string name="key_label_wii_1">Wii 1</string>
+
+    <string name="key_label_wii_2">Wii 2</string>
+
+    <string name="key_label_wii_home">Wii HOME</string>
+
+    <string name="key_label_wii_minus">Wii −</string>
+
+    <string name="key_label_wii_plus">Wii +</string>
+
+    <string name="key_label_zl_new3ds">ZL (New3DS)</string>
+
+    <string name="key_label_zr_new3ds">ZR (New3DS)</string>
+
+    <string name="key_name_c">C</string>
+
+    <string name="key_name_circle">○</string>
+
+    <string name="key_name_cross">×</string>
+
+    <string name="key_name_home">HOME</string>
+
+    <string name="key_name_i">I</string>
+
+    <string name="key_name_ii">II</string>
+
+    <string name="key_name_minus">−</string>
+
+    <string name="key_name_plus">+</string>
+
+    <string name="key_name_run">Run</string>
+
+    <string name="key_name_square">□</string>
+
+    <string name="key_name_triangle">△</string>
+
+    <string name="key_name_wii_1">Wii 1</string>
+
+    <string name="key_name_wii_2">Wii 2</string>
+
+    <string name="key_name_wii_home">Wii HOME</string>
+
+    <string name="key_name_wii_minus">Wii −</string>
+
+    <string name="key_name_wii_plus">Wii +</string>
+
+    <string name="key_name_z">Z</string>
+
+    <string name="key_name_zl">ZL</string>
+
+    <string name="key_name_zr">ZR</string>
+
+    <string name="key_label_a">A</string>
+
+    <string name="key_label_b">B</string>
+
+    <string name="key_label_gc_a">GC A / Wii A</string>
+
+    <string name="key_label_gc_b">GC B / Wii B</string>
+
+    <string name="key_label_gc_start">GC Start</string>
+
+    <string name="key_label_gc_x">GC X</string>
+
+    <string name="key_label_gc_y">GC Y</string>
+
+    <string name="key_label_gp_a">GamePad A</string>
+
+    <string name="key_label_gp_b">GamePad B</string>
+
+    <string name="key_label_gp_l">GamePad L</string>
+
+    <string name="key_label_gp_r">GamePad R</string>
+
+    <string name="key_label_gp_x">GamePad X</string>
+
+    <string name="key_label_gp_y">GamePad Y</string>
+
+    <string name="key_label_home">HOME</string>
+
+    <string name="key_label_l">L</string>
+
+    <string name="key_label_l_l1">L (L1)</string>
+
+    <string name="key_label_minus">−</string>
+
+    <string name="key_label_plus">+</string>
+
+    <string name="key_label_r">R</string>
+
+    <string name="key_label_r_r1">R (R1)</string>
+
+    <string name="key_label_x">X</string>
+
+    <string name="key_label_y">Y</string>
+
+    <string name="key_label_zl">ZL</string>
+
+    <string name="key_label_zr">ZR</string>
+
+    <string name="key_name_iii">III</string>
+
+    <string name="key_name_iv">IV</string>
+
+    <string name="key_name_l1">L1</string>
+
+    <string name="key_name_l2">L2</string>
+
+    <string name="key_name_l3">L3</string>
+
+    <string name="key_name_mode">Mode</string>
+
+    <string name="key_name_r1">R1</string>
+
+    <string name="key_name_r2">R2</string>
+
+    <string name="key_name_r3">R3</string>
+
+    <string name="key_name_turbo_i">TURBO I</string>
+
+    <string name="key_name_turbo_ii">TURBO II</string>
+
+    <string name="key_name_v">V</string>
+
+    <string name="key_name_vi">VI</string>
+
     <string name="key_label_select_d">Select (\"D\")</string>
     <string name="PREF_COLOR_HINT" translatable="false">RGB</string>
     <string name="PREF_SYS_PROPS_HINT" translatable="false">microedition.platform: Sony Ericsson C510i\nmicroedition.profiles: MIDP2.0</string>
@@ -737,44 +1124,6 @@
 
     <string name="v6_rom_download_failed_generic">Falha no download: %1$s</string>
 
-    <string name="v6_core_update_title">Atualização de núcleos</string>
-    <string name="v6_core_update_back">Voltar</string>
-    <string name="v6_core_update_restart_note">Depois de atualizar ou restaurar um núcleo, feche e reabra o app para a mudança valer.</string>
-    <string name="v6_core_update_update_all">Atualizar todos</string>
-    <string name="v6_core_update_ok_count">atualizados</string>
-    <string name="v6_core_update_fail_count">com falha</string>
-    <string name="v6_core_update_updatable_title">Núcleos atualizáveis por download</string>
-    <string name="v6_core_update_source_buildbot">Fonte: buildbot do libretro (versões nightly)</string>
-    <string name="v6_core_update_check">Procurar atualizações</string>
-    <string name="v6_core_update_download">Atualizar</string>
-    <string name="v6_core_update_restore">Restaurar original</string>
-    <string name="v6_core_update_bundled">Versão embutida</string>
-    <string name="v6_core_update_installed">Versão instalada</string>
-    <string name="v6_core_update_original">Original (embutido no APK)</string>
-    <string name="v6_core_update_available">Atualização disponível</string>
-    <string name="v6_core_update_uptodate">Já está atualizado</string>
-    <string name="v6_core_update_checking">Verificando…</string>
-    <string name="v6_core_update_downloading">Baixando…</string>
-    <string name="v6_core_update_success">Núcleo atualizado. Reinicie o app para usar a nova versão.</string>
-    <string name="v6_core_update_failed">Falha ao atualizar o núcleo</string>
-    <string name="v6_core_update_invalid_so">Arquivo inválido: não é um núcleo .so válido (ELF arm64).</string>
-    <string name="v6_core_update_no_network">Sem conexão com o servidor de núcleos. Verifique a internet.</string>
-    <string name="v6_core_update_restored">Núcleo original restaurado. Reinicie o app.</string>
-    <string name="v6_core_update_static_title">Núcleos fixos no app</string>
-    <string name="v6_core_update_static_note">Estes núcleos são compilados junto com o app e não podem ser trocados por download. Uma nova versão deles só vem com uma nova compilação do app.</string>
-    <string name="v6_core_update_custom_title">Núcleos personalizados</string>
-    <string name="v6_core_update_custom_note">Núcleos .so adicionados por você ficam guardados aqui. O uso deles pelo motor ainda depende de uma atualização do motor — por enquanto, só a lista e a remoção funcionam.</string>
-    <string name="v6_core_update_add">Adicionar núcleo</string>
-    <string name="v6_core_update_custom_name">Nome do núcleo</string>
-    <string name="v6_core_update_custom_platform">Plataforma</string>
-    <string name="v6_core_update_custom_saved">Núcleo personalizado salvo.</string>
-    <string name="v6_core_update_custom_removed">Núcleo personalizado removido.</string>
-    <string name="v6_core_update_remove">Remover</string>
-    <string name="v6_core_update_save">Salvar</string>
-    <string name="v6_core_update_cancel">Cancelar</string>
-    <string name="v6_core_update_confirm_title">Confirmar</string>
-    <string name="v6_core_update_confirm_restore">Restaurar o núcleo original? A versão baixada será apagada.</string>
-    <string name="v6_core_update_subtitle">Baixar versões novas dos núcleos libretro</string>
 
     <!-- v6: J2ME gamepad (perfis/presets/mapeamento) + editor de botoes na tela -->
     <string name="v6_j2me_applied_live">Aplicado na hora — sem reiniciar o jogo</string>
@@ -859,4 +1208,429 @@
     <string name="v6_j2me_touch_title">Botões de toque na tela</string>
     <string name="v6_j2me_touch_waiting_point">Agora toque no ponto da tela</string>
     <string name="v6_j2me_waiting_button">Pressione um botão do controle…</string>
+
+    <!-- v7: ícones de sistema na Biblioteca (console / controle / sigla) -->
+    <string name="v7_mode_console">Console</string>
+    <string name="v7_mode_controller">Controle</string>
+    <string name="v7_mode_abbrev">Sigla</string>
+    <string name="v7_system_icons_title">Ícones dos sistemas</string>
+    <string name="v7_system_icons_note">Como os sistemas aparecem na Biblioteca de jogos. Vale para todos; segure o ícone de um sistema na biblioteca para mudar só o dele.</string>
+    <string name="v7_preview_no_controller">Este sistema é portátil e não tem controle separado — a imagem do console é usada no lugar.</string>
+    <string name="v7_preview_use_mode">Usar este modo neste sistema</string>
+    <string name="v7_preview_use_global">Voltar ao padrão global</string>
+    <string name="v7_edit_name">Editar nome</string>
+    <string name="v7_edit_name_title">Nome do emulador</string>
+    <string name="v7_edit_name_hint">Nome personalizado</string>
+    <string name="v7_edit_name_current">Atual: %1$s</string>
+    <string name="v7_edit_name_reset">Redefinir</string>
+    <string name="v7_image_credits_title">Créditos das imagens</string>
+    <string name="v7_image_credits_sub">Fotos dos consoles e controles (Wikimedia Commons)</string>
+    <string name="v7_image_credits_text">Imagens dos consoles e controles (Wikimedia Commons):\n\n• Super Nintendo (console) — Evan-Amos, CC BY-SA 3.0\n• Dreamcast (console) — Evan-Amos, CC BY-SA 3.0\n• DOS / PC (console) — Evan-Amos, CC BY-SA 3.0\n• GameCube/Wii (controle) — Evan-Amos, CC BY-SA 3.0\n• Arcade (console) — Halcyanide, CC BY-SA 4.0\n• Wii U (controle) — TzarN64, CC BY-SA 4.0\n\nAs outras 24 imagens são de domínio público (Evan-Amos e outros).</string>
+    <string name="v7_lib_folders">Pastas</string>
+    <string name="v7_lib_filter_all">Todos</string>
+    <string name="v7_lib_filter_favorites">Favoritos</string>
+    <string name="v7_lib_filter_recent">Recentes</string>
+    <string name="v7_lib_filter_hidden">Ocultos</string>
+    <string name="v7_lib_bg">Fundo</string>
+    <string name="v7_lib_bg_settings">Ajustar fundo</string>
+    <string name="v7_lib_bg_title">Fundo da biblioteca</string>
+    <string name="v7_lib_bg_show">Mostrar imagem de fundo</string>
+    <string name="v7_lib_bg_for_system">Fundo de %1$s</string>
+    <string name="v7_lib_bg_mode_default">Padrão (console + controle)</string>
+    <string name="v7_lib_bg_mode_console">Só o console</string>
+    <string name="v7_lib_bg_mode_controller">Só o controle</string>
+    <string name="v7_lib_bg_mode_none">Nenhum</string>
+    <string name="v7_lib_bg_apply_all">Aplicar a todos os sistemas</string>
+    <string name="v7_lib_folder_subtitle">%1$d jogos • ★ %2$d</string>
+    <string name="v7_lib_empty_favorites">Nenhum favorito ainda — segure um jogo para favoritar</string>
+    <string name="v7_lib_empty_recent">Nenhum jogo jogado ainda</string>
+    <string name="v7_lib_empty_hidden">Nenhum jogo oculto</string>
+    <string name="v7_lib_desc_fetched">%1$d descrições encontradas</string>
+    <string name="v7_lib_description">Descrição do jogo</string>
+    <string name="v7_lib_fetch_description">Buscar descrição</string>
+    <string name="v7_lib_fetching_description">Buscando a descrição…</string>
+    <string name="v7_lib_no_description">Nenhuma descrição encontrada para este jogo</string>
+    <string name="v7_lib_hide_game">Ocultar jogo</string>
+    <string name="v7_lib_show_game">Mostrar jogo</string>
+    <string name="v7_lib_create_shortcut">Criar atalho na tela inicial</string>
+    <string name="v7_lib_shortcut_created">Atalho criado — veja a tela inicial</string>
+    <string name="v7_lib_shortcut_not_supported">Este launcher não permite fixar atalhos</string>
+    <string name="v7_lib_shortcut_android_old">Atalhos fixos precisam de Android 8 ou mais recente</string>
+    <string name="v7_lib_shortcut_failed">Não foi possível criar o atalho</string>
+    <string name="v7_lib_archive_extracting">Extraindo %1$s…</string>
+    <string name="v7_lib_archive_extract_failed">Não foi possível ler o jogo dentro deste arquivo. Extraia a ROM manualmente e importe novamente.</string>
+
+    <!-- v7: save states com miniatura, importacao de saves, backup e exportacao de configuracoes -->
+    <string name="v7_saves_title">Saves do jogo</string>
+    <string name="v7_saves_hint">10 slots por jogo. A miniatura é capturada na hora do save, dentro do jogo.</string>
+    <string name="v7_saves_empty">Slot vazio</string>
+    <string name="v7_saves_load">Carregar</string>
+    <string name="v7_saves_delete_confirm_title">Apagar save?</string>
+    <string name="v7_saves_delete_confirm_msg">O save do slot %1$d será apagado. Não dá para desfazer.</string>
+    <string name="v7_saves_deleted">Save do slot %1$d apagado</string>
+    <string name="v7_saves_delete_failed">Não foi possível apagar o save</string>
+    <string name="v7_saves_native_kept">O save dentro do núcleo não pode ser apagado por aqui; só a miniatura foi removida.</string>
+    <string name="v7_saves_native_note">Neste sistema o save fica dentro do núcleo. A lista mostra as miniaturas salvas por este app.</string>
+    <string name="v7_saves_load_note">O jogo vai abrir e carregar o save do slot %1$d.</string>
+    <string name="v7_saves_import_button">Importar save de outro emulador</string>
+    <string name="v7_import_title">Importar save</string>
+    <string name="v7_import_target">Destino: %1$s</string>
+    <string name="v7_import_overwrite">Já existe um save neste jogo. Importar vai substituí-lo.</string>
+    <string name="v7_import_ok">Save importado. Abra o jogo para continuar de onde parou.</string>
+    <string name="v7_import_failed">Falha ao importar: %1$s</string>
+    <string name="v7_import_unsupported">Este sistema não usa arquivo de save que dá para importar.</string>
+    <string name="v7_import_dsv">Arquivo .dsv do DeSmuME: tem cabeçalho próprio e não pode ser convertido aqui. Exporte como .sav puro no DeSmuME e tente de novo.</string>
+    <string name="v7_import_too_large">Arquivo muito grande para um save de bateria.</string>
+    <string name="v7_backup_title">Backup e restauração</string>
+    <string name="v7_backup_full">Backup completo</string>
+    <string name="v7_backup_full_sub">Saves, save states e configurações num só arquivo</string>
+    <string name="v7_backup_create">Criar backup</string>
+    <string name="v7_backup_restore">Restaurar backup</string>
+    <string name="v7_backup_created">Backup criado</string>
+    <string name="v7_backup_restored">Backup restaurado</string>
+    <string name="v7_backup_failed">Falha no backup: %1$s</string>
+    <string name="v7_backup_invalid">Este arquivo não é um backup válido do NesStation.</string>
+    <string name="v7_backup_confirm_title">Restaurar backup?</string>
+    <string name="v7_backup_confirm_msg">Os saves e configurações atuais serão substituídos pelo conteúdo do backup.</string>
+    <string name="v7_backup_creating">Criando backup…</string>
+    <string name="v7_backup_restoring">Restaurando backup…</string>
+    <string name="v7_settings_export_title">Configurações</string>
+    <string name="v7_settings_export">Exportar configurações</string>
+    <string name="v7_settings_export_sub">Mapeamentos de controle, ícones, tema, filtros e o resto das preferências</string>
+    <string name="v7_settings_import">Importar configurações</string>
+    <string name="v7_settings_exported">Configurações exportadas</string>
+    <string name="v7_settings_imported">Configurações importadas</string>
+    <string name="v7_settings_confirm_title">Substituir configurações?</string>
+    <string name="v7_settings_confirm_msg">Todas as configurações atuais serão substituídas pelas do arquivo.</string>
+    <string name="v7_settings_export_failed">Falha ao exportar: %1$s</string>
+    <string name="v7_backup_restart_title">Reiniciar para aplicar</string>
+    <string name="v7_backup_restart_msg">Os arquivos foram restaurados. Reinicie o app para tudo valer.</string>
+    <string name="v7_backup_restart_now">Reiniciar agora</string>
+    <string name="v7_saves_slot">Slot %1$d</string>
+    <string name="v7_netplay_invite_title">Convidar para a sala</string>
+    <string name="v7_netplay_invite_code">Código da sala</string>
+    <string name="v7_netplay_invite_copy">Copiar código</string>
+    <string name="v7_netplay_invite_copied">Código copiado</string>
+    <string name="v7_netplay_invite_share">Compartilhar convite</string>
+    <string name="v7_netplay_invite_text">Jogue comigo no NesStation! Sala de %2$s — código: %1$s. No app, abra Batalha e toque em “Entrar com código”. Link: %3$s</string>
+    <string name="v7_netplay_share_chooser">Convidar para o NesStation</string>
+    <string name="v7_netplay_join_title">Entrar com código</string>
+    <string name="v7_netplay_join_hint">Cole o código da sala (ex.: AB12CD34)</string>
+    <string name="v7_netplay_join_button">Entrar na sala</string>
+    <string name="v7_netplay_join_empty">Digite o código da sala</string>
+    <string name="v7_netplay_join_not_found">Sala não encontrada. Confira o código e o servidor.</string>
+    <string name="v7_netplay_join_login">Faça login na Batalha antes de entrar com código</string>
+    <string name="v7_netplay_lan_title">Rede local (LAN)</string>
+    <string name="v7_netplay_lan_text">Dá para jogar na sua Wi-Fi: rode o servidor do NesStation num PC na mesma rede e ajuste o endereço em Batalha > Configurações do servidor. O convite por código funciona igual.</string>
+    <string name="v7_ach_title">Conquistas</string>
+    <string name="v7_ach_loading">Carregando conquistas…</string>
+    <string name="v7_ach_points">%1$d pontos</string>
+    <string name="v7_ach_unlocked_count">%1$d de %2$d desbloqueadas</string>
+    <string name="v7_ach_unlocked">Desbloqueada</string>
+    <string name="v7_ach_unlocked_on">Desbloqueada em %1$s</string>
+    <string name="v7_ach_new">Novo!</string>
+    <string name="v7_ach_section_play">Jogando</string>
+    <string name="v7_ach_section_netplay">Batalha online</string>
+    <string name="v7_ach_progress_time">%1$s / %2$s</string>
+    <string name="v7_ach_progress_count">%1$s / %2$s</string>
+    <string name="v7_ach_first_game_title">Primeira partida</string>
+    <string name="v7_ach_first_game_desc">Jogue qualquer jogo por pelo menos 10 segundos</string>
+    <string name="v7_ach_collector_5_title">Colecionador iniciante</string>
+    <string name="v7_ach_collector_5_desc">Tenha 5 jogos na biblioteca</string>
+    <string name="v7_ach_collector_25_title">Coleção de respeito</string>
+    <string name="v7_ach_collector_25_desc">Tenha 25 jogos na biblioteca</string>
+    <string name="v7_ach_favorite_3_title">Favoritos</string>
+    <string name="v7_ach_favorite_3_desc">Marque 3 jogos como favoritos</string>
+    <string name="v7_ach_time_30m_title">Aquecimento</string>
+    <string name="v7_ach_time_30m_desc">Jogue 30 minutos de um mesmo jogo</string>
+    <string name="v7_ach_time_3h_title">Veterano</string>
+    <string name="v7_ach_time_3h_desc">Jogue 3 horas de um mesmo jogo</string>
+    <string name="v7_ach_total_5h_title">Maratonista</string>
+    <string name="v7_ach_total_5h_desc">Jogue 5 horas no total</string>
+    <string name="v7_ach_sessions_25_title">Frequentador</string>
+    <string name="v7_ach_sessions_25_desc">Jogue 25 sessões</string>
+    <string name="v7_ach_netplay_first_title">Primeira batalha</string>
+    <string name="v7_ach_netplay_first_desc">Crie ou entre numa batalha online</string>
+    <string name="v7_ach_netplay_host_5_title">Anfitrião</string>
+    <string name="v7_ach_netplay_host_5_desc">Crie 5 salas online</string>
+    <string name="v7_ach_netplay_join_5_title">Desafiante</string>
+    <string name="v7_ach_netplay_join_5_desc">Entre em 5 salas online</string>
+    <string name="v7_ach_netplay_invite_3_title">Chamou os amigos</string>
+    <string name="v7_ach_netplay_invite_3_desc">Compartilhe 3 convites de sala</string>
+    <string name="v7_theme_modern">Moderno</string>
+    <string name="v7_theme_modern_amoled">Moderno AMOLED (preto puro)</string>
+    <string name="v7_theme_note">O tema Moderno usa cores novas (ciano e violeta) sobre fundo escuro. O Moderno AMOLED usa as mesmas cores com preto puro, como o AMOLED. As preferências da Biblioteca (modo de ícone, nome do emulador e fundo) valem em todos os temas.</string>
+    <string name="v7_manual_section">Ajuda</string>
+    <string name="v7_manual_title">Manual do usuário</string>
+    <string name="v7_manual_sub">Guia em português de todas as funções</string>
+    <string name="v7_manual_intro">Guia rápido do NesStation. Leia uma seção para aprender a função e onde ela fica no app.</string>
+    <string name="v7_manual_library_title">Biblioteca de jogos</string>
+    <string name="v7_manual_library_body">Todos os seus jogos em um só lugar, separados por sistema: NES, Super Nintendo, Mega Drive, PlayStation e mais. Toque no jogo para abrir. Use a busca para achar um jogo pelo nome e os filtros de favoritos e recentes. O nome completo do emulador sempre aparece abaixo do ícone, nunca cortado.</string>
+    <string name="v7_manual_import_title">Importar ROMs</string>
+    <string name="v7_manual_import_body">Na Biblioteca, toque em “Importar ROM” para escolher um arquivo de jogo, ou em “Importar pasta” para importar vários de uma vez. Toque em “Escanear ROMs” para o app procurar jogos nas pastas do celular. Para mudar o modo dos ícones (console, controle ou sigla), toque no botão na barra da Biblioteca; segure o ícone de um sistema para ver a prévia e mudar só o dele.</string>
+    <string name="v7_manual_gamepad_title">Mapear controles</string>
+    <string name="v7_manual_gamepad_body">Conecte um controle físico por Bluetooth ou USB e abra Configurações → “Mapeamento de teclas”. Toque em um botão do jogo e depois aperte o botão do controle para ligar os dois. Há presets prontos por gênero — Corrida, Luta, Plataforma, Tiro e mais — e cada jogo pode ter o seu próprio perfil salvo.</string>
+    <string name="v7_manual_overlay_title">Botões na tela (overlay)</string>
+    <string name="v7_manual_overlay_body">Durante o jogo, os botões virtuais aparecem na tela. Para mover e mudar o tamanho, abra “Editar controles na tela” no menu do jogo: segure um botão para movê-lo e arraste os cantos para mudar o tamanho. Dá para ajustar a transparência de cada botão. Para remapear na hora, toque em um botão virtual e depois aperte o botão do controle físico.</string>
+    <string name="v7_manual_hide_title">Esconder e mostrar botões</string>
+    <string name="v7_manual_hide_body">No menu do jogo, toque em “Ocultar todos os botões virtuais” para jogar só com o controle físico, sem nada na tela. O mapeamento continua funcionando com os botões escondidos — esconder só apaga o desenho. Toque de novo no mesmo lugar para mostrar os botões.</string>
+    <string name="v7_manual_filters_title">Filtros de imagem</string>
+    <string name="v7_manual_filters_body">Em Configurações → “Vídeo”, escolha um filtro para o jogo: scanlines (linhas de TV antiga), CRT (efeito de tubo), LCD, XBR e HQ2X/HQ4X (imagem mais suave). O filtro vale na hora e pode ser mudado quando você quiser.</string>
+    <string name="v7_manual_screen_title">Formatos de tela</string>
+    <string name="v7_manual_screen_body">Em Configurações → “Vídeo”, mude o formato da tela: esticada, 4:3 (TV antiga), 3:2, 8:7, 16:9 (tela cheia) ou personalizado. A orientação (retrato, paisagem ou automática) fica em Configurações → “Tela”. Dá para mostrar o FPS na tela em Configurações → “Desempenho”.</string>
+    <string name="v7_manual_themes_title">Temas</string>
+    <string name="v7_manual_themes_body">Em Configurações → “Tema”, escolha o visual do app: Automático (segue o celular), Claro, Escuro, AMOLED (preto puro, economiza bateria em telas OLED), Moderno (cores novas) ou Moderno AMOLED (cores novas com preto puro). A troca vale na hora, no app inteiro. O modo dos ícones, o nome do emulador e o fundo da Biblioteca são os mesmos em todos os temas.</string>
+    <string name="v7_manual_savestate_title">Save states</string>
+    <string name="v7_manual_savestate_body">Durante o jogo, use “Salvar” para guardar o ponto exato onde você está e “Carregar” para voltar a ele. Dá para guardar em vários espaços (slots). É diferente do save normal do jogo: funciona em qualquer momento. O progresso que o jogo salva sozinho também é guardado (arquivo .srm ou .sav).</string>
+    <string name="v7_manual_cheats_title">Cheats (trapaças)</string>
+    <string name="v7_manual_cheats_body">Em alguns sistemas, como o Arcade, abra “Cheats” no menu do jogo para ligar códigos de trapaça — vidas infinitas, fases liberadas e outros. Dá para importar um arquivo de cheats e ligar ou desligar cada código quando quiser.</string>
+    <string name="v7_manual_netplay_title">Batalha online</string>
+    <string name="v7_manual_netplay_body">Na tela inicial, toque em “Batalha” para jogar com outras pessoas pela internet: crie uma sala ou entre em uma sala. Dá para assistir a uma partida como espectador. Os jogadores precisam ter o mesmo jogo.</string>
+    <string name="v7_manual_more_title">Outras funções</string>
+    <string name="v7_manual_more_body">Idioma (Português, English ou Español) em Configurações; configurações de cada núcleo em Configurações → “Configurações do núcleo”; jogos Java/J2ME com os mesmos presets de controle; avanço rápido durante o jogo; Flash (SWF); jogos online no navegador do app; favoritos e histórico na Biblioteca; e capas automáticas dos jogos (“Obter capas”).</string>
+    <string name="v7_game_close">Fechar</string>
+    <string name="v7_game_map_controls">Mapear controle</string>
+    <string name="v7_game_rewind">Voltar 10 s</string>
+    <string name="v7_game_rewind_done">Voltou 10 segundos</string>
+    <string name="v7_game_rewind_unavailable">Ainda não há gravação para voltar (jogue um pouco com o Rewind ligado)</string>
+    <string name="v7_game_fps">FPS</string>
+    <string name="v7_game_profiles">Perfis de controle</string>
+    <string name="v7_game_profile_apply">Aplicar</string>
+    <string name="v7_game_profile_delete">Excluir</string>
+    <string name="v7_game_profile_applied">Perfil \u201c%1$s\u201d aplicado</string>
+    <string name="v7_game_profile_saved">Perfil \u201c%1$s\u201d salvo</string>
+    <string name="v7_game_profile_deleted">Perfil \u201c%1$s\u201d excluído</string>
+    <string name="v7_game_profile_empty">Nenhum perfil salvo para este jogo ainda.</string>
+    <string name="v7_game_profile_hint">Um perfil guarda os vínculos gamepad/teclado deste jogo. O perfil ativo é carregado sozinho ao abrir o jogo.</string>
+    <string name="v7_game_profile_new_name">Nome do perfil</string>
+    <string name="v7_game_profile_mode_gamepad">Gamepad</string>
+    <string name="v7_game_profile_mode_keyboard">Teclado</string>
+    <string name="v7_game_profile_save_current">Salvar atual</string>
+    <string name="v7_game_profile_name_empty">Digite um nome para o perfil</string>
+    <string name="v7_game_rewind_title">Rewind</string>
+    <string name="v7_game_rewind_desc">Grava o jogo a cada poucos segundos para voltar no tempo. Só funciona nos núcleos leves.</string>
+    <string name="v7_game_battery_title">Economia de bateria</string>
+    <string name="v7_game_battery_desc">Limita a emulação a 30 FPS (o jogo fica mais lento e gasta menos bateria). Não funciona em PS2, GameCube/Wii, 3DS, Wii U, Switch e Java.</string>
+    <string name="v7_game_keyboard_title">Teclado Bluetooth</string>
+    <string name="v7_game_keyboard_desc">Teclas do teclado Bluetooth funcionam no jogo (vincule-as no editor de controles na tela).</string>
+    <string name="v7_game_mouse_title">Mouse Bluetooth</string>
+    <string name="v7_game_mouse_desc">Mouse Bluetooth como ponteiro/toque (NDS e DOS). Clique = toque na tela do jogo.</string>
+    <string name="v7_game_pad_only_gamepad_title">Mostrar botões só com controle</string>
+    <string name="v7_game_pad_only_gamepad_desc">Esconde os botões virtuais quando nenhum controle físico está conectado.</string>
+    <string name="v7_game_editor_keyboard_hint">Dica: teclas de teclado Bluetooth também podem ser vinculadas \u2014 toque no botão e aperte a tecla.</string>
+    <string name="v7_game_editor_touch_point">Ponto de toque</string>
+    <string name="v7_game_editor_add_touch_point">+ Ponto de toque</string>
+    <string name="v7_game_editor_touch_hint">Toque num lugar vazio da tela para criar um ponto de toque; depois toque no ponto e aperte o botão do controle para vincular.</string>
+    <string name="v7_game_editor_bind_touch">Vincular botão do controle</string>
+    <string name="v7_game_editor_touch_delete">Excluir ponto</string>
+    <string name="v7_game_editor_touch_unbound">sem vínculo</string>
+    <string name="v7_game_editor_listening_touch">Aperte o botão do controle para este ponto\u2026</string>
+    <string name="v7_game_cheats_search">Buscar cheat\u2026</string>
+    <string name="v7_game_cheats_download">Baixar cheats prontos</string>
+    <string name="v7_game_cheats_downloading">Baixando\u2026</string>
+    <string name="v7_game_cheats_downloaded">Baixados %1$d cheats do banco libretro-database</string>
+    <string name="v7_game_cheats_download_failed">Nenhum cheat pronto encontrado para este jogo no banco libretro-database \u2014 importe um .cht manualmente.</string>
+    <string name="v7_game_cheats_download_unsupported">Download de cheats prontos não disponível para esta plataforma.</string>
+    <string name="v7_game_cheats_source">Fonte: banco público libretro-database (GitHub). O arquivo .cht precisa ter o nome do jogo.</string>
+    <string name="v7_game_paused_for_mapping">Jogo pausado \u2014 mapeie e salve para continuar</string>
+    <string name="v7_game_mapping_saved">Mapeamento salvo \u2014 o jogo continua</string>
+    <string name="v7_turnip_title">Buscar drivers Turnip</string>
+    <string name="v7_turnip_subtitle">Pesquisar drivers Turnip no GitHub</string>
+    <string name="v7_turnip_device_title">Seu aparelho</string>
+    <string name="v7_turnip_device_model">Modelo: %1$s</string>
+    <string name="v7_turnip_device_gpu">GPU: %1$s</string>
+    <string name="v7_turnip_search_hint">Modelo do celular ou GPU (ex.: moto g84 5G)</string>
+    <string name="v7_turnip_search_button">Buscar</string>
+    <string name="v7_turnip_searching">Buscando no GitHub\u2026</string>
+    <string name="v7_turnip_no_results">Nenhum driver encontrado para essa busca.</string>
+    <string name="v7_turnip_error_network">Sem conexão com o GitHub. Verifique a internet e tente de novo.</string>
+    <string name="v7_turnip_error_rate">Limite de buscas do GitHub atingido. Aguarde alguns minutos.</string>
+    <string name="v7_turnip_open_download">Abrir download</string>
+    <string name="v7_turnip_download_import">Baixar e importar</string>
+    <string name="v7_turnip_downloading">Baixando %1$s\u2026</string>
+    <string name="v7_turnip_downloading_short">Baixando\u2026</string>
+    <string name="v7_turnip_import_ok">Driver instalado: %1$s. Reinicie o jogo para valer.</string>
+    <string name="v7_turnip_import_fail">Falha ao instalar o driver (zip inválido ou incompatível).</string>
+    <string name="v7_turnip_import_minapi">O driver exige um Android mais novo que o deste aparelho.</string>
+    <string name="v7_turnip_no_eden">Núcleo Eden indisponível neste aparelho (precisa de arm64 + Android 9+).</string>
+    <string name="v7_turnip_sources">Fontes: releases no GitHub de K11MCH1/AdrenoToolsDrivers, StevenMXZ/Adreno-Tools-Drivers, Weab-chan/freedreno_turnip-CI, MrPurple/purple-turnip e bmdhacks/armsx2-turnip. Nada é baixado sem você pedir. A busca usa a API pública do GitHub (limite de 60/h sem login).</string>
+    <string name="v7_turnip_compatible">Compatível</string>
+    <string name="v7_turnip_incompatible">Incompatível</string>
+    <string name="v7_turnip_check">Verificar</string>
+    <string name="v7_turnip_kind_turnip">Turnip (Mesa)</string>
+    <string name="v7_turnip_kind_qualcomm">Qualcomm (extraído)</string>
+    <string name="v7_turnip_size">Tamanho: %1$s</string>
+    <string name="v7_turnip_download_fail">Falha ao baixar o arquivo.</string>
+    <string name="v7_fg_title">Geração de quadros</string>
+    <string name="v7_fg_row_sub">Switch e Wii U têm geração de quadros real; toque para abrir as opções do Switch</string>
+    <string name="v7_fg_on">ligada</string>
+    <string name="v7_fg_off">desligada</string>
+    <string name="v7_fg_note_2d">Nos núcleos 2D (NES, SNES, GB/GBA, Mega Drive, PS1 e outros) não existe geração de quadros real: o núcleo desenha direto na tela, sem textura acessível para interpolar. O pacing de 60 Hz já está ativo; em telas de 120 Hz o app repete cada quadro. Não instalamos nenhum efeito falso com o nome de geração de quadros.</string>
+    <string name="v7_fg_eden_note">Geração de quadros real (fluxo óptico no Vulkan): entre cada quadro real o núcleo gera quadros intermediários. O FPS real do jogo não muda \u2014 só a imagem exibida fica mais fluida. Adiciona de meio a 1 quadro de atraso na resposta; se a base ficar instável, desligue. Com a geração ligada, o VSync é forçado para FIFO.</string>
+    <string name="v7_fg_eden_unsupported">Este aparelho não suporta geração de quadros (precisa de Vulkan com float16). A opção fica desligada.</string>
+    <string name="v7_fg_eden_supported">Este aparelho suporta geração de quadros (Vulkan).</string>
+    <string name="v7_fg_cemu_note">Geração de quadros LSFG: precisa do Lossless.dll do usuário (licença proprietária \u2014 não acompanha o app). Sem a DLL, fica desligado. O FPS real do jogo não muda; adiciona de meio a 1 quadro de atraso.</string>
+    <string name="v7_fg_multiplier">Multiplicador da geração de quadros</string>
+    <string name="v7_driver_loaded">Driver carregado no núcleo: %1$s</string>
+    <string name="v7_driver_fallback">Atenção: %1$s instalado, mas o núcleo não conseguiu carregar e voltou ao driver do sistema.</string>
+    <string name="v7_driver_system">Driver do sistema em uso</string>
+    <string name="v7_bios_title">Gerenciador de BIOS</string>
+    <string name="v7_bios_sub">Mostra quais arquivos de BIOS cada sistema precisa e se já estão instalados. Você pode importar arquivos que já tem — nenhuma BIOS vem com o app e nada é baixado.</string>
+    <string name="v7_bios_settings_title">Gerenciador de BIOS</string>
+    <string name="v7_bios_settings_sub">Verificar e importar arquivos de BIOS de cada sistema</string>
+    <string name="v7_bios_import">Importar</string>
+    <string name="v7_bios_refresh">Atualizar</string>
+    <string name="v7_bios_missing">Faltando</string>
+    <string name="v7_bios_present">Presente</string>
+    <string name="v7_bios_valid">Válido</string>
+    <string name="v7_bios_mismatch">Não corresponde ao arquivo esperado</string>
+    <string name="v7_bios_status_ok">OK</string>
+    <string name="v7_bios_status_incomplete">Arquivos faltando</string>
+    <string name="v7_bios_status_mismatch">Problema em arquivo</string>
+    <string name="v7_bios_required">Obrigatório</string>
+    <string name="v7_bios_optional">Opcional</string>
+    <string name="v7_bios_any_one">Qualquer um destes arquivos basta</string>
+    <string name="v7_bios_bundled">Incluído no app</string>
+    <string name="v7_bios_no_bios_needed">Sistemas que não precisam de BIOS: %1$s</string>
+    <string name="v7_bios_imported">BIOS importado: %1$s</string>
+    <string name="v7_bios_import_failed">Falha na importação: %1$s</string>
+    <string name="v7_bios_dir">Pasta: %1$s</string>
+    <string name="v7_bios_scanning">Verificando arquivos…</string>
+    <string name="v7_bios_note_required">Obrigatório: os jogos deste sistema não iniciam sem pelo menos um destes arquivos.</string>
+    <string name="v7_bios_note_optional">Opcional: o sistema funciona sem estes arquivos, mas alguns jogos podem precisar deles.</string>
+    <string name="v7_bios_md5">MD5: %1$s</string>
+    <string name="v7_profile_title">Perfil por jogo</string>
+    <string name="v7_profile_list_title">Perfis por jogo</string>
+    <string name="v7_profile_list_empty">Nenhum jogo tem perfil personalizado ainda.</string>
+    <string name="v7_profile_settings_title">Perfis por jogo</string>
+    <string name="v7_profile_settings_sub">Resolução, filtro, velocidade e tela personalizados por jogo</string>
+    <string name="v7_profile_using_custom">Usando perfil personalizado para este jogo</string>
+    <string name="v7_profile_using_global">Usando as configurações globais</string>
+    <string name="v7_profile_reset">Voltar ao padrão global</string>
+    <string name="v7_profile_global">Padrão global</string>
+    <string name="v7_profile_global_value">Global: %1$s</string>
+    <string name="v7_profile_field_scale">Resolução / escala</string>
+    <string name="v7_profile_field_aspect">Proporção da tela</string>
+    <string name="v7_profile_field_fit">Formato de tela</string>
+    <string name="v7_profile_field_filter">Filtro de vídeo</string>
+    <string name="v7_profile_field_ff">Velocidade de avanço rápido</string>
+    <string name="v7_profile_field_region">Região</string>
+    <string name="v7_profile_field_overclock">Overclock</string>
+    <string name="v7_profile_field_orientation">Orientação da tela</string>
+    <string name="v7_profile_field_overlay">Tema do overlay</string>
+    <string name="v7_profile_overlay_copy">Copiar tema atual do núcleo para este jogo</string>
+    <string name="v7_profile_overlay_clear">Remover tema personalizado</string>
+    <string name="v7_profile_overlay_custom">Tema personalizado salvo para este jogo</string>
+    <string name="v7_profile_overlay_global">Usando o tema do núcleo</string>
+    <string name="v7_profile_ff_off">Desligado</string>
+    <string name="v7_profile_saved">Perfil salvo</string>
+    <string name="v7_profile_reset_done">Voltou ao padrão global</string>
+    <string name="v7_profile_not_found">Jogo não encontrado</string>
+    <string name="v7_profile_delete">Excluir</string>
+    <string name="v7_profile_open">Editar</string>
+    <string name="v7_profile_note">O perfil é aplicado automaticamente quando o jogo abre. Campos vazios continuam usando a configuração global.</string>
+    <!-- ★ v7: gravação de gameplay / macros / layout / alcance -->
+    <string name="v7_scope_game">Neste jogo</string>
+    <string name="v7_scope_core">Neste núcleo</string>
+    <string name="v7_scope_hint_game">Vale só para este jogo. Tem prioridade sobre o mapeamento do núcleo.</string>
+    <string name="v7_scope_hint_core">Vale para todos os jogos deste núcleo.</string>
+    <string name="v7_scope_game_short">Jogo</string>
+    <string name="v7_scope_core_short">Núcleo</string>
+    <string name="v7_scope_note_settings">Os mapeamentos salvos aqui valem para todos os jogos deste núcleo. Um mapeamento feito dentro de um jogo tem prioridade sobre este.</string>
+    <string name="v7_cap_record">Gravar</string>
+    <string name="v7_cap_stop_record">Parar gravação</string>
+    <string name="v7_cap_record_started">Gravação iniciada</string>
+    <string name="v7_cap_record_stopped">Vídeo salvo: %1$s</string>
+    <string name="v7_cap_record_failed">Falha ao gravar: %1$s</string>
+    <string name="v7_cap_need_permission">Permita a gravação de tela para gravar o gameplay</string>
+    <string name="v7_cap_gallery">Gravações e capturas</string>
+    <string name="v7_cap_videos">Vídeos</string>
+    <string name="v7_cap_photos">Fotos</string>
+    <string name="v7_cap_empty">Nada gravado ainda. Use Gravar ou Captura durante o jogo.</string>
+    <string name="v7_cap_share">Compartilhar</string>
+    <string name="v7_cap_delete">Excluir</string>
+    <string name="v7_cap_delete_confirm">Excluir %1$s?</string>
+    <string name="v7_cap_deleted">Excluído</string>
+    <string name="v7_cap_open_failed">Não foi possível abrir o arquivo</string>
+    <string name="v7_cap_recording_indicator">● GRAVANDO</string>
+    <string name="v7_cap_notification_title">Gravando gameplay</string>
+    <string name="v7_cap_notification_text">Toque para voltar ao jogo</string>
+    <string name="v7_macro_title">Macros</string>
+    <string name="v7_macro_hint">Grave uma sequência de botões e execute depois com um toque, com um botão do controle ou com o botão M na tela.</string>
+    <string name="v7_macro_record_new">Gravar nova macro</string>
+    <string name="v7_macro_name">Nome da macro</string>
+    <string name="v7_macro_recording">Gravando macro… aperte os botões e depois toque em Parar</string>
+    <string name="v7_macro_recording_status">%1$d apertos · %2$d s</string>
+    <string name="v7_macro_recording_indicator">● GRAVANDO MACRO</string>
+    <string name="v7_macro_stop_save">Parar e salvar</string>
+    <string name="v7_macro_saved">Macro salva: %1$s</string>
+    <string name="v7_macro_empty">Nenhuma macro neste jogo ainda.</string>
+    <string name="v7_macro_play">Executar</string>
+    <string name="v7_macro_stop">Parar</string>
+    <string name="v7_macro_playing">Executando macro: %1$s</string>
+    <string name="v7_macro_deleted">Macro excluída</string>
+    <string name="v7_macro_delete_confirm">Excluir a macro %1$s?</string>
+    <string name="v7_macro_bind">Vincular ao controle</string>
+    <string name="v7_macro_bind_press">Aperte um botão do controle…</string>
+    <string name="v7_macro_bound">Vinculada a %1$s</string>
+    <string name="v7_macro_unbind">Desvincular</string>
+    <string name="v7_macro_ball">Botão M na tela</string>
+    <string name="v7_macro_ball_hint">O botão M executa esta macro. Arraste-o para mover.</string>
+    <string name="v7_macro_no_events">Nenhum botão apertado — macro descartada</string>
+    <string name="v7_macro_name_empty">Dê um nome para a macro</string>
+    <string name="v7_macro_duration">%1$.1f s · %2$d apertos</string>
+    <string name="v7_layout_title">Exportar / importar layout</string>
+    <string name="v7_layout_hint">Envie seu layout de botões para um amigo: ele importa o arquivo e usa o mesmo layout neste jogo.</string>
+    <string name="v7_layout_export">Exportar layout</string>
+    <string name="v7_layout_import">Importar layout</string>
+    <string name="v7_layout_exported">Layout exportado</string>
+    <string name="v7_layout_imported">Layout importado</string>
+    <string name="v7_layout_confirm_replace">Substituir o layout atual deste jogo pelo layout importado?</string>
+    <string name="v7_layout_confirm_apply">Substituir layout</string>
+    <string name="v7_layout_invalid">Arquivo de layout inválido: %1$s</string>
+    <string name="v7_layout_wrong_platform">Este layout é de outro núcleo (%1$s) e não serve para este jogo.</string>
+    <string name="v7_layout_summary">%1$d botões · opacidade %2$d%% · %3$d vínculos</string>
+    <string name="v7_layout_from_game">Do jogo: %1$s</string>
+    <string name="v7_menu_layout_share">Enviar layout</string>
+    <string name="v7_backup_settings_title">Backup e restauração</string>
+    <string name="v7_backup_settings_sub">Salve jogos, configurações e saves em um só arquivo</string>
+    <string name="v7_ach_settings_title">Conquistas</string>
+    <string name="v7_ach_settings_sub">Conquistas locais por jogar, favoritar e jogar online</string>
+    <string name="v7_saves_menu">Save states</string>
+    <string name="v7_neon_search_hint">Buscar jogo…</string>
+    <string name="v7_neon_idle">Ocioso</string>
+    <string name="v7_neon_no_connection">Sem conexão</string>
+    <string name="v7_neon_status">Status: %1$s</string>
+    <string name="v7_manual_icons_title">Ícones dos sistemas: 3 modos</string>
+    <string name="v7_manual_icons_body">A biblioteca mostra cada sistema com o nome completo, nunca cortado. Toque no botão de visualização na barra de ferramentas para alternar entre imagem do videogame, imagem do controle e abreviação. No modo abreviação dá para renomear o sistema: pressione o ícone sem soltar, toque em Editar nome e digite o nome que quiser. O long-press também mostra a miniatura do console e permite trocar para a imagem do controle só daquele sistema.</string>
+    <string name="v7_manual_background_title">Fundo do menu de jogos</string>
+    <string name="v7_manual_background_body">A tela de jogos mostra o videogame do sistema selecionado com o controle embaixo dele. Use o botão Fundo para mostrar ou ocultar, e Ajustar fundo para escolher por sistema: Padrão, Só console, Só controle ou Nenhum. O fundo sempre corresponde ao sistema selecionado.</string>
+    <string name="v7_manual_fg_title">Geração de quadros (frame generation)</string>
+    <string name="v7_manual_fg_body">A geração de quadros cria quadros intermediários para deixar o movimento mais suave. Ela só funciona de verdade no Switch (Eden, fluxo óptico no Vulkan) e no Wii U (Cemu, LSFG com a sua própria Lossless.dll). Ligue em Configurações, por núcleo. Nos núcleos 2D (NES, SNES, GB, GBA, Mega Drive, PSX, NDS, PSP e outros) não existe geração de quadros real: não há quadro de GPU acessível para interpolar, então não há opção falsa. Limites: adiciona cerca de meio a um quadro de atraso, gasta mais bateria e pode mostrar artefatos em movimentos rápidos. Se o jogo já roda abaixo de 30 fps, desligue.</string>
+    <string name="v7_manual_turnip_title">Drivers Turnip</string>
+    <string name="v7_manual_turnip_body">Drivers Turnip são drivers Vulkan personalizados para GPUs Adreno. Em Configurações, abra a busca de drivers Turnip, digite o modelo do celular (por exemplo, moto g84 5G) e o app pesquisa no GitHub o link de download do driver compatível com a sua GPU. Baixe o driver e importe nas configurações do núcleo Eden (Switch); o app verifica se o driver realmente entrou em uso e mostra isso. Use Voltar ao driver do sistema para retornar ao padrão. Instale drivers só de fontes confiáveis.</string>
+    <string name="v7_manual_ach_title">Conquistas</string>
+    <string name="v7_manual_ach_body">Conquistas locais, offline, por jogar, favoritar, sessões longas e netplay. Abra em Configurações. Não precisa de conta. As conquistas oficiais do RetroAchievements (online, com conta no RetroAchievements) não estão incluídas.</string>
+    <string name="v7_manual_backup_title">Backup e exportar configurações</string>
+    <string name="v7_manual_backup_body">Em Configurações, o Backup salva seus saves, configurações, mapeamentos do controle, modos de ícone e temas em um só arquivo, que pode ser restaurado depois neste ou em outro celular. Exportar só as configurações salva apenas os ajustes. Guarde o arquivo de backup: ele contém seus saves.</string>
+    <string name="v7_manual_record_title">Gravar gameplay e tirar prints</string>
+    <string name="v7_manual_record_body">Durante o jogo, abra o menu e toque no botão de vídeo para começar a gravar; toque de novo para parar. O botão de foto salva uma imagem do jogo. Abra a galeria no mesmo menu para ver vídeos, ver prints, compartilhar ou apagar. A gravação captura a tela inteira, então funciona em todos os núcleos. Os vídeos não têm áudio.</string>
+    <string name="v7_manual_layout_title">Enviar layouts de botões</string>
+    <string name="v7_manual_layout_body">No menu do jogo, Enviar layout exporta os botões virtuais (posições, tamanhos, transparência e vínculos com o gamepad) para um arquivo que pode ser enviado a um amigo. Importar layout abre um arquivo recebido: o app mostra um resumo e pede confirmação antes de substituir o layout atual. Layouts só valem para o mesmo núcleo.</string>
+    <string name="v7_manual_bios_title">Gerenciador de BIOS</string>
+    <string name="v7_manual_bios_body">Em Configurações, o gerenciador de BIOS mostra quais arquivos de BIOS cada sistema precisa, se eles já estão presentes e válidos (checados por hash quando conhecido) e permite importar os que faltam a partir dos seus arquivos. O app não inclui nenhuma BIOS nem baixa: você precisa fornecer seus próprios arquivos.</string>
+    <string name="v7_manual_profiles_title">Perfis por jogo</string>
+    <string name="v7_manual_profiles_body">Em Configurações, Perfis por jogo salva resolução, aspecto, formato de tela, filtro de vídeo, velocidade de avanço rápido, região e tema do overlay só para aquele jogo. O perfil é aplicado automaticamente quando o jogo abrir. Toque em Voltar ao padrão global para remover. Pressione um jogo na biblioteca sem soltar e escolha Perfil do jogo para editar por lá também.</string>
+    <string name="v7_manual_macros_title">Macros de botões</string>
+    <string name="v7_manual_macros_body">No menu do jogo, toque em M para gravar uma macro: aperte Gravar macro, execute a sequência de botões (gamepad ou botões virtuais) e pare para salvar com um nome, por jogo ou por núcleo. Execute uma macro salva no mesmo diálogo, vinculando-a a um botão do gamepad, ou com o botão flutuante roxo M na tela (arraste para onde quiser). As macros repetem os apertos com o mesmo ritmo. O movimento analógico verdadeiro não é gravado, só botões e direções.</string>
+    <string name="v7_manual_scope_title">Mapeamento: jogo ou núcleo</string>
+    <string name="v7_manual_scope_body">Ao salvar um mapeamento de botões dentro do jogo, escolha Salvar no jogo (só aquele jogo) ou Salvar no núcleo (todos os jogos daquele emulador). O mapeamento do jogo vence quando os dois existirem; senão, usa o do núcleo e depois o padrão. Em Configurações, a tela de mapeamento sempre salva para o núcleo, pois não há jogo aberto ali. Perfis e macros seguem a mesma regra.</string>
+    <string name="v7_manual_rewind_title">Rewind, avanço rápido, FPS e bateria</string>
+    <string name="v7_manual_rewind_body">Rewind: no menu do jogo, Voltar 10 s retorna a um instantâneo tirado a cada 2 segundos (4 segundos no DOS). Funciona em NES, SNES, GB, GBA, Mega Drive, PC Engine, PSX, NDS, DOS e Arcade; não funciona em PS2, GameCube/Wii, 3DS, Wii U, Switch, PSP ou Java. O avanço rápido acelera o jogo. O botão FPS mostra a taxa de quadros na tela. A economia de bateria limita o jogo a 30 quadros por segundo, então o jogo fica mais lento, mas gasta menos bateria.</string>
+    <string name="v7_manual_archive_title">ZIP e 7z, atalhos, pastas e capas</string>
+    <string name="v7_manual_archive_body">Dá para abrir arquivos .zip e .7z direto, sem descompactar antes (arquivos .7z com senha não são suportados). Pressione um jogo sem soltar para escondê-lo (ele reaparece no filtro Ocultos), criar um atalho na tela inicial ou buscar a descrição dele. Use a linha de filtros para ver Todos, Favoritos, Recentes ou Ocultos, e Pastas para navegar por sistema. Capas e descrições são buscadas automaticamente; use Obter capas para buscar as que faltam.</string>
+    <string name="v7_manual_keyboard_title">Teclado e mouse Bluetooth</string>
+    <string name="v7_manual_keyboard_body">Qualquer teclado Bluetooth funciona: as teclas dele podem ser vinculadas no editor de mapeamento dentro do jogo, como os botões do gamepad. Um mouse Bluetooth move um cursor na tela; ele controla o mouse do DOS e toca na tela inferior do NDS. Teclado e mouse podem ser ligados ou desligados por jogo.</string>
+    <string name="v7_manual_j2me_title">Jogos Java (J2ME)</string>
+    <string name="v7_manual_j2me_body">Os jogos Java têm presets próprios (Corrida, Luta, Plataforma e mais) e perfis de controle por jogo, como o suporte a gamepad do J2ME-Loader. Mapeie o controle no menu do jogo ou na tela inicial, pressionando o jogo sem soltar. O mapeamento por toque permite vincular um botão do gamepad a um ponto da tela de toque.</string>
 </resources>

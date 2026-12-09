@@ -29,6 +29,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -50,6 +51,7 @@ import com.nesstation.app.core.engine.FbNeoEngine
 import com.nesstation.app.core.engine.Pgm3Engine
 import com.nesstation.app.core.engine.RamCheatEngine
 import com.nesstation.app.core.model.GamePlatform
+import kotlinx.coroutines.launch
 import org.json.JSONObject
 import java.io.File
 
@@ -310,7 +312,7 @@ fun CheatsDialog(
                             }
                         }
                         engine is CemuEngine -> CemuCheatsContent(engine)
-                        engine is RamCheatEngine -> RamCheatsContent(engine, cheatKey, platform)
+                        engine is RamCheatEngine -> RamCheatsContent(engine, cheatKey, platform, gameTitle)
                         else -> Text(
                             "Este núcleo ainda não tem painel de cheats próprio. Já suportados: consoles de 8/16 bits (RetroArch .cht, adicionar/editar/excluir, patch por quadro com efeito imediato), " +
                                 "arcade FBN (lista do núcleo com efeito imediato + edição ini; jogos PGM2 têm página de cartão à parte), arcade modificado afbn (cheats nativos + cartão PGM2), " +
@@ -2032,7 +2034,9 @@ fun writeRetroArchCht(file: File, entries: List<RamCheat>) {
 private fun RamCheatsContent(
     engine: RamCheatEngine,
     cheatKey: String,
-    platform: GamePlatform
+    platform: GamePlatform,
+    // ★ v7: título do jogo — usado para baixar o .cht pronto (libretro-database).
+    gameTitle: String = ""
 ) {
     val context = LocalContext.current
     val chtFile = remember(cheatKey) { ramCheatFile(context, cheatKey) }
@@ -2045,6 +2049,14 @@ private fun RamCheatsContent(
     // ★ v70 编辑器：editTarget = null 关闭；RamCheat? 为编辑对象；新建用哨兵空条目
     var editTarget by remember { mutableStateOf<RamCheat?>(null) }
     var showAdd by remember { mutableStateOf(false) }
+    // ★ v7: busca local + download de cheats prontos (libretro-database).
+    var cheatQuery by remember { mutableStateOf("") }
+    var cheatDownloading by remember { mutableStateOf(false) }
+    val cheatDlScope = rememberCoroutineScope()
+    val shownEntries = remember(entries, cheatQuery) {
+        if (cheatQuery.isBlank()) entries
+        else entries.filter { it.desc.contains(cheatQuery, ignoreCase = true) }
+    }
 
     // 打开面板即生效当前选择（进入游戏时 pushPersistedRamCheats 已重放过一次）
     androidx.compose.runtime.LaunchedEffect(chtFile, reloadTick) {
@@ -2063,6 +2075,43 @@ private fun RamCheatsContent(
         "Cheats .cht no formato RetroArch, com patch automático a cada quadro (efeito imediato, sem reiniciar).\n" +
             "Coloque ou importe ${chtFile.name} em:\n${chtFile.absolutePath}",
         fontSize = 12.sp, color = Color(0xFF8FA0B5), lineHeight = 17.sp
+    )
+    Spacer(Modifier.padding(3.dp))
+    // ★ v7: busca local nos cheats carregados + download de cheats prontos.
+    OutlinedTextField(
+        value = cheatQuery,
+        onValueChange = { cheatQuery = it },
+        label = { Text(context.getString(com.nesstation.app.R.string.v7_game_cheats_search)) },
+        singleLine = true,
+        modifier = Modifier.fillMaxWidth()
+    )
+    Spacer(Modifier.padding(3.dp))
+    Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+        MiniBtn(
+            if (cheatDownloading) context.getString(com.nesstation.app.R.string.v7_game_cheats_downloading)
+            else context.getString(com.nesstation.app.R.string.v7_game_cheats_download)
+        ) {
+            if (cheatDownloading) return@MiniBtn
+            if (v7LibretroCheatDir(platform) == null) {
+                info = context.getString(com.nesstation.app.R.string.v7_game_cheats_download_unsupported)
+                return@MiniBtn
+            }
+            cheatDownloading = true
+            cheatDlScope.launch {
+                val count = v7DownloadLibretroCheats(context, gameTitle, platform, cheatKey)
+                cheatDownloading = false
+                if (count >= 0) {
+                    reloadTick++
+                    info = context.getString(com.nesstation.app.R.string.v7_game_cheats_downloaded, count)
+                } else {
+                    info = context.getString(com.nesstation.app.R.string.v7_game_cheats_download_failed)
+                }
+            }
+        }
+    }
+    Text(
+        context.getString(com.nesstation.app.R.string.v7_game_cheats_source),
+        fontSize = 11.sp, color = Color(0xFF8FA0B5), lineHeight = 15.sp
     )
     Spacer(Modifier.padding(3.dp))
 
@@ -2107,11 +2156,14 @@ private fun RamCheatsContent(
         return
     }
 
+    if (shownEntries.isEmpty()) {
+        Text("Nenhum cheat corresponde à busca.", fontSize = 13.sp, color = Color(0xFF8FA0B5))
+    }
     LazyColumn(
         modifier = Modifier.fillMaxWidth().heightIn(max = dlgListMax()),
         verticalArrangement = Arrangement.spacedBy(2.dp)
     ) {
-        itemsIndexed(entries, key = { _, e -> e.index }) { _, e ->
+        itemsIndexed(shownEntries, key = { _, e -> e.index }) { _, e ->
             val on = enabled[e.index] ?: e.enabledInFile
             Row(
                 Modifier.fillMaxWidth()

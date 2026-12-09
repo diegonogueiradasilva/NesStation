@@ -123,6 +123,7 @@ fun BattleScreen(
     onBack: () -> Unit,
     onHome: () -> Unit,
     onOpenMatch: (BattleMatchArgs) -> Unit,
+    onOpenInvite: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
@@ -254,6 +255,10 @@ fun BattleScreen(
                     BattleApi(context).joinRoom(room.id, token, spectate)
                 }
                 withContext(Dispatchers.Main) {
+                    // v7: conquista local de anfitrião (a sala foi criada aqui).
+                    if (room == null) {
+                        try { com.nesstation.app.achievements.LocalAchievements.recordNetplayEvent(context, com.nesstation.app.achievements.LocalAchievements.NetplayEvent.HOSTED) } catch (_: Exception) { }
+                    }
                     onOpenMatch(
                         BattleMatchArgs(
                             roomId = joined.id,
@@ -338,6 +343,10 @@ fun BattleScreen(
                 // 服务器设置入口
                 IconButton(onClick = { showServerDialog = true }) {
                     Icon(Icons.Rounded.Groups, contentDescription = "Configurações do servidor", tint = Accent2)
+                }
+                // v7: entrar numa sala com código de convite.
+                IconButton(onClick = onOpenInvite) {
+                    Icon(Icons.Rounded.Mail, contentDescription = context.getString(R.string.v7_netplay_invite_title), tint = Accent2)
                 }
             }
 

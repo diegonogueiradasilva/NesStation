@@ -763,12 +763,26 @@ fun KeyMapScreen(onBack: () -> Unit) {
                         )
                     }
                 }
+                item {
+                    // ★ v7: aqui o mapeamento é do NÚCLEO (vale para todos os
+                    //   jogos desta plataforma). O mapeamento feito dentro de
+                    //   um jogo tem prioridade sobre este.
+                    Text(
+                        context.getString(R.string.v7_scope_note_settings),
+                        color = subtitleColor,
+                        fontSize = 11.sp,
+                        lineHeight = 15.sp,
+                        modifier = Modifier.padding(start = 8.dp, end = 8.dp, bottom = 4.dp)
+                    )
+                }
                 items(visibleActions, key = { it.id }) { action ->
                     KeyMapRow(
                         action = action,
                         currentLabel = action.keyLabel(context),
                         isCapturing = capturingActionId == action.id,
                         isNeon = isNeon,
+                        scopeLabel = if (KeyMapStore.get(context, action.id) != null)
+                            context.getString(R.string.v7_scope_core_short) else null,
                         sharedCount = sharedCountByKey[effectiveKeyOf(action)] ?: 1,
                         onClick = {
                             capturingActionId = if (capturingActionId == action.id) null else action.id
@@ -866,6 +880,12 @@ fun KeyMapScreen(onBack: () -> Unit) {
                     context.getString(R.string.ui_press_back_cancel),
                     color = Color.White.copy(alpha = 0.7f),
                     fontSize = 12.sp
+                )
+                Spacer(Modifier.size(8.dp))
+                Text(
+                    context.getString(R.string.v7_scope_hint_core),
+                    color = Color.White.copy(alpha = 0.7f),
+                    fontSize = 11.sp
                 )
             }
         }
@@ -1023,7 +1043,10 @@ private fun KeyMapRow(
     isCapturing: Boolean,
     onClick: () -> Unit,
     isNeon: Boolean = false,
-    sharedCount: Int = 1
+    sharedCount: Int = 1,
+    // ★ v7: alcance do vínculo personalizado ("Núcleo" aqui; o vínculo
+    //   "Jogo" só existe dentro do jogo e é mostrado no editor de overlay).
+    scopeLabel: String? = null
 ) {
     val context = LocalContext.current
     val interaction = remember { MutableInteractionSource() }
@@ -1062,6 +1085,15 @@ private fun KeyMapRow(
             fontWeight = FontWeight.SemiBold,
             modifier = Modifier.weight(1f)
         )
+        if (scopeLabel != null) {
+            Text(
+                scopeLabel,
+                color = if (isNeon) Color(0xFFFFD66B) else Color(0xFF8A6D00),
+                fontSize = 10.sp,
+                fontWeight = FontWeight.Bold,
+                modifier = Modifier.padding(end = 8.dp)
+            )
+        }
         Box(
             modifier = Modifier
                 .clip(RoundedCornerShape(10.dp))
