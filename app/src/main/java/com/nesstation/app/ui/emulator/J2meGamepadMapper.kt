@@ -50,10 +50,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.focus.focusable
+import androidx.compose.foundation.focusable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.key.KeyEventType
-import androidx.compose.ui.input.key.nativeKeyEvent
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.input.pointer.pointerInput
@@ -788,8 +787,10 @@ fun J2meGamepadMapperScreen(
     }
 
     // Diálogo: importar com nomes em conflito — confirmar substituição.
-    if (showReplaceDialog && pendingImport != null) {
-        val imported = pendingImport
+    // (captura em val local antes do teste para o smart cast funcionar:
+    // pendingImport é var de estado e não sofre smart cast direto.)
+    val imported = pendingImport
+    if (showReplaceDialog && imported != null) {
         AlertDialog(
             onDismissRequest = {
                 showReplaceDialog = false
