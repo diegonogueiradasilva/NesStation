@@ -13083,7 +13083,7 @@ private fun OverlayEditor(
             val sel = selectedKey
             if (sel != null) {
                 val slot = PadLayoutStore.editorButtonSlot(platform, sel, isPortrait, ngcWiiMode)
-                val b = slot?.get(draft)
+                val b = slot?.get?.invoke(draft)
                 val targets = overlayEditorActionIds(platform, sel, ngcWiiMode)
                 val boundCode = remember(sel, bindVersion) {
                     targets.firstOrNull()?.let { KeyMapStore.get(context, it + "_p1") }
