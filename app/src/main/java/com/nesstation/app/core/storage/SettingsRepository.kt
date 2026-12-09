@@ -64,6 +64,11 @@ object SettingsRepository {
     val lastRomPath: Flow<String?>    by lazy { ds().data.map { it[keyLastRomPath]?.ifBlank { null } } }
     val controllerMapJson: Flow<String?> by lazy { ds().data.map { it[keyControllerMap]?.ifBlank { null } } }
     val theme: Flow<String>           by lazy { ds().data.map { it[keyTheme] ?: "system" } }
+    // v6: tema que nunca lanca excecao — se o DataStore nao iniciou,
+    // volta para "system" em vez de derrubar a tela que coleta o flow.
+    val themeSafe: Flow<String>       by lazy {
+        try { theme } catch (_: Exception) { kotlinx.coroutines.flow.flowOf("system") }
+    }
     val audioVolume: Flow<Int>        by lazy { ds().data.map { it[keyAudioVolume] ?: 90 } }
 
     suspend fun setTvMode(v: Boolean) = ds().edit { it[keyTvMode] = v }

@@ -43,6 +43,7 @@ import com.nesstation.app.ui.home.HomeScreen
 import com.nesstation.app.ui.library.LibraryScreen
 import com.nesstation.app.ui.library.scanForRoms
 import com.nesstation.app.ui.settings.KeyMapScreen
+import com.nesstation.app.ui.settings.CoreUpdateScreen
 import com.nesstation.app.ui.settings.SettingsScreen
 import com.nesstation.app.ui.tv.TvHomeScreen
 import com.nesstation.app.ui.files.FileListScreen
@@ -69,6 +70,7 @@ object Routes {
     const val HISTORY = "history"
     const val SETTINGS = "settings"
     const val KEYMAP = "keymap"
+    const val CORE_UPDATE = "core_update"
     const val FILE_LIST = "file_list"
     const val SWF_LIST = "swf_list"
     const val ONLINE_GAMES = "online_games"
@@ -578,12 +580,16 @@ private fun PhoneNavHost(
             } else {
                 SettingsScreen(
                     onBack = { nav.popBackStack() },
-                    onOpenKeyMap = { nav.navigate(Routes.KEYMAP) }
+                    onOpenKeyMap = { nav.navigate(Routes.KEYMAP) },
+                    onOpenCoreUpdate = { nav.navigate(Routes.CORE_UPDATE) }
                 )
             }
         }
         composable(Routes.KEYMAP) {
             KeyMapScreen(onBack = { nav.popBackStack() })
+        }
+        composable(Routes.CORE_UPDATE) {
+            CoreUpdateScreen(onBack = { nav.popBackStack() })
         }
         composable(
             Routes.EMULATOR,
@@ -771,11 +777,15 @@ private fun TvNavHost(
         composable(Routes.SETTINGS) {
             SettingsScreen(
                 onBack = { nav.popBackStack() },
-                onOpenKeyMap = { nav.navigate(Routes.KEYMAP) }
+                onOpenKeyMap = { nav.navigate(Routes.KEYMAP) },
+                onOpenCoreUpdate = { nav.navigate(Routes.CORE_UPDATE) }
             )
         }
         composable(Routes.KEYMAP) {
             KeyMapScreen(onBack = { nav.popBackStack() })
+        }
+        composable(Routes.CORE_UPDATE) {
+            CoreUpdateScreen(onBack = { nav.popBackStack() })
         }
         composable(
             Routes.EMULATOR,

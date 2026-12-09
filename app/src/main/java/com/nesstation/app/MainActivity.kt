@@ -8,9 +8,11 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.background
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.core.view.WindowCompat
@@ -20,6 +22,7 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.nesstation.app.ui.Routes
 import com.nesstation.app.core.storage.LocaleHelper
+import com.nesstation.app.core.storage.SettingsRepository
 import com.nesstation.app.ui.components.AppBackgroundState
 import com.nesstation.app.ui.components.AppGlobalBackground
 import com.nesstation.app.ui.components.rememberAppBackgroundState
@@ -83,7 +86,15 @@ private fun Root() {
         route == Routes.WEB_GAME ||
         route == Routes.BATTLE_MATCH
 
-    NesTheme {
+    // v6: tema salvo (system/light/dark/amoled) — "system" segue o celular.
+    // O flow reage a mudancas, entao trocar o tema em Configuracoes
+    // aplica no app inteiro sem recriar a Activity.
+    val themeMode by SettingsRepository.themeSafe.collectAsState(initial = "system")
+    val systemDark = isSystemInDarkTheme()
+    NesTheme(
+        darkTheme = themeMode == "dark" || (themeMode == "system" && systemDark),
+        amoled = themeMode == "amoled"
+    ) {
         androidx.compose.foundation.layout.Box(
             modifier = Modifier
                 .fillMaxSize()

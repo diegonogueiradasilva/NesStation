@@ -13,7 +13,10 @@ import com.nesstation.app.core.model.GamePlatform
 data class ButtonLayout(
     val x: Float,       // 0.0 = left edge, 1.0 = right edge (center of button)
     val y: Float,       // 0.0 = top, 1.0 = bottom (center of button)
-    val sizeDp: Int     // diameter/width in dp
+    val sizeDp: Int,    // diameter/width in dp
+    // ★ v6 Octopus: transparência individual do botão (0.05–1.0).
+    // Multiplica a opacidade global na hora de desenhar; 1.0 = padrão.
+    val alpha: Float = 1f
 )
 
 /**
@@ -131,6 +134,18 @@ class PadLayout {
     // Video scaling — controls SurfaceView layout aspect ratio (frontend-level, not FCEUmm option)
     // "custom" = free-form rect controlled by the 4-corner drag editor
     var videoScale: String = "stretch"   // stretch | 4:3 | 8:7 | 16:9 | custom
+    // ★ v6: formato de tela global (vale para todos os núcleos) —
+    // "fit" = Ajustar (manter proporção com barras), "fill" = Preencher
+    // (cortar o excesso), "stretch" = Esticar (distorcer),
+    // "original" = Tamanho original 1:1, "4:3" / "16:9" = proporção fixa,
+    // "full_cut" = Tela cheia com corte. Salvo por plataforma.
+    var screenFitMode: String = "fit"
+    // ★ v6: ocultar todos os botões virtuais (teclado virtual) durante o
+    // jogo. Só esconde o DESENHO do overlay — a função e o vínculo com o
+    // gamepad (KeyMapStore/resolveKeyBits) continuam ativos. Salvo por
+    // plataforma; o menu do jogo (⋮) alterna e persiste (um só controle
+    // liga/desliga).
+    var hideAllVirtualButtons: Boolean = false
     // Custom free-form layout rect (normalized 0..1, relative to the game
     // surface container). Used when videoScale == "custom": left/top is the
     // top-left corner, right/bottom is the bottom-right corner. The user
@@ -1457,6 +1472,8 @@ class PadLayout {
         soundQuality = another.soundQuality
         cropOverscan = another.cropOverscan
         videoScale = another.videoScale
+        screenFitMode = another.screenFitMode
+        hideAllVirtualButtons = another.hideAllVirtualButtons
         customLayoutLeft = another.customLayoutLeft
         customLayoutTop = another.customLayoutTop
         customLayoutRight = another.customLayoutRight
@@ -2419,6 +2436,8 @@ object PadLayoutStore {
     private const val KEY_SOUND_QUALITY = "sound_quality"
     private const val KEY_CROP_OVERSCAN = "crop_overscan"
     private const val KEY_VIDEO_SCALE = "video_scale"
+    private const val KEY_SCREEN_FIT_MODE = "screen_fit_mode"
+    private const val KEY_HIDE_ALL_VIRTUAL_BUTTONS = "hide_all_virtual_buttons"
     private const val KEY_VIDEO_FILTER = "video_filter"
     private const val KEY_OVERCLOCKING = "overclocking"
     // Custom free-form layout rect keys (used when videoScale == "custom")
@@ -2485,7 +2504,8 @@ object PadLayoutStore {
         return ButtonLayout(
             x = p.getFloat("${prefix}_x", default.x),
             y = p.getFloat("${prefix}_y", default.y),
-            sizeDp = p.getInt("${prefix}_size", default.sizeDp)
+            sizeDp = p.getInt("${prefix}_size", default.sizeDp),
+            alpha = p.getFloat("${prefix}_alpha", default.alpha).coerceIn(0.05f, 1f)
         )
     }
 
@@ -2494,6 +2514,7 @@ object PadLayoutStore {
         putFloat("${prefix}_x", layout.x)
         putFloat("${prefix}_y", layout.y)
         putInt("${prefix}_size", layout.sizeDp)
+        putFloat("${prefix}_alpha", layout.alpha)
     }
 
     // =========================================================================
@@ -2527,7 +2548,14 @@ object PadLayoutStore {
                else global
     }
 
-    fun load(ctx: Context, platform: GamePlatform? = null): PadLayout {
+    private fun SharedPreferences.getBp(platform: GamePlatform?, key: String, def: Boolean): Boolean {
+        val global = getBoolean(key, def)
+        return if (platform == null) global
+               else if (contains(pk(platform, key))) getBoolean(pk(platform, key), global)
+               else global
+    }
+
+    fun load(ctx: Context, platform: GamePlatform? = null, gameId: String? = null, ngcWiiMode: String = "wii"): PadLayout {
         val p = prefs(ctx)
         return PadLayout().apply {
             // === 横屏布局（每核心独立，回退全局） ===
@@ -2677,6 +2705,8 @@ object PadLayoutStore {
             soundQuality = p.getString(KEY_SOUND_QUALITY, "Low") ?: "Low"
             cropOverscan = p.getString(KEY_CROP_OVERSCAN, "disabled") ?: "disabled"
             videoScale = p.getSp(platform, KEY_VIDEO_SCALE, "stretch")
+            screenFitMode = p.getSp(platform, KEY_SCREEN_FIT_MODE, "fit")
+            hideAllVirtualButtons = p.getBp(platform, KEY_HIDE_ALL_VIRTUAL_BUTTONS, false)
             customLayoutLeft = p.getFp(platform, KEY_CUSTOM_LAYOUT_LEFT, 0f)
             customLayoutTop = p.getFp(platform, KEY_CUSTOM_LAYOUT_TOP, 0f)
             customLayoutRight = p.getFp(platform, KEY_CUSTOM_LAYOUT_RIGHT, 1f)
@@ -2685,7 +2715,7 @@ object PadLayoutStore {
             customLayoutTopP = p.getFp(platform, KEY_CUSTOM_LAYOUT_TOP_P, 0f)
             customLayoutRightP = p.getFp(platform, KEY_CUSTOM_LAYOUT_RIGHT_P, 1f)
             customLayoutBottomP = p.getFp(platform, KEY_CUSTOM_LAYOUT_BOTTOM_P, 1f)
-            videoFilter = p.getString(KEY_VIDEO_FILTER, "none") ?: "none"
+            videoFilter = p.getSp(platform, KEY_VIDEO_FILTER, "none")
             overclocking = p.getString(KEY_OVERCLOCKING, "disabled") ?: "disabled"
             sfcReduceSpriteFlicker = p.getString("sfc_reduce_sprite_flicker", "disabled") ?: "disabled"
             sfcReduceSlowdown = p.getString("sfc_reduce_slowdown", "disabled") ?: "disabled"
@@ -3820,6 +3850,11 @@ object PadLayoutStore {
             hiddenButtonsPsx = p.getString("hidden_buttons_psx", "") ?: ""
             // === Input mode ===
             inputMode = p.getString("input_mode", "dpad") ?: "dpad"
+            // ★ v6 Octopus: layout por jogo — overrides de posição/tamanho/
+            // transparência dos botões do overlay (fallback = padrão da plataforma).
+            if (gameId != null) {
+                applyGameLayout(p, platform, gameId, this, ngcWiiMode)
+            }
     }
     }
 
@@ -3948,6 +3983,8 @@ object PadLayoutStore {
             putString(KEY_SOUND_QUALITY, layout.soundQuality)
             putString(KEY_CROP_OVERSCAN, layout.cropOverscan)
             putString(pk(platform, KEY_VIDEO_SCALE), layout.videoScale)
+            putString(pk(platform, KEY_SCREEN_FIT_MODE), layout.screenFitMode)
+            putBoolean(pk(platform, KEY_HIDE_ALL_VIRTUAL_BUTTONS), layout.hideAllVirtualButtons)
             putFloat(pk(platform, KEY_CUSTOM_LAYOUT_LEFT), layout.customLayoutLeft)
             putFloat(pk(platform, KEY_CUSTOM_LAYOUT_TOP), layout.customLayoutTop)
             putFloat(pk(platform, KEY_CUSTOM_LAYOUT_RIGHT), layout.customLayoutRight)
@@ -3956,7 +3993,7 @@ object PadLayoutStore {
             putFloat(pk(platform, KEY_CUSTOM_LAYOUT_TOP_P), layout.customLayoutTopP)
             putFloat(pk(platform, KEY_CUSTOM_LAYOUT_RIGHT_P), layout.customLayoutRightP)
             putFloat(pk(platform, KEY_CUSTOM_LAYOUT_BOTTOM_P), layout.customLayoutBottomP)
-            putString(KEY_VIDEO_FILTER, layout.videoFilter)
+            putString(pk(platform, KEY_VIDEO_FILTER), layout.videoFilter)
             putString(KEY_OVERCLOCKING, layout.overclocking)
 
             // SFC specific options
@@ -4864,6 +4901,311 @@ object PadLayoutStore {
             GamePlatform.PSP -> layout.copy {hiddenButtonsPsp = updateHiddenList(layout.hiddenButtonsPsp, key, hidden)}
             else -> layout
         }
+    }
+
+    /**
+     * ★ v6: alterna o ocultar-tudo dos botões virtuais.
+     * Só muda o desenho do overlay (ver effectiveShowPad em EmulatorScreen):
+     * a função e o vínculo com o gamepad continuam ativos.
+     */
+    fun setHideAllVirtualButtons(layout: PadLayout, hidden: Boolean): PadLayout {
+        return layout.copy { hideAllVirtualButtons = hidden }
+    }
+
+    // =========================================================================
+    // ★ v6 Octopus: editor de overlay — slots editáveis + layout por jogo
+    // -------------------------------------------------------------------------
+    // Cada botão do overlay genérico tem um "slot": o campo de layout efetivo
+    // (PS2/3DS/GC/WiiU/Switch têm campos próprios; demais usam os genéricos)
+    // + o prefixo de persistência desse campo. O editor lê/escreve pelos
+    // slots, e o layout por jogo grava os slots com chave por jogo
+    // ("<prefixo>_<plataforma>_g_<id do jogo>"), com fallback para o padrão
+    // da plataforma quando o jogo não tem override.
+    // =========================================================================
+
+    /** Slot editável de um botão do overlay genérico. */
+    class EditorButtonSlot(
+        val key: String,
+        val prefix: String,
+        val get: (PadLayout) -> ButtonLayout,
+        val set: (PadLayout, ButtonLayout) -> Unit
+    )
+
+    private fun propSlot(
+        key: String,
+        family: String,
+        rest: String,
+        isPortrait: Boolean,
+        getL: (PadLayout) -> ButtonLayout,
+        setL: (PadLayout, ButtonLayout) -> Unit,
+        getP: (PadLayout) -> ButtonLayout,
+        setP: (PadLayout, ButtonLayout) -> Unit
+    ): EditorButtonSlot {
+        val prefix = if (family.isEmpty()) {
+            if (isPortrait) "p_$rest" else rest
+        } else {
+            if (isPortrait) "${family}_p_$rest" else "${family}_$rest"
+        }
+        return if (isPortrait) EditorButtonSlot(key, prefix, getP, setP)
+               else EditorButtonSlot(key, prefix, getL, setL)
+    }
+
+    /**
+     * Teclas que o overlay genérico oferece nesta plataforma, na ordem de
+     * exibição do editor (espelha OnScreenController: showLR/showXY/
+     * supportsTurboAB/showL2R2). DOS e JAVA usam overlays próprios e ficam
+     * fora do editor Octopus (DOS tem o DosPadLayoutEditor; J2ME será
+     * adaptado pelo agente do J2ME).
+     */
+    fun editorKeysFor(layout: PadLayout, platform: GamePlatform, ngcWiiMode: String = "wii"): List<String> {
+        if (platform == GamePlatform.DOS || platform == GamePlatform.JAVA) return emptyList()
+        val showLR = platform == GamePlatform.GBA || platform == GamePlatform.SFC ||
+                     platform == GamePlatform.ARCADE || platform == GamePlatform.MD ||
+                     platform == GamePlatform.PCE || platform == GamePlatform.NDS ||
+                     platform == GamePlatform.PSX || platform == GamePlatform.PS2 ||
+                     platform == GamePlatform.DC || platform == GamePlatform.PSP ||
+                     platform == GamePlatform.N3DS || platform == GamePlatform.NGCWII ||
+                     platform == GamePlatform.WIIU || platform == GamePlatform.NSWITCH
+        val showXY = platform == GamePlatform.SFC ||
+                     platform == GamePlatform.ARCADE || platform == GamePlatform.MD ||
+                     platform == GamePlatform.PCE || platform == GamePlatform.NDS ||
+                     platform == GamePlatform.PSX || platform == GamePlatform.PS2 ||
+                     platform == GamePlatform.DC || platform == GamePlatform.PSP ||
+                     platform == GamePlatform.N3DS || platform == GamePlatform.NGCWII ||
+                     platform == GamePlatform.WIIU || platform == GamePlatform.NSWITCH
+        val supportsTurboAB = platform == GamePlatform.NES || platform == GamePlatform.GB ||
+                              platform == GamePlatform.GBA || platform == GamePlatform.SFC ||
+                              platform == GamePlatform.MD || platform == GamePlatform.NDS ||
+                              platform == GamePlatform.ARCADE || platform == GamePlatform.DC
+        val keys = mutableListOf("dpad", "a", "b")
+        if (showXY) { keys += "x"; keys += "y" }
+        if (showLR) { keys += "l"; keys += "r" }
+        when (platform) {
+            GamePlatform.PS2 -> { keys += "l2"; keys += "r2"; keys += "l3"; keys += "r3" }
+            GamePlatform.N3DS, GamePlatform.WIIU, GamePlatform.NSWITCH -> { keys += "zl"; keys += "zr" }
+            GamePlatform.ARCADE -> if (layout.arcadeShowL2R2) { keys += "l2"; keys += "r2" }
+            GamePlatform.PCE, GamePlatform.PSX -> { keys += "l2"; keys += "r2" }
+            else -> {}
+        }
+        if (platform == GamePlatform.WIIU || platform == GamePlatform.NSWITCH) { keys += "l3"; keys += "r3" }
+        if (supportsTurboAB) { keys += "ta"; keys += "tb" }
+        keys += "start"; keys += "select"; keys += "qs"; keys += "ql"
+        return keys
+    }
+
+    /**
+     * Resolve o slot editável de uma tecla do overlay genérico.
+     * Retorna null quando a tecla não existe nessa plataforma.
+     */
+    fun editorButtonSlot(platform: GamePlatform, key: String, isPortrait: Boolean, ngcWiiMode: String = "wii"): EditorButtonSlot? {
+        return when (key) {
+            "dpad" -> when (platform) {
+                GamePlatform.PS2 -> propSlot(key, "ps2", "dpad", isPortrait, { it.ps2Dpad }, { l, v -> l.ps2Dpad = v }, { it.ps2DpadP }, { l, v -> l.ps2DpadP = v })
+                GamePlatform.N3DS -> propSlot(key, "n3ds", "dpad", isPortrait, { it.n3dsDpad }, { l, v -> l.n3dsDpad = v }, { it.n3dsDpadP }, { l, v -> l.n3dsDpadP = v })
+                GamePlatform.NGCWII -> if (ngcWiiMode == "wii") propSlot(key, "wii", "dpad", isPortrait, { it.wiiDpad }, { l, v -> l.wiiDpad = v }, { it.wiiDpadP }, { l, v -> l.wiiDpadP = v })
+                                      else propSlot(key, "ngc", "dpad", isPortrait, { it.ngcDpad }, { l, v -> l.ngcDpad = v }, { it.ngcDpadP }, { l, v -> l.ngcDpadP = v })
+                GamePlatform.WIIU -> propSlot(key, "wiiu", "dpad", isPortrait, { it.wiiuDpad }, { l, v -> l.wiiuDpad = v }, { it.wiiuDpadP }, { l, v -> l.wiiuDpadP = v })
+                GamePlatform.NSWITCH -> propSlot(key, "switch", "dpad", isPortrait, { it.switchDpad }, { l, v -> l.switchDpad = v }, { it.switchDpadP }, { l, v -> l.switchDpadP = v })
+                else -> propSlot(key, "", "dpad", isPortrait, { it.dpad }, { l, v -> l.dpad = v }, { it.dpadP }, { l, v -> l.dpadP = v })
+            }
+            "a" -> when (platform) {
+                GamePlatform.PS2 -> propSlot(key, "ps2", "btn_a", isPortrait, { it.ps2BtnA }, { l, v -> l.ps2BtnA = v }, { it.ps2BtnAP }, { l, v -> l.ps2BtnAP = v })
+                GamePlatform.N3DS -> propSlot(key, "n3ds", "btn_a", isPortrait, { it.n3dsBtnA }, { l, v -> l.n3dsBtnA = v }, { it.n3dsBtnAP }, { l, v -> l.n3dsBtnAP = v })
+                GamePlatform.NGCWII -> if (ngcWiiMode == "wii") propSlot(key, "wii", "btn_a", isPortrait, { it.wiiBtnA }, { l, v -> l.wiiBtnA = v }, { it.wiiBtnAP }, { l, v -> l.wiiBtnAP = v })
+                                      else propSlot(key, "ngc", "btn_a", isPortrait, { it.ngcBtnA }, { l, v -> l.ngcBtnA = v }, { it.ngcBtnAP }, { l, v -> l.ngcBtnAP = v })
+                GamePlatform.WIIU -> propSlot(key, "wiiu", "btn_a", isPortrait, { it.wiiuBtnA }, { l, v -> l.wiiuBtnA = v }, { it.wiiuBtnAP }, { l, v -> l.wiiuBtnAP = v })
+                GamePlatform.NSWITCH -> propSlot(key, "switch", "btn_a", isPortrait, { it.switchBtnA }, { l, v -> l.switchBtnA = v }, { it.switchBtnAP }, { l, v -> l.switchBtnAP = v })
+                else -> propSlot(key, "", "a", isPortrait, { it.btnA }, { l, v -> l.btnA = v }, { it.btnAP }, { l, v -> l.btnAP = v })
+            }
+            "b" -> when (platform) {
+                GamePlatform.PS2 -> propSlot(key, "ps2", "btn_b", isPortrait, { it.ps2BtnB }, { l, v -> l.ps2BtnB = v }, { it.ps2BtnBP }, { l, v -> l.ps2BtnBP = v })
+                GamePlatform.N3DS -> propSlot(key, "n3ds", "btn_b", isPortrait, { it.n3dsBtnB }, { l, v -> l.n3dsBtnB = v }, { it.n3dsBtnBP }, { l, v -> l.n3dsBtnBP = v })
+                GamePlatform.NGCWII -> if (ngcWiiMode == "wii") propSlot(key, "wii", "btn_b", isPortrait, { it.wiiBtnB }, { l, v -> l.wiiBtnB = v }, { it.wiiBtnBP }, { l, v -> l.wiiBtnBP = v })
+                                      else propSlot(key, "ngc", "btn_b", isPortrait, { it.ngcBtnB }, { l, v -> l.ngcBtnB = v }, { it.ngcBtnBP }, { l, v -> l.ngcBtnBP = v })
+                GamePlatform.WIIU -> propSlot(key, "wiiu", "btn_b", isPortrait, { it.wiiuBtnB }, { l, v -> l.wiiuBtnB = v }, { it.wiiuBtnBP }, { l, v -> l.wiiuBtnBP = v })
+                GamePlatform.NSWITCH -> propSlot(key, "switch", "btn_b", isPortrait, { it.switchBtnB }, { l, v -> l.switchBtnB = v }, { it.switchBtnBP }, { l, v -> l.switchBtnBP = v })
+                else -> propSlot(key, "", "b", isPortrait, { it.btnB }, { l, v -> l.btnB = v }, { it.btnBP }, { l, v -> l.btnBP = v })
+            }
+            "x" -> when (platform) {
+                GamePlatform.PS2 -> propSlot(key, "ps2", "btn_x", isPortrait, { it.ps2BtnX }, { l, v -> l.ps2BtnX = v }, { it.ps2BtnXP }, { l, v -> l.ps2BtnXP = v })
+                GamePlatform.N3DS -> propSlot(key, "n3ds", "btn_x", isPortrait, { it.n3dsBtnX }, { l, v -> l.n3dsBtnX = v }, { it.n3dsBtnXP }, { l, v -> l.n3dsBtnXP = v })
+                GamePlatform.NGCWII -> if (ngcWiiMode == "wii") propSlot(key, "wii", "btn_1", isPortrait, { it.wiiBtn1 }, { l, v -> l.wiiBtn1 = v }, { it.wiiBtn1P }, { l, v -> l.wiiBtn1P = v })
+                                      else propSlot(key, "ngc", "btn_x", isPortrait, { it.ngcBtnX }, { l, v -> l.ngcBtnX = v }, { it.ngcBtnXP }, { l, v -> l.ngcBtnXP = v })
+                GamePlatform.WIIU -> propSlot(key, "wiiu", "btn_x", isPortrait, { it.wiiuBtnX }, { l, v -> l.wiiuBtnX = v }, { it.wiiuBtnXP }, { l, v -> l.wiiuBtnXP = v })
+                GamePlatform.NSWITCH -> propSlot(key, "switch", "btn_x", isPortrait, { it.switchBtnX }, { l, v -> l.switchBtnX = v }, { it.switchBtnXP }, { l, v -> l.switchBtnXP = v })
+                GamePlatform.NES, GamePlatform.GB, GamePlatform.GBA -> null
+                else -> propSlot(key, "", "x", isPortrait, { it.btnX }, { l, v -> l.btnX = v }, { it.btnXP }, { l, v -> l.btnXP = v })
+            }
+            "y" -> when (platform) {
+                GamePlatform.PS2 -> propSlot(key, "ps2", "btn_y", isPortrait, { it.ps2BtnY }, { l, v -> l.ps2BtnY = v }, { it.ps2BtnYP }, { l, v -> l.ps2BtnYP = v })
+                GamePlatform.N3DS -> propSlot(key, "n3ds", "btn_y", isPortrait, { it.n3dsBtnY }, { l, v -> l.n3dsBtnY = v }, { it.n3dsBtnYP }, { l, v -> l.n3dsBtnYP = v })
+                GamePlatform.NGCWII -> if (ngcWiiMode == "wii") propSlot(key, "wii", "btn_2", isPortrait, { it.wiiBtn2 }, { l, v -> l.wiiBtn2 = v }, { it.wiiBtn2P }, { l, v -> l.wiiBtn2P = v })
+                                      else propSlot(key, "ngc", "btn_y", isPortrait, { it.ngcBtnY }, { l, v -> l.ngcBtnY = v }, { it.ngcBtnYP }, { l, v -> l.ngcBtnYP = v })
+                GamePlatform.WIIU -> propSlot(key, "wiiu", "btn_y", isPortrait, { it.wiiuBtnY }, { l, v -> l.wiiuBtnY = v }, { it.wiiuBtnYP }, { l, v -> l.wiiuBtnYP = v })
+                GamePlatform.NSWITCH -> propSlot(key, "switch", "btn_y", isPortrait, { it.switchBtnY }, { l, v -> l.switchBtnY = v }, { it.switchBtnYP }, { l, v -> l.switchBtnYP = v })
+                GamePlatform.NES, GamePlatform.GB, GamePlatform.GBA -> null
+                else -> propSlot(key, "", "y", isPortrait, { it.btnY }, { l, v -> l.btnY = v }, { it.btnYP }, { l, v -> l.btnYP = v })
+            }
+            "l" -> when (platform) {
+                GamePlatform.PS2 -> propSlot(key, "ps2", "btn_l1", isPortrait, { it.ps2BtnL1 }, { l, v -> l.ps2BtnL1 = v }, { it.ps2BtnL1P }, { l, v -> l.ps2BtnL1P = v })
+                GamePlatform.N3DS -> propSlot(key, "n3ds", "btn_l", isPortrait, { it.n3dsBtnL }, { l, v -> l.n3dsBtnL = v }, { it.n3dsBtnLP }, { l, v -> l.n3dsBtnLP = v })
+                GamePlatform.NGCWII -> propSlot(key, "ngc", "btn_l", isPortrait, { it.ngcBtnL }, { l, v -> l.ngcBtnL = v }, { it.ngcBtnLP }, { l, v -> l.ngcBtnLP = v })
+                GamePlatform.WIIU -> propSlot(key, "wiiu", "btn_l", isPortrait, { it.wiiuBtnL }, { l, v -> l.wiiuBtnL = v }, { it.wiiuBtnLP }, { l, v -> l.wiiuBtnLP = v })
+                GamePlatform.NSWITCH -> propSlot(key, "switch", "btn_l", isPortrait, { it.switchBtnL }, { l, v -> l.switchBtnL = v }, { it.switchBtnLP }, { l, v -> l.switchBtnLP = v })
+                GamePlatform.NES, GamePlatform.GB -> null
+                else -> propSlot(key, "", "l", isPortrait, { it.btnL }, { l, v -> l.btnL = v }, { it.btnLP }, { l, v -> l.btnLP = v })
+            }
+            "r" -> when (platform) {
+                GamePlatform.PS2 -> propSlot(key, "ps2", "btn_r1", isPortrait, { it.ps2BtnR1 }, { l, v -> l.ps2BtnR1 = v }, { it.ps2BtnR1P }, { l, v -> l.ps2BtnR1P = v })
+                GamePlatform.N3DS -> propSlot(key, "n3ds", "btn_r", isPortrait, { it.n3dsBtnR }, { l, v -> l.n3dsBtnR = v }, { it.n3dsBtnRP }, { l, v -> l.n3dsBtnRP = v })
+                GamePlatform.NGCWII -> propSlot(key, "ngc", "btn_r", isPortrait, { it.ngcBtnR }, { l, v -> l.ngcBtnR = v }, { it.ngcBtnRP }, { l, v -> l.ngcBtnRP = v })
+                GamePlatform.WIIU -> propSlot(key, "wiiu", "btn_r", isPortrait, { it.wiiuBtnR }, { l, v -> l.wiiuBtnR = v }, { it.wiiuBtnRP }, { l, v -> l.wiiuBtnRP = v })
+                GamePlatform.NSWITCH -> propSlot(key, "switch", "btn_r", isPortrait, { it.switchBtnR }, { l, v -> l.switchBtnR = v }, { it.switchBtnRP }, { l, v -> l.switchBtnRP = v })
+                GamePlatform.NES, GamePlatform.GB -> null
+                else -> propSlot(key, "", "r", isPortrait, { it.btnR }, { l, v -> l.btnR = v }, { it.btnRP }, { l, v -> l.btnRP = v })
+            }
+            "l2" -> when (platform) {
+                GamePlatform.PS2 -> propSlot(key, "ps2", "btn_l2", isPortrait, { it.ps2BtnL2 }, { l, v -> l.ps2BtnL2 = v }, { it.ps2BtnL2P }, { l, v -> l.ps2BtnL2P = v })
+                GamePlatform.N3DS -> propSlot(key, "n3ds", "btn_zl", isPortrait, { it.n3dsBtnZL }, { l, v -> l.n3dsBtnZL = v }, { it.n3dsBtnZLP }, { l, v -> l.n3dsBtnZLP = v })
+                GamePlatform.WIIU -> propSlot(key, "wiiu", "btn_zl", isPortrait, { it.wiiuBtnZL }, { l, v -> l.wiiuBtnZL = v }, { it.wiiuBtnZLP }, { l, v -> l.wiiuBtnZLP = v })
+                GamePlatform.NSWITCH -> propSlot(key, "switch", "btn_zl", isPortrait, { it.switchBtnZL }, { l, v -> l.switchBtnZL = v }, { it.switchBtnZLP }, { l, v -> l.switchBtnZLP = v })
+                GamePlatform.ARCADE, GamePlatform.PCE, GamePlatform.PSX -> propSlot(key, "", "btn_l2", isPortrait, { it.btnL2 }, { l, v -> l.btnL2 = v }, { it.btnL2P }, { l, v -> l.btnL2P = v })
+                else -> null
+            }
+            "r2" -> when (platform) {
+                GamePlatform.PS2 -> propSlot(key, "ps2", "btn_r2", isPortrait, { it.ps2BtnR2 }, { l, v -> l.ps2BtnR2 = v }, { it.ps2BtnR2P }, { l, v -> l.ps2BtnR2P = v })
+                GamePlatform.N3DS -> propSlot(key, "n3ds", "btn_zr", isPortrait, { it.n3dsBtnZR }, { l, v -> l.n3dsBtnZR = v }, { it.n3dsBtnZRP }, { l, v -> l.n3dsBtnZRP = v })
+                GamePlatform.WIIU -> propSlot(key, "wiiu", "btn_zr", isPortrait, { it.wiiuBtnZR }, { l, v -> l.wiiuBtnZR = v }, { it.wiiuBtnZRP }, { l, v -> l.wiiuBtnZRP = v })
+                GamePlatform.NSWITCH -> propSlot(key, "switch", "btn_zr", isPortrait, { it.switchBtnZR }, { l, v -> l.switchBtnZR = v }, { it.switchBtnZRP }, { l, v -> l.switchBtnZRP = v })
+                GamePlatform.ARCADE, GamePlatform.PCE, GamePlatform.PSX -> propSlot(key, "", "btn_r2", isPortrait, { it.btnR2 }, { l, v -> l.btnR2 = v }, { it.btnR2P }, { l, v -> l.btnR2P = v })
+                else -> null
+            }
+            "zl" -> when (platform) {
+                GamePlatform.N3DS -> propSlot(key, "n3ds", "btn_zl", isPortrait, { it.n3dsBtnZL }, { l, v -> l.n3dsBtnZL = v }, { it.n3dsBtnZLP }, { l, v -> l.n3dsBtnZLP = v })
+                GamePlatform.WIIU -> propSlot(key, "wiiu", "btn_zl", isPortrait, { it.wiiuBtnZL }, { l, v -> l.wiiuBtnZL = v }, { it.wiiuBtnZLP }, { l, v -> l.wiiuBtnZLP = v })
+                GamePlatform.NSWITCH -> propSlot(key, "switch", "btn_zl", isPortrait, { it.switchBtnZL }, { l, v -> l.switchBtnZL = v }, { it.switchBtnZLP }, { l, v -> l.switchBtnZLP = v })
+                else -> null
+            }
+            "zr" -> when (platform) {
+                GamePlatform.N3DS -> propSlot(key, "n3ds", "btn_zr", isPortrait, { it.n3dsBtnZR }, { l, v -> l.n3dsBtnZR = v }, { it.n3dsBtnZRP }, { l, v -> l.n3dsBtnZRP = v })
+                GamePlatform.WIIU -> propSlot(key, "wiiu", "btn_zr", isPortrait, { it.wiiuBtnZR }, { l, v -> l.wiiuBtnZR = v }, { it.wiiuBtnZRP }, { l, v -> l.wiiuBtnZRP = v })
+                GamePlatform.NSWITCH -> propSlot(key, "switch", "btn_zr", isPortrait, { it.switchBtnZR }, { l, v -> l.switchBtnZR = v }, { it.switchBtnZRP }, { l, v -> l.switchBtnZRP = v })
+                else -> null
+            }
+            "l3" -> when (platform) {
+                GamePlatform.PS2 -> propSlot(key, "ps2", "btn_l3", isPortrait, { it.ps2BtnL3 }, { l, v -> l.ps2BtnL3 = v }, { it.ps2BtnL3P }, { l, v -> l.ps2BtnL3P = v })
+                GamePlatform.WIIU -> propSlot(key, "wiiu", "btn_l3", isPortrait, { it.wiiuBtnL3 }, { l, v -> l.wiiuBtnL3 = v }, { it.wiiuBtnL3P }, { l, v -> l.wiiuBtnL3P = v })
+                GamePlatform.NSWITCH -> propSlot(key, "switch", "btn_l3", isPortrait, { it.switchBtnL3 }, { l, v -> l.switchBtnL3 = v }, { it.switchBtnL3P }, { l, v -> l.switchBtnL3P = v })
+                else -> null
+            }
+            "r3" -> when (platform) {
+                GamePlatform.PS2 -> propSlot(key, "ps2", "btn_r3", isPortrait, { it.ps2BtnR3 }, { l, v -> l.ps2BtnR3 = v }, { it.ps2BtnR3P }, { l, v -> l.ps2BtnR3P = v })
+                GamePlatform.WIIU -> propSlot(key, "wiiu", "btn_r3", isPortrait, { it.wiiuBtnR3 }, { l, v -> l.wiiuBtnR3 = v }, { it.wiiuBtnR3P }, { l, v -> l.wiiuBtnR3P = v })
+                GamePlatform.NSWITCH -> propSlot(key, "switch", "btn_r3", isPortrait, { it.switchBtnR3 }, { l, v -> l.switchBtnR3 = v }, { it.switchBtnR3P }, { l, v -> l.switchBtnR3P = v })
+                else -> null
+            }
+            "start" -> when (platform) {
+                GamePlatform.PS2 -> propSlot(key, "ps2", "btn_start", isPortrait, { it.ps2BtnStart }, { l, v -> l.ps2BtnStart = v }, { it.ps2BtnStartP }, { l, v -> l.ps2BtnStartP = v })
+                GamePlatform.N3DS -> propSlot(key, "n3ds", "btn_start", isPortrait, { it.n3dsBtnStart }, { l, v -> l.n3dsBtnStart = v }, { it.n3dsBtnStartP }, { l, v -> l.n3dsBtnStartP = v })
+                GamePlatform.NGCWII -> if (ngcWiiMode == "wii") propSlot(key, "wii", "btn_plus", isPortrait, { it.wiiBtnPlus }, { l, v -> l.wiiBtnPlus = v }, { it.wiiBtnPlusP }, { l, v -> l.wiiBtnPlusP = v })
+                                      else propSlot(key, "ngc", "btn_start", isPortrait, { it.ngcBtnStart }, { l, v -> l.ngcBtnStart = v }, { it.ngcBtnStartP }, { l, v -> l.ngcBtnStartP = v })
+                GamePlatform.WIIU -> propSlot(key, "wiiu", "btn_plus", isPortrait, { it.wiiuBtnPlus }, { l, v -> l.wiiuBtnPlus = v }, { it.wiiuBtnPlusP }, { l, v -> l.wiiuBtnPlusP = v })
+                GamePlatform.NSWITCH -> propSlot(key, "switch", "btn_plus", isPortrait, { it.switchBtnPlus }, { l, v -> l.switchBtnPlus = v }, { it.switchBtnPlusP }, { l, v -> l.switchBtnPlusP = v })
+                else -> propSlot(key, "", "start", isPortrait, { it.btnStart }, { l, v -> l.btnStart = v }, { it.btnStartP }, { l, v -> l.btnStartP = v })
+            }
+            "select" -> when (platform) {
+                GamePlatform.PS2 -> propSlot(key, "ps2", "btn_select", isPortrait, { it.ps2BtnSelect }, { l, v -> l.ps2BtnSelect = v }, { it.ps2BtnSelectP }, { l, v -> l.ps2BtnSelectP = v })
+                GamePlatform.N3DS -> propSlot(key, "n3ds", "btn_select", isPortrait, { it.n3dsBtnSelect }, { l, v -> l.n3dsBtnSelect = v }, { it.n3dsBtnSelectP }, { l, v -> l.n3dsBtnSelectP = v })
+                GamePlatform.NGCWII -> if (ngcWiiMode == "wii") propSlot(key, "wii", "btn_minus", isPortrait, { it.wiiBtnMinus }, { l, v -> l.wiiBtnMinus = v }, { it.wiiBtnMinusP }, { l, v -> l.wiiBtnMinusP = v })
+                                      else propSlot(key, "", "select", isPortrait, { it.btnSelect }, { l, v -> l.btnSelect = v }, { it.btnSelectP }, { l, v -> l.btnSelectP = v })
+                GamePlatform.WIIU -> propSlot(key, "wiiu", "btn_minus", isPortrait, { it.wiiuBtnMinus }, { l, v -> l.wiiuBtnMinus = v }, { it.wiiuBtnMinusP }, { l, v -> l.wiiuBtnMinusP = v })
+                GamePlatform.NSWITCH -> propSlot(key, "switch", "btn_minus", isPortrait, { it.switchBtnMinus }, { l, v -> l.switchBtnMinus = v }, { it.switchBtnMinusP }, { l, v -> l.switchBtnMinusP = v })
+                else -> propSlot(key, "", "select", isPortrait, { it.btnSelect }, { l, v -> l.btnSelect = v }, { it.btnSelectP }, { l, v -> l.btnSelectP = v })
+            }
+            "ta" -> propSlot(key, "", "ta", isPortrait, { it.btnTurboA }, { l, v -> l.btnTurboA = v }, { it.btnTurboAP }, { l, v -> l.btnTurboAP = v })
+            "tb" -> propSlot(key, "", "tb", isPortrait, { it.btnTurboB }, { l, v -> l.btnTurboB = v }, { it.btnTurboBP }, { l, v -> l.btnTurboBP = v })
+            "qs" -> propSlot(key, "", "qs", isPortrait, { it.btnQuickSave }, { l, v -> l.btnQuickSave = v }, { it.btnQuickSaveP }, { l, v -> l.btnQuickSaveP = v })
+            "ql" -> propSlot(key, "", "ql", isPortrait, { it.btnQuickLoad }, { l, v -> l.btnQuickLoad = v }, { it.btnQuickLoadP }, { l, v -> l.btnQuickLoadP = v })
+            else -> null
+        }
+    }
+
+    /** Ids de slot ("tecla|orientação") do layout por jogo desta plataforma. */
+    fun gameLayoutSlotIds(layout: PadLayout, platform: GamePlatform, ngcWiiMode: String = "wii"): Set<String> {
+        val ids = mutableSetOf<String>()
+        for (key in editorKeysFor(layout, platform, ngcWiiMode)) {
+            ids += "$key|l"
+            ids += "$key|p"
+        }
+        return ids
+    }
+
+    /** Copia um slot ("tecla|orientação") de [src] para [dst]. */
+    fun copyGameSlot(dst: PadLayout, src: PadLayout, platform: GamePlatform, slotId: String, ngcWiiMode: String = "wii") {
+        val parts = slotId.split("|")
+        if (parts.size != 2) return
+        val slot = editorButtonSlot(platform, parts[0], parts[1] == "p", ngcWiiMode) ?: return
+        slot.set(dst, slot.get(src))
+    }
+
+    private fun sanitizeGameId(gameId: String): String =
+        gameId.replace(Regex("[^A-Za-z0-9_-]"), "_")
+
+    private fun gameKey(prefix: String, platform: GamePlatform, gameId: String): String =
+        "${prefix}_${platform.name}_g_${sanitizeGameId(gameId)}"
+
+    /** Aplica os overrides por jogo (se existirem) sobre [layout]. */
+    private fun applyGameLayout(p: SharedPreferences, platform: GamePlatform?, gameId: String, layout: PadLayout, ngcWiiMode: String) {
+        if (platform == null) return
+        for (key in editorKeysFor(layout, platform, ngcWiiMode)) {
+            for (isPortrait in listOf(false, true)) {
+                val slot = editorButtonSlot(platform, key, isPortrait, ngcWiiMode) ?: continue
+                val base = gameKey(slot.prefix, platform, gameId)
+                if (!p.contains("${base}_x") && !p.contains("${base}_y") &&
+                    !p.contains("${base}_size") && !p.contains("${base}_alpha")) continue
+                val cur = slot.get(layout)
+                slot.set(layout, ButtonLayout(
+                    x = p.getFloat("${base}_x", cur.x),
+                    y = p.getFloat("${base}_y", cur.y),
+                    sizeDp = p.getInt("${base}_size", cur.sizeDp),
+                    alpha = p.getFloat("${base}_alpha", cur.alpha).coerceIn(0.05f, 1f)
+                ))
+            }
+        }
+    }
+
+    /** Salva o layout do overlay por jogo (todos os slots, nas duas orientações). */
+    fun saveGameLayout(ctx: Context, layout: PadLayout, platform: GamePlatform, gameId: String, ngcWiiMode: String = "wii") {
+        prefs(ctx).edit().apply {
+            for (key in editorKeysFor(layout, platform, ngcWiiMode)) {
+                for (isPortrait in listOf(false, true)) {
+                    val slot = editorButtonSlot(platform, key, isPortrait, ngcWiiMode) ?: continue
+                    val base = gameKey(slot.prefix, platform, gameId)
+                    val b = slot.get(layout)
+                    putFloat("${base}_x", b.x)
+                    putFloat("${base}_y", b.y)
+                    putInt("${base}_size", b.sizeDp)
+                    putFloat("${base}_alpha", b.alpha)
+                }
+            }
+        }.apply()
+    }
+
+    /** Remove o layout por jogo (volta ao padrão da plataforma). */
+    fun clearGameLayout(ctx: Context, platform: GamePlatform, gameId: String) {
+        val p = prefs(ctx)
+        val needle = "_${platform.name}_g_${sanitizeGameId(gameId)}_"
+        val editor = p.edit()
+        for (k in p.all.keys) {
+            if (k.contains(needle)) editor.remove(k)
+        }
+        editor.apply()
+    }
+
+    /** true quando este jogo tem layout próprio salvo. */
+    fun hasGameLayout(ctx: Context, platform: GamePlatform, gameId: String): Boolean {
+        val needle = "_${platform.name}_g_${sanitizeGameId(gameId)}_"
+        return prefs(ctx).all.keys.any { it.contains(needle) }
     }
 
     /**

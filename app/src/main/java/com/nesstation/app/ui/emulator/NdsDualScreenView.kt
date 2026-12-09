@@ -118,6 +118,46 @@ internal object NdsFilterPatterns {
         return bmp
     }
 
+    /** LCD pattern: RGB subpixel columns + dense horizontal grid lines. */
+    fun createLcdPattern(): Bitmap {
+        val bmp = Bitmap.createBitmap(3, 4, Bitmap.Config.ARGB_8888)
+        for (y in 0..2) {
+            bmp.setPixel(0, y, 0x1AFF0000)
+            bmp.setPixel(1, y, 0x1A00FF00)
+            bmp.setPixel(2, y, 0x1A0000FF)
+        }
+        for (x in 0..2) {
+            bmp.setPixel(x, 3, 0x80000000L.toInt()) // 50% black row gap
+        }
+        return bmp
+    }
+
+    /** Grid pattern: clean monochrome grid lines (1px per 4px cell). */
+    fun createGridPattern(): Bitmap {
+        val bmp = Bitmap.createBitmap(4, 4, Bitmap.Config.ARGB_8888)
+        for (i in 0..3) {
+            bmp.setPixel(i, 3, 0x40000000) // horizontal line
+            bmp.setPixel(3, i, 0x40000000) // vertical line
+        }
+        return bmp
+    }
+
+    /** NTSC pattern: RGB triads + wider soft scanline gap (composite-TV look). */
+    fun createNtscPattern(): Bitmap {
+        val bmp = Bitmap.createBitmap(3, 8, Bitmap.Config.ARGB_8888)
+        for (y in 0..5) {
+            bmp.setPixel(0, y, 0x20FF0000)
+            bmp.setPixel(1, y, 0x2000FF00)
+            bmp.setPixel(2, y, 0x200000FF)
+        }
+        for (y in 6..7) {
+            for (x in 0..2) {
+                bmp.setPixel(x, y, 0x80000000L.toInt())
+            }
+        }
+        return bmp
+    }
+
     /**
      * 视频滤镜字符串 → 叠加层图案类型。
      * 与 EmulatorScreen 中 FilterOverlay 的判定保持一致：
@@ -129,6 +169,10 @@ internal object NdsFilterPatterns {
         videoFilter == "crt" -> "crt"
         videoFilter == "dot" -> "dot"
         videoFilter == "tv" -> "tv"
+        videoFilter == "lcd" -> "lcd"
+        videoFilter == "grid" -> "grid"
+        videoFilter == "vignette" -> "vignette"
+        videoFilter == "ntsc" -> "ntsc"
         videoFilter.endsWith("_dot") -> "dot"
         videoFilter.endsWith("_scanline") -> "scanline"
         videoFilter.endsWith("_tv") -> "tv"
@@ -268,12 +312,18 @@ class NdsDualScreenView @JvmOverloads constructor(
         val bmp = when (patternType) {
             "scanline", "tv" -> NdsFilterPatterns.createScanlinePattern()   // tv：扫描线打底
             "crt" -> NdsFilterPatterns.createCrtPattern()
+            "lcd" -> NdsFilterPatterns.createLcdPattern()
+            "grid" -> NdsFilterPatterns.createGridPattern()
+            "ntsc" -> NdsFilterPatterns.createNtscPattern()
+            "vignette" -> null // vinheta pura = só gradiente radial, sem padrão
             else -> NdsFilterPatterns.createDotPattern()
         }
-        patternPaint = Paint().apply {
-            shader = BitmapShader(bmp, Shader.TileMode.REPEAT, Shader.TileMode.REPEAT)
-            isFilterBitmap = false
-            isAntiAlias = false
+        patternPaint = bmp?.let { nonNullBmp ->
+            Paint().apply {
+                shader = BitmapShader(nonNullBmp, Shader.TileMode.REPEAT, Shader.TileMode.REPEAT)
+                isFilterBitmap = false
+                isAntiAlias = false
+            }
         }
         // CRT 暗角画笔按矩形尺寸缓存 —— 键失效时在 onDraw 中重建。
         vignetteTopKey = ""
@@ -351,10 +401,15 @@ class NdsDualScreenView @JvmOverloads constructor(
             if (topSrc != null) canvas.drawRect(dstTop, pp)
             if (bottomSrc != null) canvas.drawRect(dstBottom, pp)
         }
-        if (videoFilter == "crt" || videoFilter == "tv" || videoFilter.endsWith("_tv")) {
+        if (videoFilter == "crt" || videoFilter == "tv" || videoFilter == "vignette" ||
+            videoFilter == "ntsc" || videoFilter.endsWith("_tv")) {
             // 仿电视机（含组合）用比 CRT 更浓的暗角（电视玻璃观感）
             val isTv = videoFilter == "tv" || videoFilter.endsWith("_tv")
-            val edge = if (isTv) 0.62f else 0.35f
+            val edge = when {
+                isTv -> 0.62f
+                videoFilter == "vignette" -> 0.45f
+                else -> 0.35f
+            }
             val topKey = "${dstTop.width().toInt()}x${dstTop.height().toInt()}"
             if (vignetteTopKey != topKey || vignetteTopPaint == null) {
                 vignetteTopPaint = makeVignettePaint(dstTop, edge)

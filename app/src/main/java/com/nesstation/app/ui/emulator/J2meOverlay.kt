@@ -37,7 +37,9 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInRoot
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.IntOffset
@@ -45,14 +47,18 @@ import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Build
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.FastForward
 import androidx.compose.material.icons.rounded.Fullscreen
 import androidx.compose.material.icons.rounded.Pause
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Settings
+import androidx.compose.material.icons.rounded.SportsEsports
 import androidx.compose.material.icons.rounded.SwapHoriz
 import androidx.compose.material.icons.rounded.Tune
+import androidx.compose.material.icons.rounded.Visibility
+import androidx.compose.material.icons.rounded.VisibilityOff
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.foundation.clickable
@@ -62,6 +68,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import com.nesstation.app.R
 import com.nesstation.app.core.engine.J2meEngine
 import com.nesstation.app.core.storage.ButtonLayout
 import com.nesstation.app.core.storage.PadLayout
@@ -140,10 +147,17 @@ fun J2meOnScreenController(
          */
         onUnhandledTouch: ((rootPos: Offset, action: Int, pointerId: Int) -> Unit)? = null,
         /** 手柄模式的按钮主题（dpad/a/b/x/y/start/select；null 键 = 核心默认色）。 */
-        overlayTheme: com.nesstation.app.core.storage.OverlayTheme = com.nesstation.app.core.storage.OverlayTheme()
+        overlayTheme: com.nesstation.app.core.storage.OverlayTheme = com.nesstation.app.core.storage.OverlayTheme(),
+        /** Chave do jogo (nome do diretório) para o layout por botão salvo por jogo; null = só o layout global. */
+        gameKey: String? = null
     ) {    // J2ME 专属透明度：不再复用全局 opacity 打对折（旧逻辑 0.7*0.5=0.35，
     // 方向键在深色画面上几乎看不见）。默认 0.8，可在布局编辑器/设置里调。
     val opacity = padLayout.javaOpacity.coerceIn(0.3f, 1f)
+    val context = LocalContext.current
+    // Layout por botão salvo por jogo (posição/tamanho/alpha/visibilidade).
+    // Lido a cada recomposição (SharedPreferences em memória): ao voltar do
+    // editor, o overlay já usa o novo layout sem reiniciar o jogo.
+    val buttonLayout = J2meButtonLayoutStore.load(context, gameKey)
 
     // 手柄模式下的数字小键盘开关（J2ME 游戏经常需要数字输入）
     var showNumPad by remember { mutableStateOf(false) }
@@ -171,6 +185,7 @@ fun J2meOnScreenController(
                 isPortrait = isPortrait,
                 surfaceSize = surfaceSize,
                 padPosInRoot = padPosInRoot,
+                buttonLayout = buttonLayout,
                 onUnhandledTouch = { pos, action, pid ->
                     android.util.Log.d("J2meTouch", "forward phone action=$action pid=$pid root=(${pos.x},${pos.y})")
                     currentOnUnhandledTouch?.invoke(pos, action, pid)
@@ -185,6 +200,7 @@ fun J2meOnScreenController(
                 surfaceSize = surfaceSize,
                 showNumPad = showNumPad,
                 padPosInRoot = padPosInRoot,
+                buttonLayout = buttonLayout,
                 onUnhandledTouch = { pos, action, pid ->
                     android.util.Log.d("J2meTouch", "forward gamepad action=$action pid=$pid root=(${pos.x},${pos.y})")
                     currentOnUnhandledTouch?.invoke(pos, action, pid)
@@ -230,6 +246,8 @@ private fun J2meGamepadOverlay(
     showNumPad: Boolean = false,
     /** 覆盖层在窗口中的根坐标（用于把局部坐标换算回根坐标后转发）。 */
     padPosInRoot: Offset = Offset.Zero,
+    /** Layout por botão salvo por jogo (posição/tamanho/alpha/visibilidade). */
+    buttonLayout: J2meButtonLayout = J2meButtonLayout(),
     /** 未命中任何按键的触摸转发器（根坐标 + MotionEvent action）。 */
     onUnhandledTouch: ((rootPos: Offset, action: Int, pointerId: Int) -> Unit)? = null,
     /** 按钮主题（dpad/a/b/x/y/start/select；null 键 = 核心默认色）。 */
@@ -237,14 +255,15 @@ private fun J2meGamepadOverlay(
 ) {
     val density = LocalDensity.current
 
-    // Reuse the generic PadLayout button positions (landscape/portrait).
-    val dpad = if (isPortrait) padLayout.dpadP else padLayout.dpad
-    val btnA = if (isPortrait) padLayout.btnAP else padLayout.btnA
-    val btnB = if (isPortrait) padLayout.btnBP else padLayout.btnB
-    val btnX = if (isPortrait) padLayout.btnXP else padLayout.btnX
-    val btnY = if (isPortrait) padLayout.btnYP else padLayout.btnY
-    val btnStart = if (isPortrait) padLayout.btnStartP else padLayout.btnStart
-    val btnSelect = if (isPortrait) padLayout.btnSelectP else padLayout.btnSelect
+    // Reuse the generic PadLayout button positions (landscape/portrait),
+    // com o override por botão salvo por jogo aplicado por cima.
+    val dpad = buttonLayout.effectiveLayout(if (isPortrait) padLayout.dpadP else padLayout.dpad, "dpad")
+    val btnA = buttonLayout.effectiveLayout(if (isPortrait) padLayout.btnAP else padLayout.btnA, "a")
+    val btnB = buttonLayout.effectiveLayout(if (isPortrait) padLayout.btnBP else padLayout.btnB, "b")
+    val btnX = buttonLayout.effectiveLayout(if (isPortrait) padLayout.btnXP else padLayout.btnX, "x")
+    val btnY = buttonLayout.effectiveLayout(if (isPortrait) padLayout.btnYP else padLayout.btnY, "y")
+    val btnStart = buttonLayout.effectiveLayout(if (isPortrait) padLayout.btnStartP else padLayout.btnStart, "start")
+    val btnSelect = buttonLayout.effectiveLayout(if (isPortrait) padLayout.btnSelectP else padLayout.btnSelect, "select")
 
     // Track active pointers and compute OR'd bit mask.
     val activePointers = remember { mutableMapOf<Long, Int>() }
@@ -326,15 +345,16 @@ private fun J2meGamepadOverlay(
         "7" to J2ME_BTN_NUM_7, "8" to J2ME_BTN_NUM_8, "9" to J2ME_BTN_NUM_9,
         "*" to J2ME_BTN_Y,      "0" to J2ME_BTN_NUM_0, "#" to J2ME_BTN_SELECT,
     )
-    val numKeyRects = numKeys.mapIndexed { idx, _ ->
+    val numKeyRects = numKeys.mapIndexed { idx, (label, _) ->
         val row = idx / 3
         val col = idx % 3
-        Rect(
-            numGridLeft + col * (numKeySizePx + numGapPx),
-            numGridTop + row * (numKeySizePx + numGapPx),
-            numGridLeft + col * (numKeySizePx + numGapPx) + numKeySizePx,
-            numGridTop + row * (numKeySizePx + numGapPx) + numKeySizePx
-        )
+        val o = buttonLayout.overrideFor(j2mePhoneKeyId(label))
+        val size = numKeySizePx * o.sizeScale
+        val cx = numGridLeft + col * (numKeySizePx + numGapPx) + numKeySizePx / 2f +
+            o.dx * surfaceSize.width
+        val cy = numGridTop + row * (numKeySizePx + numGapPx) + numKeySizePx / 2f +
+            o.dy * surfaceSize.height
+        Rect(cx - size / 2f, cy - size / 2f, cx + size / 2f, cy + size / 2f)
     }
 
     Box(
@@ -467,65 +487,80 @@ private fun J2meGamepadOverlay(
                 }
             }
     ) {
-        // Draw D-pad
+        // Draw D-pad — botão oculto: só o desenho some; o hit-test acima e o
+        // vínculo com o gamepad continuam funcionando (detalhe 1 do diego).
         val (dpadImg, dpadImgPressed) = rememberThemeButtonImages(overlayTheme, "dpad")
-        J2meDpadCanvas(
-            dpad, surfaceSize, opacity, visualState and 0xF0,
-            armColorInput = j2meThemeColor(overlayTheme, "dpad", Color(0xFF39445A)),
-            pressedColorInput = j2meThemePressed(overlayTheme, "dpad") ?: Color(0xFFFFD66B),
-            image = dpadImg,
-            pressedImage = dpadImgPressed
-        )
+        if (!buttonLayout.isHidden("dpad")) {
+            J2meDpadCanvas(
+                dpad, surfaceSize, buttonLayout.alphaFor("dpad", opacity), visualState and 0xF0,
+                armColorInput = j2meThemeColor(overlayTheme, "dpad", Color(0xFF39445A)),
+                pressedColorInput = j2meThemePressed(overlayTheme, "dpad") ?: Color(0xFFFFD66B),
+                image = dpadImg,
+                pressedImage = dpadImgPressed
+            )
+        }
         // Draw A
         val (aImg, aImgPressed) = rememberThemeButtonImages(overlayTheme, "a")
-        J2meActionButton(
-            "A", Color(0xFFE74C3C), btnA, surfaceSize, opacity, visualState and J2ME_BTN_A != 0,
-            pressedColor = j2meThemePressed(overlayTheme, "a"),
-            image = aImg,
-            pressedImage = aImgPressed
-        )
+        if (!buttonLayout.isHidden("a")) {
+            J2meActionButton(
+                "A", Color(0xFFE74C3C), btnA, surfaceSize, buttonLayout.alphaFor("a", opacity), visualState and J2ME_BTN_A != 0,
+                pressedColor = j2meThemePressed(overlayTheme, "a"),
+                image = aImg,
+                pressedImage = aImgPressed
+            )
+        }
         // Draw B
         val (bImg, bImgPressed) = rememberThemeButtonImages(overlayTheme, "b")
-        J2meActionButton(
-            "B", Color(0xFFE67E22), btnB, surfaceSize, opacity, visualState and J2ME_BTN_B != 0,
-            pressedColor = j2meThemePressed(overlayTheme, "b"),
-            image = bImg,
-            pressedImage = bImgPressed
-        )
+        if (!buttonLayout.isHidden("b")) {
+            J2meActionButton(
+                "B", Color(0xFFE67E22), btnB, surfaceSize, buttonLayout.alphaFor("b", opacity), visualState and J2ME_BTN_B != 0,
+                pressedColor = j2meThemePressed(overlayTheme, "b"),
+                image = bImg,
+                pressedImage = bImgPressed
+            )
+        }
         // Draw X
         val (xImg, xImgPressed) = rememberThemeButtonImages(overlayTheme, "x")
-        J2meActionButton(
-            "X", Color(0xFF3498DB), btnX, surfaceSize, opacity, visualState and J2ME_BTN_X != 0,
-            pressedColor = j2meThemePressed(overlayTheme, "x"),
-            image = xImg,
-            pressedImage = xImgPressed
-        )
+        if (!buttonLayout.isHidden("x")) {
+            J2meActionButton(
+                "X", Color(0xFF3498DB), btnX, surfaceSize, buttonLayout.alphaFor("x", opacity), visualState and J2ME_BTN_X != 0,
+                pressedColor = j2meThemePressed(overlayTheme, "x"),
+                image = xImg,
+                pressedImage = xImgPressed
+            )
+        }
         // Draw Y
         val (yImg, yImgPressed) = rememberThemeButtonImages(overlayTheme, "y")
-        J2meActionButton(
-            "Y", Color(0xFF2ECC71), btnY, surfaceSize, opacity, visualState and J2ME_BTN_Y != 0,
-            pressedColor = j2meThemePressed(overlayTheme, "y"),
-            image = yImg,
-            pressedImage = yImgPressed
-        )
+        if (!buttonLayout.isHidden("y")) {
+            J2meActionButton(
+                "Y", Color(0xFF2ECC71), btnY, surfaceSize, buttonLayout.alphaFor("y", opacity), visualState and J2ME_BTN_Y != 0,
+                pressedColor = j2meThemePressed(overlayTheme, "y"),
+                image = yImg,
+                pressedImage = yImgPressed
+            )
+        }
         // Draw Start
         val (startImg, startImgPressed) = rememberThemeButtonImages(overlayTheme, "start")
-        J2mePillButton(
-            "START", btnStart, surfaceSize, opacity, visualState and J2ME_BTN_START != 0,
-            normalColor = j2meThemeColor(overlayTheme, "start", Color(0xFF95A5A6)),
-            pressedColor = j2meThemePressed(overlayTheme, "start"),
-            image = startImg,
-            pressedImage = startImgPressed
-        )
+        if (!buttonLayout.isHidden("start")) {
+            J2mePillButton(
+                "START", btnStart, surfaceSize, buttonLayout.alphaFor("start", opacity), visualState and J2ME_BTN_START != 0,
+                normalColor = j2meThemeColor(overlayTheme, "start", Color(0xFF95A5A6)),
+                pressedColor = j2meThemePressed(overlayTheme, "start"),
+                image = startImg,
+                pressedImage = startImgPressed
+            )
+        }
         // Draw Select
         val (selectImg, selectImgPressed) = rememberThemeButtonImages(overlayTheme, "select")
-        J2mePillButton(
-            "SELECT", btnSelect, surfaceSize, opacity, visualState and J2ME_BTN_SELECT != 0,
-            normalColor = j2meThemeColor(overlayTheme, "select", Color(0xFF95A5A6)),
-            pressedColor = j2meThemePressed(overlayTheme, "select"),
-            image = selectImg,
-            pressedImage = selectImgPressed
-        )
+        if (!buttonLayout.isHidden("select")) {
+            J2mePillButton(
+                "SELECT", btnSelect, surfaceSize, buttonLayout.alphaFor("select", opacity), visualState and J2ME_BTN_SELECT != 0,
+                normalColor = j2meThemeColor(overlayTheme, "select", Color(0xFF95A5A6)),
+                pressedColor = j2meThemePressed(overlayTheme, "select"),
+                image = selectImg,
+                pressedImage = selectImgPressed
+            )
+        }
 
         // Draw number pad (toggle via "123" button) — J2ME 游戏经常需要数字输入
         if (showNumPad) {
@@ -542,12 +577,16 @@ private fun J2meGamepadOverlay(
                     .background(Color(0x66000000), RoundedCornerShape(10.dp))
             )
             numKeys.forEachIndexed { idx, (label, bit) ->
-                val row = idx / 3
-                val col = idx % 3
-                val cx = numGridLeft + col * (numKeySizePx + numGapPx) + numKeySizePx / 2f
-                val cy = numGridTop + row * (numKeySizePx + numGapPx) + numKeySizePx / 2f
+                val id = j2mePhoneKeyId(label)
+                // Tecla oculta: só o desenho some; o hit-test continua ativo.
+                if (buttonLayout.isHidden(id)) return@forEachIndexed
+                val rect = numKeyRects[idx]
                 val isPressed = visualState and bit != 0
-                J2meNumericKey(label, null, cx, cy, numKeySizeDp, opacity, isPressed)
+                J2meNumericKey(
+                    label, null, rect.center.x, rect.center.y,
+                    with(density) { rect.width.toDp() },
+                    buttonLayout.alphaFor(id, opacity), isPressed
+                )
             }
         }
     }
@@ -626,6 +665,8 @@ private fun J2mePhoneOverlay(
     surfaceSize: IntSize,
     /** 覆盖层在窗口中的根坐标（用于把局部坐标换算回根坐标后转发）。 */
     padPosInRoot: Offset = Offset.Zero,
+    /** Layout por botão salvo por jogo (posição/tamanho/alpha/visibilidade). */
+    buttonLayout: J2meButtonLayout = J2meButtonLayout(),
     /** 未命中任何按键的触摸转发器（根坐标 + MotionEvent action）。 */
     onUnhandledTouch: ((rootPos: Offset, action: Int, pointerId: Int) -> Unit)? = null
 ) {
@@ -674,17 +715,24 @@ private fun J2mePhoneOverlay(
         J2mePhoneKey("#", null, J2ME_BTN_SELECT),       // → KEY_POUND
     )
 
-    // 命中矩形 (与绘制使用同一套坐标)
-    val topKeyRects = topKeys.mapIndexed { i, _ ->
-        val cx = topRowLeft + topSlot * (i + 0.5f)
-        Rect(cx - topSizePx / 2, topCy - topSizePx / 2, cx + topSizePx / 2, topCy + topSizePx / 2)
+    // 命中矩形 (与绘制使用同一套坐标) — com o override por botão aplicado.
+    val topKeyRects = topKeys.mapIndexed { i, key ->
+        val o = buttonLayout.overrideFor(j2mePhoneTopId(key.label))
+        val size = topSizePx * o.sizeScale
+        val cx = topRowLeft + topSlot * (i + 0.5f) + o.dx * surfaceSize.width
+        val cy = topCy + o.dy * surfaceSize.height
+        Rect(cx - size / 2f, cy - size / 2f, cx + size / 2f, cy + size / 2f)
     }
-    val numKeyRects = numKeys.mapIndexed { idx, _ ->
+    val numKeyRects = numKeys.mapIndexed { idx, key ->
         val row = idx / 3
         val col = idx % 3
-        val x = gridLeft + col * (keySizePx + keyGapPx)
-        val y = gridTop + row * (keySizePx + keyGapPx)
-        Rect(x, y, x + keySizePx, y + keySizePx)
+        val o = buttonLayout.overrideFor(j2mePhoneKeyId(key.label))
+        val size = keySizePx * o.sizeScale
+        val cx = gridLeft + col * (keySizePx + keyGapPx) + keySizePx / 2f +
+            o.dx * surfaceSize.width
+        val cy = gridTop + row * (keySizePx + keyGapPx) + keySizePx / 2f +
+            o.dy * surfaceSize.height
+        Rect(cx - size / 2f, cy - size / 2f, cx + size / 2f, cy + size / 2f)
     }
 
     val activePointers = remember { mutableMapOf<Long, Int>() }
@@ -838,24 +886,35 @@ private fun J2mePhoneOverlay(
     ) {
         // 顶部功能键行: L / F / R / C
         topKeys.forEachIndexed { i, key ->
-            val cx = topRowLeft + topSlot * (i + 0.5f)
+            val id = j2mePhoneTopId(key.label)
+            // Tecla oculta: só o desenho some; o hit-test continua ativo.
+            if (buttonLayout.isHidden(id)) return@forEachIndexed
+            val rect = topKeyRects[i]
             val isPressed = visualState and key.bit != 0
             val color = when (key.label) {
                 "F" -> Color(0xFFE74C3C)                       // FIRE 红
                 "L", "R" -> Color(0xFF3498DB)                  // 软键 蓝
                 else -> Color(0xFF95A5A6)                      // 清除 灰
             }
-            J2meRoundActionKey(key.label, color, cx, topCy, topSizeDp, opacity, isPressed)
+            J2meRoundActionKey(
+                key.label, color, rect.center.x, rect.center.y,
+                with(density) { rect.width.toDp() },
+                buttonLayout.alphaFor(id, opacity), isPressed
+            )
         }
 
         // 数字键盘 (2/4/6/8 带方向提示, 5 带确认提示)
         numKeys.forEachIndexed { idx, key ->
-            val row = idx / 3
-            val col = idx % 3
-            val cx = gridLeft + col * (keySizePx + keyGapPx) + keySizePx / 2f
-            val cy = gridTop + row * (keySizePx + keyGapPx) + keySizePx / 2f
+            val id = j2mePhoneKeyId(key.label)
+            // Tecla oculta: só o desenho some; o hit-test continua ativo.
+            if (buttonLayout.isHidden(id)) return@forEachIndexed
+            val rect = numKeyRects[idx]
             val isPressed = visualState and key.bit != 0
-            J2meNumericKey(key.label, key.hint, cx, cy, keySizeDp, opacity, isPressed)
+            J2meNumericKey(
+                key.label, key.hint, rect.center.x, rect.center.y,
+                with(density) { rect.width.toDp() },
+                buttonLayout.alphaFor(id, opacity), isPressed
+            )
         }
     }
 }
@@ -1237,6 +1296,14 @@ fun J2meMenuOverlay(
     onToggleOverlayMode: () -> Unit,
     onLayoutEditor: () -> Unit,
     onSettings: () -> Unit,
+    /** Abre a tela de mapeamento do controle (perfis/presets ao vivo). */
+    onMapGamepad: (() -> Unit)? = null,
+    /** Abre o editor de botões na tela (mover/redimensionar/transparência). */
+    onEditControls: (() -> Unit)? = null,
+    /** true = botões virtuais ocultos (só o desenho; teclas e vínculos ativos). */
+    padButtonsHidden: Boolean = false,
+    /** Alterna ocultar/mostrar botões — UM ÚNICO liga/desliga (detalhe 2). */
+    onToggleHidePadButtons: (() -> Unit)? = null,
     onClose: () -> Unit,
     onExit: () -> Unit
 ) {
@@ -1306,6 +1373,36 @@ fun J2meMenuOverlay(
                 // Engine-specific settings (输入模式/屏幕缩放/J2ME帧率/即时绘制)
                 J2meMenuButton(label = "Configurações", onClick = onSettings) {
                     Icon(Icons.Rounded.Settings, "Configurações", tint = Color.White)
+                }
+                // Mapear controle (perfis por jogo / presets / toque — ao vivo)
+                if (onMapGamepad != null) {
+                    J2meMenuButton(label = stringResource(R.string.v6_j2me_map_gamepad), onClick = onMapGamepad) {
+                        Icon(Icons.Rounded.SportsEsports, stringResource(R.string.v6_j2me_map_gamepad), tint = Color.White)
+                    }
+                }
+                // Editar controles na tela (mover/redimensionar/transparência/ocultar)
+                if (onEditControls != null) {
+                    J2meMenuButton(label = stringResource(R.string.v6_j2me_edit_controls), onClick = onEditControls) {
+                        Icon(Icons.Rounded.Build, stringResource(R.string.v6_j2me_edit_controls), tint = Color.White)
+                    }
+                }
+                // Ocultar/mostrar botões virtuais: UM ÚNICO liga/desliga —
+                // toca esconde, toca de novo mostra (detalhe 2 do diego).
+                // Ocultar esconde só o desenho: a tecla e o vínculo com o
+                // gamepad continuam funcionando (detalhe 1).
+                if (onToggleHidePadButtons != null) {
+                    J2meMenuButton(
+                        label = if (padButtonsHidden) stringResource(R.string.v6_j2me_show_buttons)
+                        else stringResource(R.string.v6_j2me_hide_buttons),
+                        onClick = onToggleHidePadButtons
+                    ) {
+                        Icon(
+                            if (padButtonsHidden) Icons.Rounded.Visibility else Icons.Rounded.VisibilityOff,
+                            if (padButtonsHidden) stringResource(R.string.v6_j2me_show_buttons)
+                            else stringResource(R.string.v6_j2me_hide_buttons),
+                            tint = Color.White
+                        )
+                    }
                 }
                 // Close menu
                 J2meMenuButton(label = "Ocultar menu", onClick = onClose) {

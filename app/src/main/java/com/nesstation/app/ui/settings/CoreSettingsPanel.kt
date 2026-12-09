@@ -24,6 +24,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material3.Text
+import androidx.compose.material3.Switch
+import androidx.compose.material3.SwitchDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -33,6 +35,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -42,6 +45,7 @@ import android.widget.Toast
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import com.nesstation.app.R
 import com.nesstation.app.core.model.GamePlatform
 import com.nesstation.app.core.storage.CemuDriverStore
 import com.nesstation.app.core.storage.PadLayout
@@ -62,8 +66,10 @@ import com.nesstation.app.ui.emulator.PspSettingsStore
 fun CoreSettingsPanel(
     platform: GamePlatform,
     padLayout: PadLayout,
-    updateLayout: (PadLayout) -> Unit
+    updateLayout: (PadLayout) -> Unit,
+    onOpenOverlayEditor: (() -> Unit)? = null
 ) {
+    val context = LocalContext.current
     LazyColumn(
         contentPadding = PaddingValues(horizontal = 20.dp, vertical = 8.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
@@ -2957,6 +2963,66 @@ fun CoreSettingsPanel(
             }
         }
         } // when (platform)
+
+        // ★ v6: formato de tela + filtro de imagem + ocultar botões virtuais
+        //   — comum a todos os núcleos; valores por plataforma em PadLayoutStore
+        //   (videoFilter agora é por plataforma, com fallback p/ o valor global
+        //   antigo). Ocultar/mostrar é UM ÚNICO liga/desliga: esconder só o
+        //   desenho do botão — função e vínculo com o gamepad continuam ativos.
+        item {
+            SettingsSection(context.getString(R.string.v6_screen_fit_section)) {
+                DropdownRow(context.getString(R.string.v6_screen_fit_mode),
+                    listOf("fit" to context.getString(R.string.v6_screen_fit_fit),
+                           "fill" to context.getString(R.string.v6_screen_fit_fill),
+                           "stretch" to context.getString(R.string.v6_screen_fit_stretch),
+                           "original" to context.getString(R.string.v6_screen_fit_original),
+                           "4:3" to context.getString(R.string.v6_screen_fit_4_3),
+                           "16:9" to context.getString(R.string.v6_screen_fit_16_9),
+                           "full_cut" to context.getString(R.string.v6_screen_fit_full_cut)),
+                    padLayout.screenFitMode
+                ) { updateLayout(padLayout.copy {screenFitMode = it}) }
+
+                DropdownRow(context.getString(R.string.v6_video_filter),
+                    listOf("none" to context.getString(R.string.v6_filter_off),
+                           "scanline" to context.getString(R.string.v6_filter_scanlines),
+                           "crt" to context.getString(R.string.v6_filter_crt),
+                           "lcd" to context.getString(R.string.v6_filter_lcd),
+                           "grid" to context.getString(R.string.v6_filter_grid),
+                           "vignette" to context.getString(R.string.v6_filter_vignette),
+                           "ntsc" to context.getString(R.string.v6_filter_ntsc),
+                           "dot" to context.getString(R.string.v6_filter_dot),
+                           "tv" to context.getString(R.string.v6_filter_tv),
+                           "bilinear" to context.getString(R.string.v6_filter_bilinear),
+                           "pixel" to context.getString(R.string.v6_filter_pixel),
+                           "hq2x" to context.getString(R.string.v6_filter_hq2x),
+                           "xbr" to context.getString(R.string.v6_filter_xbr),
+                           "hq4x" to context.getString(R.string.v6_filter_hq4x),
+                           "4xbr" to context.getString(R.string.v6_filter_4xbr)),
+                    padLayout.videoFilter
+                ) { updateLayout(padLayout.copy {videoFilter = it}) }
+
+                SettingsRow(
+                    context.getString(R.string.v6_hide_all_virtual_buttons),
+                    if (padLayout.hideAllVirtualButtons) context.getString(R.string.v6_show_virtual_buttons) else context.getString(R.string.v6_hide_virtual_buttons),
+                    showSubtitle = true,
+                    trailing = {
+                        Switch(checked = padLayout.hideAllVirtualButtons, onCheckedChange = {
+                            updateLayout(padLayout.copy {hideAllVirtualButtons = it})
+                        }, colors = SwitchDefaults.colors(checkedThumbColor = Color.White, checkedTrackColor = Color(0xFFE74C3C)))
+                    }
+                )
+                // Editor de overlay (Octopus): DOS tem editor próprio e J2ME é
+                // do agente J2ME — a linha só aparece quando há callback.
+                if (onOpenOverlayEditor != null && platform != GamePlatform.DOS && platform != GamePlatform.JAVA) {
+                    SettingsRow(
+                        context.getString(R.string.v6_overlay_editor_open),
+                        context.getString(R.string.v6_overlay_editor_hint),
+                        showSubtitle = true,
+                        onClick = onOpenOverlayEditor
+                    )
+                }
+            }
+        }
 
         // === 遮罩 / 按钮主题（所有核心统一入口，配置按核心独立存储在
         // PadLayout.overlayThemeJson，见 OverlayTheme.kt） ===

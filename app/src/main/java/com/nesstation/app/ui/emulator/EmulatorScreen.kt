@@ -25,10 +25,12 @@ import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.gestures.detectTransformGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
@@ -45,6 +47,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
@@ -66,8 +69,11 @@ import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.Save
 import androidx.compose.material.icons.rounded.Settings
+import androidx.compose.material.icons.rounded.SportsEsports
 import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material.icons.rounded.Upload
+import androidx.compose.material.icons.rounded.Visibility
+import androidx.compose.material.icons.rounded.VisibilityOff
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
@@ -105,6 +111,11 @@ import androidx.compose.ui.input.pointer.changedToDown
 import androidx.compose.ui.input.pointer.changedToUp
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.pointer.positionChanged
+import androidx.compose.ui.input.key.onKeyEvent
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.nativeKeyEvent
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.type
 // ★★ v59 多点触控鲁棒化：down/up 判定忽略消费位（扩展函数必须导入才能用），
 //   移动检测用忽略消费版本（positionChanged 在被上层手势消费后恒 false）
 import androidx.compose.ui.input.pointer.changedToDownIgnoreConsumed
@@ -145,6 +156,7 @@ import com.nesstation.app.core.storage.javaButtonKeyMapSet
 import com.nesstation.app.core.storage.withJavaSettings
 import com.nesstation.app.ui.swf.ScreenPositionEditor
 import com.nesstation.app.ui.fsd.FsdImaging
+import com.nesstation.app.R
 import com.nesstation.app.ui.settings.KeyMapStore
 import com.nesstation.app.ui.settings.CemuDriverSection
 import com.nesstation.app.ui.settings.EdenDriverSection
@@ -227,12 +239,19 @@ private fun resolveKeyBits(
     // Build the list of action IDs for this platform+player, then check
     // KeyMapStore for a custom keyCode match.
     val actions = buildKeyActions(platform)
+    // v6 multi-função: um mesmo botão pode disparar VÁRIAS ações.
+    // getActionsForKey devolve todos os ids ligados a este keyCode;
+    // somamos (OR) os bits de cada ação em vez de parar na primeira.
+    val customIds = KeyMapStore.getActionsForKey(context, keyCode).toSet()
+    var bits = 0
+    var matchedCustom = false
     for (action in actions) {
-        val customKeyCode = KeyMapStore.get(context, action.id + suffix)
-        if (customKeyCode == keyCode) {
-            return actionToBits(action, platform)
+        if (customIds.contains(action.id + suffix)) {
+            bits = bits or actionToBits(action, platform)
+            matchedCustom = true
         }
     }
+    if (matchedCustom) return bits
     // No custom mapping — use default
     return gamepadKeyToBits(keyCode, platform)
 }
@@ -2275,6 +2294,7 @@ fun EmulatorScreen(
 
     var showMenu by remember { mutableStateOf(false) }
     var showLayoutEditor by remember { mutableStateOf(false) }
+    var showOverlayEditor by remember { mutableStateOf(false) }
     var showSettings by remember { mutableStateOf(false) }
     // ★★ v68 金手指/插卡面板开关
     var showCheats by remember { mutableStateOf(false) }
@@ -2377,11 +2397,16 @@ fun EmulatorScreen(
     //   · 游戏里改 J2ME 设置 → 持久化到专属配置，同时全局 prefs 里的 java*
     //     值保持进入会话前的全局快照（互不污染）；
     //   · 「恢复全局默认」删除专属配置并还原全局值。
+    // ★ v6: modo efetivo NGC/WII (GC vs Wii) — usado pelo editor Octopus e
+    //   pelo layout por jogo (os slots Wii usam campos wii*).
+    val ngcWiiMode = if (platform == GamePlatform.NGCWII)
+        (engine as? com.nesstation.app.core.engine.NgcWiiCoreEngine)?.effectiveMode() ?: "wii"
+    else "wii"
     val javaGameKey = remember(game.id) {
         if (platform == GamePlatform.JAVA) JavaGameSettingsStore.gameKey(game.romPath) else null
     }
     val javaInit = remember {
-        val loaded = PadLayoutStore.load(context, platform)
+        val loaded = PadLayoutStore.load(context, platform, game.id, ngcWiiMode)
         if (platform == GamePlatform.JAVA && javaGameKey != null) {
             val perGame = JavaGameSettingsStore.load(context, javaGameKey)
             Triple(loaded, JavaGameSettings.of(loaded), perGame)
@@ -2397,6 +2422,16 @@ fun EmulatorScreen(
             else javaInit.first
         )
     }
+    // ★ v6: slots do overlay editados por jogo ("tecla|l|p") — o layout da
+    //   sessão pode conter overrides por jogo; ao salvar na plataforma, os
+    //   slots overriden são restaurados do disco p/ não poluir a plataforma.
+    var gameButtonOverrides by remember {
+        mutableStateOf(
+            if (PadLayoutStore.hasGameLayout(context, platform, game.id))
+                PadLayoutStore.gameLayoutSlotIds(padLayout, platform, ngcWiiMode)
+            else emptySet()
+        )
+    }
     // 恢复全局默认：删除专属配置 + 把会话状态还原成全局快照
     val resetJavaToGlobal: () -> Unit = {
         JavaGameSettingsStore.remove(context, javaGameKey)
@@ -2404,8 +2439,23 @@ fun EmulatorScreen(
         padLayout = padLayout.withJavaSettings(globalJavaSnapshot)
     }
 
+    // ★ v6 J2ME: estados do mapeamento de controle e do editor de botões.
+    var showJ2meGamepadMapper by remember { mutableStateOf(false) }
+    var showJ2meButtonEditor by remember { mutableStateOf(false) }
+    val j2meTouchInjector = remember { J2meTouchInjector() }
+    var j2mePadHidden by remember(javaGameKey) {
+        mutableStateOf(J2meButtonLayoutStore.load(context, javaGameKey).hideAll)
+    }
+    // ★ v6 J2ME: aplica o perfil de controle ativo ao abrir o jogo.
+    LaunchedEffect(javaGameKey, loaded) {
+        if (loaded && platform == GamePlatform.JAVA) {
+            J2meGamepadProfiles.applyActive(context, javaGameKey)
+        }
+    }
+
     // J2ME 游戏视图在窗口中的位置（触屏转发坐标换算用，见 J2meGameView 分支）
     var j2meViewPosInRoot by remember { mutableStateOf(androidx.compose.ui.geometry.Offset.Zero) }
+    var j2meViewSize by remember { mutableStateOf(androidx.compose.ui.unit.IntSize.Zero) }
 
     val isPortrait = LocalConfiguration.current.orientation == Configuration.ORIENTATION_PORTRAIT
 
@@ -2482,7 +2532,7 @@ fun EmulatorScreen(
     fun saveSessionLayout(layout: PadLayout) {
         // 读取磁盘最新布局，仅回填会话未触碰的全局字段
         val disk = PadLayoutStore.load(context, platform)
-        val merged = layout.copy {
+        var merged = layout.copy {
             if (globalSaveMode == sessionStartLayout.globalSaveMode &&
                 disk.globalSaveMode != globalSaveMode) {
                 globalSaveMode = disk.globalSaveMode
@@ -2510,6 +2560,18 @@ fun EmulatorScreen(
             if (homeTileIconAlphas == sessionStartLayout.homeTileIconAlphas) {
                 homeTileIconAlphas = disk.homeTileIconAlphas
             }
+        }
+        // ★ v6: anti-poluição por jogo — slots com override por jogo voltam
+        //   ao valor da plataforma no save da plataforma; o override é salvo
+        //   à parte (por jogo) para a sessão não perder o layout editado.
+        if (gameButtonOverrides.isNotEmpty()) {
+            val diskLayout = PadLayoutStore.load(context, platform)
+            val restored = merged.copy {}
+            for (slotId in gameButtonOverrides) {
+                PadLayoutStore.copyGameSlot(restored, diskLayout, platform, slotId, ngcWiiMode)
+            }
+            merged = restored
+            PadLayoutStore.saveGameLayout(context, layout, platform, game.id, ngcWiiMode)
         }
         if (platform == GamePlatform.JAVA && javaGameKey != null) {
             // J2ME 每游戏单独保存：java* 子集写入专属配置（游戏中改的分辨率/
@@ -2549,7 +2611,7 @@ fun EmulatorScreen(
     // ★ PSP（libretro PPSSPP）与 DC/PSX 同构：核心无自带虚拟按键覆盖层，
     // NesStation 统一虚拟手柄照常显示（旧版因 PPSSPP 原生覆盖层而屏蔽的
     // 特判已随 libretro 化重写移除）。
-    val effectiveShowPad = padLayout.showPad && !isTv
+    val effectiveShowPad = padLayout.showPad && !padLayout.hideAllVirtualButtons && !isTv
 
     // === NDS 触摸屏：游戏视图在窗口中的几何 ===
     // 虚拟手柄覆盖层（fillMaxSize + pointerInput）是游戏视图的高 z 兄弟节点，
@@ -2570,8 +2632,17 @@ fun EmulatorScreen(
     // Apply high-quality scaling flag to the engine whenever it changes.
     // This controls whether the native surface buffer uses source resolution
     // (fast, GPU upscales) or display resolution (sharp, CPU scales).
-    LaunchedEffect(padLayout.highQualityScaling) {
-        engine.setHighQualityScaling(padLayout.highQualityScaling)
+    // ★ v6: "Filtro de imagem" Bilinear/Pixel art sobrepõe a geometria do
+    //   buffer: bilinear = upscale por GPU (suavização bilinear do hardware);
+    //   pixel = blit nearest-neighbor (pixels nítidos). Demais filtros não
+    //   tocam na escala — vale o ajuste de "Escala de alta qualidade".
+    val effHighQualityScaling = when (padLayout.videoFilter) {
+        "bilinear" -> true
+        "pixel" -> false
+        else -> padLayout.highQualityScaling
+    }
+    LaunchedEffect(effHighQualityScaling) {
+        engine.setHighQualityScaling(effHighQualityScaling)
     }
 
     // Apply core options on load and when they change
@@ -3023,13 +3094,14 @@ fun EmulatorScreen(
         }
     }
 
-    BackHandler(enabled = !showMenu && !showLayoutEditor && !showSettings && !showCustomLayoutEditor && !showNdsCustomLayoutEditor) {
+    BackHandler(enabled = !showMenu && !showLayoutEditor && !showSettings && !showOverlayEditor && !showCustomLayoutEditor && !showNdsCustomLayoutEditor) {
         showMenu = true
     }
     BackHandler(enabled = showMenu && !showLayoutEditor && !showSettings) {
         showMenu = false
     }
     BackHandler(enabled = showLayoutEditor) { showLayoutEditor = false }
+    BackHandler(enabled = showOverlayEditor) { showOverlayEditor = false }
     BackHandler(enabled = showSettings) { showSettings = false }
     BackHandler(enabled = showCustomLayoutEditor) { showCustomLayoutEditor = false }
     BackHandler(enabled = showNdsCustomLayoutEditor) { showNdsCustomLayoutEditor = false }
@@ -4398,7 +4470,54 @@ fun EmulatorScreen(
         else -> null
     }
 
-    Box(modifier = Modifier.fillMaxSize().background(overlayTheme.bgColor?.let { Color(it) } ?: Color.Black)) {
+    // ★ v6 J2ME: intercepta teclas do controle antes do Canvas J2ME.
+    //   O Canvas recebe as teclas direto pelo KeyMapper interno e nunca passa
+    //   por resolveKeyBits — sem isto, presets/perfis e toque mapeado do
+    //   gamepad não teriam efeito no J2ME. Só intercepta quando há algo
+    //   personalizado (toque mapeado ou vínculo no KeyMapStore); senão
+    //   devolve false e o Canvas usa o mapeamento padrão dele.
+    val j2mePreviewKeyHandler: (androidx.compose.ui.input.key.KeyEvent) -> Boolean = j2mePreviewKeyHandler@{ event ->
+        if (platform != GamePlatform.JAVA) return@j2mePreviewKeyHandler false
+        val j2meEngine = engine as? com.nesstation.app.core.engine.J2meEngine
+            ?: return@j2mePreviewKeyHandler false
+        if (!loaded) return@j2mePreviewKeyHandler false
+        val blocked = showMenu || showLayoutEditor || showSettings || showOverlayEditor ||
+            showCustomLayoutEditor || showNdsCustomLayoutEditor || showSlotPicker != null ||
+            showFFSpeedPicker || netplayChatPanelOpen || showJ2meGamepadMapper || showJ2meButtonEditor
+        val keyCode = event.nativeKeyEvent.keyCode
+        val isDown = event.type == KeyEventType.KeyDown
+        val isUp = event.type == KeyEventType.KeyUp
+        if (blocked) {
+            if (isUp) {
+                val vs = if (j2meViewSize != androidx.compose.ui.unit.IntSize.Zero) j2meViewSize else gameViewSize
+                j2meTouchInjector.releaseAll(j2meEngine, vs.width, vs.height)
+            }
+            return@j2mePreviewKeyHandler false
+        }
+        if (!isDown && !isUp) return@j2mePreviewKeyHandler false
+        val point = J2meGamepadProfiles.touchPointFor(context, javaGameKey, keyCode)
+        if (point != null) {
+            val vs = if (j2meViewSize != androidx.compose.ui.unit.IntSize.Zero) j2meViewSize else gameViewSize
+            return@j2mePreviewKeyHandler j2meTouchInjector.onGamepadKey(
+                keyCode, isDown, j2meEngine, vs.width, vs.height, point
+            )
+        }
+        val suffix = "_p${currentPlayer + 1}"
+        val hasCustom = buildKeyActions(platform).any {
+            KeyMapStore.get(context, it.id + suffix) == keyCode
+        }
+        if (!hasCustom) return@j2mePreviewKeyHandler false
+        val bits = resolveKeyBits(keyCode, platform, currentPlayer, context)
+        if (bits == 0) return@j2mePreviewKeyHandler false
+        if (isDown) {
+            gamepadBitsHolder[0] = gamepadBitsHolder[0] or bits
+        } else {
+            gamepadBitsHolder[0] = gamepadBitsHolder[0] and bits.inv()
+        }
+        routePadBits(engine, currentPlayer, gamepadBitsHolder[0], netplayController, platform)
+        true
+    }
+    Box(modifier = Modifier.fillMaxSize().background(overlayTheme.bgColor?.let { Color(it) } ?: Color.Black).onPreviewKeyEvent(j2mePreviewKeyHandler)) {
         if (themeBgImage != null) {
             Image(
                 bitmap = themeBgImage.asImageBitmap(),
@@ -4430,7 +4549,34 @@ fun EmulatorScreen(
                         .then(gameViewTracker),
                     contentAlignment = j2meContainerAlignment
                 ) {
-                    val j2meScaleModifier = when (padLayout.videoScale) {
+                    // ★ v6: formato de tela (J2ME) — stretch/4:3/16:9 forçam a
+                    //   proporção; fill/full_cut/original ajustam o tamanho.
+                    val j2meFitScale = when {
+                        padLayout.videoScale == "custom" -> padLayout.videoScale
+                        padLayout.screenFitMode == "stretch" -> "stretch"
+                        padLayout.screenFitMode == "4:3" -> "4:3"
+                        padLayout.screenFitMode == "16:9" -> "16:9"
+                        else -> padLayout.videoScale
+                    }
+                    val j2meFitExtraModifier: Modifier = run {
+                        if (padLayout.videoScale == "custom") return@run Modifier
+                        val jw = try { engine.videoWidth() } catch (_: Exception) { 0 }
+                        val jh = try { engine.videoHeight() } catch (_: Exception) { 0 }
+                        val jr = if (jw > 0 && jh > 0) jw.toFloat() / jh else 4f / 3f
+                        val bw = surfaceSize.width
+                        val bh = surfaceSize.height
+                        if (bw <= 0 || bh <= 0) return@run Modifier
+                        val density = LocalDensity.current
+                        val bwDp = with(density) { bw.toDp() }
+                        val bhDp = with(density) { bh.toDp() }
+                        when (padLayout.screenFitMode) {
+                            "fill" -> Modifier.requiredSize(maxOf(bwDp, bhDp * jr), maxOf(bhDp, bwDp / jr))
+                            "full_cut" -> Modifier.requiredSize(maxOf(bwDp, bhDp * jr) * 1.12f, maxOf(bhDp, bwDp / jr) * 1.12f)
+                            "original" -> if (jw <= 0 || jh <= 0) Modifier else with(density) { Modifier.requiredSize(jw.toDp(), jh.toDp()) }
+                            else -> Modifier
+                        }
+                    }
+                    val j2meScaleModifier = when (j2meFitScale) {
                         "4:3" -> Modifier.aspectRatio(4f / 3f)
                         "2:3" -> Modifier.aspectRatio(2f / 3f)
                         "3:2" -> Modifier.aspectRatio(3f / 2f)
@@ -4449,7 +4595,7 @@ fun EmulatorScreen(
                                 .size(width = with(density) { wPx.toDp() }, height = with(density) { hPx.toDp() })
                         }
                         else -> Modifier.fillMaxSize() // stretch (default)
-                    }
+                    }.then(j2meFitExtraModifier)
                     J2meGameView(
                         engine = engine,
                         modifier = Modifier.then(j2meScaleModifier).onGloballyPositioned { coords ->
@@ -4457,6 +4603,7 @@ fun EmulatorScreen(
                             // 手柄覆盖层转发的根坐标减去它得到视图局部坐标，
                             // 再注入 Canvas 触屏事件（触屏支持修复的关键链路）。
                             j2meViewPosInRoot = coords.positionInRoot()
+                            j2meViewSize = coords.size
                         }
                     )
                 }
@@ -4465,6 +4612,7 @@ fun EmulatorScreen(
                     engine = engine,
                     videoScale = padLayout.videoScale,
                     videoFilter = padLayout.videoFilter,
+                    screenFitMode = padLayout.screenFitMode,
                     // ★★★ V11（"mmj 全局滤镜无效果"根治）：MMJ 后处理叠加层回归 ★★★
                     //
                     // V5 时代移除 Java GL 叠加层、只走核心内链（ini pp_shader_name →
@@ -4503,9 +4651,9 @@ fun EmulatorScreen(
                     hwHatHolder = hwHatHolder,
                     hwStickDirHolder = hwStickDirHolder,
                     analogAxesRouter = analogAxesRouter,
-                    uiBlocked = showMenu || showLayoutEditor || showSettings || showCustomLayoutEditor ||
+                    uiBlocked = showMenu || showLayoutEditor || showSettings || showOverlayEditor || showCustomLayoutEditor ||
                                 showNdsCustomLayoutEditor || showSlotPicker != null || showFFSpeedPicker ||
-                                netplayChatPanelOpen,
+                                netplayChatPanelOpen || showJ2meGamepadMapper || showJ2meButtonEditor,
                     onMenuToggle = { showMenu = !showMenu },
                     customRect = customRect,
                     netplayController = netplayController,
@@ -4862,7 +5010,7 @@ fun EmulatorScreen(
 
         // On-screen controller with multi-touch — hidden on TV (no touchscreen)
         // ★ v62 PGM3 异步失败后同样隐藏（错误面板不再被手柄遮挡）
-        if (loaded && pgm3LateError == null && effectiveShowPad && !showMenu && !showLayoutEditor && !showSettings && !showCustomLayoutEditor && surfaceSize != IntSize.Zero) {
+        if (loaded && pgm3LateError == null && effectiveShowPad && !showMenu && !showLayoutEditor && !showOverlayEditor && !showSettings && !showCustomLayoutEditor && surfaceSize != IntSize.Zero) {
             if (platform == GamePlatform.DOS && engine is com.nesstation.app.core.engine.DosEngine) {
                 // DOS uses a dedicated overlay with two modes (gamepad / keyboard)
                 // and full keyboard + mouse support. The mode toggle is handled
@@ -4886,6 +5034,7 @@ fun EmulatorScreen(
                 // Phone: 12-key numeric keypad + soft keys + FIRE.
                 J2meOnScreenController(
                     engine = engine,
+                    gameKey = javaGameKey,
                     padLayout = padLayout,
                     surfaceSize = surfaceSize,
                     isPortrait = isPortrait,
@@ -5446,6 +5595,15 @@ fun EmulatorScreen(
                     },
                     onLayoutEditor = { showLayoutEditor = true },
                     onSettings = { showSettings = true },
+                    onMapGamepad = { showMenu = false; showJ2meGamepadMapper = true },
+                    onEditControls = { showMenu = false; showJ2meButtonEditor = true },
+                    padButtonsHidden = j2mePadHidden,
+                    onToggleHidePadButtons = {
+                        val next = !j2mePadHidden
+                        val layout = J2meButtonLayoutStore.load(context, javaGameKey).withHideAll(next)
+                        J2meButtonLayoutStore.save(context, javaGameKey, layout)
+                        j2mePadHidden = next
+                    },
                     onClose = { showMenu = false },
                     onExit = { onExit() }
                 )
@@ -5521,10 +5679,36 @@ fun EmulatorScreen(
                     //   NES/SFC/GB/GBA/MD/PCE/PSX/DC/NDS；FBN/PGM3/Cemu 走各自
                     //   原生金手指；其余核心面板内给出指引）。
                     onCheats = { showCheats = true },
+                    hideAllButtons = padLayout.hideAllVirtualButtons,
+                    onToggleHideAllButtons = {
+                        padLayout = PadLayoutStore.setHideAllVirtualButtons(padLayout, !padLayout.hideAllVirtualButtons)
+                    },
+                    onOpenOverlayEditor = if (platform == GamePlatform.DOS || platform == GamePlatform.JAVA) null else {
+                        { showMenu = false; showOverlayEditor = true }
+                    },
                     onClose = { showMenu = false },
                     onExit = { onExit() }
                 )
             }
+        }
+
+        // ★ v6 J2ME: tela de mapeamento de controle e editor de botões.
+        if (showJ2meGamepadMapper && platform == GamePlatform.JAVA) {
+            J2meGamepadMapperScreen(
+                gameKey = javaGameKey, gameTitle = game.title,
+                onClose = { showJ2meGamepadMapper = false }
+            )
+        }
+        if (showJ2meButtonEditor && platform == GamePlatform.JAVA) {
+            J2meButtonLayoutEditor(
+                gameKey = javaGameKey, gameTitle = game.title, padLayout = padLayout,
+                surfaceSize = surfaceSize, isPortrait = isPortrait,
+                onClose = {
+                    showJ2meButtonEditor = false
+                    j2mePadHidden = J2meButtonLayoutStore.load(context, javaGameKey).hideAll
+                },
+                onOpenMapper = { showJ2meButtonEditor = false; showJ2meGamepadMapper = true }
+            )
         }
 
         // ★★ v68 金手指/插卡面板（v69 起全核心：RAM .cht / FBN ini / PGM3 插卡+金手指 / Cemu）
@@ -5862,6 +6046,29 @@ fun EmulatorScreen(
             )
         }
 
+        // ★ v6: editor de overlay Octopus (menu ⋮ / configurações do núcleo).
+        if (loaded && showOverlayEditor) {
+            OverlayEditor(
+                padLayout = padLayout,
+                platform = platform,
+                isPortrait = isPortrait,
+                ngcWiiMode = ngcWiiMode,
+                gameId = game.id,
+                onSave = { newLayout, ids ->
+                    padLayout = newLayout
+                    gameButtonOverrides = ids
+                    PadLayoutStore.saveGameLayout(context, newLayout, platform, game.id, ngcWiiMode)
+                    showOverlayEditor = false
+                    Toast.makeText(context, context.getString(R.string.v6_overlay_editor_saved), Toast.LENGTH_SHORT).show()
+                },
+                onCancel = { showOverlayEditor = false },
+                onReset = { fresh ->
+                    gameButtonOverrides = emptySet()
+                    padLayout = fresh
+                }
+            )
+        }
+
         if (loaded && showSettings) {
             SettingsPanel(
                 padLayout = padLayout,
@@ -5942,6 +6149,9 @@ fun EmulatorScreen(
                 onResetJavaToGlobal = if (platform == GamePlatform.JAVA) resetJavaToGlobal else null,
                 // ★★ v69 全核心金手指入口（设置面板 = 「核心设置」）
                 onOpenCheats = { showSettings = false; showCheats = true },
+                onOpenOverlayEditor = if (platform == GamePlatform.DOS || platform == GamePlatform.JAVA) null else {
+                    { showSettings = false; showOverlayEditor = true }
+                },
                 onClose = { showSettings = false }
             )
         }
@@ -7760,6 +7970,9 @@ private fun GameSurfaceView(
     engine: EmulatorEngine,
     videoScale: String,
     videoFilter: String,
+    // ★ v6: formato de tela por plataforma ("fit" | "fill" | "stretch" |
+    //   "original" | "4:3" | "16:9" | "full_cut") — ver fitVideoScale abaixo.
+    screenFitMode: String = "fit",
     // ★ v5：已废弃的 MMJ 叠加层参数（保留签名兼容）。后处理唯一消费链 =
     //   核心内链（ini pp_shader_name → 原生渲染器），不再有 Java GL 叠加层。
     mmjFxShader: String? = null,
@@ -7901,7 +8114,55 @@ private fun GameSurfaceView(
     } else {
         videoScale
     }
+    // ★ v6: formato de tela — stretch/4:3/16:9 forçam a proporção do vídeo;
+    //   fit/fill/original/full_cut mantêm a proporção (o tamanho é ajustado
+    //   por fitExtraModifier dentro do BoxWithConstraints). NDS mantém a
+    //   proporção nativa do layout (dois ecrãs) e "custom" não muda.
+    val fitVideoScale = when {
+        videoScale == "custom" || platform == GamePlatform.NDS -> effectiveVideoScale
+        screenFitMode == "stretch" -> "stretch"
+        screenFitMode == "4:3" -> "4:3"
+        screenFitMode == "16:9" -> "16:9"
+        else -> effectiveVideoScale
+    }
     BoxWithConstraints(modifier = modifier, contentAlignment = contentAlignment) {
+        // ★ v6: modificador extra do formato de tela (fill cobre a tela e
+        //   corta as bordas; full_cut cobre com zoom extra; original usa o
+        //   tamanho nativo do frame). Nos demais modos / NDS / custom = vazio.
+        val fitExtraModifier: Modifier = run {
+            if (videoScale == "custom" || platform == GamePlatform.NDS) return@run Modifier
+            val vw = try { engine.videoWidth() } catch (_: Exception) { 0 }
+            val vh = try { engine.videoHeight() } catch (_: Exception) { 0 }
+            val videoRatio = if (vw > 0 && vh > 0) vw.toFloat() / vh
+                else when (fitVideoScale) {
+                    "4:3" -> 4f / 3f
+                    "16:9" -> 16f / 9f
+                    "3:2" -> 3f / 2f
+                    "8:7" -> 8f / 7f
+                    "2:3" -> 2f / 3f
+                    "8:3" -> 8f / 3f
+                    else -> 4f / 3f
+                }
+            when (screenFitMode) {
+                "fill" -> {
+                    val w = maxOf(maxWidth, maxHeight * videoRatio)
+                    val h = maxOf(maxHeight, maxWidth / videoRatio)
+                    Modifier.requiredSize(w, h)
+                }
+                "full_cut" -> {
+                    val w = maxOf(maxWidth, maxHeight * videoRatio) * 1.12f
+                    val h = maxOf(maxHeight, maxWidth / videoRatio) * 1.12f
+                    Modifier.requiredSize(w, h)
+                }
+                "original" -> {
+                    if (vw <= 0 || vh <= 0) Modifier
+                    else with(LocalDensity.current) {
+                        Modifier.requiredSize(vw.toDp(), vh.toDp())
+                    }
+                }
+                else -> Modifier
+            }
+        }
         // ★★ v60 摇杆方向按键状态机（按键映射页把物理键绑到 *_ls_*/_rs_* 动作）：
         //   DOWN 记入 held 集合 → 合成 (lx,ly,rx,ry) 推给模拟轴路由；UP 移出重推。
         //   与实体手柄摇杆轴（hardwareAnalogListener）/虚拟摇杆同一条路由
@@ -8176,7 +8437,7 @@ private fun GameSurfaceView(
             val canvasModifier = if (isNdsCustom) {
                 Modifier.fillMaxSize()
             } else {
-                when (effectiveVideoScale) {
+                when (fitVideoScale) {
                     "4:3" -> Modifier.aspectRatio(4f / 3f)
                     "2:3" -> Modifier.aspectRatio(2f / 3f)   // NDS 上下双屏 (256x384)
                     "8:3" -> Modifier.aspectRatio(8f / 3f)   // NDS 左右双屏 (512x192)
@@ -8184,7 +8445,7 @@ private fun GameSurfaceView(
                     "8:7" -> Modifier.aspectRatio(8f / 7f)
                     "16:9" -> Modifier.aspectRatio(16f / 9f)
                     else -> Modifier.fillMaxSize()
-                }
+                }.then(fitExtraModifier)
             }
             AndroidView(
                 factory = { ctx ->
@@ -8279,7 +8540,7 @@ private fun GameSurfaceView(
             val glModifier = if (isCustom) {
                 Modifier.fillMaxSize()
             } else {
-                when (effectiveVideoScale) {
+                when (fitVideoScale) {
                     "4:3" -> Modifier.aspectRatio(4f / 3f)
                     "2:3" -> Modifier.aspectRatio(2f / 3f)   // NDS 上下双屏 (256x384)
                     "8:3" -> Modifier.aspectRatio(8f / 3f)   // NDS 左右双屏 (512x192)
@@ -8287,7 +8548,7 @@ private fun GameSurfaceView(
                     "8:7" -> Modifier.aspectRatio(8f / 7f)
                     "16:9" -> Modifier.aspectRatio(16f / 9f)
                     else -> Modifier.fillMaxSize()
-                }
+                }.then(fitExtraModifier)
             }
             AndroidView(
                 factory = { ctx ->
@@ -8384,7 +8645,7 @@ private fun GameSurfaceView(
             // （见 DraSticGlView.renderFilteredFrame）；_dot 变体的点阵部分
             // 仍由这里的 FilterOverlay 叠加。
             if (videoFilter in listOf("scanline", "crt", "dot", "xbr_dot", "4xbr_dot", "hq4x_dot",
-                                      "tv", "xbr_scanline", "4xbr_scanline", "hq2x_scanline",
+                                      "tv", "lcd", "grid", "vignette", "ntsc", "xbr_scanline", "4xbr_scanline", "hq2x_scanline",
                                       "hq4x_scanline", "xbr_tv", "4xbr_tv", "hq2x_tv", "hq4x_tv")) {
                 FilterOverlay(
                     overlayFilterTypeFor(videoFilter) ?: videoFilter,
@@ -8431,7 +8692,7 @@ private fun GameSurfaceView(
             //   PGM3 的 setSurface/onSurfaceChanged/nativePause 时序由引擎
             //   自身保证（v62 起 worker 等 Surface），无需额外接线。EGL
             //   失败经 ps2GlFailed 回落普通 SurfaceView（无凸起，不黑屏）。
-            val ps2CurvedModifier = when (effectiveVideoScale) {
+            val ps2CurvedModifier = when (fitVideoScale) {
                 "4:3" -> Modifier.aspectRatio(4f / 3f)
                 "2:3" -> Modifier.aspectRatio(2f / 3f)
                 "8:3" -> Modifier.aspectRatio(8f / 3f)
@@ -8451,7 +8712,7 @@ private fun GameSurfaceView(
                         .size(width = with(density) { wPx.toDp() }, height = with(density) { hPx.toDp() })
                 }
                 else -> Modifier.fillMaxSize() // stretch (default)
-            }
+            }.then(fitExtraModifier)
             AndroidView(
                 factory = { viewCtx ->
                     Ps2CurvedView(viewCtx).apply {
@@ -8500,7 +8761,7 @@ private fun GameSurfaceView(
             //   SurfaceView + 平面 FilterOverlay（无凸起，但绝不黑屏）。
             //   WIIU 的悬浮 GamePad 小窗是独立呈现链（读 DRC 帧），不受本
             //   中转影响。
-            val relayCurvedModifier = when (effectiveVideoScale) {
+            val relayCurvedModifier = when (fitVideoScale) {
                 "4:3" -> Modifier.aspectRatio(4f / 3f)
                 "2:3" -> Modifier.aspectRatio(2f / 3f)
                 "8:3" -> Modifier.aspectRatio(8f / 3f)
@@ -8520,7 +8781,7 @@ private fun GameSurfaceView(
                         .size(width = with(density) { wPx.toDp() }, height = with(density) { hPx.toDp() })
                 }
                 else -> Modifier.fillMaxSize() // stretch (default)
-            }
+            }.then(fitExtraModifier)
             AndroidView(
                 factory = { viewCtx ->
                     Ps2CurvedView(viewCtx).apply {
@@ -8582,7 +8843,7 @@ private fun GameSurfaceView(
             //     但画面正常）。
             // 外层容器与 SurfaceView 分支共用同一套缩放比例（宽高比由容器
             // 决定，弧面在容器内做桶形变形）。
-            val curvedModifier = when (effectiveVideoScale) {
+            val curvedModifier = when (fitVideoScale) {
                 "4:3" -> Modifier.aspectRatio(4f / 3f)
                 "2:3" -> Modifier.aspectRatio(2f / 3f)   // NDS 上下双屏 (256x384)
                 "8:3" -> Modifier.aspectRatio(8f / 3f)   // NDS 左右双屏 (512x192)
@@ -8602,7 +8863,7 @@ private fun GameSurfaceView(
                         .size(width = with(density) { wPx.toDp() }, height = with(density) { hPx.toDp() })
                 }
                 else -> Modifier.fillMaxSize() // stretch (default)
-            }
+            }.then(fitExtraModifier)
             AndroidView(
                 factory = { viewCtx ->
                     TvCurvedGameView(viewCtx).apply {
@@ -8644,7 +8905,7 @@ private fun GameSurfaceView(
                 modifier = curvedModifier.then(gameViewTracker)
             )
         } else {
-        val surfaceModifier = when (effectiveVideoScale) {
+        val surfaceModifier = when (fitVideoScale) {
             "4:3" -> Modifier.aspectRatio(4f / 3f)
             "2:3" -> Modifier.aspectRatio(2f / 3f)   // NDS 上下双屏 (256x384)
             "8:3" -> Modifier.aspectRatio(8f / 3f)   // NDS 左右双屏 (512x192)
@@ -8664,7 +8925,7 @@ private fun GameSurfaceView(
                     .size(width = with(density) { wPx.toDp() }, height = with(density) { hPx.toDp() })
             }
             else -> Modifier.fillMaxSize() // stretch (default)
-        }
+        }.then(fitExtraModifier)
         // ★★★ V12：滤镜热切换根治（"设置里选了滤镜要重进游戏才生效"）★★★
         //   AndroidView 的 factory 只在节点首次创建时执行一次：若进入游戏时
         //   未选滤镜（useMmjFilter=false → 普通 SurfaceView），之后在设置里
@@ -8960,7 +9221,7 @@ private fun GameSurfaceView(
             // ★ v9：读 effFilter（Switch 会话内钉住值）—— 跨族被压住的请求
             //   不会把与新视图不匹配的叠加层画上去；其它平台 == videoFilter。
             if (effFilter in listOf("scanline", "crt", "dot", "xbr_dot", "4xbr_dot", "hq4x_dot",
-                                      "tv", "xbr_scanline", "4xbr_scanline", "hq2x_scanline",
+                                      "tv", "lcd", "grid", "vignette", "ntsc", "xbr_scanline", "4xbr_scanline", "hq2x_scanline",
                                       "hq4x_scanline", "xbr_tv", "4xbr_tv", "hq2x_tv", "hq4x_tv")) {
                 FilterOverlay(
                     overlayFilterTypeFor(effFilter) ?: effFilter,
@@ -9181,6 +9442,10 @@ private fun overlayFilterTypeFor(videoFilter: String): String? = when {
     videoFilter == "crt"               -> "crt"
     videoFilter == "dot"               -> "dot"
     videoFilter == "tv"                -> "tv"
+    videoFilter == "lcd"               -> "lcd"
+    videoFilter == "grid"              -> "grid"
+    videoFilter == "vignette"          -> "vignette"
+    videoFilter == "ntsc"              -> "ntsc"
     videoFilter.endsWith("_dot")       -> "dot"
     videoFilter.endsWith("_scanline")  -> "scanline"
     videoFilter.endsWith("_tv")        -> "tv"
@@ -9217,6 +9482,10 @@ private fun FilterOverlay(
             "crt" -> NdsFilterPatterns.createCrtPattern()
             "dot" -> NdsFilterPatterns.createDotPattern()
             "tv" -> NdsFilterPatterns.createScanlinePattern()
+            "lcd" -> NdsFilterPatterns.createLcdPattern()
+            "grid" -> NdsFilterPatterns.createGridPattern()
+            "ntsc" -> NdsFilterPatterns.createNtscPattern()
+            "vignette" -> null
             else -> null
         }
     }
@@ -9282,11 +9551,14 @@ private fun FilterOverlay(
                     canvas.nativeCanvas.drawRect(0f, 0f, size.width, size.height, paint)
                 }
             }
-            // CRT vignette — radial gradient darkening at edges
-            if (filterType == "crt") {
+            // CRT / vinheta / NTSC: vinheta radial escurecendo as bordas
+            // (vinheta pura = só o gradiente, sem padrão; NTSC = padrão +
+            // vinheta leve de TV composta).
+            if (filterType == "crt" || filterType == "vignette" || filterType == "ntsc") {
+                val edgeAlpha = if (filterType == "vignette") 0.45f else 0.35f
                 drawRect(
                     brush = Brush.radialGradient(
-                        colors = listOf(Color.Transparent, Color.Black.copy(alpha = 0.35f)),
+                        colors = listOf(Color.Transparent, Color.Black.copy(alpha = edgeAlpha)),
                         center = Offset(size.width / 2, size.height / 2),
                         radius = minOf(size.width, size.height) * 0.7f
                     )
@@ -11989,6 +12261,8 @@ private fun DpadCanvas(
     rotationDeg: Float = 0f
 ) {
     val density = LocalDensity.current
+    // ★ v6 Octopus: transparência individual do botão multiplica a opacidade global.
+    val opacity = (opacity * layout.alpha).coerceIn(0f, 1f)
     val sizeDp = layout.sizeDp.dp
     val (px, py) = buttonOffset(layout, surfaceSize, density)
     val activeImage = if (pressedDirs != 0) (pressedImage ?: image) else image
@@ -12076,6 +12350,8 @@ private fun AnalogStickCanvas(
     pressedImage: androidx.compose.ui.graphics.ImageBitmap? = null
 ) {
     val density = LocalDensity.current
+    // ★ v6 Octopus: transparência individual do botão multiplica a opacidade global.
+    val opacity = (opacity * layout.alpha).coerceIn(0f, 1f)
     val sizeDp = layout.sizeDp.dp
     val (px, py) = buttonOffset(layout, surfaceSize, density)
     val activeImage = if (pressedDirs != 0) (pressedImage ?: image) else image
@@ -12175,6 +12451,8 @@ private fun ActionButtonCanvas(
     pressedImage: androidx.compose.ui.graphics.ImageBitmap? = null
 ) {
     val density = LocalDensity.current
+    // ★ v6 Octopus: transparência individual do botão multiplica a opacidade global.
+    val opacity = (opacity * layout.alpha).coerceIn(0f, 1f)
     val sizeDp = layout.sizeDp.dp
     val (px, py) = buttonOffset(layout, surfaceSize, density)
     val activeImage = if (isPressed) (pressedImage ?: image) else image
@@ -12214,6 +12492,8 @@ private fun TurboButtonCanvas(
     pressedImage: androidx.compose.ui.graphics.ImageBitmap? = null
 ) {
     val density = LocalDensity.current
+    // ★ v6 Octopus: transparência individual do botão multiplica a opacidade global.
+    val opacity = (opacity * layout.alpha).coerceIn(0f, 1f)
     val sizeDp = layout.sizeDp.dp
     val (px, py) = buttonOffset(layout, surfaceSize, density)
     val activeImage = if (isPressed) (pressedImage ?: image) else image
@@ -12252,6 +12532,8 @@ private fun PillButtonCanvas(
     pressedImage: androidx.compose.ui.graphics.ImageBitmap? = null
 ) {
     val density = LocalDensity.current
+    // ★ v6 Octopus: transparência individual do botão multiplica a opacidade global.
+    val opacity = (opacity * layout.alpha).coerceIn(0f, 1f)
     val sizeDp = layout.sizeDp.dp
     val widthDp = sizeDp * 2.2f
     val heightDp = sizeDp * 0.7f
@@ -12453,9 +12735,15 @@ private fun MenuOverlay(
     onCoreLog: () -> Unit = {},
     /** ★★ v68 金手指/插卡面板（引擎支持时非空 —— 街机/PGM3/Cemu）。 */
     onCheats: (() -> Unit)? = null,
+    // ★ v6: ocultar/mostrar botões virtuais (UM ÚNICO liga/desliga) + editor
+    //   de overlay Octopus (null = sem editor nesta plataforma).
+    hideAllButtons: Boolean = false,
+    onToggleHideAllButtons: (() -> Unit)? = null,
+    onOpenOverlayEditor: (() -> Unit)? = null,
     onClose: () -> Unit,
     onExit: () -> Unit
 ) {
+    val context = LocalContext.current
     Box(
         modifier = Modifier.fillMaxSize().background(Color(0x88000000))
             .pointerInput(Unit) {
@@ -12514,11 +12802,372 @@ private fun MenuOverlay(
             }
             FocusableIconButton(onClick = onLayoutEditor, label = "Layout do controle") { Icon(Icons.Rounded.Tune, "Layout do controle", tint = Color.White) }
             FocusableIconButton(onClick = onSettings, label = "Ajustes") { Icon(Icons.Rounded.Settings, "Ajustes", tint = Color.White) }
+            // ★ v6: ocultar/mostrar — UM ÚNICO controle (o rótulo vira ao tocar);
+            //   esconder só o desenho, função e vínculo com o gamepad continuam.
+            if (onToggleHideAllButtons != null) {
+                FocusableIconButton(onClick = onToggleHideAllButtons,
+                    label = if (hideAllButtons) context.getString(R.string.v6_show_virtual_buttons) else context.getString(R.string.v6_hide_virtual_buttons)) {
+                    Icon(if (hideAllButtons) Icons.Rounded.Visibility else Icons.Rounded.VisibilityOff,
+                        "Ocultar/Mostrar botões virtuais", tint = Color.White)
+                }
+            }
+            if (onOpenOverlayEditor != null) {
+                FocusableIconButton(onClick = onOpenOverlayEditor, label = context.getString(R.string.v6_overlay_editor_open)) {
+                    Icon(Icons.Rounded.SportsEsports, context.getString(R.string.v6_overlay_editor_open), tint = Color.White)
+                }
+            }
             FocusableIconButton(onClick = onCoreLog, label = "Log do núcleo") { Icon(Icons.Rounded.Description, "Log do núcleo", tint = Color.White) }
             FocusableIconButton(onClick = onClose, label = "Ocultar menu") { Icon(Icons.Rounded.Fullscreen, "Ocultar menu", tint = Color(0xFF4A90D9)) }
             FocusableIconButton(onClick = onExit, label = "Sair") { Icon(Icons.Rounded.Close, "Sair", tint = Color(0xFFFF6B6B)) }
         }
     }
+    }
+}
+
+// ===========================================================================
+// ★ v6: editor de overlay estilo Octopus — mover/redimensionar/transparência
+//   por botão + vincular gamepad ao vivo, por jogo.
+//   · Abre pelo menu do jogo (⋮) "Editar controles na tela" e pelas
+//     configurações do núcleo; vale para os botões do overlay genérico de
+//     todos os núcleos (exceto DOS e JAVA/J2ME, que têm overlays próprios).
+//   · Arrastar move o botão selecionado, pinça redimensiona; tocar seleciona.
+//   · Salvar persiste por jogo (PadLayoutStore.saveGameLayout); Cancelar
+//     descarta; Redefinir volta ao padrão da plataforma e limpa o override.
+//   · Esconder um botão (hideAll ou alpha baixo) NÃO desativa a função nem o
+//     vínculo com o gamepad — o mapeamento vive no KeyMapStore, fora do desenho.
+// ===========================================================================
+
+/**
+ * Tecla do editor ("dpad"/"a"/"b"/...) → ids de ação do KeyMapStore
+ * (prefixo por plataforma + sufixo; vazio = sem vínculo, ex.: QS/QL).
+ * Espelha buildKeyActions + a seleção de campos do overlay em tempo real.
+ * D-pad rende 4 ids (cima/baixo/esquerda/direita) para vínculo sequencial.
+ */
+private fun overlayEditorActionIds(
+    platform: GamePlatform,
+    key: String,
+    ngcWiiMode: String = "wii"
+): List<String> {
+    if (key == "qs" || key == "ql") return emptyList()
+    if (key == "dpad") {
+        val prefix = when (platform) {
+            GamePlatform.NES, GamePlatform.GB -> "nes"
+            GamePlatform.SFC -> "snes"
+            GamePlatform.GBA -> "gba"
+            GamePlatform.ARCADE -> "arc"
+            GamePlatform.MD -> "md"
+            GamePlatform.PCE -> "pce"
+            GamePlatform.NDS -> "nds"
+            GamePlatform.PSX -> "psx"
+            GamePlatform.DC -> "dc"
+            GamePlatform.PS2 -> "ps2"
+            GamePlatform.N3DS -> "n3ds"
+            GamePlatform.NGCWII -> "ngc"
+            GamePlatform.WIIU -> "wiiu"
+            GamePlatform.NSWITCH -> "switch"
+            GamePlatform.PSP -> "psp"
+            else -> return emptyList()
+        }
+        return listOf("${prefix}_up", "${prefix}_down", "${prefix}_left", "${prefix}_right")
+    }
+    val single: String = when (platform) {
+        GamePlatform.NES, GamePlatform.GB -> "nes_$key"
+        GamePlatform.SFC -> "snes_$key"
+        GamePlatform.GBA -> "gba_$key"
+        GamePlatform.ARCADE -> "arc_$key"
+        GamePlatform.MD -> when (key) {
+            "l" -> "md_z"
+            "r" -> "md_c"
+            "select", "ta", "tb" -> return emptyList()
+            else -> "md_$key"
+        }
+        GamePlatform.PCE -> when (key) {
+            "a" -> "pce_i"
+            "b" -> "pce_ii"
+            "x" -> "pce_iv"
+            "y" -> "pce_iii"
+            "l" -> "pce_v"
+            "r" -> "pce_vi"
+            "ta" -> "pce_turbo_ii"
+            "tb" -> "pce_turbo_i"
+            "start" -> "pce_run"
+            "select" -> return emptyList()
+            else -> "pce_$key"
+        }
+        GamePlatform.NDS -> "nds_$key"
+        GamePlatform.PSX -> "psx_$key"
+        GamePlatform.DC -> "dc_$key"
+        GamePlatform.PS2 -> "ps2_$key"
+        GamePlatform.N3DS -> when (key) {
+            "l2" -> "n3ds_zl"
+            "r2" -> "n3ds_zr"
+            else -> "n3ds_$key"
+        }
+        GamePlatform.NGCWII -> if (ngcWiiMode == "gc") "ngc_$key" else when (key) {
+            "x" -> "ngc_wii_1"
+            "y" -> "ngc_wii_2"
+            "start" -> "ngc_wii_plus"
+            "select" -> "ngc_wii_minus"
+            "l2", "r2", "l3", "r3", "ta", "tb" -> return emptyList()
+            else -> "ngc_$key"
+        }
+        GamePlatform.WIIU -> when (key) {
+            "start" -> "wiiu_plus"
+            "select" -> "wiiu_minus"
+            "l2" -> "wiiu_zl"
+            "r2" -> "wiiu_zr"
+            "l3" -> "wiiu_stickl"
+            "r3" -> "wiiu_stickr"
+            else -> "wiiu_$key"
+        }
+        GamePlatform.NSWITCH -> when (key) {
+            "start" -> "switch_plus"
+            "select" -> "switch_minus"
+            "l2" -> "switch_zl"
+            "r2" -> "switch_zr"
+            "l3" -> "switch_stickl"
+            "r3" -> "switch_stickr"
+            else -> "switch_$key"
+        }
+        GamePlatform.PSP -> when (key) {
+            "l2" -> "psp_menu"
+            "r2" -> "psp_ff"
+            else -> "psp_$key"
+        }
+        else -> return emptyList()
+    }
+    return listOf(single)
+}
+
+@Composable
+private fun OverlayEditor(
+    padLayout: PadLayout,
+    platform: GamePlatform,
+    isPortrait: Boolean,
+    ngcWiiMode: String,
+    gameId: String,
+    onSave: (PadLayout, Set<String>) -> Unit,
+    onCancel: () -> Unit,
+    onReset: (PadLayout) -> Unit
+) {
+    val context = LocalContext.current
+    val density = LocalDensity.current
+    val keys = remember(platform, ngcWiiMode) {
+        PadLayoutStore.editorKeysFor(padLayout, platform, ngcWiiMode)
+    }
+    var draft by remember { mutableStateOf(padLayout) }
+    var selectedKey by remember { mutableStateOf<String?>(null) }
+    var listening by remember { mutableStateOf(false) }
+    var dpadListenIndex by remember { mutableStateOf(0) }
+    var bindVersion by remember { mutableStateOf(0) }
+    val focusRequester = remember { FocusRequester() }
+
+    fun updateSlot(key: String, transform: (ButtonLayout) -> ButtonLayout) {
+        val slot = PadLayoutStore.editorButtonSlot(platform, key, isPortrait, ngcWiiMode) ?: return
+        val next = draft.copy {}
+        slot.set(next, transform(slot.get(next)))
+        draft = next
+    }
+
+    LaunchedEffect(listening) {
+        if (listening) {
+            try { focusRequester.requestFocus() } catch (_: Exception) {}
+        }
+    }
+
+    Box(
+        modifier = Modifier.fillMaxSize()
+            .background(Color(0xCC000000))
+            .focusRequester(focusRequester)
+            .focusable()
+            .onKeyEvent { event ->
+                if (!listening) return@onKeyEvent false
+                if (event.type != KeyEventType.KeyUp) return@onKeyEvent true
+                val keyCode = event.nativeKeyEvent.keyCode
+                if (keyCode == 0) return@onKeyEvent true
+                val targets = selectedKey?.let { overlayEditorActionIds(platform, it, ngcWiiMode) } ?: emptyList()
+                if (targets.isEmpty()) {
+                    listening = false
+                    return@onKeyEvent true
+                }
+                val idx = if (selectedKey == "dpad") dpadListenIndex else 0
+                val target = targets.getOrNull(idx) ?: targets.last()
+                KeyMapStore.put(context, target + "_p1", keyCode)
+                KeyMapStore.markManual(context, target + "_p1")
+                bindVersion++
+                if (selectedKey == "dpad") {
+                    if (idx + 1 >= targets.size) {
+                        listening = false
+                        dpadListenIndex = 0
+                    } else dpadListenIndex = idx + 1
+                } else {
+                    listening = false
+                }
+                true
+            }
+    ) {
+        BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
+            val wPx = with(density) { maxWidth.toPx() }.coerceAtLeast(1f)
+            val hPx = with(density) { maxHeight.toPx() }.coerceAtLeast(1f)
+            Box(
+                modifier = Modifier.fillMaxSize()
+                    .pointerInput(selectedKey) {
+                        detectTapGestures { offset ->
+                            val hit = keys.lastOrNull { k ->
+                                val slot = PadLayoutStore.editorButtonSlot(platform, k, isPortrait, ngcWiiMode) ?: return@lastOrNull false
+                                val b = slot.get(draft)
+                                val sizePx = with(density) { b.sizeDp.dp.toPx() }
+                                val px = wPx * b.x - sizePx / 2
+                                val py = hPx * b.y - sizePx / 2
+                                offset.x in px..(px + sizePx) && offset.y in py..(py + sizePx)
+                            }
+                            selectedKey = hit
+                            if (hit == null) listening = false
+                        }
+                    }
+                    .pointerInput(selectedKey) {
+                        detectTransformGestures { _, pan, zoom, _ ->
+                            val k = selectedKey ?: return@detectTransformGestures
+                            updateSlot(k) { cur ->
+                                cur.copy(
+                                    x = (cur.x + pan.x / wPx).coerceIn(0f, 1f),
+                                    y = (cur.y + pan.y / hPx).coerceIn(0f, 1f),
+                                    sizeDp = (cur.sizeDp * zoom).toInt().coerceIn(24, 220)
+                                )
+                            }
+                        }
+                    }
+            ) {
+                for (k in keys) {
+                    val slot = PadLayoutStore.editorButtonSlot(platform, k, isPortrait, ngcWiiMode) ?: continue
+                    val b = slot.get(draft)
+                    val sizePx = with(density) { b.sizeDp.dp.toPx() }
+                    val px = wPx * b.x - sizePx / 2
+                    val py = hPx * b.y - sizePx / 2
+                    Box(
+                        modifier = Modifier
+                            .offset { IntOffset(px.toInt(), py.toInt()) }
+                            .size(with(density) { sizePx.toDp() })
+                            .alpha(b.alpha)
+                            .clip(RoundedCornerShape(10.dp))
+                            .background(if (selectedKey == k) Color(0xFFFFD66B).copy(alpha = 0.75f) else Color.White.copy(alpha = 0.28f))
+                            .border(
+                                width = if (selectedKey == k) 2.dp else 1.dp,
+                                color = if (selectedKey == k) Color(0xFFFFD66B) else Color.White.copy(alpha = 0.6f),
+                                shape = RoundedCornerShape(10.dp)
+                            ),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(
+                            text = k.uppercase(),
+                            color = if (selectedKey == k) Color.Black else Color.White,
+                            fontSize = 11.sp,
+                            fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
+                            maxLines = 1
+                        )
+                    }
+                }
+            }
+        }
+        Column(
+            modifier = Modifier
+                .align(Alignment.BottomCenter)
+                .fillMaxWidth()
+                .background(Color(0xDD1E2A3A), RoundedCornerShape(topStart = 16.dp, topEnd = 16.dp))
+                .padding(12.dp)
+                .verticalScroll(rememberScrollState())
+        ) {
+            Text(context.getString(R.string.v6_overlay_editor_title), color = Color.White, fontSize = 15.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
+            Spacer(Modifier.size(6.dp))
+            Text(context.getString(R.string.v6_overlay_editor_hint), color = Color.White.copy(alpha = 0.7f), fontSize = 11.sp)
+            Spacer(Modifier.size(8.dp))
+            val sel = selectedKey
+            if (sel != null) {
+                val slot = PadLayoutStore.editorButtonSlot(platform, sel, isPortrait, ngcWiiMode)
+                val b = slot?.get(draft)
+                val targets = overlayEditorActionIds(platform, sel, ngcWiiMode)
+                val boundCode = remember(sel, bindVersion) {
+                    targets.firstOrNull()?.let { KeyMapStore.get(context, it + "_p1") }
+                }
+                val defaultCode = remember(sel) {
+                    targets.firstOrNull()?.let { id ->
+                        buildKeyActions(platform).find { it.id == id }?.defaultKeyCode
+                    }
+                }
+                if (b != null) {
+                    Text(
+                        text = context.getString(R.string.v6_overlay_editor_function) + ": " +
+                            if (targets.isEmpty()) sel.uppercase() else targets.joinToString(", "),
+                        color = Color.White, fontSize = 13.sp,
+                        fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold
+                    )
+                    Text(
+                        text = context.getString(R.string.v6_overlay_editor_bound) + ": " +
+                            (boundCode?.let { KeyMapStore.keyCodeToLabel(context, it) }
+                                ?: context.getString(R.string.v6_overlay_editor_no_bind)) +
+                            (defaultCode?.let { " · " + context.getString(R.string.v6_overlay_editor_default_bind) + ": " + KeyMapStore.keyCodeToLabel(context, it) } ?: ""),
+                        color = Color.White.copy(alpha = 0.8f), fontSize = 12.sp
+                    )
+                    Spacer(Modifier.size(6.dp))
+                    Text(context.getString(R.string.v6_overlay_editor_size) + ": ${b.sizeDp}", color = Color.White, fontSize = 12.sp)
+                    Slider(
+                        value = b.sizeDp.toFloat(),
+                        onValueChange = { v -> updateSlot(sel) { it.copy(sizeDp = v.toInt().coerceIn(24, 220)) } },
+                        valueRange = 24f..220f
+                    )
+                    Text(context.getString(R.string.v6_overlay_editor_alpha) + ": ${(b.alpha * 100).toInt()}%", color = Color.White, fontSize = 12.sp)
+                    Slider(
+                        value = b.alpha,
+                        onValueChange = { v -> updateSlot(sel) { it.copy(alpha = v.coerceIn(0.05f, 1f)) } },
+                        valueRange = 0.05f..1f
+                    )
+                    if (targets.isNotEmpty()) {
+                        androidx.compose.material3.Button(
+                            onClick = {
+                                if (listening) {
+                                    listening = false
+                                    dpadListenIndex = 0
+                                } else {
+                                    listening = true
+                                    dpadListenIndex = 0
+                                    try { focusRequester.requestFocus() } catch (_: Exception) {}
+                                }
+                            }
+                        ) {
+                            Text(
+                                if (listening) {
+                                    val idx = if (sel == "dpad") dpadListenIndex else 0
+                                    context.getString(R.string.v6_overlay_editor_listening) + " " + (targets.getOrNull(idx) ?: targets.last())
+                                } else context.getString(R.string.v6_overlay_editor_bind_gamepad)
+                            )
+                        }
+                        Spacer(Modifier.size(8.dp))
+                    }
+                }
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                androidx.compose.material3.Button(
+                    onClick = { onSave(draft, PadLayoutStore.gameLayoutSlotIds(draft, platform, ngcWiiMode)) },
+                    modifier = Modifier.weight(1f)
+                ) { Text(context.getString(R.string.v6_overlay_editor_save)) }
+                androidx.compose.material3.Button(
+                    onClick = onCancel,
+                    modifier = Modifier.weight(1f)
+                ) { Text(context.getString(R.string.v6_overlay_editor_cancel)) }
+                androidx.compose.material3.Button(
+                    onClick = {
+                        PadLayoutStore.clearGameLayout(context, platform, gameId)
+                        val fresh = PadLayoutStore.load(context, platform)
+                        draft = fresh
+                        selectedKey = null
+                        listening = false
+                        onReset(fresh)
+                        Toast.makeText(context, context.getString(R.string.v6_overlay_editor_reset_done), Toast.LENGTH_SHORT).show()
+                    },
+                    modifier = Modifier.weight(1f)
+                ) { Text(context.getString(R.string.v6_overlay_editor_reset)) }
+            }
+        }
     }
 }
 
@@ -16067,7 +16716,9 @@ private fun SettingsPanel(
     javaIsPerGame: Boolean = false,
     onResetJavaToGlobal: (() -> Unit)? = null,
     // ★★ v69 全核心金手指入口（非空时在面板顶部显示金手指行）。
-    onOpenCheats: (() -> Unit)? = null
+    onOpenCheats: (() -> Unit)? = null,
+    // ★ v6: editor de overlay Octopus (null = sem editor nesta plataforma).
+    onOpenOverlayEditor: (() -> Unit)? = null
 ) {
     val context = LocalContext.current
     var biosStatus by remember { mutableStateOf(checkFdsBiosStatus(context)) }
@@ -16130,6 +16781,12 @@ private fun SettingsPanel(
         DropdownSetting("Filtro de vídeo",
             listOf("none" to "Fechar", "scanline" to "Linhas de varredura", "crt" to "CRT", "dot" to "Matriz de pontos",
                    "tv" to "TV retrô",
+                   "lcd" to context.getString(R.string.v6_filter_lcd),
+                   "grid" to context.getString(R.string.v6_filter_grid),
+                   "vignette" to context.getString(R.string.v6_filter_vignette),
+                   "ntsc" to context.getString(R.string.v6_filter_ntsc),
+                   "bilinear" to context.getString(R.string.v6_filter_bilinear),
+                   "pixel" to context.getString(R.string.v6_filter_pixel),
                    "xbr" to "XBR", "hq2x" to "HQ2X", "hq4x" to "HQ4X", "xbr_dot" to "XBR+matriz de pontos",
                    "4xbr" to "4XBR", "4xbr_dot" to "4XBR+matriz de pontos", "hq4x_dot" to "HQ4X+matriz de pontos",
                    "xbr_scanline" to "XBR+linhas de varredura", "4xbr_scanline" to "4XBR+linhas de varredura",
@@ -16138,6 +16795,18 @@ private fun SettingsPanel(
                    "hq2x_tv" to "HQ2X+TV retrô", "hq4x_tv" to "HQ4X+TV retrô"),
             padLayout.videoFilter
         ) { onLayoutChange(padLayout.copy {videoFilter = it}) }
+
+        // ★ v6: formato de tela por plataforma (persiste por núcleo).
+        DropdownSetting(context.getString(R.string.v6_screen_fit_mode),
+            listOf("fit" to context.getString(R.string.v6_screen_fit_fit),
+                   "fill" to context.getString(R.string.v6_screen_fit_fill),
+                   "stretch" to context.getString(R.string.v6_screen_fit_stretch),
+                   "original" to context.getString(R.string.v6_screen_fit_original),
+                   "4:3" to context.getString(R.string.v6_screen_fit_4_3),
+                   "16:9" to context.getString(R.string.v6_screen_fit_16_9),
+                   "full_cut" to context.getString(R.string.v6_screen_fit_full_cut)),
+            padLayout.screenFitMode
+        ) { onLayoutChange(padLayout.copy {screenFitMode = it}) }
 
         DropdownSetting("Orientação",
             listOf("sensor" to "Automática (sensor)", "landscape" to "Forçar paisagem", "portrait" to "Forçar retrato"),
@@ -16187,6 +16856,29 @@ private fun SettingsPanel(
             description = "Bolinha flutuante · toque para trocar de jogador · arrastável",
             checked = padLayout.showPlayerSwitch
         ) { onLayoutChange(padLayout.copy {showPlayerSwitch = it}) }
+
+        // ★ v6: ocultar/mostrar botões virtuais — UM ÚNICO liga/desliga
+        // (esconde só o desenho; função e vínculo com o gamepad continuam).
+        SwitchSetting(
+            label = context.getString(R.string.v6_hide_all_virtual_buttons),
+            description = if (padLayout.hideAllVirtualButtons) context.getString(R.string.v6_show_virtual_buttons) else context.getString(R.string.v6_hide_virtual_buttons),
+            checked = padLayout.hideAllVirtualButtons
+        ) { onLayoutChange(padLayout.copy {hideAllVirtualButtons = it}) }
+
+        // ★ v6: editor de overlay Octopus (não-DOS / não-JAVA).
+        if (onOpenOverlayEditor != null && platform != GamePlatform.DOS && platform != GamePlatform.JAVA) {
+            Row(
+                Modifier.fillMaxWidth().clickable { onOpenOverlayEditor() }
+                    .background(Color(0x332F6FB2), RoundedCornerShape(10.dp))
+                    .padding(horizontal = 12.dp, vertical = 10.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Icon(Icons.Rounded.SportsEsports, null, tint = Color(0xFF7ED957))
+                Spacer(Modifier.size(8.dp))
+                Text(context.getString(R.string.v6_overlay_editor_open), color = Color.White, fontSize = 13.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold)
+            }
+            Spacer(Modifier.size(8.dp))
+        }
 
         Spacer(Modifier.size(8.dp))
         Box(modifier = Modifier.fillMaxWidth().height(1.dp).background(Color(0x33FFFFFF)))

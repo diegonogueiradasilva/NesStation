@@ -49,6 +49,7 @@ import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.ArrowForward
 import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.Download
 import androidx.compose.material.icons.rounded.Home
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.Search
@@ -182,6 +183,16 @@ fun WebGameScreen(
     onExit: () -> Unit
 ) {
     val context = LocalContext.current
+
+    // ★ v6: 下载 ROM 并直接导入游戏库（RomDownloadManager）
+    val romDownloadManager = remember { RomDownloadManager(context) }
+    val romDownloads by romDownloadManager.downloads.collectAsState()
+    var showRomDownloads by remember { mutableStateOf(false) }
+    LaunchedEffect(romDownloadManager) {
+        romDownloadManager.onImportFinished = { message: String ->
+            Toast.makeText(context, message, Toast.LENGTH_LONG).show()
+        }
+    }
 
     // 确保 PrefsManager 已初始化（应用启动时也应该调用一次）
     remember { PrefsManager.init(context) }
@@ -537,6 +548,8 @@ fun WebGameScreen(
             if (PrefsManager.pageZoomMode == "manual") applyPageZoom(PrefsManager.pageZoomManual)
             setOnKeyListener { _, _, event -> keyEventHandler(event) }
             injectDocumentStartScripts()
+            // ★ v6: 拦截 ROM 下载 → 下载到 ROM 文件夹并自动导入游戏库
+            romDownloadManager.attachTo(this)
         }
     }
 
@@ -885,6 +898,7 @@ fun WebGameScreen(
                     onHome = { goHome() },
                     onFavorite = { toggleFavorite() },
                     onMenu = { floatingMenuRef.value?.openMenu() },
+                    onDownloads = { showRomDownloads = true },
                     isFavorite = favActive,
                     loading = loadProgress.value in 1 until 100
                 )
@@ -1169,6 +1183,8 @@ fun WebGameScreen(
                 }
             }
             wv.injectDocumentStartScripts()
+            // ★ v6: 拦截 ROM 下载 → 下载到 ROM 文件夹并自动导入游戏库
+            romDownloadManager.attachTo(wv)
 
             // ★ v11/v12: 双指缩放仲裁容器（WebPinchLayout）承载 WebView ——
             //   页面禁缩放（meta/preventDefault）时容器接管手势，动态改写
@@ -1442,6 +1458,15 @@ fun WebGameScreen(
             tabTitleMap.clear()
             webViewRef.value = null
         }
+    }
+
+    // ★ v6: ROM 下载列表（进度 / 结果）
+    if (showRomDownloads) {
+        RomDownloadsDialog(
+            items = romDownloads,
+            onDismiss = { showRomDownloads = false },
+            onClearFinished = { romDownloadManager.clearFinished() }
+        )
     }
 
     // 错误提示
@@ -2326,6 +2351,7 @@ private fun BrowserToolbar(
     onHome: () -> Unit,
     onFavorite: () -> Unit,
     onMenu: () -> Unit,
+    onDownloads: () -> Unit,
     isFavorite: Boolean,
     loading: Boolean
 ) {
@@ -2408,6 +2434,10 @@ private fun BrowserToolbar(
                     keyboardActions = KeyboardActions(onGo = { onGo() })
                 )
             }
+        }
+        // ★ v6: 下载列表（ROM 下载进度 / 结果）
+        IconButton(onClick = onDownloads, modifier = Modifier.size(26.dp)) {
+            Icon(Icons.Rounded.Download, context.getString(R.string.v6_rom_downloads), tint = Color.White, modifier = Modifier.size(14.dp))
         }
         IconButton(onClick = onFavorite, modifier = Modifier.size(26.dp)) {
             Icon(

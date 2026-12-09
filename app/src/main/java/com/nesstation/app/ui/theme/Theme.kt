@@ -62,6 +62,46 @@ private val DarkColors = darkColorScheme(
     outline = Color(0xFF8C93A3),
     error = Color(0xFFFFB4AB)
 )
+// v6: AMOLED - preto puro (0xFF000000) em fundo e superficie. Textos em
+// branco/cinza bem claro para manter contraste legivel; nada de cinza
+// escuro sobre preto. Acentos mantidos, mas clareados para ler no preto.
+private val AmoledColors = darkColorScheme(
+    primary = Color(0xFFFFB4A9),
+    onPrimary = Color(0xFF690002),
+    primaryContainer = Color(0xFF930009),
+    onPrimaryContainer = Color(0xFFFFDAD4),
+    secondary = Color(0xFFCFBCFF),
+    onSecondary = Color(0xFF371E73),
+    secondaryContainer = Color(0xFF1E1B2E),
+    onSecondaryContainer = Color(0xFFEADDFF),
+    tertiary = Color(0xFF7DD8C3),
+    onTertiary = Color(0xFF00382E),
+    background = Color(0xFF000000),
+    onBackground = Color(0xFFF2F2F2),
+    surface = Color(0xFF000000),
+    onSurface = Color(0xFFF2F2F2),
+    surfaceVariant = Color(0xFF121212),
+    onSurfaceVariant = Color(0xFFC9C9C9),
+    outline = Color(0xFF8A8A8A),
+    outlineVariant = Color(0xFF3A3A3A),
+    error = Color(0xFFFFB4AB),
+    onError = Color(0xFF690005),
+    errorContainer = Color(0xFF93000A),
+    onErrorContainer = Color(0xFFFFDAD6),
+    inverseSurface = Color(0xFFF2F2F2),
+    inverseOnSurface = Color(0xFF000000),
+    inversePrimary = Color(0xFFB3261E),
+    scrim = Color(0xFF000000)
+)
+
+// Valores salvos em SettingsRepository.theme (system/light/dark/amoled).
+object AppThemeMode {
+    const val SYSTEM = "system"
+    const val LIGHT = "light"
+    const val DARK = "dark"
+    const val AMOLED = "amoled"
+}
+
 
 private val Pixel = FontFamily.Monospace
 
@@ -78,9 +118,14 @@ private val AppTypography = Typography(
 @Composable
 fun NesTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
+    amoled: Boolean = false,
     content: @Composable () -> Unit
 ) {
-    val colors = if (darkTheme) DarkColors else LightColors
+    val colors = when {
+        amoled -> AmoledColors
+        darkTheme -> DarkColors
+        else -> LightColors
+    }
     MaterialTheme(
         colorScheme = colors,
         typography = AppTypography,

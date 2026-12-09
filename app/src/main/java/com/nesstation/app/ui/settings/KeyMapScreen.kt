@@ -24,8 +24,11 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.Gamepad
 import androidx.compose.material.icons.rounded.Keyboard
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
@@ -68,6 +71,21 @@ data class KeyAction(
         KeyMapStore.get(context, id)?.let { KeyMapStore.keyCodeToLabel(context, it) }
             ?: context.getString(defaultKeyLabelRes)
 }
+
+/**
+ * v6: captura pendente de confirmação — o botão pressionado já dispara
+ * outras ações. [conflictIds] são as ações em conflito (para "Substituir"
+ * remover o vínculo personalizado delas); [conflictNames] são os nomes
+ * exibidos no aviso; [canReplace] é false quando alguma ação em conflito
+ * usa o botão pelo vínculo padrão (que não pode ser removido).
+ */
+private data class PendingCapture(
+    val actionId: String,
+    val keyCode: Int,
+    val conflictIds: List<String>,
+    val conflictNames: List<String>,
+    val canReplace: Boolean
+)
 
 // Per-platform button sets
 private val NES_ACTIONS = listOf(
@@ -537,6 +555,12 @@ fun KeyMapScreen(onBack: () -> Unit) {
     var capturingActionId by remember { mutableStateOf<String?>(null) }
     // Recarrega a lista após aplicar uma predefinição de controle.
     var refreshTick by remember { mutableStateOf(0) }
+    // v6: busca/filtro da lista de ações.
+    var query by remember { mutableStateOf("") }
+    // v6: captura aguardando confirmação de multi-função.
+    var pendingCapture by remember { mutableStateOf<PendingCapture?>(null) }
+    // v6: confirmação do "Redefinir tudo".
+    var showResetConfirm by remember { mutableStateOf(false) }
 
     // ★★ v60 Neon 主题适配（用户反馈"neno 的设置里按键映射主题还是 fsd"）：
     //   Neon 新 UI 模式下本页仍用 FSD 像素风浅色背板 + 深色文字 —— 现按
@@ -653,7 +677,9 @@ fun KeyMapScreen(onBack: () -> Unit) {
             // Predefinições de controle por gênero (estilo J2ME-Loader):
             // Corrida (acelerar R2 / frear L2), Luta (golpes nos ombros),
             // Plataforma (pulo no botão principal) e Padrão (fábrica).
+            // v6: + Tiro, Puzzle, Esporte, Aventura, Arcade e Touch.
             // Aplicam-se ao núcleo e jogador atuais e são salvas na hora.
+            // Bônus v6: o preset não sobrescreve mapeamentos manuais.
             Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
                 Text(
                     context.getString(R.string.preset_title),
@@ -668,7 +694,13 @@ fun KeyMapScreen(onBack: () -> Unit) {
                             GamepadPreset.DEFAULT to context.getString(R.string.preset_default),
                             GamepadPreset.RACING to context.getString(R.string.preset_racing),
                             GamepadPreset.FIGHTING to context.getString(R.string.preset_fighting),
-                            GamepadPreset.PLATFORM to context.getString(R.string.preset_platform)
+                            GamepadPreset.PLATFORM to context.getString(R.string.preset_platform),
+                            GamepadPreset.SHOOTER to context.getString(R.string.v6_preset_shooter),
+                            GamepadPreset.PUZZLE to context.getString(R.string.v6_preset_puzzle),
+                            GamepadPreset.SPORTS to context.getString(R.string.v6_preset_sports),
+                            GamepadPreset.ADVENTURE to context.getString(R.string.v6_preset_adventure),
+                            GamepadPreset.ARCADE to context.getString(R.string.v6_preset_arcade),
+                            GamepadPreset.TOUCH to context.getString(R.string.v6_preset_touch)
                         )
                     ) { (preset, label) ->
                         PlatformTab(
@@ -683,6 +715,27 @@ fun KeyMapScreen(onBack: () -> Unit) {
                     }
                 }
             }
+
+            // v6: busca/filtro da lista de ações (por nome ou id).
+            OutlinedTextField(
+                value = query,
+                onValueChange = { query = it },
+                placeholder = { Text(context.getString(R.string.v6_keymap_search_hint)) },
+                singleLine = true,
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp)
+            )
+
+            // v6: ações visíveis após o filtro + quantas ações compartilham
+            // cada tecla efetiva (personalizada ou padrão). Um botão pode
+            // disparar várias ações (multi-função).
+            val visibleActions = if (query.isBlank()) actions else actions.filter {
+                context.getString(it.nameRes).contains(query, ignoreCase = true) ||
+                    it.id.contains(query, ignoreCase = true)
+            }
+            val effectiveKeyOf: (KeyAction) -> Int =
+                { KeyMapStore.get(context, it.id) ?: it.defaultKeyCode }
+            val sharedCountByKey = actions.groupBy(effectiveKeyOf)
+                .mapValues { it.value.size }
 
             // Action list
             key(refreshTick) {
@@ -710,12 +763,13 @@ fun KeyMapScreen(onBack: () -> Unit) {
                         )
                     }
                 }
-                items(actions, key = { it.id }) { action ->
+                items(visibleActions, key = { it.id }) { action ->
                     KeyMapRow(
                         action = action,
                         currentLabel = action.keyLabel(context),
                         isCapturing = capturingActionId == action.id,
                         isNeon = isNeon,
+                        sharedCount = sharedCountByKey[effectiveKeyOf(action)] ?: 1,
                         onClick = {
                             capturingActionId = if (capturingActionId == action.id) null else action.id
                         }
@@ -726,9 +780,7 @@ fun KeyMapScreen(onBack: () -> Unit) {
                     Spacer(Modifier.size(8.dp))
                     ResetAllButton(
                         isNeon = isNeon,
-                        onClick = {
-                            actions.forEach { KeyMapStore.remove(context, it.id) }
-                        }
+                        onClick = { showResetConfirm = true }
                     )
                 }
             }
@@ -759,8 +811,32 @@ fun KeyMapScreen(onBack: () -> Unit) {
                                     capturingActionId = null
                                     true
                                 } else {
-                                    KeyMapStore.put(context, captureId, keyCode)
-                                    capturingActionId = null
+                                    // v6: se o botão já dispara outras ações
+                                    // (vínculo personalizado ou padrão),
+                                    // pede confirmação de multi-função.
+                                    val conflicts = actions.filter { other ->
+                                        other.id != captureId &&
+                                            (KeyMapStore.get(context, other.id)
+                                                ?: other.defaultKeyCode) == keyCode
+                                    }
+                                    if (conflicts.isEmpty()) {
+                                        KeyMapStore.put(context, captureId, keyCode)
+                                        KeyMapStore.markManual(context, captureId)
+                                        capturingActionId = null
+                                    } else {
+                                        pendingCapture = PendingCapture(
+                                            actionId = captureId,
+                                            keyCode = keyCode,
+                                            conflictIds = conflicts.map { it.id },
+                                            conflictNames = conflicts.map {
+                                                context.getString(it.nameRes)
+                                            },
+                                            canReplace = conflicts.all {
+                                                KeyMapStore.get(context, it.id) != null
+                                            }
+                                        )
+                                        capturingActionId = null
+                                    }
                                     true
                                 }
                             } else {
@@ -793,6 +869,87 @@ fun KeyMapScreen(onBack: () -> Unit) {
                 )
             }
         }
+    }
+
+    // v6: aviso de multi-função — o botão capturado já dispara outras ações.
+    if (pendingCapture != null) {
+        val pending = pendingCapture!!
+        AlertDialog(
+            onDismissRequest = { pendingCapture = null },
+            title = { Text(context.getString(R.string.v6_keymap_conflict_title)) },
+            text = {
+                Text(
+                    context.getString(
+                        R.string.v6_keymap_conflict_args,
+                        KeyMapStore.keyCodeToLabel(context, pending.keyCode),
+                        pending.conflictNames.joinToString(", ")
+                    )
+                )
+            },
+            confirmButton = {
+                Row {
+                    if (pending.canReplace) {
+                        TextButton(onClick = {
+                            // Substituir: devolve as ações em conflito ao
+                            // vínculo padrão e aplica o novo vínculo.
+                            pending.conflictIds.forEach {
+                                KeyMapStore.remove(context, it)
+                                KeyMapStore.unmarkManual(context, it)
+                            }
+                            KeyMapStore.put(context, pending.actionId, pending.keyCode)
+                            KeyMapStore.markManual(context, pending.actionId)
+                            pendingCapture = null
+                            refreshTick++
+                        }) { Text(context.getString(R.string.v6_keymap_conflict_replace)) }
+                    }
+                    TextButton(onClick = {
+                        // Usar mesmo assim: multi-função — o botão passa
+                        // a disparar esta ação E as ações em conflito.
+                        KeyMapStore.put(context, pending.actionId, pending.keyCode)
+                        KeyMapStore.markManual(context, pending.actionId)
+                        pendingCapture = null
+                        refreshTick++
+                    }) { Text(context.getString(R.string.v6_keymap_conflict_keep)) }
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { pendingCapture = null }) {
+                    Text(context.getString(R.string.v6_keymap_conflict_cancel))
+                }
+            }
+        )
+    }
+
+    // v6: confirmação do "Redefinir tudo" (por núcleo/jogador).
+    if (showResetConfirm) {
+        AlertDialog(
+            onDismissRequest = { showResetConfirm = false },
+            title = { Text(context.getString(R.string.v6_keymap_reset_title)) },
+            text = {
+                Text(
+                    context.getString(
+                        R.string.v6_keymap_reset_args,
+                        selectedPlatform.displayName,
+                        currentPlayer + 1
+                    )
+                )
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    actions.forEach {
+                        KeyMapStore.remove(context, it.id)
+                        KeyMapStore.unmarkManual(context, it.id)
+                    }
+                    showResetConfirm = false
+                    refreshTick++
+                }) { Text(context.getString(R.string.v6_keymap_reset_confirm)) }
+            },
+            dismissButton = {
+                TextButton(onClick = { showResetConfirm = false }) {
+                    Text(context.getString(R.string.v6_keymap_conflict_cancel))
+                }
+            }
+        )
     }
 }
 
@@ -865,7 +1022,8 @@ private fun KeyMapRow(
     currentLabel: String,
     isCapturing: Boolean,
     onClick: () -> Unit,
-    isNeon: Boolean = false
+    isNeon: Boolean = false,
+    sharedCount: Int = 1
 ) {
     val context = LocalContext.current
     val interaction = remember { MutableInteractionSource() }
@@ -914,7 +1072,10 @@ private fun KeyMapRow(
                 .padding(horizontal = 12.dp, vertical = 6.dp)
         ) {
             Text(
-                if (isCapturing) context.getString(R.string.ui_waiting_key) else currentLabel,
+                if (isCapturing) context.getString(R.string.ui_waiting_key)
+                // v6: "· ×N" indica multi-função — esta tecla dispara N ações.
+                else if (sharedCount > 1) "$currentLabel · ×$sharedCount"
+                else currentLabel,
                 color = if (isCapturing) Color.White else if (isNeon) Color.White else action.accent,
                 fontSize = 13.sp,
                 fontWeight = FontWeight.SemiBold

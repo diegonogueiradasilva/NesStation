@@ -38,10 +38,12 @@ import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -60,21 +62,32 @@ import com.nesstation.app.core.engine.GbaEngine
 import com.nesstation.app.core.model.GamePlatform
 import com.nesstation.app.core.storage.PadLayoutStore
 import com.nesstation.app.core.storage.LocaleHelper
+import com.nesstation.app.core.storage.SettingsRepository
 import com.nesstation.app.ui.components.AppBackgroundState
 import com.nesstation.app.ui.components.PixelBackdrop
 import com.nesstation.app.ui.neon.Neon
 import com.nesstation.app.ui.neon.NeonUi
+import com.nesstation.app.ui.theme.AppThemeMode
+import kotlinx.coroutines.launch
 
 @Composable
 fun SettingsScreen(
     onBack: () -> Unit,
-    onOpenKeyMap: () -> Unit
+    onOpenKeyMap: () -> Unit,
+    onOpenCoreUpdate: () -> Unit = {}
 ) {
     val context = LocalContext.current
     var padLayout by remember { mutableStateOf(PadLayoutStore.load(context)) }
     var dialogText by remember { mutableStateOf<String?>(null) }
     // 主界面风格全局状态（主页分发器共用；设置页读取前确保已从持久化载入）
     NeonUi.ensureLoaded(context)
+
+    // v6: tema do app (system/light/dark/amoled) — DataStore, aplica na hora.
+    val scope = rememberCoroutineScope()
+    val themeMode by SettingsRepository.themeSafe.collectAsState(initial = "system")
+    val isAmoled = themeMode == AppThemeMode.AMOLED
+    // Cor das notas de rodape: cinza escuro some no preto do AMOLED.
+    val noteColor = if (isAmoled || AppBackgroundState.active) Color.White.copy(alpha = 0.72f) else Color(0xFF4A5568)
 
     // 当前打开的核心设置页（null = 设置主页）。点击「核心设置」里的某个
     // 核心后进入该核心的独立设置页，展示该核心专属的选项。
@@ -250,10 +263,10 @@ fun SettingsScreen(
         context.startActivity(intent)
     }
 
-    Box(modifier = Modifier.fillMaxSize()) {
-        if (!AppBackgroundState.active) PixelBackdrop()
+    Box(modifier = Modifier.fillMaxSize().background(if (isAmoled) Color.Black else Color.Transparent)) {
+        if (!AppBackgroundState.active && !isAmoled) PixelBackdrop()
         // 自定义背景激活时，顶部标题/返回箭头改亮色，避免深色字盖在背景上看不清。
-        val headerTint = if (AppBackgroundState.active) Color.White else Color(0xFF1E2A3A)
+        val headerTint = if (AppBackgroundState.active || isAmoled) Color.White else Color(0xFF1E2A3A)
         Column(modifier = Modifier.fillMaxSize()) {
             Row(
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
@@ -297,7 +310,37 @@ fun SettingsScreen(
                             }
                             Text(
                                 context.getString(R.string.language_note),
-                                color = if (AppBackgroundState.active) Color.White.copy(alpha = 0.72f) else Color(0xFF4A5568),
+                                color = noteColor,
+                                fontSize = 11.sp,
+                                lineHeight = 15.sp,
+                                modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp)
+                            )
+                        }
+                    }
+
+                    // === Tema (claro / escuro / AMOLED preto puro) ===
+                    // v6: a escolha persiste em SettingsRepository.theme e
+                    // aplica no app inteiro na hora (MainActivity coleta o
+                    // flow); sem recriar a Activity.
+                    item {
+                        SettingsSection(context.getString(R.string.v6_theme_title)) {
+                            DropdownRow(
+                                context.getString(R.string.v6_theme_title),
+                                listOf(
+                                    AppThemeMode.SYSTEM to context.getString(R.string.v6_theme_system),
+                                    AppThemeMode.LIGHT to context.getString(R.string.v6_theme_light),
+                                    AppThemeMode.DARK to context.getString(R.string.v6_theme_dark),
+                                    AppThemeMode.AMOLED to context.getString(R.string.v6_theme_amoled)
+                                ),
+                                themeMode
+                            ) { code ->
+                                scope.launch {
+                                    try { SettingsRepository.setTheme(code) } catch (_: Exception) { }
+                                }
+                            }
+                            Text(
+                                context.getString(R.string.v6_theme_note),
+                                color = noteColor,
                                 fontSize = 11.sp,
                                 lineHeight = 15.sp,
                                 modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp)
@@ -431,6 +474,7 @@ fun SettingsScreen(
                                 )
                             }
                             SettingsRow(context.getString(R.string.ui_keymap), if (isTv) context.getString(R.string.ui_keymap_tv) else context.getString(R.string.ui_keymap_sub), trailing = { Arrow() }) { onOpenKeyMap() }
+                            SettingsRow(context.getString(R.string.v6_core_update_title), context.getString(R.string.v6_core_update_subtitle), trailing = { Arrow() }) { onOpenCoreUpdate() }
                             // Controles físicos conectados (USB-C/OTG e Bluetooth).
                             // O Android entrega os dois transportes como KeyEvent,
                             // então o mapeamento em "按键映射" vale para ambos.
@@ -459,7 +503,7 @@ fun SettingsScreen(
                             Text(
                                 context.getString(R.string.ui_save_unified_hint) +
                                 context.getString(R.string.ui_save_romdir_hint),
-                                color = if (AppBackgroundState.active) Color.White.copy(alpha = 0.72f) else Color(0xFF4A5568),
+                                color = noteColor,
                                 fontSize = 11.sp,
                                 lineHeight = 15.sp,
                                 modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp)
@@ -525,7 +569,7 @@ fun SettingsScreen(
                             }
                             Text(
                                 context.getString(R.string.ui_tile_icon_hint),
-                                color = if (AppBackgroundState.active) Color.White.copy(alpha = 0.72f) else Color(0xFF4A5568),
+                                color = noteColor,
                                 fontSize = 11.sp,
                                 lineHeight = 15.sp,
                                 modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp)
@@ -568,18 +612,27 @@ fun SettingsScreen(
 }
 
 @Composable
+private fun isAmoledTheme(): Boolean {
+    val themeMode by SettingsRepository.themeSafe.collectAsState(initial = "system")
+    return themeMode == AppThemeMode.AMOLED
+}
+
+@Composable
 internal fun SettingsSection(title: String, content: @Composable () -> Unit) {
     // 自定义背景(图片/视频)激活时改用半透明深色玻璃卡片；★ Neon 新UI 模式下
     // 同样使用 Neon 深色玻璃卡（核心设置子页经此自动统一 Neon 风格）。
     val onCustomBg = AppBackgroundState.active
     val neon = NeonUi.isNeon
+    val amoled = isAmoledTheme()
     val cardBg = when {
         neon -> Color(0xE60A1020)
+        amoled -> Color(0xFF0D0D0D)
         onCustomBg -> Color.Black.copy(alpha = 0.42f)
         else -> Color.White.copy(alpha = 0.65f)
     }
     val titleColor = when {
         neon -> Neon.Text
+        amoled -> Color.White
         onCustomBg -> Color.White
         else -> Color(0xFF1E2A3A)
     }
@@ -608,19 +661,23 @@ internal fun SettingsRow(
     val focused by interaction.collectIsFocusedAsState()
     val onCustomBg = AppBackgroundState.active
     val neon = NeonUi.isNeon
+    val amoled = isAmoledTheme()
     val rowBg = when {
         focused && neon -> Neon.BgPanelHi
+        focused && amoled -> Color.White.copy(alpha = 0.08f)
         focused && onCustomBg -> Color.White.copy(alpha = 0.14f)
         focused -> Color.White.copy(alpha = 0.85f)
         else -> Color.Transparent
     }
     val titleColor = when {
         neon -> Neon.TextHi
+        amoled -> Color(0xFFF2F2F2)
         onCustomBg -> Color.White
         else -> Color(0xFF1E2A3A)
     }
     val subtitleColor = when {
         neon -> Neon.TextDim
+        amoled -> Color(0xFFC9C9C9)
         onCustomBg -> Color.White.copy(alpha = 0.72f)
         else -> Color(0xFF4A5568)
     }
@@ -656,18 +713,25 @@ internal fun DropdownRow(
     val focused by interaction.collectIsFocusedAsState()
     val onCustomBg = AppBackgroundState.active
     val neon = NeonUi.isNeon
+    val amoled = isAmoledTheme()
     val rowBg = when {
         focused && neon -> Neon.BgPanelHi
+        focused && amoled -> Color.White.copy(alpha = 0.08f)
         focused && onCustomBg -> Color.White.copy(alpha = 0.14f)
         focused -> Color.White.copy(alpha = 0.85f)
         else -> Color.Transparent
     }
     val labelColor = when {
         neon -> Neon.TextHi
+        amoled -> Color(0xFFF2F2F2)
         onCustomBg -> Color.White
         else -> Color(0xFF1E2A3A)
     }
-    val valueColor = if (neon) Neon.Accent else Color(0xFFE74C3C)
+    val valueColor = when {
+        neon -> Neon.Accent
+        amoled -> Color(0xFFFF8A7A)
+        else -> Color(0xFFE74C3C)
+    }
 
     Row(
         modifier = Modifier
@@ -690,17 +754,25 @@ internal fun DropdownRow(
     }
 }
 
-@Composable internal fun Arrow() = Icon(Icons.Rounded.ChevronRight, contentDescription = null,
-    tint = when {
-        NeonUi.isNeon -> Neon.TextDim
-        AppBackgroundState.active -> Color.White.copy(alpha = 0.72f)
-        else -> Color(0xFF4A5568)
-    },
-    modifier = Modifier.size(18.dp))
-@Composable internal fun ValueText(v: String) = Text(v,
-    color = when {
-        NeonUi.isNeon -> Neon.Text
-        AppBackgroundState.active -> Color.White.copy(alpha = 0.72f)
-        else -> Color(0xFF4A5568)
-    },
-    fontSize = 12.sp)
+@Composable internal fun Arrow() {
+    val amoled = isAmoledTheme()
+    Icon(Icons.Rounded.ChevronRight, contentDescription = null,
+        tint = when {
+            NeonUi.isNeon -> Neon.TextDim
+            amoled -> Color(0xFFC9C9C9)
+            AppBackgroundState.active -> Color.White.copy(alpha = 0.72f)
+            else -> Color(0xFF4A5568)
+        },
+        modifier = Modifier.size(18.dp))
+}
+@Composable internal fun ValueText(v: String) {
+    val amoled = isAmoledTheme()
+    Text(v,
+        color = when {
+            NeonUi.isNeon -> Neon.Text
+            amoled -> Color(0xFFC9C9C9)
+            AppBackgroundState.active -> Color.White.copy(alpha = 0.72f)
+            else -> Color(0xFF4A5568)
+        },
+        fontSize = 12.sp)
+}

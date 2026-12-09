@@ -39,6 +39,48 @@ object KeyMapStore {
         prefs(ctx).edit().remove(actionId).apply()
     }
 
+    /**
+     * Multi-função (v6): todas as ações ligadas a [keyCode] — isto é,
+     * todas as ações cujo vínculo personalizado é [keyCode]. Várias ações
+     * podem apontar para o mesmo keyCode e o motor dispara todas elas
+     * (ver o patch de `resolveKeyBits` em EmulatorScreen.kt).
+     * Retorna os ids das ações (ex.: ["nes_a_p1", "nes_ta_p1"]).
+     * Vínculos padrão (sem entrada no prefs) não aparecem aqui.
+     */
+    fun getActionsForKey(ctx: Context, keyCode: Int): List<String> {
+        val out = mutableListOf<String>()
+        for ((actionId, value) in prefs(ctx).all) {
+            if (value is Int && value == keyCode) out.add(actionId)
+        }
+        return out.sorted()
+    }
+
+    /** Ids das ações que usam [keyCode] (alias de [getActionsForKey]). */
+    fun isKeyCodeUsed(ctx: Context, keyCode: Int): List<String> =
+        getActionsForKey(ctx, keyCode)
+
+    // Bônus v6: marca ações mapeadas à mão pelo usuário, para que a troca
+    // de preset não as sobrescreva. Um preset só muda ações do preset que
+    // o usuário nunca mapeou manualmente. "Redefinir tudo" limpa as marcas.
+    private const val MANUAL_PREFS_NAME = "keymap_manual_v1"
+
+    private fun manualPrefs(ctx: Context) =
+        ctx.getSharedPreferences(MANUAL_PREFS_NAME, Context.MODE_PRIVATE)
+
+    /** Marca [actionId] como mapeada manualmente pelo usuário. */
+    fun markManual(ctx: Context, actionId: String) {
+        manualPrefs(ctx).edit().putBoolean(actionId, true).apply()
+    }
+
+    /** Desmarca o mapeamento manual de [actionId]. */
+    fun unmarkManual(ctx: Context, actionId: String) {
+        manualPrefs(ctx).edit().remove(actionId).apply()
+    }
+
+    /** true se [actionId] foi mapeada à mão pelo usuário. */
+    fun isManual(ctx: Context, actionId: String): Boolean =
+        manualPrefs(ctx).getBoolean(actionId, false)
+
     /** Human-readable label for an Android keyCode, in the app language. */
     fun keyCodeToLabel(ctx: Context, keyCode: Int): String {
         return when (keyCode) {

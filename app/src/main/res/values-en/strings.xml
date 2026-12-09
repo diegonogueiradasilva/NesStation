@@ -537,6 +537,20 @@
 
     <string name="language_title">Language</string>
 
+
+
+    <string name="v6_theme_title">Theme</string>
+
+    <string name="v6_theme_system">Automatic (system)</string>
+
+    <string name="v6_theme_light">Light</string>
+
+    <string name="v6_theme_dark">Dark</string>
+
+    <string name="v6_theme_amoled">AMOLED (pure black)</string>
+
+    <string name="v6_theme_note">The AMOLED theme uses pure black and saves battery on OLED screens. It applies right away, app-wide.</string>
+
     <string name="preset_applied">Preset applied: %1$s</string>
 
     <string name="preset_default">Default</string>
@@ -554,6 +568,21 @@
     <string name="preset_racing_hint">Accelerate on R2, brake on L2</string>
 
     <string name="preset_title">Controller presets</string>
+    <string name="v6_preset_shooter">Shooter</string>
+    <string name="v6_preset_puzzle">Puzzle</string>
+    <string name="v6_preset_sports">Sports</string>
+    <string name="v6_preset_adventure">Adventure</string>
+    <string name="v6_preset_arcade">Arcade</string>
+    <string name="v6_preset_touch">Touch</string>
+    <string name="v6_keymap_search_hint">Search actions…</string>
+    <string name="v6_keymap_conflict_title">Button already in use</string>
+    <string name="v6_keymap_conflict_args">The %1$s button also triggers %2$s. Use the same button for both actions?</string>
+    <string name="v6_keymap_conflict_keep">Use anyway</string>
+    <string name="v6_keymap_conflict_replace">Replace</string>
+    <string name="v6_keymap_conflict_cancel">Cancel</string>
+    <string name="v6_keymap_reset_title">Reset everything?</string>
+    <string name="v6_keymap_reset_args">Remove all custom mappings for %1$s (Player %2$d)?</string>
+    <string name="v6_keymap_reset_confirm">Reset</string>
 
     <string name="ui_about">About</string>
 
@@ -790,6 +819,50 @@
     <string name="ui_show">Show</string>
 
     <string name="ui_show_fps">Show FPS</string>
+    <string name="v6_screen_fit_section">Screen format</string>
+    <string name="v6_screen_fit_mode">Screen format</string>
+    <string name="v6_screen_fit_fit">Fit</string>
+    <string name="v6_screen_fit_fill">Fill</string>
+    <string name="v6_screen_fit_stretch">Stretch</string>
+    <string name="v6_screen_fit_original">Original size</string>
+    <string name="v6_screen_fit_4_3">4:3</string>
+    <string name="v6_screen_fit_16_9">16:9</string>
+    <string name="v6_screen_fit_full_cut">Full screen with crop</string>
+    <string name="v6_hide_all_virtual_buttons">Hide all virtual buttons</string>
+    <string name="v6_hide_virtual_buttons">Hide virtual buttons</string>
+    <string name="v6_show_virtual_buttons">Show virtual buttons</string>
+    <string name="v6_overlay_editor_title">Edit on-screen controls</string>
+    <string name="v6_overlay_editor_save">Save</string>
+    <string name="v6_overlay_editor_cancel">Cancel</string>
+    <string name="v6_overlay_editor_reset">Reset layout</string>
+    <string name="v6_overlay_editor_size">Size</string>
+    <string name="v6_overlay_editor_alpha">Transparency</string>
+    <string name="v6_overlay_editor_bind_gamepad">Bind gamepad</string>
+    <string name="v6_overlay_editor_listening">Press a gamepad button…</string>
+    <string name="v6_overlay_editor_function">Function</string>
+    <string name="v6_overlay_editor_bound">Bound to</string>
+    <string name="v6_overlay_editor_default_bind">Default</string>
+    <string name="v6_overlay_editor_hint">Drag to move · pinch to resize · tap a button to select it</string>
+    <string name="v6_overlay_editor_saved">Layout saved</string>
+    <string name="v6_overlay_editor_reset_done">Layout reset to default</string>
+    <string name="v6_overlay_editor_no_bind">No gamepad binding</string>
+    <string name="v6_overlay_editor_open">Edit on-screen controls</string>
+    <string name="v6_video_filter">Image filter</string>
+    <string name="v6_filter_off">Off</string>
+    <string name="v6_filter_scanlines">Scanlines</string>
+    <string name="v6_filter_crt">CRT</string>
+    <string name="v6_filter_lcd">LCD</string>
+    <string name="v6_filter_grid">Grid</string>
+    <string name="v6_filter_vignette">Vignette</string>
+    <string name="v6_filter_ntsc">NTSC</string>
+    <string name="v6_filter_dot">Dot matrix</string>
+    <string name="v6_filter_tv">Retro TV</string>
+    <string name="v6_filter_bilinear">Bilinear (smoothing)</string>
+    <string name="v6_filter_pixel">Pixel art (sharp)</string>
+    <string name="v6_filter_hq2x">HQ2X</string>
+    <string name="v6_filter_xbr">XBR</string>
+    <string name="v6_filter_hq4x">HQ4X</string>
+    <string name="v6_filter_4xbr">4XBR</string>
 
     <string name="ui_start_game">Start game</string>
 
@@ -982,4 +1055,172 @@
     <string name="key_name_vi">VI</string>
 
     <string name="key_label_select_d">Select (\"D\")</string>
+    <string name="v6_rom_downloads">ROM downloads</string>
+
+    <string name="v6_rom_download_started">Downloading ROM: %1$s</string>
+
+    <string name="v6_rom_imported">ROM downloaded and imported: %1$s</string>
+
+    <string name="v6_rom_imported_many">Imported %1$d ROMs: %2$s</string>
+
+    <string name="v6_rom_download_failed">Failed to download the ROM: %1$s</string>
+
+    <string name="v6_rom_unsupported_file">Unsupported format for import: %1$s</string>
+
+    <string name="v6_rom_status_downloading">Downloading… %1$d%%</string>
+
+    <string name="v6_rom_status_queued">Queued…</string>
+
+    <string name="v6_rom_status_imported">Imported to library</string>
+
+    <string name="v6_rom_status_failed">Failed</string>
+
+    <string name="v6_rom_clear_finished">Clear finished</string>
+
+    <string name="v6_rom_no_downloads">No ROM downloads yet</string>
+
+    <string name="v6_rom_zip_no_rom">The ZIP file contains no recognizable ROMs</string>
+
+    <string name="v6_rom_error_http">network or HTTP error</string>
+
+    <string name="v6_rom_error_space">insufficient storage space</string>
+
+    <string name="v6_rom_error_file">error saving the file</string>
+
+    <string name="v6_rom_error_unknown">unknown error</string>
+
+    <string name="v6_rom_empty_file">The downloaded file is empty or invalid</string>
+
+    <string name="v6_rom_unsupported_scheme">Download links of this type are not supported yet</string>
+
+    <string name="v6_rom_generic_started">Starting download: %1$s</string>
+
+    <string name="v6_rom_saved">Saved: %1$s</string>
+
+    <string name="v6_rom_getting_content">Getting the download content…</string>
+
+    <string name="v6_rom_download_failed_generic">Download failed: %1$s</string>
+
+    <string name="v6_core_update_title">Core updates</string>
+    <string name="v6_core_update_back">Back</string>
+    <string name="v6_core_update_restart_note">After updating or restoring a core, close and reopen the app for the change to take effect.</string>
+    <string name="v6_core_update_update_all">Update all</string>
+    <string name="v6_core_update_ok_count">updated</string>
+    <string name="v6_core_update_fail_count">failed</string>
+    <string name="v6_core_update_updatable_title">Cores that can be updated by download</string>
+    <string name="v6_core_update_source_buildbot">Source: libretro buildbot (nightly builds)</string>
+    <string name="v6_core_update_check">Check for updates</string>
+    <string name="v6_core_update_download">Update</string>
+    <string name="v6_core_update_restore">Restore original</string>
+    <string name="v6_core_update_bundled">Bundled version</string>
+    <string name="v6_core_update_installed">Installed version</string>
+    <string name="v6_core_update_original">Original (bundled in the APK)</string>
+    <string name="v6_core_update_available">Update available</string>
+    <string name="v6_core_update_uptodate">Already up to date</string>
+    <string name="v6_core_update_checking">Checking…</string>
+    <string name="v6_core_update_downloading">Downloading…</string>
+    <string name="v6_core_update_success">Core updated. Restart the app to use the new version.</string>
+    <string name="v6_core_update_failed">Failed to update the core</string>
+    <string name="v6_core_update_invalid_so">Invalid file: not a valid core .so (arm64 ELF).</string>
+    <string name="v6_core_update_no_network">Cannot reach the core server. Check your internet connection.</string>
+    <string name="v6_core_update_restored">Original core restored. Restart the app.</string>
+    <string name="v6_core_update_static_title">Cores built into the app</string>
+    <string name="v6_core_update_static_note">These cores are compiled into the app and cannot be replaced by download. A newer version of them only comes with a new build of the app.</string>
+    <string name="v6_core_update_custom_title">Custom cores</string>
+    <string name="v6_core_update_custom_note">Core .so files you added are stored here. Using them in the engine still needs an engine update — for now, only listing and removal work.</string>
+    <string name="v6_core_update_add">Add core</string>
+    <string name="v6_core_update_custom_name">Core name</string>
+    <string name="v6_core_update_custom_platform">Platform</string>
+    <string name="v6_core_update_custom_saved">Custom core saved.</string>
+    <string name="v6_core_update_custom_removed">Custom core removed.</string>
+    <string name="v6_core_update_remove">Remove</string>
+    <string name="v6_core_update_save">Save</string>
+    <string name="v6_core_update_cancel">Cancel</string>
+    <string name="v6_core_update_confirm_title">Confirm</string>
+    <string name="v6_core_update_confirm_restore">Restore the original core? The downloaded version will be deleted.</string>
+    <string name="v6_core_update_subtitle">Download newer libretro core builds</string>
+
+    <!-- v6: J2ME gamepad (perfis/presets/mapeamento) + editor de botoes na tela -->
+    <string name="v6_j2me_applied_live">Applied instantly — no need to restart the game</string>
+    <string name="v6_j2me_button_alpha">Transparency</string>
+    <string name="v6_j2me_button_size">Size</string>
+    <string name="v6_j2me_cancel">Cancel</string>
+    <string name="v6_j2me_clear">Clear</string>
+    <string name="v6_j2me_close">Close</string>
+    <string name="v6_j2me_default_binding">Default</string>
+    <string name="v6_j2me_default_key">Default gamepad key</string>
+    <string name="v6_j2me_dpad">D-pad</string>
+    <string name="v6_j2me_edit_controls">Edit on-screen controls</string>
+    <string name="v6_j2me_editor_hint">Drag a button to move it. Tap to select.</string>
+    <string name="v6_j2me_editor_title">Edit on-screen controls</string>
+    <string name="v6_j2me_exclusive_hint">A button cannot be both a key and a touch at the same time: mapping one side clears the other.</string>
+    <string name="v6_j2me_export_done">Profile exported</string>
+    <string name="v6_j2me_function">Function</string>
+    <string name="v6_j2me_hidden_note">Hidden button: only the drawing disappears — the key and its gamepad binding keep working.</string>
+    <string name="v6_j2me_hide_all">Hide all</string>
+    <string name="v6_j2me_hide_button">Hide this button</string>
+    <string name="v6_j2me_hide_buttons">Hide buttons</string>
+    <string name="v6_j2me_import_done">Profile imported</string>
+    <string name="v6_j2me_import_error">Could not import: invalid file</string>
+    <string name="v6_j2me_key_down">Down</string>
+    <string name="v6_j2me_key_end">End</string>
+    <string name="v6_j2me_key_fire">Fire</string>
+    <string name="v6_j2me_key_left">Left</string>
+    <string name="v6_j2me_key_pound">#</string>
+    <string name="v6_j2me_key_right">Right</string>
+    <string name="v6_j2me_key_soft_left">Soft left</string>
+    <string name="v6_j2me_key_soft_right">Soft right</string>
+    <string name="v6_j2me_key_star">*</string>
+    <string name="v6_j2me_key_up">Up</string>
+    <string name="v6_j2me_keys_hint">Tap a key, then press a gamepad button to bind it.</string>
+    <string name="v6_j2me_keys_title">J2ME keys</string>
+    <string name="v6_j2me_map_gamepad">Map gamepad</string>
+    <string name="v6_j2me_mapper_title">Map gamepad (Java)</string>
+    <string name="v6_j2me_no_profiles">No saved profiles for this game</string>
+    <string name="v6_j2me_preset_adventure">Adventure</string>
+    <string name="v6_j2me_preset_adventure_desc">Attack, jump and use items. For adventure and action RPGs.</string>
+    <string name="v6_j2me_preset_arcade">Arcade</string>
+    <string name="v6_j2me_preset_arcade_desc">D-pad and one action button. For arcade classics.</string>
+    <string name="v6_j2me_preset_default">Default</string>
+    <string name="v6_j2me_preset_default_desc">Generic mapping that works for most games.</string>
+    <string name="v6_j2me_preset_fighting">Fighting</string>
+    <string name="v6_j2me_preset_fighting_desc">Strikes on the shoulder buttons. For fighting games.</string>
+    <string name="v6_j2me_preset_platform">Platform</string>
+    <string name="v6_j2me_preset_platform_desc">Jump on the main button. For platformers and 2D adventures.</string>
+    <string name="v6_j2me_preset_puzzle">Puzzle</string>
+    <string name="v6_j2me_preset_puzzle_desc">Move calmly and confirm. For puzzles and cards.</string>
+    <string name="v6_j2me_preset_racing">Racing</string>
+    <string name="v6_j2me_preset_racing_desc">Accelerate on R2, brake on L2. For racing games.</string>
+    <string name="v6_j2me_preset_shooter">Shooter</string>
+    <string name="v6_j2me_preset_shooter_desc">Shoot on R2 and aim with the D-pad. For shooters and shmups.</string>
+    <string name="v6_j2me_preset_sports">Sports</string>
+    <string name="v6_j2me_preset_sports_desc">Pass, shoot and run. For soccer and sports.</string>
+    <string name="v6_j2me_preset_suggested">Suggested for this game</string>
+    <string name="v6_j2me_preset_title">Genre preset</string>
+    <string name="v6_j2me_preset_touch">Touch</string>
+    <string name="v6_j2me_preset_touch_desc">Gamepad buttons tap the game screen. For touch games.</string>
+    <string name="v6_j2me_profile_delete">Delete</string>
+    <string name="v6_j2me_profile_delete_confirm">Delete profile \"%1$s\"?</string>
+    <string name="v6_j2me_profile_duplicate">Duplicate</string>
+    <string name="v6_j2me_profile_export">Export</string>
+    <string name="v6_j2me_profile_import">Import</string>
+    <string name="v6_j2me_profile_name_hint">Profile name</string>
+    <string name="v6_j2me_profile_name_taken">A profile with this name already exists</string>
+    <string name="v6_j2me_profile_new">New profile</string>
+    <string name="v6_j2me_profile_rename">Rename</string>
+    <string name="v6_j2me_profile_replace_confirm">A profile with this name already exists. Replace?</string>
+    <string name="v6_j2me_profiles_title">Profiles for this game</string>
+    <string name="v6_j2me_remap_button">Remap</string>
+    <string name="v6_j2me_reset_layout">Reset layout</string>
+    <string name="v6_j2me_show_all">Show all</string>
+    <string name="v6_j2me_show_button">Show this button</string>
+    <string name="v6_j2me_show_buttons">Show buttons</string>
+    <string name="v6_j2me_tab_gamepad">Gamepad</string>
+    <string name="v6_j2me_tab_phone">Keyboard</string>
+    <string name="v6_j2me_touch_hint">Tap a button, tap the point on the preview, then press the gamepad button.</string>
+    <string name="v6_j2me_touch_none">No touch</string>
+    <string name="v6_j2me_touch_only">Bind it by touch on the Map gamepad screen.</string>
+    <string name="v6_j2me_touch_title">On-screen touch buttons</string>
+    <string name="v6_j2me_touch_waiting_point">Now tap the point on the screen</string>
+    <string name="v6_j2me_waiting_button">Press a gamepad button…</string>
 </resources>

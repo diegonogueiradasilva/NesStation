@@ -198,3 +198,36 @@ O `package` deve ser `com.nesstation.app` e a versão 4.3.
 - `app/src/main/java/com/nesstation/app/ui/settings/GamepadPresets.kt`
   — predefinições Corrida / Luta / Plataforma / Padrão.
 - `app/src/main/res/values-en/strings.xml` — inglês (626 chaves).
+
+## Novidades da v6 (2026-12-08)
+
+- **Núcleos:** inventário das versões embutidas (FCEUX 2.2.3, Snes9x 1.63,
+  mGBA 0.11.0, melonDS 1.1, Cemu 2.0.0, Eden snapshot 2026-10). O submódulo
+  fceumm não existe mais (o NES virou fceux estático); nenhuma árvore vendada
+  foi tocada para não quebrar o build.
+- **Atualizador de núcleos no app:** Configurações → Atualização de núcleos.
+  Procura e baixa builds novos dos 7 núcleos libretro do buildbot do libretro
+  (arm64-v8a, validação ELF + `retro_init` + `e_machine` ARM64), instala como
+  override e restaura o original. Núcleos estáticos só atualizam com nova
+  compilação do app. Troca exige reiniciar o app.
+- **J2ME estilo J2ME-Loader v5:** 10 presets por gênero, perfis salvos por
+  jogo, mapeamento ao vivo, mapeamento por toque e editor de botões, no menu
+  do jogo (⋮ → "Mapear controle" / "Editar controles na tela").
+- **Overlay estilo Octopus:** botões virtuais móveis, redimensionáveis e com
+  transparência ajustável, salvos por jogo; toque no botão + botão do gamepad
+  para vincular. Vale para todos os núcleos.
+- **Ocultar/mostrar botões:** um só controle alterna (menu ⋮ e configurações).
+  Botão oculto só some o desenho — função e mapeamento continuam ativos.
+- **Remapeamento total:** um botão do gamepad pode disparar várias funções;
+  todos os botões remapeáveis, com aviso de conflito, busca e redefinir tudo.
+- **Formatos de tela:** Ajustar, Preencher, Esticar, Original, 4:3, 16:9 e
+  Tela cheia com corte, por jogo/núcleo.
+- **Filtros de imagem:** CRT, scanlines, LCD, grade, vinheta, NTSC, bilinear
+  e pixel art, por jogo/núcleo. Scale2x em software não entrou (custo de CPU).
+- **Baixar ROMs no navegador:** links de ROM baixam e importam direto para a
+  biblioteca (com descompactação de .zip).
+- **Tema AMOLED:** preto puro no app inteiro, em Configurações → Tema.
+- **Limitações:** dígitos 0–9, `*` e `#` do J2ME não são vinculáveis ao
+  gamepad (não há ação JAVA para eles); PSX sem L2/R2/L3/R3 no motor; o
+  `dlopen` de núcleo atualizado nunca foi testado em aparelho real (se falhar,
+  volta o embutido); modo Neon não tem a opção de tema nas configurações.
