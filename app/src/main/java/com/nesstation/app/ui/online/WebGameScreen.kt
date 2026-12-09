@@ -2571,10 +2571,12 @@ private fun BrowserHomeOverlay(
 
     // 背景位图（图片模式）—— remember 缓存，随路径变化重建
     val bgBitmap = remember(bgImagePath) {
-        if (bgImagePath.isNullOrBlank()) null
+        // Captura local: bgImagePath e var delegada (by remember), sem smart cast.
+        val path = bgImagePath
+        if (path.isNullOrBlank()) null
         else try {
             // v7 polimento: imagem de fundo com amostragem (era resolucao total).
-            if (java.io.File(bgImagePath).exists()) com.nesstation.app.ui.fsd.FsdImaging.decodeFile(bgImagePath, 1280, 1280) else null
+            if (java.io.File(path).exists()) com.nesstation.app.ui.fsd.FsdImaging.decodeFile(path, 1280, 1280) else null
         } catch (_: Exception) { null }
     }
 

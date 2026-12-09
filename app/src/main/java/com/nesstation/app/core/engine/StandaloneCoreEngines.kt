@@ -203,5 +203,5 @@ interface DcCoreEngine : EmulatorEngine {
      * >0 时把模拟线程步进频率硬限制到该值（不高于核心刷新率）。
      * 部分游戏在满速下逻辑超速，用户可降到 30/50 帧恢复原手感。
      */
-    fun setFrameLimit(hz: Int)
+    override fun setFrameLimit(hz: Int)
 }

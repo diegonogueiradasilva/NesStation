@@ -583,7 +583,7 @@ interface PspCoreEngine : EmulatorEngine {
      * 前端帧数限制（Hz）。0 = 跟随游戏制式（NTSC 59.94）不限速；
      * >0 时把模拟线程步进频率硬限制到该值（语义同 DcCoreEngine）。
      */
-    fun setFrameLimit(hz: Int)
+    override fun setFrameLimit(hz: Int)
 
     /**
      * 原始触摸直通（历史接口 —— libretro 化后 PPSSPP 自带覆盖层已移除，

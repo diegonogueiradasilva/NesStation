@@ -28,6 +28,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.nesstation.app.R
 import com.nesstation.app.battle.BattleSession
 import com.nesstation.app.battle.NetplayController
 import com.nesstation.app.core.model.GameEntry

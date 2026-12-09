@@ -69,6 +69,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
+import androidx.compose.material.icons.rounded.Email
+import com.nesstation.app.R
 import com.nesstation.app.battle.BattleApi
 import com.nesstation.app.battle.BattleRomStore
 import com.nesstation.app.battle.BattleSession
@@ -346,7 +348,7 @@ fun BattleScreen(
                 }
                 // v7: entrar numa sala com código de convite.
                 IconButton(onClick = onOpenInvite) {
-                    Icon(Icons.Rounded.Mail, contentDescription = context.getString(R.string.v7_netplay_invite_title), tint = Accent2)
+                    Icon(Icons.Rounded.Email, contentDescription = context.getString(R.string.v7_netplay_invite_title), tint = Accent2)
                 }
             }
 
