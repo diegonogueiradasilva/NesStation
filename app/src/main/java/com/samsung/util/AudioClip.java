@@ -47,11 +47,9 @@ public class AudioClip {
 			throw new NullPointerException();
 		}
 		InputStream stream = AppClassLoader.getResourceAsStream(null, filename);
-		try {
-			player = Manager.createPlayer(stream, "audio/midi");
-		} catch (MediaException e) {
-			throw new RuntimeException(e);
-		}
+		// v8: Manager.createPlayer(InputStream, String) na 1.9.1 declara só IOException;
+		// o catch (MediaException) era inalcançável e quebrava o javac.
+		player = Manager.createPlayer(stream, "audio/midi");
 	}
 
 	public AudioClip(int type, byte[] audioData, int audioOffset, int audioLength) {
@@ -70,8 +68,6 @@ public class AudioClip {
 			player = Manager.createPlayer(stream, "audio/midi");
 		} catch (IOException e) {
 			Log.e(TAG, "AudioClip: ", e);
-		} catch (MediaException e) {
-			throw new RuntimeException(e);
 		}
 	}
 

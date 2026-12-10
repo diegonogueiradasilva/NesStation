@@ -30,11 +30,9 @@ public class Sound {
 		if (data == null) {
 			throw new NullPointerException("sound data is null!");
 		}
-		try {
-			player = Manager.createPlayer(new ByteArrayInputStream(data), "audio/xmf");
-		} catch (MediaException e) {
-			throw new RuntimeException(e);
-		}
+		// v8: Manager.createPlayer(InputStream, String) na 1.9.1 declara só IOException;
+		// o catch (MediaException) era inalcançável e quebrava o javac.
+		player = Manager.createPlayer(new ByteArrayInputStream(data), "audio/xmf");
 		try {
 			player.realize();
 		} catch (MediaException e) {
