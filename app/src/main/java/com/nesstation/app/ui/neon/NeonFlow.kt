@@ -229,7 +229,8 @@ fun NeonFlow(
                 (itemWidth * centerScale * fitScale / 2).toPx()
             }
             val marginPx = with(LocalDensity.current) { 8.dp.toPx() }
-            val halfW = with(LocalDensity.current) { (maxWidth / 2).toPx() }
+            val halfWidthDp = maxWidth / 2
+            val halfW = with(LocalDensity.current) { halfWidthDp.toPx() }
             val rightSteps = ((halfW - biasPx - centerHalfPx - marginPx) / stepPx)
                 .toInt().coerceAtLeast(0).coerceAtMost(visibleHalfWindow)
             val leftSteps = ((halfW + biasPx - centerHalfPx - marginPx) / stepPx)

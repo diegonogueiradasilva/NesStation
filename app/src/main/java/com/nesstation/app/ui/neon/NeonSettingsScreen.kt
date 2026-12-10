@@ -108,7 +108,6 @@ import kotlinx.coroutines.launch
  * 全局背景、视频缩放/滤镜、横竖屏、高质量缩放/帧率、屏幕手柄/玩家切换/
  * 按键映射、存档方式/存储权限/应用详情、14 核心设置入口、关于。
  */
-@Composable
 /**
  * v8: uma categoria da tela Neon = chave + rótulo + ícone + acento + conteúdo.
  * As 9 categorias são as mesmas do FSD ([com.nesstation.app.ui.settings.SettingsSections]).
@@ -121,6 +120,7 @@ private data class NeonCat(
     val content: @Composable () -> Unit
 )
 
+@Composable
 fun NeonSettingsScreen(
     onBack: () -> Unit,
     onOpenKeyMap: () -> Unit,
