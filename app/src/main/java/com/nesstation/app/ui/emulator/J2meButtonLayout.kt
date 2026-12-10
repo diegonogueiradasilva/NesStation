@@ -52,6 +52,7 @@ import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
@@ -236,8 +237,35 @@ fun J2meButtonLayout.alphaFor(id: String, defaultAlpha: Float): Float =
 fun j2meButtonActionId(buttonId: String): String? = when (buttonId) {
     "a" -> "java_a"
     "b" -> "java_b"
+    "x" -> "java_x"
+    "y" -> "java_y"
     "start" -> "java_start"
     "select" -> "java_select"
+    else -> null
+}
+
+/**
+ * Ação JAVA das teclas do modo telefone (teclado "123" e linha L/F/R/C) —
+ * ★ v8: as teclas do telefone também são remapeáveis, sem exceção.
+ * L/F/R/C reutilizam as ações dos botões equivalentes do modo controle.
+ */
+fun j2mePhoneButtonActionId(buttonId: String): String? = when (buttonId) {
+    "num_0" -> "java_num_0"
+    "num_1" -> "java_num_1"
+    "num_2" -> "java_num_2"
+    "num_3" -> "java_num_3"
+    "num_4" -> "java_num_4"
+    "num_5" -> "java_num_5"
+    "num_6" -> "java_num_6"
+    "num_7" -> "java_num_7"
+    "num_8" -> "java_num_8"
+    "num_9" -> "java_num_9"
+    "num_star" -> "java_star"
+    "num_pound" -> "java_pound"
+    "top_l" -> "java_b"
+    "top_f" -> "java_a"
+    "top_r" -> "java_x"
+    "top_c" -> "java_start"
     else -> null
 }
 
@@ -250,6 +278,23 @@ fun j2meButtonFunctionRes(buttonId: String): Int = when (buttonId) {
     "y" -> R.string.v6_j2me_key_star
     "start" -> R.string.v6_j2me_key_end
     "select" -> R.string.v6_j2me_key_pound
+    // ★ v8: teclas do telefone (rótulos "Tecla N" / "Tecla *" / "Tecla #").
+    "num_0" -> R.string.v8_j2me_key_num_0
+    "num_1" -> R.string.v8_j2me_key_num_1
+    "num_2" -> R.string.v8_j2me_key_num_2
+    "num_3" -> R.string.v8_j2me_key_num_3
+    "num_4" -> R.string.v8_j2me_key_num_4
+    "num_5" -> R.string.v8_j2me_key_num_5
+    "num_6" -> R.string.v8_j2me_key_num_6
+    "num_7" -> R.string.v8_j2me_key_num_7
+    "num_8" -> R.string.v8_j2me_key_num_8
+    "num_9" -> R.string.v8_j2me_key_num_9
+    "num_star" -> R.string.v8_j2me_key_num_star
+    "num_pound" -> R.string.v8_j2me_key_num_pound
+    "top_l" -> R.string.v6_j2me_key_soft_left
+    "top_f" -> R.string.v6_j2me_key_fire
+    "top_r" -> R.string.v6_j2me_key_soft_right
+    "top_c" -> R.string.v6_j2me_key_end
     else -> R.string.v6_j2me_key_fire
 }
 
@@ -323,6 +368,47 @@ private fun editorGamepadRects(
         val cx = surfaceSize.width * eff.x
         val cy = surfaceSize.height * eff.y
         out[id] = Rect(cx - w / 2f, cy - h / 2f, cx + w / 2f, cy + h / 2f)
+    }
+    return out
+}
+
+/**
+ * Retângulos do teclado "123" do modo controle (mesma matemática do
+ * [J2meGamepadOverlay] em J2meOverlay.kt: teclas de 34dp, gap de 4dp,
+ * grade centrada, centro vertical 40% em retrato / 50% em paisagem).
+ * ★ v8: o teclado "123" não aparecia no editor — só existia no jogo.
+ * Agora ele é desenhado e arrastável na aba do controle, com os mesmos
+ * overrides (num_1…num_pound) do modo telefone.
+ */
+private fun editorGamepadNumRects(
+    padLayout: PadLayout,
+    isPortrait: Boolean,
+    areaSize: IntSize,
+    density: androidx.compose.ui.unit.Density,
+    layout: J2meButtonLayout
+): Map<String, Rect> {
+    val out = LinkedHashMap<String, Rect>()
+    val numKeySizeDp = 34.dp
+    val numGapDp = 4.dp
+    val numKeySizePx = with(density) { numKeySizeDp.toPx() }
+    val numGapPx = with(density) { numGapDp.toPx() }
+    val numGridWidth = 3 * numKeySizePx + 2 * numGapPx
+    val numGridHeight = 4 * numKeySizePx + 3 * numGapPx
+    val numCenterY = if (isPortrait) areaSize.height * 0.40f else areaSize.height * 0.50f
+    val numGridLeft = (areaSize.width - numGridWidth) / 2f
+    val numGridTop = numCenterY - numGridHeight / 2f
+    val labels = listOf("1", "2", "3", "4", "5", "6", "7", "8", "9", "*", "0", "#")
+    labels.forEachIndexed { idx, label ->
+        val row = idx / 3
+        val col = idx % 3
+        val id = j2mePhoneKeyId(label)
+        val o = layout.overrideFor(id)
+        val size = numKeySizePx * o.sizeScale
+        val cx = numGridLeft + col * (numKeySizePx + numGapPx) + numKeySizePx / 2f +
+            o.dx * areaSize.width
+        val cy = numGridTop + row * (numKeySizePx + numGapPx) + numKeySizePx / 2f +
+            o.dy * areaSize.height
+        out[id] = Rect(cx - size / 2f, cy - size / 2f, cx + size / 2f, cy + size / 2f)
     }
     return out
 }
@@ -440,11 +526,27 @@ fun J2meButtonLayoutEditor(
         try { focusRequester.requestFocus() } catch (_: Exception) { }
     }
 
-    val rects: Map<String, Rect> = remember(layout, mode, surfaceSize, isPortrait) {
+    // ★ v8 (causa raiz do "arrasta e nada acontece" + "botões não aparecem
+    //   desenhados"): a área de edição NÃO tem o tamanho da tela do jogo
+    //   (surfaceSize) — ela fica entre o cabeçalho e o painel inferior.
+    //   Os retângulos eram calculados com surfaceSize e caíam fora da área
+    //   visível (botões "sumidos"), e o hit-test errava o dedo. Mede a área
+    //   real e usa ELA como base: as posições são frações, então o layout
+    //   relativo é o mesmo do jogo.
+    var areaSize by remember { mutableStateOf(IntSize.Zero) }
+    val editSize = if (areaSize.width > 0 && areaSize.height > 0) areaSize else surfaceSize
+    val currentEditSize by rememberUpdatedState(editSize)
+    // ★ v8: durante o arrastar, o painel inferior fica congelado (ver
+    //   `dragging` abaixo) — sem isso, selecionar o botão faria o painel
+    //   crescer, a área encolher e o gesto morrer no meio.
+    var dragging by remember { mutableStateOf(false) }
+
+    val rects: Map<String, Rect> = remember(layout, mode, editSize, isPortrait) {
         if (mode == "gamepad") {
-            editorGamepadRects(padLayout, isPortrait, surfaceSize, density, layout)
+            editorGamepadRects(padLayout, isPortrait, editSize, density, layout) +
+                editorGamepadNumRects(padLayout, isPortrait, editSize, density, layout)
         } else {
-            editorPhoneRects(padLayout, surfaceSize, density, layout)
+            editorPhoneRects(padLayout, editSize, density, layout)
         }
     }
     val currentLayout by rememberUpdatedState(layout)
@@ -531,37 +633,57 @@ fun J2meButtonLayoutEditor(
                         MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
                         RoundedCornerShape(12.dp)
                     )
-                    .pointerInput(surfaceSize, mode) {
+                    .onSizeChanged { areaSize = it }
+                    // ★ v8: key só no modo — o tamanho vem via
+                    //   currentEditSize (rememberUpdatedState), como no
+                    //   J2mePhoneLayoutEditor: se a key incluísse o tamanho,
+                    //   qualquer resize da área cancelaria o gesto no meio.
+                    .pointerInput(mode) {
                         awaitEachGesture {
                             val down = awaitFirstDown(requireUnconsumed = false)
                             down.consume()
+                            // ★ v8: em sobreposição (ex.: tecla "123" sobre o
+                            //   direcional) vence o MENOR retângulo — é o que
+                            //   o dedo está mirando.
                             val hitId = currentRects.entries
-                                .firstOrNull { (_, r) -> r.contains(down.position) }?.key
+                                .filter { (_, r) -> r.contains(down.position) }
+                                .minByOrNull { (_, r) -> r.width * r.height }?.key
                             if (hitId != null) {
                                 selectedId = hitId
                                 capturingAction = null
+                                dragging = true
                                 val start = currentLayout.overrideFor(hitId)
                                 val startX = down.position.x
                                 val startY = down.position.y
-                                while (true) {
-                                    val event = awaitPointerEvent()
-                                    val change = event.changes.firstOrNull { it.id == down.id }
-                                        ?: continue
-                                    change.consume()
-                                    if (!change.pressed) break
-                                    val dxFrac = (change.position.x - startX) / surfaceSize.width
-                                        .coerceAtLeast(1)
-                                    val dyFrac = (change.position.y - startY) / surfaceSize.height
-                                        .coerceAtLeast(1)
-                                    layout = currentLayout.withOverride(
-                                        hitId,
-                                        start.copy(
-                                            dx = (start.dx + dxFrac).coerceIn(-1f, 1f),
-                                            dy = (start.dy + dyFrac).coerceIn(-1f, 1f)
+                                try {
+                                    while (true) {
+                                        val event = awaitPointerEvent()
+                                        val change = event.changes.firstOrNull { it.id == down.id }
+                                            ?: continue
+                                        change.consume()
+                                        if (!change.pressed) break
+                                        // ★ v8: deltas em fração da ÁREA de
+                                        //   edição (não da tela do jogo) —
+                                        //   o botão acompanha o dedo 1:1.
+                                        val w = currentEditSize.width.coerceAtLeast(1)
+                                        val h = currentEditSize.height.coerceAtLeast(1)
+                                        val dxFrac = (change.position.x - startX) / w
+                                        val dyFrac = (change.position.y - startY) / h
+                                        layout = currentLayout.withOverride(
+                                            hitId,
+                                            start.copy(
+                                                dx = (start.dx + dxFrac).coerceIn(-1f, 1f),
+                                                dy = (start.dy + dyFrac).coerceIn(-1f, 1f)
+                                            )
                                         )
-                                    )
+                                    }
+                                } finally {
+                                    dragging = false
+                                    // Salva mesmo se o gesto for cancelado
+                                    // (ex.: troca de aba no meio do arrastar)
+                                    // — senão o deslocamento se perde.
+                                    persist(layout)
                                 }
-                                persist(layout)
                             } else {
                                 selectedId = null
                             }
@@ -636,7 +758,10 @@ fun J2meButtonLayoutEditor(
                     .verticalScroll(rememberScrollState())
                     .padding(horizontal = 12.dp, vertical = 8.dp)
             ) {
-                val sel = selectedId
+                // ★ v8: durante o arrastar o painel fica no estado "nada
+                //   selecionado" — se ele crescesse agora, a área de edição
+                //   encolheria e os botões pulariam no meio do gesto.
+                val sel = if (dragging) null else selectedId
                 if (sel != null) {
                     val o = layout.overrideFor(sel)
                     val hidden = layout.isHidden(sel)
@@ -646,7 +771,10 @@ fun J2meButtonLayoutEditor(
                         fontSize = 15.sp,
                         fontWeight = FontWeight.Bold
                     )
-                    val actionId = if (mode == "gamepad") j2meButtonActionId(sel) else null
+                    // ★ v8: no modo telefone as teclas também têm ação
+                    //   (j2mePhoneButtonActionId) e podem ser remapeadas.
+                    val actionId = if (mode == "gamepad") j2meButtonActionId(sel)
+                    else j2mePhoneButtonActionId(sel)
                     if (sel == "dpad") {
                         Text(
                             text = stringResource(R.string.v6_j2me_dpad),
@@ -675,14 +803,6 @@ fun J2meButtonLayoutEditor(
                                 onCapture = { capturingAction = actionId }
                             )
                         }
-                    } else if (mode == "gamepad" && (sel == "x" || sel == "y")) {
-                        Text(
-                            text = stringResource(R.string.v6_j2me_function) + ": " +
-                                stringResource(j2meButtonFunctionRes(sel)) + " — " +
-                                stringResource(R.string.v6_j2me_default_key),
-                            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f),
-                            fontSize = 12.sp
-                        )
                     } else {
                         Text(
                             text = stringResource(R.string.v6_j2me_touch_only),

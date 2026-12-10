@@ -367,7 +367,7 @@ private fun PhoneNavHost(
                 onOpenLibrary = {
                     // ★ Neon 风格下「游戏库」进入 Neon 游戏库（核心列表 +
                     //   3D 封面滚动）；FSD 风格保持原行为（直接进游戏库封面流）
-                    if (com.nesstation.app.ui.neon.NeonUi.isNeon) {
+                    if (com.nesstation.app.ui.neon.NeonUi.isModern) {
                         nav.navigate(Routes.allGames())
                     } else {
                         nav.navigate(Routes.library())
@@ -381,14 +381,14 @@ private fun PhoneNavHost(
                 onOpenAbout = { nav.navigate(Routes.ABOUT) },
                 onExit = { nav.context.let { (it as? android.app.Activity)?.finishAffinity() } },
                 onOpenFavorites = {
-                    if (com.nesstation.app.ui.neon.NeonUi.isNeon) {
+                    if (com.nesstation.app.ui.neon.NeonUi.isModern) {
                         nav.navigate(Routes.allGames("fav"))
                     } else {
                         nav.navigate(Routes.FAVORITES)
                     }
                 },
                 onOpenHistory = {
-                    if (com.nesstation.app.ui.neon.NeonUi.isNeon) {
+                    if (com.nesstation.app.ui.neon.NeonUi.isModern) {
                         nav.navigate(Routes.allGames("recent"))
                     } else {
                         nav.navigate(Routes.HISTORY)
@@ -415,7 +415,8 @@ private fun PhoneNavHost(
                 onOpenGame = openGame,
                 onBack = { nav.popBackStack() },
                 onHome = { nav.popBackStack(Routes.HOME, inclusive = false) },
-                onGamesChanged = reloadGames
+                onGamesChanged = reloadGames,
+                onOpenFsdLibrary = { nav.navigate(Routes.library()) }
             )
         }
         composable(Routes.BATTLE) {
@@ -498,6 +499,7 @@ private fun PhoneNavHost(
                 initialPlatform = platformStr?.takeIf { it.isNotBlank() }
                     ?.let { GamePlatform.fromString(it) },
                 onOpenManual = { nav.navigate(Routes.MANUAL) },
+                onOpenModernLibrary = { nav.navigate(Routes.allGames()) },
                 onOpenSaves = { game -> nav.navigate(Routes.saveStates(game.id)) }
             )
         }
@@ -547,14 +549,15 @@ private fun PhoneNavHost(
             AboutScreen(onBack = { nav.popBackStack() })
         }
         composable(Routes.FAVORITES) {
-            if (com.nesstation.app.ui.neon.NeonUi.isNeon) {
+            if (com.nesstation.app.ui.neon.NeonUi.isModern) {
                 com.nesstation.app.ui.neon.NeonLibraryScreen(
                     games = games.filter { it.isFavorite },
                     mode = "fav",
                     onOpenGame = openGame,
                     onBack = { nav.popBackStack() },
                     onHome = { nav.popBackStack(Routes.HOME, inclusive = false) },
-                    onGamesChanged = reloadGames
+                    onGamesChanged = reloadGames,
+                    onOpenFsdLibrary = { nav.navigate(Routes.library()) }
                 )
             } else {
                 LibraryScreen(
@@ -564,19 +567,21 @@ private fun PhoneNavHost(
                     onHome = { nav.popBackStack(Routes.HOME, inclusive = false) },
                     onGamesChanged = reloadGames,
                     onOpenManual = { nav.navigate(Routes.MANUAL) },
-                    onOpenSaves = { game -> nav.navigate(Routes.saveStates(game.id)) }
+                    onOpenSaves = { game -> nav.navigate(Routes.saveStates(game.id)) },
+                    onOpenModernLibrary = { nav.navigate(Routes.allGames()) }
                 )
             }
         }
         composable(Routes.HISTORY) {
-            if (com.nesstation.app.ui.neon.NeonUi.isNeon) {
+            if (com.nesstation.app.ui.neon.NeonUi.isModern) {
                 com.nesstation.app.ui.neon.NeonLibraryScreen(
                     games = games,
                     mode = "recent",
                     onOpenGame = openGame,
                     onBack = { nav.popBackStack() },
                     onHome = { nav.popBackStack(Routes.HOME, inclusive = false) },
-                    onGamesChanged = reloadGames
+                    onGamesChanged = reloadGames,
+                    onOpenFsdLibrary = { nav.navigate(Routes.library()) }
                 )
             } else {
                 LibraryScreen(
@@ -586,17 +591,23 @@ private fun PhoneNavHost(
                     onHome = { nav.popBackStack(Routes.HOME, inclusive = false) },
                     onGamesChanged = reloadGames,
                     onOpenManual = { nav.navigate(Routes.MANUAL) },
-                    onOpenSaves = { game -> nav.navigate(Routes.saveStates(game.id)) }
+                    onOpenSaves = { game -> nav.navigate(Routes.saveStates(game.id)) },
+                    onOpenModernLibrary = { nav.navigate(Routes.allGames()) }
                 )
             }
         }
         composable(Routes.SETTINGS) {
             // ★ Neon 新UI 模式使用重制的 Neon 设置页；FSD 模式保持原设置页
-            if (com.nesstation.app.ui.neon.NeonUi.isNeon) {
+            if (com.nesstation.app.ui.neon.NeonUi.isModern) {
                 com.nesstation.app.ui.neon.NeonSettingsScreen(
                     onBack = { nav.popBackStack() },
                     onOpenKeyMap = { nav.navigate(Routes.KEYMAP) },
-                    onOpenTurnipSearch = { nav.navigate(Routes.TURNIP_SEARCH) }
+                    onOpenTurnipSearch = { nav.navigate(Routes.TURNIP_SEARCH) },
+                    onOpenManual = { nav.navigate(Routes.MANUAL) },
+                    onOpenBackup = { nav.navigate(Routes.BACKUP) },
+                    onOpenBiosManager = { nav.navigate(Routes.BIOS_MANAGER) },
+                    onOpenGameProfiles = { nav.navigate(Routes.GAME_PROFILES) },
+                    onOpenAchievements = { nav.navigate(Routes.ACHIEVEMENTS) }
                 )
             } else {
                 SettingsScreen(

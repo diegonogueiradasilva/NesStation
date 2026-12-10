@@ -461,6 +461,7 @@ void S9xSetPPU (uint8 Byte, uint16 Address)
 
 			case 0x210d: // BG1HOFS, M7HOFS
 				PPU.BG[0].HOffset = (Byte << 8) | (PPU.BGnxOFSbyte & ~7) | ((PPU.BG[0].HOffset >> 8) & 7);
+				S9xPPULatchM7(PPU.M7HOFSLatch, PPU.M7HOFS, PPU.M7HOFSLatched);
 				PPU.M7HOFS = (Byte << 8) | PPU.M7byte;
 				PPU.BGnxOFSbyte = Byte;
 				PPU.M7byte = Byte;
@@ -468,6 +469,7 @@ void S9xSetPPU (uint8 Byte, uint16 Address)
 
 			case 0x210e: // BG1VOFS, M7VOFS
 				PPU.BG[0].VOffset = (Byte << 8) | PPU.BGnxOFSbyte;
+				S9xPPULatchM7(PPU.M7VOFSLatch, PPU.M7VOFS, PPU.M7VOFSLatched);
 				PPU.M7VOFS = (Byte << 8) | PPU.M7byte;
 				PPU.BGnxOFSbyte = Byte;
 				PPU.M7byte = Byte;
@@ -594,11 +596,13 @@ void S9xSetPPU (uint8 Byte, uint16 Address)
 				break;
 
 			case 0x211f: // M7X
+				S9xPPULatchM7(PPU.CentreXLatch, PPU.CentreX, PPU.CentreXLatched);
 				PPU.CentreX = PPU.M7byte | (Byte << 8);
 				PPU.M7byte = Byte;
 				break;
 
 			case 0x2120: // M7Y
+				S9xPPULatchM7(PPU.CentreYLatch, PPU.CentreY, PPU.CentreYLatched);
 				PPU.CentreY = PPU.M7byte | (Byte << 8);
 				PPU.M7byte = Byte;
 				break;
@@ -1539,16 +1543,7 @@ void S9xSetCPU (uint8 Byte, uint16 Address)
 			case 0x420d: // MEMSEL
 				if ((Byte & 1) != (Memory.FillRAM[0x420d] & 1))
 				{
-					if (Byte & 1)
-					{
-						CPU.FastROMSpeed = ONE_CYCLE;
-					#ifdef DEBUGGER
-						missing.fast_rom = 1;
-					#endif
-					}
-					else
-						CPU.FastROMSpeed = SLOW_ONE_CYCLE;
-					// we might currently be in FastROMSpeed region, S9xSetPCBase will update CPU.MemSpeed
+					Memory.FillRAM[0x420d] = Byte;
 					S9xSetPCBase(Registers.PBPC);
 				}
 

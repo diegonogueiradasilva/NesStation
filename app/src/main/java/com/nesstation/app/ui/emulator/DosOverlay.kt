@@ -40,7 +40,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.nesstation.app.core.engine.DosEngine
+import com.nesstation.app.core.engine.DosInputEngine
 import com.nesstation.app.core.jni.DosKeys
 import com.nesstation.app.core.storage.ButtonLayout
 import com.nesstation.app.core.storage.PadLayout
@@ -90,7 +90,7 @@ private const val DOS_BTN_SELECT = 0x04
  */
 @Composable
 fun DosOnScreenController(
-    engine: DosEngine,
+    engine: DosInputEngine,
     padLayout: PadLayout,
     surfaceSize: IntSize,
     isPortrait: Boolean,
@@ -157,7 +157,7 @@ fun DosOnScreenController(
 
 @Composable
 private fun FullScreenMouseGestureBox(
-    engine: DosEngine,
+    engine: DosInputEngine,
     modifier: Modifier = Modifier
 ) {
     Box(
@@ -270,7 +270,7 @@ private fun FullScreenMouseGestureBox(
 
 @Composable
 private fun DosGamepadOverlay(
-    engine: DosEngine,
+    engine: DosInputEngine,
     padLayout: PadLayout,
     opacity: Float,
     isPortrait: Boolean,
@@ -579,7 +579,7 @@ private fun DosGamepadOverlay(
 
 @Composable
 private fun DosKeyboardOverlay(
-    engine: DosEngine,
+    engine: DosInputEngine,
     padLayout: PadLayout,
     opacity: Float,
     isPortrait: Boolean,

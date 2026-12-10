@@ -208,6 +208,8 @@ public class FileUtils {
 		if ((dir.isDirectory() || dir.mkdirs()) && dir.canWrite()) {
 			//noinspection ResultOfMethodCallIgnored
 			new File(dir, Config.SHADERS_DIR).mkdir();
+			//noinspection ResultOfMethodCallIgnored
+			new File(dir, Config.SKINS_DIR).mkdir();
 			try {
 				File nomedia = new File(dir, ".nomedia");
 				//noinspection ResultOfMethodCallIgnored

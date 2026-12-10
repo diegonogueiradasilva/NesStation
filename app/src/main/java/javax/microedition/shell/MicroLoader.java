@@ -56,6 +56,7 @@ import javax.microedition.lcdui.Font;
 import javax.microedition.lcdui.event.EventQueue;
 import javax.microedition.lcdui.keyboard.KeyMapper;
 import javax.microedition.lcdui.keyboard.VirtualKeyboard;
+import javax.microedition.lcdui.skin.SkinLayer;
 import javax.microedition.m3g.Graphics3D;
 import javax.microedition.midlet.MIDlet;
 import javax.microedition.util.ContextHolder;
@@ -295,6 +296,17 @@ public class MicroLoader {
                                 shader.dir = workDir + Config.SHADERS_DIR;
                         }
                         Canvas.setShaderFilter(shader);
+                        // JL-Mod: fundo/skin atras da tela do jogo.
+                        // ScreenBackgroundImage == null (padrao) ->
+                        // clear() descarta a skin do jogo anterior.
+                        // A pintura da skin no modo embutido e feita
+                        // pelo host (J2meSkinBackground) por tras da
+                        // view do jogo; aqui so o carregamento.
+                        if (params.screenBackgroundImage != null) {
+                                SkinLayer.init(params);
+                        } else {
+                                SkinLayer.clear();
+                        }
                         Canvas.setForceFullscreen(params.forceFullscreen);
                         Canvas.setShowFps(params.showFps);
                         Canvas.setLimitFps(params.fpsLimit);

@@ -114,6 +114,6 @@ public class Manager {
 
 	public synchronized static void playTone(int note, int duration, int volume)
 			throws MediaException {
-		ToneManager.play(note, duration, volume);
+		ToneManager.getInstance().playTone(note, duration, volume); // v8: 1.9.1 tornou ToneManager singleton
 	}
 }

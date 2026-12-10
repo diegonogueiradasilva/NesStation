@@ -16,37 +16,22 @@ bool CVulkan::InitImGui()
     defaults.spacing = (int)(defaults.font_size / 2.4);
     S9xImGuiInit(&defaults);
 
-    ImGui_ImplVulkan_LoadFunctions([](const char* function, void* instance) {
+    ImGui_ImplVulkan_LoadFunctions(VK_API_VERSION_1_1, [](const char* function, void* instance) {
         return VULKAN_HPP_DEFAULT_DISPATCHER.vkGetInstanceProcAddr(*((VkInstance*)instance), function);
         }, &context->instance.get());
-
-    vk::DescriptorPoolSize pool_sizes[] =
-    {
-        { vk::DescriptorType::eCombinedImageSampler, 1000 },
-        { vk::DescriptorType::eUniformBuffer, 1000 }
-    };
-    auto descriptor_pool_create_info = vk::DescriptorPoolCreateInfo{}
-        .setPoolSizes(pool_sizes)
-        .setMaxSets(1000)
-        .setFlags(vk::DescriptorPoolCreateFlagBits::eFreeDescriptorSet);
-    imgui_descriptor_pool = context->device.createDescriptorPoolUnique(descriptor_pool_create_info).value;
 
     ImGui_ImplVulkan_InitInfo init_info{};
     init_info.Instance = context->instance.get();
     init_info.PhysicalDevice = context->physical_device;
-    init_info.Device = context->device;;
+    init_info.Device = context->device;
     init_info.QueueFamily = context->graphics_queue_family_index;
     init_info.Queue = context->queue;
-    init_info.DescriptorPool = (VkDescriptorPool)imgui_descriptor_pool.get();
-    init_info.Subpass = 0;
+    init_info.DescriptorPoolSize = 1000;
+    init_info.PipelineInfoMain.RenderPass = (VkRenderPass)context->swapchain->get_render_pass();
     init_info.MinImageCount = context->swapchain->get_num_frames();
     init_info.ImageCount = context->swapchain->get_num_frames();
-    init_info.MSAASamples = VK_SAMPLE_COUNT_1_BIT;
-    ImGui_ImplVulkan_Init(&init_info, (VkRenderPass)context->swapchain->get_render_pass());
+    ImGui_ImplVulkan_Init(&init_info);
 
-    auto cmd = context->begin_cmd_buffer();
-    ImGui_ImplVulkan_CreateFontsTexture(cmd);
-    context->end_cmd_buffer();
     context->wait_idle();
 
     return true;
@@ -62,7 +47,7 @@ bool CVulkan::Initialize(HWND hWnd)
 
     try {
         context = std::make_unique<Vulkan::Context>();
-        if (!context->init_win32())
+        if (!context->init())
             return false;
         if (!context->create_win32_surface(0, hWnd))
             return false;
@@ -112,7 +97,6 @@ void CVulkan::DeInitialize()
         if (ImGui::GetCurrentContext())
         {
             ImGui_ImplVulkan_Shutdown();
-            imgui_descriptor_pool.reset();
             S9xImGuiDeinit();
         }
     }

@@ -186,6 +186,7 @@ struct STimings
 	int32	IRQFlagChanging;	// This value is just a hack.
 	int32	APUSpeedup;
 	bool8	APUAllowTimeOverflow;
+    int32   GSUCelDelay;
 };
 
 struct SSettings
@@ -310,10 +311,13 @@ struct SSettings
     bool8   SeparateEchoBuffer;
 	uint32	SuperFXClockMultiplier;
     int OverclockMode;
+	int OverclockExtraScanlines;
 	int	OneClockCycle;
 	int	OneSlowClockCycle;
 	int	TwoClockCycles;
 	int	MaxSpriteTilesPerLine;
+    bool8   DisableGSUCycleMode;
+
 };
 
 struct SSNESGameFixes

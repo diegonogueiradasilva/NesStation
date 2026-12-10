@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- v8 selector de núcleo dual (V8CorePickerDialog) + avisos de los núcleos alternativos. -->
+    <string name="v8_core_picker_title">Elegir núcleo</string>
+    <string name="v8_core_picker_subtitle">¿Con qué núcleo ejecutar este juego?</string>
+    <string name="v8_core_primary_badge">Predeterminado · Recomendado</string>
+    <string name="v8_core_primary_desc">El núcleo actual: tus juegos siguen funcionando como antes.</string>
+    <string name="v8_core_alt_badge">Alternativo</string>
+    <string name="v8_core_cancel">Cancelar</string>
+    <string name="v8_core_unavailable">Núcleo no disponible en este dispositivo.</string>
+    <string name="v8_core_primary_hint">Elige el núcleo predeterminado para continuar el juego</string>
+    <string name="v8_core_choose_hint">La elección vale para este juego. Los demás juegos mantienen el núcleo predeterminado.</string>
+    <!-- Avisos de funciones mostrados en la tarjeta del núcleo alternativo. -->
+    <string name="v8_feature_save_states_no">Los save states y el rewind no funcionan en este núcleo: usa el guardado dentro del juego.</string>
+    <string name="v8_feature_cheats_no">Los cheats de RAM no están disponibles en este núcleo.</string>
+    <string name="v8_feature_netplay_no">El netplay no está disponible en este núcleo.</string>
+    <!-- Avisos por núcleo (CoreRegistry.caveatResId). -->
+    <string name="v8_caveat_bsnes_perf">Núcleo de alta precisión; puede ir más lento en dispositivos débiles. Si se traba, vuelve al núcleo predeterminado.</string>
+    <string name="v8_caveat_vba_accuracy">Núcleo más antiguo y ligero que mGBA; algunos juegos pueden tener pequeños fallos.</string>
+    <string name="v8_caveat_picodrive_32x">También ejecuta juegos de 32X, que el núcleo predeterminado no admite.</string>
+    <string name="v8_caveat_pce_cd">Los juegos de CD necesitan el archivo syscard (syscard3.pce) en la carpeta del sistema.</string>
+    <string name="v8_caveat_swanstation_bios">Para mayor compatibilidad, usa archivos de BIOS de PS1; el núcleo también tiene BIOS HLE, menos compatible.</string>
+    <string name="v8_caveat_dosbox_svn_cheats">Los cheats de RAM no están disponibles en este núcleo (igual que en el núcleo predeterminado).</string>
+    <string name="v8_caveat_mame_romset">Usa conjuntos de ROMs MAME 0.78, distintos de los de FBNeo: algunos juegos pueden no abrir.</string>
+</resources>

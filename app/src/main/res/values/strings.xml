@@ -1184,6 +1184,42 @@
     <string name="v6_j2me_touch_only">Bind it by touch on the Map gamepad screen.</string>
     <string name="v6_j2me_touch_title">On-screen touch buttons</string>
     <string name="v6_j2me_touch_waiting_point">Now tap the point on the screen</string>
+    <string name="v8_j2me_capture_missing">No game capture yet — tap “Refresh capture”.</string>
+    <string name="v8_j2me_capture_refresh">Refresh capture</string>
+    <string name="v8_j2me_key_num_0">Key 0</string>
+    <string name="v8_j2me_key_num_1">Key 1</string>
+    <string name="v8_j2me_key_num_2">Key 2</string>
+    <string name="v8_j2me_key_num_3">Key 3</string>
+    <string name="v8_j2me_key_num_4">Key 4</string>
+    <string name="v8_j2me_key_num_5">Key 5</string>
+    <string name="v8_j2me_key_num_6">Key 6</string>
+    <string name="v8_j2me_key_num_7">Key 7</string>
+    <string name="v8_j2me_key_num_8">Key 8</string>
+    <string name="v8_j2me_key_num_9">Key 9</string>
+    <string name="v8_j2me_key_num_star">Key *</string>
+    <string name="v8_j2me_key_num_pound">Key #</string>
+    <string name="v8_j2me_key_y_star">Y (*)</string>
+    <string name="v8_j2me_mapper_pad_title">Virtual buttons</string>
+    <string name="v8_j2me_mapper_pad_mode_gamepad">Gamepad</string>
+    <string name="v8_j2me_mapper_pad_mode_phone">Phone</string>
+    <string name="v8_gamepad_style_title">Controller style</string>
+    <string name="v8_gamepad_style_not_chosen">Not chosen — ask on connect</string>
+    <string name="v8_gamepad_style_ask">What style is your controller?</string>
+    <string name="v8_gamepad_style_hint">The style makes the on-screen buttons match your controller. On Nintendo (Switch, SNES), the A/B and X/Y buttons are swapped compared to Xbox.</string>
+    <string name="v8_gamepad_style_ok">Use this style</string>
+    <string name="v8_gamepad_style_later">Later</string>
+    <string name="v8_gamepad_style_xbox">Xbox</string>
+    <string name="v8_gamepad_style_xbox_desc">A/B/X/Y buttons in the Xbox layout. A confirms, B goes back.</string>
+    <string name="v8_gamepad_style_playstation">PlayStation</string>
+    <string name="v8_gamepad_style_playstation_desc">✕ confirms, ○ goes back, □ and △ are actions. Internally the same as Xbox.</string>
+    <string name="v8_gamepad_style_snes">Super Nintendo</string>
+    <string name="v8_gamepad_style_snes_desc">Colored buttons in SNES style. A/B and X/Y swapped compared to Xbox.</string>
+    <string name="v8_gamepad_style_gamecube">GameCube</string>
+    <string name="v8_gamepad_style_gamecube_desc">Big green A, small red B, gray X/Y. Z on R1.</string>
+    <string name="v8_gamepad_style_switch">Nintendo Switch</string>
+    <string name="v8_gamepad_style_switch_desc">Pro Controller or Joy-Con: A/B and X/Y swapped compared to Xbox.</string>
+    <string name="v8_gamepad_style_generic">Generic</string>
+    <string name="v8_gamepad_style_generic_desc">Generic Bluetooth or USB controller in the Xbox layout.</string>
     <string name="v6_j2me_waiting_button">Press a gamepad button…</string>
 
     <!-- v7: ícones de sistema na Biblioteca (console / controle / sigla) -->
@@ -1354,9 +1390,9 @@
     <string name="v7_manual_filters_title">Picture filters</string>
     <string name="v7_manual_filters_body">In Settings → “Video”, pick a filter for the game: scanlines (old TV lines), CRT (tube effect), LCD, XBR and HQ2X/HQ4X (smoother picture). The filter applies right away and can be changed whenever you want.</string>
     <string name="v7_manual_screen_title">Screen formats</string>
-    <string name="v7_manual_screen_body">In Settings → “Video”, change the screen format: stretched, 4:3 (old TV), 3:2, 8:7, 16:9 (full screen) or custom. Orientation (portrait, landscape or automatic) is in Settings → “Display”. You can show the FPS on screen in Settings → “Performance”.</string>
+    <string name="v7_manual_screen_body">In Settings → “Video”, change the screen format: stretched, 4:3 (old TV), 3:2, 8:7, 16:9 (full screen) or custom. Orientation (portrait, landscape or automatic) and the on-screen FPS are also in Settings → “Video”.</string>
     <string name="v7_manual_themes_title">Themes</string>
-    <string name="v7_manual_themes_body">In Settings → “Theme”, pick the app look: Automatic (follows the phone), Light, Dark, AMOLED (pure black, saves battery on OLED screens), Modern (new colors) or Modern AMOLED (new colors with pure black). The change applies right away, app-wide. The icon mode, emulator name and Library background stay the same in every theme.</string>
+    <string name="v7_manual_themes_body">In Settings → “Themes”, pick the app look: Automatic (follows the phone), Light, Dark, AMOLED (pure black, saves battery on OLED screens), Modern (new colors) or Modern AMOLED (new colors with pure black). The change applies right away, app-wide. The icon mode, emulator name and Library background stay the same in every theme.</string>
     <string name="v7_manual_savestate_title">Save states</string>
     <string name="v7_manual_savestate_body">During a game, use “Save” to store the exact point where you are and “Load” to go back to it. You can save in several slots. It is different from the game normal save: it works at any moment. The progress the game saves by itself is also kept (a .srm or .sav file).</string>
     <string name="v7_manual_cheats_title">Cheats</string>
@@ -1610,4 +1646,28 @@
     <string name="v7_manual_keyboard_body">Any Bluetooth keyboard works: its keys can be bound in the in-game mapping editor, just like gamepad buttons. A Bluetooth mouse moves an on-screen cursor; it controls the DOS mouse and taps the lower screen on NDS. Keyboard and mouse can be turned on or off per game.</string>
     <string name="v7_manual_j2me_title">Java (J2ME) games</string>
     <string name="v7_manual_j2me_body">Java games have their own presets (Racing, Fighting, Platform and more) and control profiles per game, like the J2ME-Loader gamepad support. Map the gamepad in the game menu, or from the home screen by long-pressing the game. Touch mapping lets you bind a gamepad button to a point on the touch screen.</string>
+    <string name="v8_manual_cores_title">Cores (primary and alternative)</string>
+    <string name="v8_manual_cores_body">Some systems have two cores: the primary one (the usual) and an alternative. The first time you open a game, the app asks which core to use; the choice is saved per game. To change it, open the game’s ⋮ menu and tap “Change core”. Note: save states do not carry over between cores — each core has its own save format. On the alternative DOSBox-SVN core, save states and rewind do not work; use the in-game save.</string>
+
+    <!-- v8: menu de configurações reorganizado (seções + busca) -->
+    <string name="v8_search_hint">Search settings…</string>
+    <string name="v8_search_no_results">No settings found for “%1$s”</string>
+    <string name="v8_section_library">Library</string>
+    <string name="v8_section_controls">Controls</string>
+    <string name="v8_section_audio">Audio</string>
+    <string name="v8_section_games">Games</string>
+    <string name="v8_section_system">System</string>
+    <string name="v8_section_themes">Themes</string>
+    <string name="v8_audio_hub_title">Sound of each core</string>
+    <string name="v8_audio_hub_sub">Volume, sound quality and effects live in each core’s settings — tap a core to open its audio options.</string>
+
+    <!-- v8: estilos de visualização da biblioteca (4 modos) -->
+    <string name="v8_view_grid">Grid (big covers)</string>
+    <string name="v8_view_compact">Compact list (game details)</string>
+    <string name="v8_view_style_title">Library view</string>
+    <string name="v8_view_style_sub">How games are shown in the library — tap to switch. Applies to every system.</string>
+    <string name="v8_view_current">Current view: %1$s</string>
+    <string name="v8_view_grid_short">Grid</string>
+    <string name="v8_view_compact_short">Compact</string>
+    <string name="v8_view_button">View</string>
 </resources>

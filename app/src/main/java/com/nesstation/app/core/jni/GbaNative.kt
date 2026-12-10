@@ -88,8 +88,8 @@ object GbaNative {
      *   "mgba_audio_resampler"      -> "nearest" | "cosine" | "cubic" | "sinc"
      *   "mgba_audio_low_pass_filter"-> "disabled" | "enabled"
      *   "mgba_sgb_borders"          -> "ON" | "OFF"
-     *   "mgba_allow_opposite_directions" -> "OFF" | "ON"
-     *   "mgba_gba_forceRTC"         -> "disabled" | "enabled"
+     *   "mgba_allow_opposing_directions" -> "OFF" | "ON"  (v8: renomeada no mGBA master)
+     *   "mgba_gba_forceRTC"         -> "disabled" | "enabled"  (v8: removida no mGBA master; no-op)
      */
     @JvmStatic external fun setCoreOption(key: String, value: String)
 

@@ -167,6 +167,10 @@ private val JAVA_ACTIONS = listOf(
     KeyAction("java_right", R.string.key_name_right, Color(0xFF3498DB), KeyEvent.KEYCODE_DPAD_RIGHT, R.string.key_label_right),
     KeyAction("java_a", R.string.key_name_a_confirm, Color(0xFFE74C3C), KeyEvent.KEYCODE_BUTTON_A, R.string.key_label_pad_a),
     KeyAction("java_b", R.string.key_name_b_back, Color(0xFFE67E22), KeyEvent.KEYCODE_BUTTON_B, R.string.key_label_pad_b),
+    // ★ v8: X (SOFT_RIGHT) e Y (STAR/*) agora são remapeáveis — antes só
+    //   existiam no caminho padrão e não apareciam nesta lista.
+    KeyAction("java_x", R.string.key_name_x, Color(0xFF3498DB), KeyEvent.KEYCODE_BUTTON_X, R.string.key_label_pad_x),
+    KeyAction("java_y", R.string.key_name_y, Color(0xFF2ECC71), KeyEvent.KEYCODE_BUTTON_Y, R.string.key_label_pad_y),
     KeyAction("java_select", R.string.key_name_left_soft, Color(0xFF1E2A3A), KeyEvent.KEYCODE_BUTTON_SELECT, R.string.key_label_select),
     KeyAction("java_start", R.string.key_name_right_soft, Color(0xFF1E2A3A), KeyEvent.KEYCODE_BUTTON_START, R.string.key_label_start)
 )

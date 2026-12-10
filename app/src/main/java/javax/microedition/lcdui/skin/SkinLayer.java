@@ -78,6 +78,31 @@ public class SkinLayer implements Overlay {
 		return instance;
 	}
 
+	/**
+	 * Descarta a skin carregada (ex.: o proximo jogo nao tem
+	 * ScreenBackgroundImage). Sem isso, a skin do jogo anterior
+	 * continuaria sendo devolvida por {@link #getInstance()}.
+	 */
+	public static void clear() {
+		instance = null;
+	}
+
+	/**
+	 * @return o bitmap da skin carregada, ou null se nenhuma skin
+	 * estiver ativa. O chamador NAO deve modificar nem reciclar o bitmap.
+	 */
+	public Bitmap getImage() {
+		return image;
+	}
+
+	/**
+	 * @return uma copia do quadro transparente da skin (a area onde o
+	 * jogo deve ser desenhado), em pixels da imagem, ou um RectF vazio
+	 * se a skin nao tiver quadro detectado.
+	 */
+	public RectF getDisplayFrame() {
+		return new RectF(display);
+	}
 	public static void init(ProfileModel settings) {
 		File workDir = Objects.requireNonNull(settings.dir.getParentFile()).getParentFile();
 		File skin = new File(workDir + Config.SKINS_DIR + settings.screenBackgroundImage);

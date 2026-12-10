@@ -44,6 +44,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.GridView
 import androidx.compose.material.icons.rounded.Apps
 import androidx.compose.material.icons.rounded.Clear
 import androidx.compose.material.icons.rounded.Download
@@ -57,6 +58,8 @@ import androidx.compose.material.icons.rounded.SportsEsports
 import androidx.compose.material.icons.rounded.Storage
 import androidx.compose.material.icons.rounded.TextFields
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -114,6 +117,7 @@ import com.nesstation.app.core.storage.LibraryPrefs
 import com.nesstation.app.ui.components.AppBackgroundState
 import com.nesstation.app.ui.components.PixelBackdrop
 import com.nesstation.app.ui.fsd.Fsd
+import com.nesstation.app.ui.neon.NeonUi
 import com.nesstation.app.ui.fsd.FsdBackdrop
 import com.nesstation.app.ui.fsd.FsdBottomBar
 import com.nesstation.app.ui.fsd.FsdBreadcrumb
@@ -246,6 +250,7 @@ fun LibraryScreen(
     onGamesChanged: (() -> Unit)? = null,
     onOpenManual: () -> Unit = {},
     onOpenSaves: (GameEntry) -> Unit = {},
+    onOpenModernLibrary: () -> Unit = {},
     initialPlatform: GamePlatform? = null,
     modifier: Modifier = Modifier
 ) {
@@ -303,6 +308,8 @@ fun LibraryScreen(
     var showBgSettings by remember { mutableStateOf(false) }
     var pendingDescGame by remember { mutableStateOf<GameEntry?>(null) }
     var extractingGameTitle by remember { mutableStateOf<String?>(null) }
+    // v8: menu de troca de visualização (FSD / Neon / Grade / Compacta).
+    var showViewMenu by remember { mutableStateOf(false) }
     // v7: prévia do sistema (long-press no ícone) e edição do nome do emulador.
     var previewPlatform by remember { mutableStateOf<GamePlatform?>(null) }
     var renamePlatform by remember { mutableStateOf<GamePlatform?>(null) }
@@ -1648,6 +1655,47 @@ fun LibraryScreen(
                     SystemIconPrefs.setGlobalMode(context, nextMode)
                     platformIconModes = emptyMap()
                     SystemIconPrefs.clearAllOverrides(context)
+                }
+                // v8: troca de visualização (FSD / Neon / Grade / Compacta) — um
+                // toque, nos dois sentidos: voltar ao Neon ou ir para a Grade/
+                // Compacta sem procurar em menus escondidos.
+                Box {
+                    FsdToolButton(Icons.Rounded.GridView, context.getString(R.string.v8_view_button)) {
+                        showViewMenu = true
+                    }
+                    DropdownMenu(
+                        expanded = showViewMenu,
+                        onDismissRequest = { showViewMenu = false }
+                    ) {
+                        DropdownMenuItem(
+                            text = { Text(context.getString(R.string.ui_style_fsd)) },
+                            onClick = { showViewMenu = false }
+                        )
+                        DropdownMenuItem(
+                            text = { Text(context.getString(R.string.ui_style_neon)) },
+                            onClick = {
+                                showViewMenu = false
+                                NeonUi.set(context, "neon")
+                                onOpenModernLibrary()
+                            }
+                        )
+                        DropdownMenuItem(
+                            text = { Text(context.getString(R.string.v8_view_grid)) },
+                            onClick = {
+                                showViewMenu = false
+                                NeonUi.set(context, "grid")
+                                onOpenModernLibrary()
+                            }
+                        )
+                        DropdownMenuItem(
+                            text = { Text(context.getString(R.string.v8_view_compact)) },
+                            onClick = {
+                                showViewMenu = false
+                                NeonUi.set(context, "compact")
+                                onOpenModernLibrary()
+                            }
+                        )
+                    }
                 }
                 // v7: abre o manual do usuário (todas as funções do app).
                 FsdToolButton(Icons.Rounded.MenuBook, context.getString(R.string.v7_manual_title)) { onOpenManual() }

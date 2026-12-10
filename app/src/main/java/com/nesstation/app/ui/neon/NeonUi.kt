@@ -12,7 +12,7 @@ import com.nesstation.app.core.storage.PadLayoutStore
 /**
  * ★★ Neon 3D 新 UI（完全重制版）—— 全局风格状态 + 设计令牌 ★★
  *
- * 总设置「外观 → 主界面风格」切换 FSD 经典 / Neon 3D 新UI（★默认）。
+ * 总设置「外观 → 主界面风格」切换（★默认 neon；v8 起 4 档）。
  * 本对象是可观察的全局单例（同 AppBackgroundState 模式）：设置页改风格
  * 后主页 / 游戏库 / 设置页立即响应，无需等待路由重建。
  *
@@ -21,9 +21,16 @@ import com.nesstation.app.core.storage.PadLayoutStore
  *              · 游戏库  —— 左侧核心列表 + 每核心 3D 封面滚动（NeonFlow）
  *              · 总设置  —— 左侧分类导航 + Neon 面板
  *   "fsd"  → FSD 经典桌面（Xbox 360 Freestyle Dash 磁贴流，原风格不动）
+ *   "grid" → v8：游戏库改 grade de capas grandes（ mesmo Neon 外壳，
+ *              左侧核心列表不变；AMOLED 主题下纯黑底）。
+ *   "compact" → v8：游戏库改紧凑列表（封面小图 + 标题/平台/游玩信息），
+ *              同样 Neon 外壳；AMOLED 主题下纯黑底。
+ *   "grid"/"compact" 共用 Neon 主页与 Neon 设置（isModern）；只有
+ *   "fsd" 走 FSD 主页/游戏库/设置。
  */
 object NeonUi {
-    /** 当前风格（"neon" | "fsd"，★默认 neon）；首次读取前由 ensureLoaded 从持久化填充。 */
+    /** 当前风格（"neon" | "fsd" | "grid" | "compact"，★默认 neon）；
+     *  首次读取前由 ensureLoaded 从持久化填充。 */
     var style by mutableStateOf("neon")
         private set
 
@@ -35,21 +42,33 @@ object NeonUi {
         if (inited) return
         synchronized(this) {
             if (inited) return
-            // 仅显式存过 "fsd" 保持 FSD；无键/非法值 → 默认 neon
-            style = PadLayoutStore.load(ctx).homeUiStyle.let { if (it == "fsd") "fsd" else "neon" }
+            // v8：仅显式存过的值保持；无键/非法值 → 默认 neon
+            style = PadLayoutStore.load(ctx).homeUiStyle.let {
+                when (it) { "fsd", "grid", "compact" -> it; else -> "neon" }
+            }
             inited = true
         }
     }
 
     /** 设置页切换入口：更新全局状态并立即持久化。 */
     fun set(ctx: Context, value: String) {
-        val v = if (value == "fsd") "fsd" else "neon"
+        val v = when (value) { "fsd", "grid", "compact" -> value; else -> "neon" }
         style = v
         inited = true
         PadLayoutStore.save(ctx, PadLayoutStore.load(ctx).copy { homeUiStyle = v })
     }
 
     val isNeon: Boolean get() = style == "neon"
+
+    /** v8: grade de capas grandes na biblioteca (concha Neon). */
+    val isGrid: Boolean get() = style == "grid"
+
+    /** v8: lista compacta com detalhes na biblioteca (concha Neon). */
+    val isCompact: Boolean get() = style == "compact"
+
+    /** v8: concha moderna (Neon home + biblioteca Neon + Neon 设置)：
+     *  neon, grade ou compacta — só "fsd" usa as telas FSD clássicas. */
+    val isModern: Boolean get() = style != "fsd"
 }
 
 /**

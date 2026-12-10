@@ -593,6 +593,60 @@ target_compile_options(psxcore PRIVATE
 target_link_libraries(psxcore log android dl)
 
 # ---------------------------------------------------------------------------
+# v8 generic ALTERNATIVE cores — built as libaltcore.so, which dlopen()s ONE
+# prebuilt libretro core .so at a time from app/src/main/jniLibs/<abi>/
+# (selected at runtime via AltCoreNative.setCoreLibPath — see CoreRegistry.kt).
+# Same dlopen pattern as psxcore/doscore; the loader (altcore_loader.cpp) is
+# a generalized copy of psx_loader.cpp: no hardcoded core options, video
+# caps 1024x768 (DOSBox SVGA max), path-first ROM loading, aspect ratio
+# from av_info, and full keyboard injection (RETRO_DEVICE_KEYBOARD) for
+# DOSBox-SVN, ported from dos_loader.cpp.
+#
+# Alternative cores (official libretro buildbot nightlies 2026-12-09):
+#   Nestopia (NES), bsnes (SNES), Gambatte (GB/GBC), VBA-Next (GBA),
+#   PicoDrive (MD/SMS/GG/32X), Mednafen PCE Fast (PCE), SwanStation (PSX),
+#   DOSBox-SVN (DOS), MAME 2003-Plus (Arcade).
+# unload() dlclose()s the core library, so the next loadFromFile() can
+# dlopen a DIFFERENT core .so in the same process — this is what lets the
+# user switch cores per game without restarting the app.
+# ---------------------------------------------------------------------------
+set(ALTCORE_JNI_SOURCES
+    "${APP_JNI_DIR}/altcore_bridge.cpp"
+    "${APP_JNI_DIR}/altcore_loader.cpp"
+    ${HQX_SOURCES}
+)
+
+add_library(altcore SHARED ${ALTCORE_JNI_SOURCES})
+
+target_include_directories(altcore PRIVATE
+    "${APP_JNI_DIR}"
+    "${APP_JNI_DIR}/shared"
+    "${HQX_DIR}"
+)
+
+target_compile_definitions(altcore PRIVATE
+    __LIBRETRO__
+    ANDROID
+    NDEBUG
+)
+
+target_compile_options(altcore PRIVATE
+    -O2
+    -fvisibility=hidden
+    -ffunction-sections -fdata-sections
+    -fno-rtti
+    -fno-exceptions
+    -Wno-unused-parameter
+    -Wno-unused-variable
+    -Wno-sign-compare
+    -Wno-write-strings
+    -Wno-deprecated-declarations
+)
+
+# `dl` is required for dlopen() / dlsym() on the prebuilt alt-core .so files.
+target_link_libraries(altcore log android dl)
+
+# ---------------------------------------------------------------------------
 # PPSSPP (Sony PSP) — built as libpspcore.so, which dlopen()s the prebuilt
 # libretro PPSSPP core (libppsspp_libretro_android.so, official libretro
 # buildbot build) from app/src/main/jniLibs/<abi>/ and drives the standard

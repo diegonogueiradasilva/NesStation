@@ -166,6 +166,11 @@ public abstract class Canvas extends Displayable {
         private FpsCounter fpsCounter;
         private boolean skipLeftSoft;
         private boolean skipRightSoft;
+        // v8: máscaras atuais dos eixos analógicos do controle físico
+        // (upstream 1.9.1 + fork v5: manche esquerdo). Usadas por
+        // handleGamepadMotionEvent() para gerar pares pressionado/solto.
+        private int gamepadAxisMask;
+        private int leftGamepadAxisMask;
         private int[][] lastPointerPos = new int[20][2];
 
         protected Canvas() {
@@ -344,6 +349,100 @@ public abstract class Canvas extends Displayable {
                 Display.postEvent(CanvasEvent.getInstance(this,
                                 CanvasEvent.KEY_REPEATED,
                                 KeyMapper.convertKeyCode(keyCode)));
+        }
+
+        /**
+         * v8: eixos analógicos do controle físico (upstream 1.9.1 + fork v5).
+         * Até a v7, só os botões do controle chegavam ao J2ME (via camada
+         * Kotlin -> J2meEngine.setPad1); os manches (AXIS_X/Y, AXIS_Z/RZ) e
+         * os gatilhos (AXIS_LTRIGGER/RTRIGGER) não tinham nenhum ouvinte e
+         * não moviam nada no jogo. Este método é chamado pelo ViewCallbacks
+         * (OnGenericMotionListener) com o MotionEvent do joystick e traduz
+         * cada direção do manche / gatilho em pares postKeyPressed/Released,
+         * usando o mapeamento padrão do KeyMapper (manches -> direcional,
+         * gatilhos -> 0/*; personalizável via params.keyMappings).
+         * Botões físicos NÃO passam por aqui (continuam na camada Kotlin,
+         * que aplica presets e perfis por jogo) — não há duplo disparo.
+         */
+        public boolean handleGamepadMotionEvent(MotionEvent event) {
+                if (!KeyMapper.isGamepadEvent(event)) {
+                        return false;
+                }
+                int action = event.getActionMasked();
+                if (action == MotionEvent.ACTION_CANCEL) {
+                        setGamepadAxisMask(0);
+                        setLeftGamepadAxisMask(0);
+                        return true;
+                }
+                if (action != MotionEvent.ACTION_MOVE) {
+                        return false;
+                }
+                boolean handled = setGamepadAxisMask(KeyMapper.getRightStickMask(event) |
+                                KeyMapper.getTriggerMask(event));
+                handled |= setLeftGamepadAxisMask(KeyMapper.getLeftStickMask(event));
+                return handled;
+        }
+
+        private boolean setGamepadAxisMask(int mask) {
+                int changed = gamepadAxisMask ^ mask;
+                gamepadAxisMask = mask;
+                if (changed == 0) {
+                        return false;
+                }
+                if ((changed & KeyMapper.STICK_UP) != 0) {
+                        postGamepadKey(KeyMapper.AXIS_RIGHT_STICK_UP, (mask & KeyMapper.STICK_UP) != 0);
+                }
+                if ((changed & KeyMapper.STICK_DOWN) != 0) {
+                        postGamepadKey(KeyMapper.AXIS_RIGHT_STICK_DOWN, (mask & KeyMapper.STICK_DOWN) != 0);
+                }
+                if ((changed & KeyMapper.STICK_LEFT) != 0) {
+                        postGamepadKey(KeyMapper.AXIS_RIGHT_STICK_LEFT, (mask & KeyMapper.STICK_LEFT) != 0);
+                }
+                if ((changed & KeyMapper.STICK_RIGHT) != 0) {
+                        postGamepadKey(KeyMapper.AXIS_RIGHT_STICK_RIGHT, (mask & KeyMapper.STICK_RIGHT) != 0);
+                }
+                if ((changed & KeyMapper.TRIGGER_LEFT) != 0) {
+                        postGamepadKey(KeyMapper.AXIS_LEFT_TRIGGER, (mask & KeyMapper.TRIGGER_LEFT) != 0);
+                }
+                if ((changed & KeyMapper.TRIGGER_RIGHT) != 0) {
+                        postGamepadKey(KeyMapper.AXIS_RIGHT_TRIGGER, (mask & KeyMapper.TRIGGER_RIGHT) != 0);
+                }
+                return true;
+        }
+
+        private boolean setLeftGamepadAxisMask(int mask) {
+                int changed = leftGamepadAxisMask ^ mask;
+                leftGamepadAxisMask = mask;
+                if (changed == 0) {
+                        return false;
+                }
+                if ((changed & KeyMapper.LEFT_STICK_UP) != 0) {
+                        postGamepadKey(KeyMapper.AXIS_LEFT_STICK_UP, (mask & KeyMapper.LEFT_STICK_UP) != 0);
+                }
+                if ((changed & KeyMapper.LEFT_STICK_DOWN) != 0) {
+                        postGamepadKey(KeyMapper.AXIS_LEFT_STICK_DOWN, (mask & KeyMapper.LEFT_STICK_DOWN) != 0);
+                }
+                if ((changed & KeyMapper.LEFT_STICK_LEFT) != 0) {
+                        postGamepadKey(KeyMapper.AXIS_LEFT_STICK_LEFT, (mask & KeyMapper.LEFT_STICK_LEFT) != 0);
+                }
+                if ((changed & KeyMapper.LEFT_STICK_RIGHT) != 0) {
+                        postGamepadKey(KeyMapper.AXIS_LEFT_STICK_RIGHT, (mask & KeyMapper.LEFT_STICK_RIGHT) != 0);
+                }
+                return true;
+        }
+
+        private void postGamepadKey(int androidKeyCode, boolean pressed) {
+                int keyCode = KeyMapper.convertAndroidKeyCode(androidKeyCode);
+                if (keyCode == 0) {
+                        return;
+                }
+                // Sem checagem de overlay (diferente do upstream): o postKeyPressed
+                // do NesStation já trata softkeys e conversão de layout.
+                if (pressed) {
+                        postKeyPressed(keyCode);
+                } else {
+                        postKeyReleased(keyCode);
+                }
         }
 
         /**
@@ -775,6 +874,7 @@ public abstract class Canvas extends Displayable {
                         innerView.getHolder().addCallback(callback);
                         innerView.setOnTouchListener(callback);
                         innerView.setOnKeyListener(callback);
+                        innerView.setOnGenericMotionListener(callback);
                         innerView.setFocusableInTouchMode(true);
                         layout.addView(innerView, new android.widget.LinearLayout.LayoutParams(
                                 android.widget.LinearLayout.LayoutParams.MATCH_PARENT,
@@ -1441,7 +1541,7 @@ public abstract class Canvas extends Displayable {
                 }
         }
 
-        private class ViewCallbacks implements View.OnTouchListener, SurfaceHolder.Callback, View.OnKeyListener {
+        private class ViewCallbacks implements View.OnTouchListener, SurfaceHolder.Callback, View.OnKeyListener, View.OnGenericMotionListener {
                 private final View mView;
                 OverlayView overlayView;
 
@@ -1501,6 +1601,11 @@ public abstract class Canvas extends Displayable {
                                 postKeyReleased(midpKeyCode);
                         }
                         return true;
+                }
+
+                @Override
+                public boolean onGenericMotion(View v, MotionEvent event) {
+                        return handleGamepadMotionEvent(event);
                 }
 
                 @Override
@@ -1657,11 +1762,16 @@ public abstract class Canvas extends Displayable {
                         repaintInternal();
                         // 嵌入式模式(J2meEngine 宿主)下没有 OverlayView, 此处为 null。
                         // 只跳过覆盖层 UI 管理, 游戏本身照常运行(软键由虚拟手柄发送)。
-                        if (overlayView != null) {
-                                if (showFps) {
-                                        fpsCounter = new FpsCounter(overlayView);
+                        // v8 (gancho H2, forks JL-Plus): criar o contador de FPS
+                        // mesmo sem OverlayView (modo embutido do J2meEngine) —
+                        // o construtor é null-safe (só pula o refresh da view).
+                        if (showFps) {
+                                fpsCounter = new FpsCounter(overlayView);
+                                if (overlayView != null) {
                                         overlayView.addLayer(fpsCounter);
                                 }
+                        }
+                        if (overlayView != null) {
                                 overlayView.addLayer(softBar, 0);
                                 overlayView.setVisibility(true);
                         }

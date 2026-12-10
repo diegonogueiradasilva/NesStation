@@ -117,10 +117,12 @@ fun NeonFlow(
 
         // ★ 下移不缩小：fitScale 只按「卡片本体」高度做极限自保
         //   （超矮屏才轻微缩，下限 0.78；普通设备一律 1.0 = 原尺寸）。
-        //   倒影不参与计算——允许倒影越过容器底缘渐隐，下方信息条叠在其上。
+        //   v8：倒影也计入高度——卡片 + 倒影 têm que caber inteiros na
+        //   altura do container（"a fileira de baixo cortada"）。
         //   步长同步缩，防缩小后卡片水平重叠。
+        val totalHeight = itemHeight * (1f + if (showReflection) reflectionRatio else 0f)
         val fitScale = if (maxHeight > 0.dp) {
-            ((maxHeight - verticalShift - 8.dp) / itemHeight).coerceIn(0.78f, 1f)
+            ((maxHeight - verticalShift - 8.dp) / totalHeight).coerceIn(0.78f, 1f)
         } else 1f
         val stepPx = with(LocalDensity.current) { (itemWidth + gap).toPx() * fitScale }
         val shiftPx = with(LocalDensity.current) { verticalShift.toPx() }
@@ -217,8 +219,23 @@ fun NeonFlow(
                 },
             contentAlignment = Alignment.Center
         ) {
-            val from = (sel - visibleHalfWindow).coerceAtLeast(0)
-            val to = (sel + visibleHalfWindow).coerceAtMost(count - 1)
+            // v8：窗口可见只显示整张卡片——邻卡在容器边缘半切是
+            //   缺陷（"cartões cortados na borda direita"），不是效果。
+            //   左右各算 quantos vizinhos cabem inteiros（考虑 centerBiasX
+            //   e a escala do cartão central）；o resto nem é desenhado.
+            //   Durante o arraste os cartões deslizam, mas em repouso
+            //   tudo o que aparece está inteiro na tela.
+            val centerHalfPx = with(LocalDensity.current) {
+                (itemWidth * centerScale * fitScale / 2).toPx()
+            }
+            val marginPx = with(LocalDensity.current) { 8.dp.toPx() }
+            val halfW = with(LocalDensity.current) { (maxWidth / 2).toPx() }
+            val rightSteps = ((halfW - biasPx - centerHalfPx - marginPx) / stepPx)
+                .toInt().coerceAtLeast(0).coerceAtMost(visibleHalfWindow)
+            val leftSteps = ((halfW + biasPx - centerHalfPx - marginPx) / stepPx)
+                .toInt().coerceAtLeast(0).coerceAtMost(visibleHalfWindow)
+            val from = (sel - leftSteps).coerceAtLeast(0)
+            val to = (sel + rightSteps).coerceAtMost(count - 1)
 
             for (i in from..to) {
                 val dist = abs(i - sel)   // 静态距离（决定可点击性）

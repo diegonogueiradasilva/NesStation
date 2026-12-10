@@ -1,7 +1,10 @@
 package com.nesstation.app.core.engine
 
+import android.graphics.Bitmap
 import android.os.Handler
 import android.os.Looper
+import io.reactivex.android.schedulers.AndroidSchedulers
+import io.reactivex.schedulers.Schedulers
 import java.io.File
 import javax.microedition.lcdui.Canvas
 import javax.microedition.lcdui.Displayable
@@ -377,7 +380,42 @@ class J2meEngine private constructor() : EmulatorEngine, J2meHost {
         override fun setSampleRate(rate: Int) {}
         override fun saveState(slot: Int, dst: File): Boolean = false
         override fun loadState(slot: Int, src: File): Boolean = false
+
+        // ★ v8 (gancho H2, forks JL-Plus): FPS real do Java para o HUD.
+        //   O FpsCounter do Canvas alimenta getLastFps(); sem ele, o HUD
+        //   mostrava 0 no Java. Só existe com javaShowFps ligado.
+        override fun realtimeFps(): Double =
+            try { javax.microedition.lcdui.overlay.FpsCounter.getLastFps().toDouble() } catch (_: Throwable) { 0.0 }
         override fun captureFrame(): FrameCapture? = null
+
+        /**
+         * ★ v8: captura do quadro atual do jogo J2ME para a miniatura da
+         * tela de mapeamento (J2meGamepadMapperScreen).
+         *
+         * O Canvas J2ME guarda o quadro em offscreenCopy e
+         * [Canvas.getScreenShot] devolve uma cópia dele — ao contrário de
+         * [captureFrame], que é null no J2ME (não há framebuffer nativo).
+         * O callback chega na thread principal; null = sem Canvas ativo
+         * (ex.: o jogo está numa tela Form) ou falha na captura.
+         */
+        fun captureGameBitmap(onResult: (Bitmap?) -> Unit) {
+                val canvas = currentDisplayable as? Canvas
+                if (canvas == null) {
+                        onResult(null)
+                        return
+                }
+                try {
+                        canvas.getScreenShot()
+                                .subscribeOn(Schedulers.computation())
+                                .observeOn(AndroidSchedulers.mainThread())
+                                .subscribe(
+                                        { bitmap -> onResult(bitmap) },
+                                        { onResult(null) }
+                                )
+                } catch (_: Throwable) {
+                        onResult(null)
+                }
+        }
         override fun lastError(): String = lastErr
 
         // ─── J2meHost implementation ────────────────────────────────────────

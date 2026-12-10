@@ -1207,6 +1207,42 @@
     <string name="v6_j2me_touch_only">Vincúlalo por toque en la pantalla Mapear mando.</string>
     <string name="v6_j2me_touch_title">Botones táctiles en pantalla</string>
     <string name="v6_j2me_touch_waiting_point">Ahora toca el punto de la pantalla</string>
+    <string name="v8_j2me_capture_missing">Sin captura del juego — toca «Actualizar captura».</string>
+    <string name="v8_j2me_capture_refresh">Actualizar captura</string>
+    <string name="v8_j2me_key_num_0">Tecla 0</string>
+    <string name="v8_j2me_key_num_1">Tecla 1</string>
+    <string name="v8_j2me_key_num_2">Tecla 2</string>
+    <string name="v8_j2me_key_num_3">Tecla 3</string>
+    <string name="v8_j2me_key_num_4">Tecla 4</string>
+    <string name="v8_j2me_key_num_5">Tecla 5</string>
+    <string name="v8_j2me_key_num_6">Tecla 6</string>
+    <string name="v8_j2me_key_num_7">Tecla 7</string>
+    <string name="v8_j2me_key_num_8">Tecla 8</string>
+    <string name="v8_j2me_key_num_9">Tecla 9</string>
+    <string name="v8_j2me_key_num_star">Tecla *</string>
+    <string name="v8_j2me_key_num_pound">Tecla #</string>
+    <string name="v8_j2me_key_y_star">Y (*)</string>
+    <string name="v8_j2me_mapper_pad_title">Botones virtuales</string>
+    <string name="v8_j2me_mapper_pad_mode_gamepad">Mando</string>
+    <string name="v8_j2me_mapper_pad_mode_phone">Teléfono</string>
+    <string name="v8_gamepad_style_title">Estilo del control</string>
+    <string name="v8_gamepad_style_not_chosen">No elegido — preguntar al conectar</string>
+    <string name="v8_gamepad_style_ask">¿Qué estilo tiene tu control?</string>
+    <string name="v8_gamepad_style_hint">El estilo hace que los botones virtuales coincidan con los de tu control. En Nintendo (Switch, SNES), los botones A/B y X/Y están intercambiados respecto a Xbox.</string>
+    <string name="v8_gamepad_style_ok">Usar este estilo</string>
+    <string name="v8_gamepad_style_later">Después</string>
+    <string name="v8_gamepad_style_xbox">Xbox</string>
+    <string name="v8_gamepad_style_xbox_desc">Botones A/B/X/Y en el diseño de Xbox. A confirma, B vuelve.</string>
+    <string name="v8_gamepad_style_playstation">PlayStation</string>
+    <string name="v8_gamepad_style_playstation_desc">✕ confirma, ○ vuelve, □ y △ son acciones. Por dentro, igual que Xbox.</string>
+    <string name="v8_gamepad_style_snes">Super Nintendo</string>
+    <string name="v8_gamepad_style_snes_desc">Botones de colores estilo SNES. A/B y X/Y intercambiados respecto a Xbox.</string>
+    <string name="v8_gamepad_style_gamecube">GameCube</string>
+    <string name="v8_gamepad_style_gamecube_desc">A grande verde, B pequeño rojo, X/Y grises. Z en R1.</string>
+    <string name="v8_gamepad_style_switch">Nintendo Switch</string>
+    <string name="v8_gamepad_style_switch_desc">Control Pro o Joy-Con: A/B y X/Y intercambiados respecto a Xbox.</string>
+    <string name="v8_gamepad_style_generic">Genérico</string>
+    <string name="v8_gamepad_style_generic_desc">Control Bluetooth o USB genérico con diseño Xbox.</string>
     <string name="v6_j2me_waiting_button">Pulsa un botón del mando…</string>
 
     <!-- v7: ícones de sistema na Biblioteca (console / controle / sigla) -->
@@ -1377,9 +1413,9 @@
     <string name="v7_manual_filters_title">Filtros de imagen</string>
     <string name="v7_manual_filters_body">En Ajustes → “Vídeo”, elige un filtro para el juego: scanlines (líneas de TV antigua), CRT (efecto de tubo), LCD, XBR y HQ2X/HQ4X (imagen más suave). El filtro se aplica al instante y se puede cambiar cuando quieras.</string>
     <string name="v7_manual_screen_title">Formatos de pantalla</string>
-    <string name="v7_manual_screen_body">En Ajustes → “Vídeo”, cambia el formato de pantalla: estirado, 4:3 (TV antigua), 3:2, 8:7, 16:9 (pantalla completa) o personalizado. La orientación (vertical, horizontal o automática) está en Ajustes → “Pantalla”. Puedes mostrar los FPS en pantalla en Ajustes → “Rendimiento”.</string>
+    <string name="v7_manual_screen_body">En Ajustes → “Vídeo”, cambia el formato de pantalla: estirado, 4:3 (TV antigua), 3:2, 8:7, 16:9 (pantalla completa) o personalizado. La orientación (vertical, horizontal o automática) y los FPS en pantalla también están en Ajustes → “Vídeo”.</string>
     <string name="v7_manual_themes_title">Temas</string>
-    <string name="v7_manual_themes_body">En Ajustes → “Tema”, elige el aspecto de la app: Automático (sigue el teléfono), Claro, Oscuro, AMOLED (negro puro, ahorra batería en pantallas OLED), Moderno (colores nuevos) o Moderno AMOLED (colores nuevos con negro puro). El cambio vale al instante, en toda la app. El modo de iconos, el nombre del emulador y el fondo de la Biblioteca son los mismos en todos los temas.</string>
+    <string name="v7_manual_themes_body">En Ajustes → “Temas”, elige el aspecto de la app: Automático (sigue el teléfono), Claro, Oscuro, AMOLED (negro puro, ahorra batería en pantallas OLED), Moderno (colores nuevos) o Moderno AMOLED (colores nuevos con negro puro). El cambio vale al instante, en toda la app. El modo de iconos, el nombre del emulador y el fondo de la Biblioteca son los mismos en todos los temas.</string>
     <string name="v7_manual_savestate_title">Estados guardados</string>
     <string name="v7_manual_savestate_body">Durante el juego, usa “Guardar” para guardar el punto exacto donde estás y “Cargar” para volver a él. Puedes guardar en varios espacios (slots). Es diferente del guardado normal del juego: funciona en cualquier momento. El progreso que el juego guarda solo también se conserva (archivo .srm o .sav).</string>
     <string name="v7_manual_cheats_title">Trucos</string>
@@ -1633,4 +1669,28 @@
     <string name="v7_manual_keyboard_body">Cualquier teclado Bluetooth funciona: sus teclas se pueden asignar en el editor de asignación dentro del juego, como los botones del mando. Un ratón Bluetooth mueve un cursor en pantalla; controla el ratón de DOS y toca la pantalla inferior de NDS. El teclado y el ratón se pueden activar o desactivar por juego.</string>
     <string name="v7_manual_j2me_title">Juegos Java (J2ME)</string>
     <string name="v7_manual_j2me_body">Los juegos Java tienen sus propios preajustes (Carreras, Lucha, Plataformas y más) y perfiles de control por juego, como el soporte de mando de J2ME-Loader. Asigna el mando en el menú del juego o desde la pantalla inicial manteniendo pulsado el juego. La asignación táctil permite vincular un botón del mando a un punto de la pantalla táctil.</string>
+    <string name="v8_manual_cores_title">Núcleos (principal y alternativo)</string>
+    <string name="v8_manual_cores_body">Algunos sistemas tienen dos núcleos: el principal (el de siempre) y uno alternativo. La primera vez que abres un juego, la app pregunta qué núcleo usar; la elección se guarda por juego. Para cambiarla, abre el menú ⋮ del juego y toca “Cambiar núcleo”. Atención: los save states no se transfieren de un núcleo a otro — cada núcleo tiene su propio formato. En el núcleo alternativo DOSBox-SVN no funcionan los save states ni el rewind; usa el guardado dentro del juego.</string>
+
+    <!-- v8: menu de configurações reorganizado (seções + busca) -->
+    <string name="v8_search_hint">Buscar ajuste…</string>
+    <string name="v8_search_no_results">No se encontró ningún ajuste para “%1$s”</string>
+    <string name="v8_section_library">Biblioteca</string>
+    <string name="v8_section_controls">Controles</string>
+    <string name="v8_section_audio">Audio</string>
+    <string name="v8_section_games">Juegos</string>
+    <string name="v8_section_system">Sistema</string>
+    <string name="v8_section_themes">Temas</string>
+    <string name="v8_audio_hub_title">Sonido de cada núcleo</string>
+    <string name="v8_audio_hub_sub">El volumen, la calidad de sonido y los efectos están en los ajustes de cada núcleo: toca un núcleo para abrir sus opciones de audio.</string>
+
+    <!-- v8: estilos de visualização da biblioteca (4 modos) -->
+    <string name="v8_view_grid">Cuadrícula (portadas grandes)</string>
+    <string name="v8_view_compact">Lista compacta (detalles del juego)</string>
+    <string name="v8_view_style_title">Vista de la biblioteca</string>
+    <string name="v8_view_style_sub">Cómo se muestran los juegos en la biblioteca: toca para cambiar. Vale para todos los sistemas.</string>
+    <string name="v8_view_current">Vista actual: %1$s</string>
+    <string name="v8_view_grid_short">Cuadrícula</string>
+    <string name="v8_view_compact_short">Compacta</string>
+    <string name="v8_view_button">Vista</string>
 </resources>

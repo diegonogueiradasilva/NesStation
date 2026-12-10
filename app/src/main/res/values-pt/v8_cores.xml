@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- v8 seletor de núcleo duplo (V8CorePickerDialog) + avisos dos núcleos alternativos. -->
+    <string name="v8_core_picker_title">Escolher núcleo</string>
+    <string name="v8_core_picker_subtitle">Com qual núcleo rodar este jogo?</string>
+    <string name="v8_core_primary_badge">Padrão · Recomendado</string>
+    <string name="v8_core_primary_desc">O núcleo atual — seus jogos continuam funcionando como antes.</string>
+    <string name="v8_core_alt_badge">Alternativo</string>
+    <string name="v8_core_cancel">Cancelar</string>
+    <string name="v8_core_unavailable">Núcleo indisponível neste aparelho.</string>
+    <string name="v8_core_primary_hint">Escolha o núcleo padrão para continuar o jogo</string>
+    <string name="v8_core_choose_hint">A escolha vale para este jogo. Os outros jogos continuam com o núcleo padrão.</string>
+    <!-- Avisos de recursos mostrados no cartão do núcleo alternativo. -->
+    <string name="v8_feature_save_states_no">Save states e rewind não funcionam neste núcleo — use o salvamento dentro do jogo.</string>
+    <string name="v8_feature_cheats_no">Cheats de RAM não disponíveis neste núcleo.</string>
+    <string name="v8_feature_netplay_no">Netplay não disponível neste núcleo.</string>
+    <!-- Avisos por núcleo (CoreRegistry.caveatResId). -->
+    <string name="v8_caveat_bsnes_perf">Núcleo de alta precisão; pode rodar mais devagar em aparelhos fracos. Se travar, volte ao núcleo padrão.</string>
+    <string name="v8_caveat_vba_accuracy">Núcleo mais antigo e mais leve que o mGBA; alguns jogos podem ter pequenos glitches.</string>
+    <string name="v8_caveat_picodrive_32x">Também roda jogos de 32X, que o núcleo padrão não suporta.</string>
+    <string name="v8_caveat_pce_cd">Jogos de CD precisam do arquivo syscard (syscard3.pce) na pasta de sistema.</string>
+    <string name="v8_caveat_swanstation_bios">Para melhor compatibilidade, use arquivos de BIOS de PS1 — o núcleo também tem BIOS HLE, menos compatível.</string>
+    <string name="v8_caveat_dosbox_svn_cheats">Cheats de RAM não disponíveis neste núcleo (como no núcleo principal).</string>
+    <string name="v8_caveat_mame_romset">Usa conjuntos de ROMs MAME 0.78, diferentes dos do FBNeo — alguns jogos podem não abrir.</string>
+</resources>

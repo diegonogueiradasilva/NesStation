@@ -1,10 +1,12 @@
 package com.nesstation.app.ui.emulator
 
+import android.graphics.Bitmap
 import android.view.KeyEvent
 import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -52,12 +54,15 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.foundation.focusable
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.IntOffset
@@ -65,6 +70,9 @@ import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.nesstation.app.R
+import com.nesstation.app.core.storage.ButtonLayout
+import com.nesstation.app.ui.settings.GamepadStyle
+import com.nesstation.app.ui.settings.GamepadStyleStore
 import com.nesstation.app.ui.settings.KeyMapStore
 
 /**
@@ -115,8 +123,27 @@ private fun mapperActionLabelRes(actionId: String): Int = when (actionId) {
     "java_right" -> R.string.v6_j2me_key_right
     "java_a" -> R.string.v6_j2me_key_fire
     "java_b" -> R.string.v6_j2me_key_soft_left
+    // ★ v8: X e Y agora são ações remapeáveis (SOFT_RIGHT e STAR no
+    //   motor) — antes só existiam no caminho padrão e não apareciam
+    //   na lista de teclas do mapeador.
+    "java_x" -> R.string.v6_j2me_key_soft_right
+    // ★ v8: "Y (*)" para não confundir com a tecla "*" do telefone.
+    "java_y" -> R.string.v8_j2me_key_y_star
     "java_select" -> R.string.v6_j2me_key_pound
     "java_start" -> R.string.v6_j2me_key_end
+    // ★ v8: teclas do telefone (teclado "123" e modo telefone).
+    "java_num_0" -> R.string.v8_j2me_key_num_0
+    "java_num_1" -> R.string.v8_j2me_key_num_1
+    "java_num_2" -> R.string.v8_j2me_key_num_2
+    "java_num_3" -> R.string.v8_j2me_key_num_3
+    "java_num_4" -> R.string.v8_j2me_key_num_4
+    "java_num_5" -> R.string.v8_j2me_key_num_5
+    "java_num_6" -> R.string.v8_j2me_key_num_6
+    "java_num_7" -> R.string.v8_j2me_key_num_7
+    "java_num_8" -> R.string.v8_j2me_key_num_8
+    "java_num_9" -> R.string.v8_j2me_key_num_9
+    "java_star" -> R.string.v8_j2me_key_num_star
+    "java_pound" -> R.string.v8_j2me_key_num_pound
     else -> R.string.v6_j2me_key_fire
 }
 
@@ -124,6 +151,8 @@ private fun mapperActionLabelRes(actionId: String): Int = when (actionId) {
 fun J2meGamepadMapperScreen(
     gameKey: String?,
     gameTitle: String,
+    gameScreenshot: Bitmap? = null,
+    onRefreshScreenshot: (() -> Unit)? = null,
     onClose: () -> Unit
 ) {
     val context = LocalContext.current
@@ -460,6 +489,24 @@ fun J2meGamepadMapperScreen(
                         modifier = Modifier.padding(bottom = 8.dp)
                     )
                 }
+                // ★ v8: botões virtuais DESENHADOS (iguais aos do jogo) —
+                //   tocar no desenho inicia o mapeamento daquele botão no
+                //   controle; todos os botões, sem exceção.
+                Text(
+                    text = stringResource(R.string.v8_j2me_mapper_pad_title),
+                    color = MaterialTheme.colorScheme.onSurface,
+                    fontSize = 15.sp,
+                    fontWeight = FontWeight.Bold
+                )
+                J2meMapperVirtualPad(
+                    waitingAction = waitingKeyAction,
+                    onPickAction = { actionId ->
+                        waitingKeyAction = actionId
+                        waitingTouchButton = null
+                        pendingTouchPoint = null
+                    }
+                )
+                Spacer(Modifier.height(12.dp))
                 // Teclas J2ME — mapeamento ao vivo.
                 Text(
                     text = stringResource(R.string.v6_j2me_keys_title),
@@ -561,6 +608,26 @@ fun J2meGamepadMapperScreen(
                                 }
                             }
                     ) {
+                        // ★ v8: a miniatura mostra o print real do jogo
+                        // (V8GameCapture) — nunca mais um quadrado preto
+                        // vazio. FillBounds mantém o mapa 1:1 entre o toque
+                        // na miniatura e o ponto (fx, fy) no jogo.
+                        if (gameScreenshot != null) {
+                            Image(
+                                bitmap = gameScreenshot.asImageBitmap(),
+                                contentDescription = null,
+                                contentScale = ContentScale.FillBounds,
+                                modifier = Modifier.fillMaxSize()
+                            )
+                        } else {
+                            Text(
+                                text = stringResource(R.string.v8_j2me_capture_missing),
+                                color = Color.White.copy(alpha = 0.7f),
+                                fontSize = 11.sp,
+                                textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                                modifier = Modifier.align(Alignment.Center).padding(8.dp)
+                            )
+                        }
                         for ((kc, point) in activeProfile?.touchMapping ?: emptyMap()) {
                             Box(
                                 modifier = Modifier
@@ -604,18 +671,23 @@ fun J2meGamepadMapperScreen(
                         }
                     }
                     Column(modifier = Modifier.padding(start = 12.dp)) {
-                        Text(
-                            text = if (waitingTouchButton != null && pendingTouchPoint == null) {
+                        // ★ v8: o hint (v6_j2me_touch_hint) aparece UMA vez,
+                        //   no topo da seção — aqui só o estado de espera.
+                        val touchStatusText: String? = when {
+                            waitingTouchButton != null && pendingTouchPoint == null ->
                                 stringResource(R.string.v6_j2me_touch_waiting_point)
-                            } else if (pendingTouchPoint != null) {
+                            pendingTouchPoint != null ->
                                 stringResource(R.string.v6_j2me_waiting_button)
-                            } else {
-                                stringResource(R.string.v6_j2me_touch_hint)
-                            },
-                            color = MaterialTheme.colorScheme.primary,
-                            fontSize = 12.sp,
-                            fontWeight = FontWeight.Bold
-                        )
+                            else -> null
+                        }
+                        if (touchStatusText != null) {
+                            Text(
+                                text = touchStatusText,
+                                color = MaterialTheme.colorScheme.primary,
+                                fontSize = 12.sp,
+                                fontWeight = FontWeight.Bold
+                            )
+                        }
                         if (pendingTouchPoint != null) {
                             TextButton(onClick = {
                                 pendingTouchPoint = null
@@ -624,6 +696,13 @@ fun J2meGamepadMapperScreen(
                                 Text(stringResource(R.string.v6_j2me_cancel))
                             }
                         }
+                    }
+                }
+                // ★ v8: o jogo segue rodando — o print pode ficar
+                //   desatualizado; permite recapturar sem sair da tela.
+                if (onRefreshScreenshot != null) {
+                    TextButton(onClick = { onRefreshScreenshot() }) {
+                        Text(stringResource(R.string.v8_j2me_capture_refresh))
                     }
                 }
                 Spacer(Modifier.height(8.dp))
@@ -820,4 +899,330 @@ fun J2meGamepadMapperScreen(
             }
         )
     }
+}
+
+// ===========================================================================
+// ★ v8: botões virtuais DESENHADOS na tela de mapeamento.
+//
+// Antes a tela só tinha linhas de texto ("Fire", "Soft left"...) e a
+// miniatura preta dos pontos de toque — nenhum botão aparecia desenhado.
+// Agora o controle virtual é desenhado com os MESMOS desenhos do jogo
+// (J2meDpadCanvas / J2meActionButton / J2mePillButton / J2meNumericKey /
+// J2meRoundActionKey de J2meOverlay.kt, com o mesmo estilo de controle
+// escolhido — GamepadStyleStore) e tocar no desenho de um botão inicia
+// a captura do botão do controle para aquela ação, como tocar na linha
+// da lista. Todos os botões, sem exceção: direcional (4 zonas),
+// A/B/X/Y, START/SELECT, teclado "123" e modo telefone (12 teclas +
+// L/F/R/C). O botão em espera fica com borda amarela.
+//
+// O mapeamento continua valendo mesmo com o botão escondido no jogo:
+// esconder só some o desenho — o vínculo vive no KeyMapStore, fora daqui.
+// ===========================================================================
+
+/** Um botão de face do desenho (rótulo lógico, ação, posição em fração). */
+private data class J2meMapperFaceBtn(
+    val logical: String,
+    val actionId: String,
+    val fx: Float,
+    val fy: Float
+)
+
+@Composable
+private fun J2meMapperVirtualPad(
+    waitingAction: String?,
+    onPickAction: (String) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val context = LocalContext.current
+    var mode by remember { mutableStateOf("gamepad") }
+    var padSize by remember { mutableStateOf(IntSize.Zero) }
+    val gamepadStyle = GamepadStyleStore.get(context) ?: GamepadStyle.GENERIC
+
+    Column(modifier = modifier.fillMaxWidth()) {
+        Row {
+            TextButton(onClick = { mode = "gamepad" }) {
+                Text(
+                    stringResource(R.string.v8_j2me_mapper_pad_mode_gamepad),
+                    color = if (mode == "gamepad") MaterialTheme.colorScheme.primary
+                    else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
+                    fontWeight = if (mode == "gamepad") FontWeight.Bold else FontWeight.Normal
+                )
+            }
+            TextButton(onClick = { mode = "phone" }) {
+                Text(
+                    stringResource(R.string.v8_j2me_mapper_pad_mode_phone),
+                    color = if (mode == "phone") MaterialTheme.colorScheme.primary
+                    else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
+                    fontWeight = if (mode == "phone") FontWeight.Bold else FontWeight.Normal
+                )
+            }
+        }
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(340.dp)
+                .background(
+                    MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
+                    RoundedCornerShape(12.dp)
+                )
+                .onSizeChanged { padSize = it }
+        ) {
+            if (padSize.width > 0 && padSize.height > 0) {
+                if (mode == "gamepad") {
+                    J2meMapperGamepadDrawing(padSize, gamepadStyle, waitingAction, onPickAction)
+                } else {
+                    J2meMapperPhoneDrawing(padSize, waitingAction, onPickAction)
+                }
+            }
+        }
+        Text(
+            text = stringResource(R.string.v6_j2me_keys_hint),
+            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
+            fontSize = 12.sp,
+            modifier = Modifier.padding(top = 4.dp)
+        )
+    }
+}
+
+/** Desenho do modo controle: direcional + A/B/X/Y + START/SELECT + "123". */
+@Composable
+private fun J2meMapperGamepadDrawing(
+    padSize: IntSize,
+    gamepadStyle: GamepadStyle,
+    waitingAction: String?,
+    onPickAction: (String) -> Unit
+) {
+    val density = LocalDensity.current
+    val opacity = 0.9f
+
+    // Direcional — desenho do jogo + 4 zonas de toque (a posição do toque
+    // dentro do desenho decide a direção).
+    val dpadLayout = ButtonLayout(x = 0.17f, y = 0.30f, sizeDp = 108)
+    J2meDpadCanvas(dpadLayout, padSize, opacity, 0)
+    val dpadSizePx = with(density) { dpadLayout.sizeDp.dp.toPx() }
+    val dpadLeft = padSize.width * dpadLayout.x - dpadSizePx / 2f
+    val dpadTop = padSize.height * dpadLayout.y - dpadSizePx / 2f
+    val dpadWaiting = waitingAction == "java_up" || waitingAction == "java_down" ||
+        waitingAction == "java_left" || waitingAction == "java_right"
+    Box(
+        modifier = Modifier
+            .offset { IntOffset(dpadLeft.toInt(), dpadTop.toInt()) }
+            .size(dpadLayout.sizeDp.dp)
+            .border(
+                width = if (dpadWaiting) 3.dp else 0.dp,
+                color = Color(0xFFFFD66B),
+                shape = CircleShape
+            )
+            .pointerInput(Unit) {
+                detectTapGestures { offset ->
+                    val dx = offset.x - dpadSizePx / 2f
+                    val dy = offset.y - dpadSizePx / 2f
+                    val action = if (kotlin.math.abs(dx) > kotlin.math.abs(dy)) {
+                        if (dx > 0) "java_right" else "java_left"
+                    } else {
+                        if (dy > 0) "java_down" else "java_up"
+                    }
+                    onPickAction(action)
+                }
+            }
+    )
+
+    // A/B/X/Y — losango, com rótulo e cor do estilo de controle escolhido.
+    for (btn in listOf(
+        J2meMapperFaceBtn("a", "java_a", 0.80f, 0.28f),
+        J2meMapperFaceBtn("b", "java_b", 0.68f, 0.42f),
+        J2meMapperFaceBtn("x", "java_x", 0.68f, 0.14f),
+        J2meMapperFaceBtn("y", "java_y", 0.56f, 0.28f)
+    )) {
+        val layout = ButtonLayout(x = btn.fx, y = btn.fy, sizeDp = 54)
+        J2meActionButton(
+            GamepadStyleStore.faceLabel(gamepadStyle, btn.logical),
+            Color(GamepadStyleStore.faceColor(gamepadStyle, btn.logical)),
+            layout, padSize, opacity, false
+        )
+        J2meMapperTapTarget(layout, padSize, waitingAction == btn.actionId) {
+            onPickAction(btn.actionId)
+        }
+    }
+
+    // START / SELECT — pílulas.
+    for ((label, actionId, fx) in listOf(
+        Triple("START", "java_start", 0.40f),
+        Triple("SELECT", "java_select", 0.60f)
+    )) {
+        val layout = ButtonLayout(x = fx, y = 0.55f, sizeDp = 30)
+        J2mePillButton(label, layout, padSize, opacity, false)
+        J2meMapperTapTargetPill(layout, padSize, waitingAction == actionId) {
+            onPickAction(actionId)
+        }
+    }
+
+    // Teclado "123" — mesma geometria do overlay (teclas 30dp, gap 5dp).
+    val numKeySizeDp = 30.dp
+    val numGapDp = 5.dp
+    val numKeySizePx = with(density) { numKeySizeDp.toPx() }
+    val numGapPx = with(density) { numGapDp.toPx() }
+    val numGridWidth = 3 * numKeySizePx + 2 * numGapPx
+    val numGridHeight = 4 * numKeySizePx + 3 * numGapPx
+    val numCenterY = padSize.height * 0.79f
+    val numGridLeft = (padSize.width - numGridWidth) / 2f
+    val numGridTop = numCenterY - numGridHeight / 2f
+    val numLabels = listOf("1", "2", "3", "4", "5", "6", "7", "8", "9", "*", "0", "#")
+    numLabels.forEachIndexed { idx, label ->
+        val row = idx / 3
+        val col = idx % 3
+        val cx = numGridLeft + col * (numKeySizePx + numGapPx) + numKeySizePx / 2f
+        val cy = numGridTop + row * (numKeySizePx + numGapPx) + numKeySizePx / 2f
+        val actionId = j2mePhoneButtonActionId(j2mePhoneKeyId(label)) ?: return@forEachIndexed
+        J2meNumericKey(label, null, cx, cy, numKeySizeDp, opacity, false)
+        Box(
+            modifier = Modifier
+                .offset {
+                    IntOffset(
+                        (cx - numKeySizePx / 2f).toInt(),
+                        (cy - numKeySizePx / 2f).toInt()
+                    )
+                }
+                .size(numKeySizeDp)
+                .border(
+                    width = if (waitingAction == actionId) 3.dp else 0.dp,
+                    color = Color(0xFFFFD66B),
+                    shape = CircleShape
+                )
+                .clickable { onPickAction(actionId) }
+        )
+    }
+}
+
+/** Desenho do modo telefone: linha L/F/R/C + teclado numérico 3×4. */
+@Composable
+private fun J2meMapperPhoneDrawing(
+    padSize: IntSize,
+    waitingAction: String?,
+    onPickAction: (String) -> Unit
+) {
+    val density = LocalDensity.current
+    val opacity = 0.9f
+
+    // Linha de função L/F/R/C.
+    val topLabels = listOf("L" to "top_l", "F" to "top_f", "R" to "top_r", "C" to "top_c")
+    val topColors = listOf(
+        Color(0xFF3498DB), Color(0xFFE74C3C), Color(0xFF3498DB), Color(0xFF95A5A6)
+    )
+    val topSizeDp = 40.dp
+    val topSizePx = with(density) { topSizeDp.toPx() }
+    val topCy = padSize.height * 0.12f
+    topLabels.forEachIndexed { i, (label, id) ->
+        val cx = padSize.width * (0.32f + 0.12f * i)
+        val actionId = j2mePhoneButtonActionId(id) ?: return@forEachIndexed
+        J2meRoundActionKey(label, topColors[i], cx, topCy, topSizeDp, opacity, false)
+        Box(
+            modifier = Modifier
+                .offset {
+                    IntOffset(
+                        (cx - topSizePx / 2f).toInt(),
+                        (topCy - topSizePx / 2f).toInt()
+                    )
+                }
+                .size(topSizeDp)
+                .border(
+                    width = if (waitingAction == actionId) 3.dp else 0.dp,
+                    color = Color(0xFFFFD66B),
+                    shape = CircleShape
+                )
+                .clickable { onPickAction(actionId) }
+        )
+    }
+
+    // Teclado numérico 3×4 (teclas 44dp, gap 8dp; dicas de direção como no jogo).
+    val keySizeDp = 44.dp
+    val keyGapDp = 8.dp
+    val keySizePx = with(density) { keySizeDp.toPx() }
+    val keyGapPx = with(density) { keyGapDp.toPx() }
+    val gridWidth = 3 * keySizePx + 2 * keyGapPx
+    val gridHeight = 4 * keySizePx + 3 * keyGapPx
+    val gridLeft = (padSize.width - gridWidth) / 2f
+    val gridTop = padSize.height * 0.62f - gridHeight / 2f
+    val hints = mapOf("2" to "▲", "4" to "◀", "5" to "●", "6" to "▶", "8" to "▼")
+    val labels = listOf("1", "2", "3", "4", "5", "6", "7", "8", "9", "*", "0", "#")
+    labels.forEachIndexed { idx, label ->
+        val row = idx / 3
+        val col = idx % 3
+        val cx = gridLeft + col * (keySizePx + keyGapPx) + keySizePx / 2f
+        val cy = gridTop + row * (keySizePx + keyGapPx) + keySizePx / 2f
+        val actionId = j2mePhoneButtonActionId(j2mePhoneKeyId(label)) ?: return@forEachIndexed
+        J2meNumericKey(label, hints[label], cx, cy, keySizeDp, opacity, false)
+        Box(
+            modifier = Modifier
+                .offset {
+                    IntOffset(
+                        (cx - keySizePx / 2f).toInt(),
+                        (cy - keySizePx / 2f).toInt()
+                    )
+                }
+                .size(keySizeDp)
+                .border(
+                    width = if (waitingAction == actionId) 3.dp else 0.dp,
+                    color = Color(0xFFFFD66B),
+                    shape = CircleShape
+                )
+                .clickable { onPickAction(actionId) }
+        )
+    }
+}
+
+/** Alvo de toque transparente sobre um botão redondo desenhado. */
+@Composable
+private fun J2meMapperTapTarget(
+    layout: ButtonLayout,
+    surfaceSize: IntSize,
+    waiting: Boolean,
+    onTap: () -> Unit
+) {
+    val density = LocalDensity.current
+    val sizePx = with(density) { layout.sizeDp.dp.toPx() }
+    Box(
+        modifier = Modifier
+            .offset {
+                IntOffset(
+                    (surfaceSize.width * layout.x - sizePx / 2f).toInt(),
+                    (surfaceSize.height * layout.y - sizePx / 2f).toInt()
+                )
+            }
+            .size(layout.sizeDp.dp)
+            .border(
+                width = if (waiting) 3.dp else 0.dp,
+                color = Color(0xFFFFD66B),
+                shape = CircleShape
+            )
+            .clickable(onClick = onTap)
+    )
+}
+
+/** Alvo de toque sobre uma pílula (START/SELECT: 2,2× de largura). */
+@Composable
+private fun J2meMapperTapTargetPill(
+    layout: ButtonLayout,
+    surfaceSize: IntSize,
+    waiting: Boolean,
+    onTap: () -> Unit
+) {
+    val density = LocalDensity.current
+    val sizePx = with(density) { layout.sizeDp.dp.toPx() }
+    Box(
+        modifier = Modifier
+            .offset {
+                IntOffset(
+                    (surfaceSize.width * layout.x - sizePx * 2.2f / 2f).toInt(),
+                    (surfaceSize.height * layout.y - sizePx * 0.7f / 2f).toInt()
+                )
+            }
+            .size(width = layout.sizeDp.dp * 2.2f, height = layout.sizeDp.dp * 0.7f)
+            .border(
+                width = if (waiting) 3.dp else 0.dp,
+                color = Color(0xFFFFD66B),
+                shape = RoundedCornerShape(50)
+            )
+            .clickable(onClick = onTap)
+    )
 }

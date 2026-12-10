@@ -10,6 +10,7 @@ import android.provider.Settings as AndroidSettings
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
@@ -28,15 +29,19 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.ChevronRight
+import androidx.compose.material.icons.rounded.Clear
+import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.LaunchedEffect
@@ -86,6 +91,8 @@ fun SettingsScreen(
     val context = LocalContext.current
     var padLayout by remember { mutableStateOf(PadLayoutStore.load(context)) }
     var dialogText by remember { mutableStateOf<String?>(null) }
+    // ★ v8: diálogo de escolha do estilo do controle.
+    var showGamepadStyleDialog by remember { mutableStateOf(false) }
     // 主界面风格全局状态（主页分发器共用；设置页读取前确保已从持久化载入）
     NeonUi.ensureLoaded(context)
 
@@ -112,6 +119,9 @@ fun SettingsScreen(
     // 当前打开的核心设置页（null = 设置主页）。点击「核心设置」里的某个
     // 核心后进入该核心的独立设置页，展示该核心专属的选项。
     var selectedCore by remember { mutableStateOf<GamePlatform?>(null) }
+    // v8: busca no menu de configurações + lista de núcleos com áudio.
+    var searchQuery by remember { mutableStateOf("") }
+    var showAudioCores by remember { mutableStateOf(false) }
 
     // Detect TV mode — on TV the "屏幕手柄" toggle is hidden (the on-screen
     // pad is auto-hidden because there's no touchscreen).
@@ -306,178 +316,531 @@ fun SettingsScreen(
 
             if (selectedCore == null) {
                 // === 设置主页 ===
+                    val q = searchQuery
+                    // v8: textos de busca por seção (título + linhas + opções).
+                    // A seção some da lista quando nada nela combina com a busca.
+                    val libraryMatch = settingsMatches(q,
+                        context.getString(R.string.v8_section_library),
+                        context.getString(R.string.v7_system_icons_title),
+                        context.getString(R.string.v7_mode_console),
+                        context.getString(R.string.v7_mode_controller),
+                        context.getString(R.string.v7_mode_abbrev),
+                        context.getString(R.string.ui_scan_rom),
+                        context.getString(R.string.ui_go_library_import))
+                    val controlsMatch = settingsMatches(q,
+                        context.getString(R.string.v8_section_controls),
+                        context.getString(R.string.ui_keymap),
+                        context.getString(R.string.ui_keymap_sub),
+                        context.getString(R.string.ui_keymap_tv),
+                        context.getString(R.string.gamepad_title),
+                        context.getString(R.string.gamepad_none),
+                        context.getString(R.string.v8_gamepad_style_title),
+                        context.getString(R.string.ui_onscreen_pad),
+                        context.getString(R.string.ui_player_switch),
+                        context.getString(R.string.ui_show),
+                        context.getString(R.string.ui_hide),
+                        context.getString(R.string.ui_tv_autohide))
+                    val videoMatch = settingsMatches(q,
+                        context.getString(R.string.ui_video),
+                        context.getString(R.string.ui_video_scale),
+                        context.getString(R.string.ui_scale_stretch),
+                        context.getString(R.string.ui_scale_3_2),
+                        context.getString(R.string.ui_scale_8_7),
+                        context.getString(R.string.ui_scale_custom),
+                        context.getString(R.string.ui_video_filter),
+                        context.getString(R.string.ui_filter_scanline),
+                        context.getString(R.string.ui_filter_dot),
+                        context.getString(R.string.ui_filter_xbr_dot),
+                        context.getString(R.string.ui_filter_4xbr_dot),
+                        context.getString(R.string.ui_filter_hq4x_dot),
+                        context.getString(R.string.v7_fg_title),
+                        context.getString(R.string.ui_orientation),
+                        context.getString(R.string.ui_orientation_auto),
+                        context.getString(R.string.ui_orientation_landscape),
+                        context.getString(R.string.ui_orientation_portrait),
+                        context.getString(R.string.ui_hq_scaling),
+                        context.getString(R.string.ui_hq_on),
+                        context.getString(R.string.ui_hq_off),
+                        context.getString(R.string.ui_show_fps),
+                        context.getString(R.string.ui_on),
+                        context.getString(R.string.ui_off),
+                        "CRT", "FPS", "scanline", "LCD")
+                    val audioMatch = settingsMatches(q,
+                        context.getString(R.string.v8_section_audio),
+                        context.getString(R.string.v8_audio_hub_title),
+                        context.getString(R.string.v8_audio_hub_sub),
+                        "SFC / SNES", "GB / GBA", "MD / SEGA", "DOS", "Arcade",
+                        "NDS / DSi", "PSX", "DC / Dreamcast", "3DS", "NGC / Wii",
+                        "Wii U", "Switch", "volume", "som", "sound")
+                    val gamesMatch = settingsMatches(q,
+                        context.getString(R.string.v8_section_games),
+                        context.getString(R.string.ui_save_mode),
+                        context.getString(R.string.ui_save_unified),
+                        context.getString(R.string.ui_save_romdir),
+                        context.getString(R.string.v7_backup_settings_title),
+                        context.getString(R.string.v7_backup_settings_sub),
+                        context.getString(R.string.v7_bios_settings_title),
+                        context.getString(R.string.v7_bios_settings_sub),
+                        context.getString(R.string.v7_profile_settings_title),
+                        context.getString(R.string.v7_profile_settings_sub),
+                        context.getString(R.string.v7_ach_settings_title),
+                        context.getString(R.string.v7_ach_settings_sub))
+                    val systemMatch = settingsMatches(q,
+                        context.getString(R.string.v8_section_system),
+                        context.getString(R.string.language_title),
+                        context.getString(R.string.language_auto),
+                        context.getString(R.string.language_portuguese),
+                        context.getString(R.string.language_english),
+                        context.getString(R.string.language_spanish),
+                        context.getString(R.string.v7_turnip_title),
+                        context.getString(R.string.v7_turnip_subtitle),
+                        context.getString(R.string.v7_turnip_search_button),
+                        context.getString(R.string.ui_storage_perm),
+                        context.getString(R.string.ui_app_details),
+                        context.getString(R.string.ui_system_settings))
+                    val themesMatch = settingsMatches(q,
+                        context.getString(R.string.v8_section_themes),
+                        context.getString(R.string.v6_theme_title),
+                        context.getString(R.string.v6_theme_system),
+                        context.getString(R.string.v6_theme_light),
+                        context.getString(R.string.v6_theme_dark),
+                        context.getString(R.string.v6_theme_amoled),
+                        context.getString(R.string.v7_theme_modern),
+                        context.getString(R.string.v7_theme_modern_amoled),
+                        context.getString(R.string.ui_home_style),
+                        context.getString(R.string.ui_style_fsd),
+                        context.getString(R.string.ui_style_neon),
+                        context.getString(R.string.ui_app_background),
+                        context.getString(R.string.ui_bg_default),
+                        context.getString(R.string.ui_bg_custom_video),
+                        context.getString(R.string.ui_bg_custom_image),
+                        context.getString(R.string.ui_set_bg_image),
+                        context.getString(R.string.ui_set_bg_video),
+                        context.getString(R.string.ui_restore_bg))
+                    val coresMatch = settingsMatches(q,
+                        context.getString(R.string.ui_core_settings),
+                        "FC / NES", "SFC / SNES", "GB / GBA", "MD / SEGA", "PCE / TG16",
+                        "DOS", "Arcade", "NDS / DSi", "PSX", "PS2", "Java / J2ME",
+                        "DC / Dreamcast", "3DS", "NGC / Wii", "Wii U", "PSP", "Switch",
+                        context.getString(R.string.ui_core_nes),
+                        context.getString(R.string.ui_core_sfc),
+                        context.getString(R.string.ui_core_gb),
+                        context.getString(R.string.ui_core_md),
+                        context.getString(R.string.ui_core_pce),
+                        context.getString(R.string.ui_core_dos),
+                        context.getString(R.string.ui_core_arcade),
+                        context.getString(R.string.ui_core_nds),
+                        context.getString(R.string.ui_core_psx),
+                        context.getString(R.string.ui_core_ps2),
+                        context.getString(R.string.ui_core_java),
+                        context.getString(R.string.ui_core_dc),
+                        context.getString(R.string.ui_core_n3ds),
+                        context.getString(R.string.ui_core_ngc),
+                        context.getString(R.string.ui_core_wiiu),
+                        context.getString(R.string.ui_core_psp),
+                        context.getString(R.string.ui_core_switch))
+                    val helpMatch = settingsMatches(q,
+                        context.getString(R.string.v7_manual_section),
+                        context.getString(R.string.v7_manual_title),
+                        context.getString(R.string.v7_manual_sub),
+                        context.getString(R.string.ui_version),
+                        context.getString(R.string.ui_cores),
+                        context.getString(R.string.ui_license),
+                        context.getString(R.string.v7_image_credits_title),
+                        context.getString(R.string.v7_image_credits_sub))
+                    val anyMatch = libraryMatch || controlsMatch || videoMatch || audioMatch ||
+                        gamesMatch || systemMatch || themesMatch || coresMatch || helpMatch
                 LazyColumn(
                     contentPadding = PaddingValues(horizontal = 20.dp, vertical = 8.dp),
                     verticalArrangement = Arrangement.spacedBy(16.dp),
                     modifier = Modifier.fillMaxSize()
                 ) {
-                    // === 语言 / Language / Idioma ===
-                    // Troca de idioma do app (Português / English / Español).
-                    // A escolha é salva e prevalece sobre a detecção automática
-                    // do idioma do celular; aplicar recria a tela na hora.
+                    // v8: busca — filtra as seções (título, linhas e opções).
+                    // A busca ignora maiúsculas e acentos ("video" acha "Vídeo").
                     item {
-                        SettingsSection("Idioma / Language") {
-                            DropdownRow(
-                                context.getString(R.string.language_title),
-                                listOf(
-                                    LocaleHelper.LANG_AUTO to context.getString(R.string.language_auto),
-                                    LocaleHelper.LANG_PT_BR to context.getString(R.string.language_portuguese),
-                                    LocaleHelper.LANG_EN to context.getString(R.string.language_english),
-                                    LocaleHelper.LANG_ES to context.getString(R.string.language_spanish)
-                                ),
-                                LocaleHelper.getSavedLanguage(context)
-                            ) { code ->
-                                LocaleHelper.saveLanguage(context, code)
-                                (context as? Activity)?.recreate()
-                            }
-                            Text(
-                                context.getString(R.string.language_note),
-                                color = noteColor,
-                                fontSize = 11.sp,
-                                lineHeight = 15.sp,
-                                modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp)
-                            )
-                        }
+                        OutlinedTextField(
+                            value = searchQuery,
+                            onValueChange = { searchQuery = it },
+                            placeholder = { Text(context.getString(R.string.v8_search_hint), color = noteColor) },
+                            leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = null, tint = noteColor) },
+                            trailingIcon = {
+                                if (searchQuery.isNotEmpty()) {
+                                    IconButton(onClick = { searchQuery = "" }) {
+                                        Icon(Icons.Rounded.Clear, contentDescription = null, tint = noteColor)
+                                    }
+                                }
+                            },
+                            singleLine = true,
+                            textStyle = androidx.compose.ui.text.TextStyle(color = headerTint, fontSize = 14.sp),
+                            colors = TextFieldDefaults.colors(
+                                focusedContainerColor = Color.Transparent,
+                                unfocusedContainerColor = Color.Transparent,
+                                focusedTextColor = headerTint,
+                                unfocusedTextColor = headerTint,
+                                cursorColor = headerTint,
+                                focusedIndicatorColor = noteColor,
+                                unfocusedIndicatorColor = noteColor
+                            ),
+                            modifier = Modifier.fillMaxWidth()
+                        )
                     }
-
-                    // === Tema (claro / escuro / AMOLED preto puro) ===
-                    // v6: a escolha persiste em SettingsRepository.theme e
-                    // aplica no app inteiro na hora (MainActivity coleta o
-                    // flow); sem recriar a Activity.
-                    item {
-                        SettingsSection(context.getString(R.string.v6_theme_title)) {
-                            DropdownRow(
-                                context.getString(R.string.v6_theme_title),
-                                listOf(
-                                    AppThemeMode.SYSTEM to context.getString(R.string.v6_theme_system),
-                                    AppThemeMode.LIGHT to context.getString(R.string.v6_theme_light),
-                                    AppThemeMode.DARK to context.getString(R.string.v6_theme_dark),
-                                    AppThemeMode.AMOLED to context.getString(R.string.v6_theme_amoled),
-                                    AppThemeMode.MODERN to context.getString(R.string.v7_theme_modern),
-                                    AppThemeMode.MODERN_AMOLED to context.getString(R.string.v7_theme_modern_amoled)
-                                ),
-                                themeMode
-                            ) { code ->
-                                scope.launch {
-                                    try { SettingsRepository.setTheme(code) } catch (_: Exception) { }
+                    // v8: Biblioteca — ícones dos sistemas + escanear ROMs
+                    if (libraryMatch) {
+                        item {
+                            SettingsSection(context.getString(SettingsSections.titleRes(SettingsSections.LIBRARY))) {
+                                DropdownRow(
+                                    context.getString(R.string.v7_system_icons_title),
+                                    listOf(
+                                        SystemIconMode.CONSOLE.name to context.getString(R.string.v7_mode_console),
+                                        SystemIconMode.CONTROLLER.name to context.getString(R.string.v7_mode_controller),
+                                        SystemIconMode.ABBREV.name to context.getString(R.string.v7_mode_abbrev)
+                                    ),
+                                    iconMode
+                                ) { code ->
+                                    val mode = try {
+                                        SystemIconMode.valueOf(code)
+                                    } catch (_: IllegalArgumentException) {
+                                        SystemIconMode.CONSOLE
+                                    }
+                                    iconMode = mode.name
+                                    SystemIconPrefs.setGlobalMode(context, mode)
+                                }
+                                Text(
+                                    context.getString(R.string.v7_system_icons_note),
+                                    color = noteColor,
+                                    fontSize = 11.sp,
+                                    lineHeight = 15.sp,
+                                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp)
+                                )
+                                SettingsRow(context.getString(R.string.ui_scan_rom), context.getString(R.string.ui_go_library_import), trailing = { Arrow() }) {
+                                    dialogText = context.getString(R.string.ui_go_library_hint)
                                 }
                             }
-                            Text(
-                                context.getString(R.string.v6_theme_note),
-                                color = noteColor,
-                                fontSize = 11.sp,
-                                lineHeight = 15.sp,
-                                modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp)
-                            )
-                            Text(
-                                context.getString(R.string.v7_theme_note),
-                                color = noteColor,
-                                fontSize = 11.sp,
-                                lineHeight = 15.sp,
-                                modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp)
-                            )
                         }
                     }
-
-                    // === v7: ícones dos sistemas na Biblioteca ===
-                    // Padrão global (console / controle / sigla). A Biblioteca
-                    // lê o padrão ao abrir; o botão da Biblioteca alterna o
-                    // mesmo padrão. O modo próprio de um sistema (long-press
-                    // no ícone) prevalece sobre este padrão.
-                    item {
-                        SettingsSection(context.getString(R.string.v7_system_icons_title)) {
-                            DropdownRow(
-                                context.getString(R.string.v7_system_icons_title),
-                                listOf(
-                                    SystemIconMode.CONSOLE.name to context.getString(R.string.v7_mode_console),
-                                    SystemIconMode.CONTROLLER.name to context.getString(R.string.v7_mode_controller),
-                                    SystemIconMode.ABBREV.name to context.getString(R.string.v7_mode_abbrev)
-                                ),
-                                iconMode
-                            ) { code ->
-                                val mode = try {
-                                    SystemIconMode.valueOf(code)
-                                } catch (_: IllegalArgumentException) {
-                                    SystemIconMode.CONSOLE
+                    // v8: Controles — mapeamento, gamepad, botões na tela
+                    if (controlsMatch) {
+                        item {
+                            SettingsSection(context.getString(SettingsSections.titleRes(SettingsSections.CONTROLS))) {
+                                SettingsRow(context.getString(R.string.ui_keymap), if (isTv) context.getString(R.string.ui_keymap_tv) else context.getString(R.string.ui_keymap_sub), trailing = { Arrow() }) { onOpenKeyMap() }
+                                // Controles físicos conectados (USB-C/OTG e Bluetooth).
+                                // O Android entrega os dois transportes como KeyEvent,
+                                // então o mapeamento em "按键映射" vale para ambos.
+                                val gamepads = GamepadStatus.connectedGamepads()
+                                SettingsRow(
+                                    context.getString(R.string.gamepad_title),
+                                    if (gamepads.isEmpty()) context.getString(R.string.gamepad_none)
+                                    else context.getString(R.string.gamepad_connected, gamepads.joinToString(", ")),
+                                    trailing = { ValueText(if (gamepads.isEmpty()) "—" else "${gamepads.size}") }
+                                ) { dialogText = context.getString(R.string.gamepad_hint) }
+                                // ★ v8: estilo do controle (Xbox / PlayStation / SNES /
+                                //   GameCube / Switch / genérico) — troca A/B/X/Y e o
+                                //   desenho dos botões virtuais. Perguntado na primeira
+                                //   conexão; aqui troca depois.
+                                val currentGamepadStyle = GamepadStyleStore.get(context)
+                                SettingsRow(
+                                    context.getString(R.string.v8_gamepad_style_title),
+                                    currentGamepadStyle?.let { context.getString(GamepadStyleStore.nameRes(it)) }
+                                        ?: context.getString(R.string.v8_gamepad_style_not_chosen),
+                                    trailing = { Arrow() }
+                                ) { showGamepadStyleDialog = true }
+                                // On TV the on-screen gamepad is useless (no touchscreen)
+                                // and auto-hidden in EmulatorScreen — hide the toggle too
+                                // so the user isn't confused about why it has no effect.
+                                if (!isTv) {
+                                    SettingsRow(context.getString(R.string.ui_onscreen_pad), if (padLayout.showPad) context.getString(R.string.ui_show) else context.getString(R.string.ui_hide),
+                                        showSubtitle = false,
+                                        trailing = {
+                                            Switch(checked = padLayout.showPad, onCheckedChange = {
+                                                updateLayout(padLayout.copy {showPad = it})
+                                            }, colors = SwitchDefaults.colors(checkedThumbColor = Color.White, checkedTrackColor = switchTrack))
+                                        }
+                                    )
+                                    // 1P/2P/3P/4P 玩家切换悬浮球（小圆形、可拖动）
+                                    SettingsRow(context.getString(R.string.ui_player_switch), if (padLayout.showPlayerSwitch) context.getString(R.string.ui_show) else context.getString(R.string.ui_hide),
+                                        showSubtitle = false,
+                                        trailing = {
+                                            Switch(checked = padLayout.showPlayerSwitch, onCheckedChange = {
+                                                updateLayout(padLayout.copy {showPlayerSwitch = it})
+                                            }, colors = SwitchDefaults.colors(checkedThumbColor = Color.White, checkedTrackColor = switchTrack))
+                                        }
+                                    )
+                                } else {
+                                    SettingsRow(context.getString(R.string.ui_onscreen_pad), context.getString(R.string.ui_tv_autohide),
+                                        showSubtitle = false,
+                                        trailing = { ValueText("TV") }
+                                    )
                                 }
-                                iconMode = mode.name
-                                SystemIconPrefs.setGlobalMode(context, mode)
                             }
-                            Text(
-                                context.getString(R.string.v7_system_icons_note),
-                                color = noteColor,
-                                fontSize = 11.sp,
-                                lineHeight = 15.sp,
-                                modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp)
-                            )
                         }
                     }
-
-                    // === 通用视频 ===
-                    item {
-                        SettingsSection(context.getString(R.string.ui_video)) {
-                            DropdownRow(context.getString(R.string.ui_video_scale),
-                                listOf(
-                                    "stretch" to context.getString(R.string.ui_scale_stretch),
-                                    "4:3" to "4:3",
-                                    "3:2" to context.getString(R.string.ui_scale_3_2),
-                                    "8:7" to context.getString(R.string.ui_scale_8_7),
-                                    "16:9" to "16:9",
-                                    "custom" to context.getString(R.string.ui_scale_custom)
-                                ),
-                                padLayout.videoScale
-                            ) { updateLayout(padLayout.copy {videoScale = it}) }
-
-                            DropdownRow(context.getString(R.string.ui_video_filter),
-                                listOf("none" to context.getString(R.string.ui_off), "scanline" to context.getString(R.string.ui_filter_scanline), "crt" to "CRT", "dot" to context.getString(R.string.ui_filter_dot),
-                                       "xbr" to "XBR", "hq2x" to "HQ2X", "hq4x" to "HQ4X", "xbr_dot" to context.getString(R.string.ui_filter_xbr_dot),
-                                       "4xbr" to "4XBR", "4xbr_dot" to context.getString(R.string.ui_filter_4xbr_dot), "hq4x_dot" to context.getString(R.string.ui_filter_hq4x_dot)),
-                                padLayout.videoFilter
-                            ) { updateLayout(padLayout.copy {videoFilter = it}) }
-
-                            // ★★ v7: geração de quadros — SÓ Switch (Eden, fluxo
-                            //   óptico no Vulkan) e Wii U (Cemu, LSFG + Lossless.dll)
-                            //   têm FG real. Nos núcleos 2D não há textura
-                            //   acessível para interpolar (ver nota abaixo) — não
-                            //   existe botão falso aqui: o toque abre as opções
-                            //   do Switch, onde fica o controle real do Eden.
-                            SettingsRow(
-                                context.getString(R.string.v7_fg_title),
-                                "Switch: " + (if (padLayout.edFrameGen == "true") context.getString(R.string.v7_fg_on) else context.getString(R.string.v7_fg_off)) +
-                                    " · Wii U: " + (if (padLayout.cwFrameGen == "true") context.getString(R.string.v7_fg_on) else context.getString(R.string.v7_fg_off))
-                            ) { selectedCore = GamePlatform.NSWITCH }
-                            Text(
-                                context.getString(R.string.v7_fg_note_2d),
-                                color = noteColor,
-                                fontSize = 11.sp,
-                                lineHeight = 15.sp,
-                                modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp)
-                            )
+                    // v8: Vídeo — escala, filtro, geração de quadros, orientação, FPS
+                    if (videoMatch) {
+                        item {
+                            SettingsSection(context.getString(SettingsSections.titleRes(SettingsSections.VIDEO))) {
+                                DropdownRow(context.getString(R.string.ui_video_scale),
+                                    listOf(
+                                        "stretch" to context.getString(R.string.ui_scale_stretch),
+                                        "4:3" to "4:3",
+                                        "3:2" to context.getString(R.string.ui_scale_3_2),
+                                        "8:7" to context.getString(R.string.ui_scale_8_7),
+                                        "16:9" to "16:9",
+                                        "custom" to context.getString(R.string.ui_scale_custom)
+                                    ),
+                                    padLayout.videoScale
+                                ) { updateLayout(padLayout.copy {videoScale = it}) }
+                                DropdownRow(context.getString(R.string.ui_video_filter),
+                                    listOf("none" to context.getString(R.string.ui_off), "scanline" to context.getString(R.string.ui_filter_scanline), "crt" to "CRT", "dot" to context.getString(R.string.ui_filter_dot),
+                                           "xbr" to "XBR", "hq2x" to "HQ2X", "hq4x" to "HQ4X", "xbr_dot" to context.getString(R.string.ui_filter_xbr_dot),
+                                           "4xbr" to "4XBR", "4xbr_dot" to context.getString(R.string.ui_filter_4xbr_dot), "hq4x_dot" to context.getString(R.string.ui_filter_hq4x_dot)),
+                                    padLayout.videoFilter
+                                ) { updateLayout(padLayout.copy {videoFilter = it}) }
+                                // ★★ v7: geração de quadros — SÓ Switch (Eden, fluxo
+                                //   óptico no Vulkan) e Wii U (Cemu, LSFG + Lossless.dll)
+                                //   têm FG real. Nos núcleos 2D não há textura
+                                //   acessível para interpolar (ver nota abaixo) — não
+                                //   existe botão falso aqui: o toque abre as opções
+                                //   do Switch, onde fica o controle real do Eden.
+                                SettingsRow(
+                                    context.getString(R.string.v7_fg_title),
+                                    "Switch: " + (if (padLayout.edFrameGen == "true") context.getString(R.string.v7_fg_on) else context.getString(R.string.v7_fg_off)) +
+                                        " · Wii U: " + (if (padLayout.cwFrameGen == "true") context.getString(R.string.v7_fg_on) else context.getString(R.string.v7_fg_off))
+                                ) { selectedCore = GamePlatform.NSWITCH }
+                                Text(
+                                    context.getString(R.string.v7_fg_note_2d),
+                                    color = noteColor,
+                                    fontSize = 11.sp,
+                                    lineHeight = 15.sp,
+                                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp)
+                                )
+                                DropdownRow(context.getString(R.string.ui_orientation),
+                                    listOf("sensor" to context.getString(R.string.ui_orientation_auto), "landscape" to context.getString(R.string.ui_orientation_landscape), "portrait" to context.getString(R.string.ui_orientation_portrait)),
+                                    padLayout.screenOrientation
+                                ) {
+                                    updateLayout(padLayout.copy {screenOrientation = it})
+                                    applyOrientation(it)
+                                }
+                                // High-quality scaling toggle — controls native surface buffer geometry.
+                                // false (default): source-res buffer + GPU upscale = fast (recommended for TV)
+                                // true: display-res buffer + CPU scale = sharp (recommended for phones)
+                                SettingsRow(
+                                    context.getString(R.string.ui_hq_scaling),
+                                    if (padLayout.highQualityScaling) context.getString(R.string.ui_hq_on) else context.getString(R.string.ui_hq_off),
+                                    showSubtitle = true,
+                                    trailing = {
+                                        Switch(checked = padLayout.highQualityScaling, onCheckedChange = {
+                                            updateLayout(padLayout.copy {highQualityScaling = it})
+                                        }, colors = SwitchDefaults.colors(checkedThumbColor = Color.White, checkedTrackColor = switchTrack))
+                                    }
+                                )
+                                // 全局 FPS 显示 —— 游戏画面左上角实时显示模拟帧率
+                                SettingsRow(
+                                    context.getString(R.string.ui_show_fps),
+                                    if (padLayout.showFps) context.getString(R.string.ui_on) else context.getString(R.string.ui_off),
+                                    showSubtitle = true,
+                                    trailing = {
+                                        Switch(checked = padLayout.showFps, onCheckedChange = {
+                                            updateLayout(padLayout.copy {showFps = it})
+                                        }, colors = SwitchDefaults.colors(checkedThumbColor = Color.White, checkedTrackColor = switchTrack))
+                                    }
+                                )
+                            }
                         }
                     }
-
-                    // === Drivers Turnip (v7: busca no GitHub) ===
-                    item {
-                        SettingsSection(context.getString(R.string.v7_turnip_title)) {
-                            SettingsRow(
-                                context.getString(R.string.v7_turnip_search_button),
-                                context.getString(R.string.v7_turnip_subtitle)
-                            ) { onOpenTurnipSearch() }
+                    // v8: Áudio — som de cada núcleo (hub para os painéis)
+                    if (audioMatch) {
+                        item {
+                            SettingsSection(context.getString(SettingsSections.titleRes(SettingsSections.AUDIO))) {
+                                // v8: som é por núcleo (não há volume global) — a lista abre o
+                                // painel do núcleo, onde ficam as opções de áudio dele.
+                                SettingsRow(
+                                    context.getString(R.string.v8_audio_hub_title),
+                                    context.getString(R.string.v8_audio_hub_sub),
+                                    trailing = { Arrow() }
+                                ) { showAudioCores = !showAudioCores }
+                                if (showAudioCores || q.isNotEmpty()) {
+                                    SettingsRow("SFC / SNES", context.getString(R.string.ui_core_sfc), trailing = { Arrow() }) { selectedCore = GamePlatform.SFC }
+                                    SettingsRow("GB / GBA", context.getString(R.string.ui_core_gb), trailing = { Arrow() }) { selectedCore = GamePlatform.GB }
+                                    SettingsRow("MD / SEGA", context.getString(R.string.ui_core_md), trailing = { Arrow() }) { selectedCore = GamePlatform.MD }
+                                    SettingsRow("DOS", context.getString(R.string.ui_core_dos), trailing = { Arrow() }) { selectedCore = GamePlatform.DOS }
+                                    SettingsRow("Arcade", context.getString(R.string.ui_core_arcade), trailing = { Arrow() }) { selectedCore = GamePlatform.ARCADE }
+                                    SettingsRow("NDS / DSi", context.getString(R.string.ui_core_nds), trailing = { Arrow() }) { selectedCore = GamePlatform.NDS }
+                                    SettingsRow("PSX", context.getString(R.string.ui_core_psx), trailing = { Arrow() }) { selectedCore = GamePlatform.PSX }
+                                    SettingsRow("DC / Dreamcast", context.getString(R.string.ui_core_dc), trailing = { Arrow() }) { selectedCore = GamePlatform.DC }
+                                    SettingsRow("3DS", context.getString(R.string.ui_core_n3ds), trailing = { Arrow() }) { selectedCore = GamePlatform.N3DS }
+                                    SettingsRow("NGC / Wii", context.getString(R.string.ui_core_ngc), trailing = { Arrow() }) { selectedCore = GamePlatform.NGCWII }
+                                    SettingsRow("Wii U", context.getString(R.string.ui_core_wiiu), trailing = { Arrow() }) { selectedCore = GamePlatform.WIIU }
+                                    SettingsRow("Switch", context.getString(R.string.ui_core_switch), trailing = { Arrow() }) { selectedCore = GamePlatform.NSWITCH }
+                                }
+                            }
                         }
                     }
-                    // === v7: backup, BIOS, perfis por jogo e conquistas ===
-                    item {
-                        SettingsSection(context.getString(R.string.v7_backup_settings_title)) {
-                            SettingsRow(context.getString(R.string.v7_backup_settings_title), context.getString(R.string.v7_backup_settings_sub), trailing = { Arrow() }) { onOpenBackup() }
-                            SettingsRow(context.getString(R.string.v7_bios_settings_title), context.getString(R.string.v7_bios_settings_sub), trailing = { Arrow() }) { onOpenBiosManager() }
-                            SettingsRow(context.getString(R.string.v7_profile_settings_title), context.getString(R.string.v7_profile_settings_sub), trailing = { Arrow() }) { onOpenGameProfiles() }
-                            SettingsRow(context.getString(R.string.v7_ach_settings_title), context.getString(R.string.v7_ach_settings_sub), trailing = { Arrow() }) { onOpenAchievements() }
+                    // v8: Jogos — modo de save, backup, BIOS, perfis, conquistas
+                    if (gamesMatch) {
+                        item {
+                            SettingsSection(context.getString(SettingsSections.titleRes(SettingsSections.GAMES))) {
+                                // 全局存档方式：所有核心通用（不再只是 NDS 独有）。
+                                // NES/SFC/GB/GBA/PCE/DOS/街机/MD/PSX 写 .srm，NDS 写 .sav。
+                                DropdownRow(context.getString(R.string.ui_save_mode),
+                                    listOf(
+                                        "nesstation" to context.getString(R.string.ui_save_unified),
+                                        "core_builtin" to context.getString(R.string.ui_save_romdir)
+                                    ),
+                                    padLayout.globalSaveMode
+                                ) { updateLayout(padLayout.copy {globalSaveMode = it}) }
+                                Text(
+                                    context.getString(R.string.ui_save_unified_hint) +
+                                    context.getString(R.string.ui_save_romdir_hint),
+                                    color = noteColor,
+                                    fontSize = 11.sp,
+                                    lineHeight = 15.sp,
+                                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp)
+                                )
+                                SettingsRow(context.getString(R.string.v7_backup_settings_title), context.getString(R.string.v7_backup_settings_sub), trailing = { Arrow() }) { onOpenBackup() }
+                                SettingsRow(context.getString(R.string.v7_bios_settings_title), context.getString(R.string.v7_bios_settings_sub), trailing = { Arrow() }) { onOpenBiosManager() }
+                                SettingsRow(context.getString(R.string.v7_profile_settings_title), context.getString(R.string.v7_profile_settings_sub), trailing = { Arrow() }) { onOpenGameProfiles() }
+                                SettingsRow(context.getString(R.string.v7_ach_settings_title), context.getString(R.string.v7_ach_settings_sub), trailing = { Arrow() }) { onOpenAchievements() }
+                            }
                         }
                     }
-
-                    // === 核心设置入口 ===
-                    item {
-                        SettingsSection(context.getString(R.string.ui_core_settings)) {
+                    // v8: Sistema — idioma, Turnip, armazenamento
+                    if (systemMatch) {
+                        item {
+                            SettingsSection(context.getString(SettingsSections.titleRes(SettingsSections.SYSTEM))) {
+                                DropdownRow(
+                                    context.getString(R.string.language_title),
+                                    listOf(
+                                        LocaleHelper.LANG_AUTO to context.getString(R.string.language_auto),
+                                        LocaleHelper.LANG_PT_BR to context.getString(R.string.language_portuguese),
+                                        LocaleHelper.LANG_EN to context.getString(R.string.language_english),
+                                        LocaleHelper.LANG_ES to context.getString(R.string.language_spanish)
+                                    ),
+                                    LocaleHelper.getSavedLanguage(context)
+                                ) { code ->
+                                    LocaleHelper.saveLanguage(context, code)
+                                    (context as? Activity)?.recreate()
+                                }
+                                Text(
+                                    context.getString(R.string.language_note),
+                                    color = noteColor,
+                                    fontSize = 11.sp,
+                                    lineHeight = 15.sp,
+                                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp)
+                                )
+                                SettingsRow(
+                                    context.getString(R.string.v7_turnip_search_button),
+                                    context.getString(R.string.v7_turnip_subtitle)
+                                ) { onOpenTurnipSearch() }
+                                SettingsRow(context.getString(R.string.ui_storage_perm), context.getString(R.string.ui_tap_to_grant), trailing = { Arrow() }) { requestStoragePermission() }
+                                SettingsRow(context.getString(R.string.ui_app_details), context.getString(R.string.ui_system_settings), trailing = { Arrow() }) { openAppSettings() }
+                            }
+                        }
+                    }
+                    // v8: Temas — tema do app, estilo da tela inicial, fundo
+                    if (themesMatch) {
+                        item {
+                            SettingsSection(context.getString(SettingsSections.titleRes(SettingsSections.THEMES))) {
+                                DropdownRow(
+                                    context.getString(R.string.v6_theme_title),
+                                    listOf(
+                                        AppThemeMode.SYSTEM to context.getString(R.string.v6_theme_system),
+                                        AppThemeMode.LIGHT to context.getString(R.string.v6_theme_light),
+                                        AppThemeMode.DARK to context.getString(R.string.v6_theme_dark),
+                                        AppThemeMode.AMOLED to context.getString(R.string.v6_theme_amoled),
+                                        AppThemeMode.MODERN to context.getString(R.string.v7_theme_modern),
+                                        AppThemeMode.MODERN_AMOLED to context.getString(R.string.v7_theme_modern_amoled)
+                                    ),
+                                    themeMode
+                                ) { code ->
+                                    scope.launch {
+                                        try { SettingsRepository.setTheme(code) } catch (_: Exception) { }
+                                    }
+                                }
+                                Text(
+                                    context.getString(R.string.v6_theme_note),
+                                    color = noteColor,
+                                    fontSize = 11.sp,
+                                    lineHeight = 15.sp,
+                                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp)
+                                )
+                                Text(
+                                    context.getString(R.string.v7_theme_note),
+                                    color = noteColor,
+                                    fontSize = 11.sp,
+                                    lineHeight = 15.sp,
+                                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp)
+                                )
+                                // v8: estilo da interface — 4 modos, um toque em cada chip.
+                                //   FSD = biblioteca clássica (lista); Neon = carrossel 3D;
+                                //   Grade = capas grandes; Compacta = lista com detalhes.
+                                //   A escolha vale para todos os sistemas e é salva na hora.
+                                Text(
+                                    context.getString(R.string.v8_view_style_title),
+                                    color = if (NeonUi.isNeon) Neon.TextHi else Color(0xFF1E2A3A),
+                                    fontSize = 14.sp, fontWeight = FontWeight.SemiBold,
+                                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp)
+                                )
+                                FsdViewStyleChips(
+                                    selected = NeonUi.style,
+                                    onSelect = {
+                                        NeonUi.set(context, it)
+                                        // 同步进本地 padLayout 快照（保持设置页状态一致）
+                                        padLayout = PadLayoutStore.load(context)
+                                    }
+                                )
+                                Text(
+                                    context.getString(R.string.v8_view_style_sub),
+                                    color = noteColor,
+                                    fontSize = 11.sp,
+                                    lineHeight = 15.sp,
+                                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp)
+                                )
+                                SettingsRow(context.getString(R.string.ui_app_background),
+                                    if (padLayout.homeBackgroundUri.isEmpty()) context.getString(R.string.ui_bg_default)
+                                    else if (padLayout.homeBackgroundIsVideo) context.getString(R.string.ui_bg_custom_video)
+                                    else context.getString(R.string.ui_bg_custom_image),
+                                    trailing = { ValueText(if (padLayout.homeBackgroundUri.isEmpty()) context.getString(R.string.ui_default)
+                                                           else if (padLayout.homeBackgroundIsVideo) context.getString(R.string.ui_video) else context.getString(R.string.ui_image)) }
+                                )
+                                SettingsRow(context.getString(R.string.ui_set_bg_image), context.getString(R.string.ui_set_bg_image_hint)) {
+                                    try {
+                                        bgImagePicker.launch(arrayOf("image/*"))
+                                    } catch (e: Exception) {
+                                        dialogText = context.getString(R.string.ui_open_picker_failed, e.message ?: "")
+                                    }
+                                }
+                                SettingsRow(context.getString(R.string.ui_set_bg_video), context.getString(R.string.ui_set_bg_video_hint)) {
+                                    try {
+                                        bgVideoPicker.launch(arrayOf("video/*"))
+                                    } catch (e: Exception) {
+                                        dialogText = context.getString(R.string.ui_open_picker_failed, e.message ?: "")
+                                    }
+                                }
+                                SettingsRow(context.getString(R.string.ui_restore_bg), context.getString(R.string.ui_restore_bg_hint)) {
+                                    if (padLayout.homeBackgroundUri.isNotEmpty()) {
+                                        updateLayout(padLayout.copy {
+                                            homeBackgroundUri = ""
+                                            homeBackgroundIsVideo = false
+                                        })
+                                        dialogText = context.getString(R.string.ui_bg_restored)
+                                    } else {
+                                        dialogText = context.getString(R.string.ui_bg_already_default)
+                                    }
+                                }
+                                Text(
+                                    context.getString(R.string.ui_tile_icon_hint),
+                                    color = noteColor,
+                                    fontSize = 11.sp,
+                                    lineHeight = 15.sp,
+                                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp)
+                                )
+                            }
+                        }
+                    }
+                    // v8: Núcleos — configurações de cada emulador
+                    if (coresMatch) {
+                        item {
+                            SettingsSection(context.getString(SettingsSections.titleRes(SettingsSections.CORES))) {
                             SettingsRow("FC / NES", context.getString(R.string.ui_core_nes), trailing = { Arrow() }) { selectedCore = GamePlatform.NES }
                             SettingsRow("SFC / SNES", context.getString(R.string.ui_core_sfc), trailing = { Arrow() }) { selectedCore = GamePlatform.SFC }
                             SettingsRow("GB / GBA", context.getString(R.string.ui_core_gb), trailing = { Arrow() }) { selectedCore = GamePlatform.GB }
@@ -500,210 +863,38 @@ fun SettingsScreen(
                             // ★★ Switch（Eden 源码核心）：密钥/固件/驱动管理 +
                             //   画面性能全套（ed* 门面键 → NativeConfig）。
                             SettingsRow("Switch", context.getString(R.string.ui_core_switch), trailing = { Arrow() }) { selectedCore = GamePlatform.NSWITCH }
-                        }
-                    }
-
-                    // === 显示 ===
-                    item {
-                        SettingsSection(context.getString(R.string.ui_display)) {
-                            DropdownRow(context.getString(R.string.ui_orientation),
-                                listOf("sensor" to context.getString(R.string.ui_orientation_auto), "landscape" to context.getString(R.string.ui_orientation_landscape), "portrait" to context.getString(R.string.ui_orientation_portrait)),
-                                padLayout.screenOrientation
-                            ) {
-                                updateLayout(padLayout.copy {screenOrientation = it})
-                                applyOrientation(it)
                             }
                         }
                     }
-
-                    // === 性能(缩放) ===
-                    item {
-                        SettingsSection(context.getString(R.string.ui_performance)) {
-                            // High-quality scaling toggle — controls native surface buffer geometry.
-                            // false (default): source-res buffer + GPU upscale = fast (recommended for TV)
-                            // true: display-res buffer + CPU scale = sharp (recommended for phones)
-                            SettingsRow(
-                                context.getString(R.string.ui_hq_scaling),
-                                if (padLayout.highQualityScaling) context.getString(R.string.ui_hq_on) else context.getString(R.string.ui_hq_off),
-                                showSubtitle = true,
-                                trailing = {
-                                    Switch(checked = padLayout.highQualityScaling, onCheckedChange = {
-                                        updateLayout(padLayout.copy {highQualityScaling = it})
-                                    }, colors = SwitchDefaults.colors(checkedThumbColor = Color.White, checkedTrackColor = switchTrack))
+                    // v8: Ajuda — manual, versão, núcleos, licença, créditos
+                    if (helpMatch) {
+                        item {
+                            SettingsSection(context.getString(SettingsSections.titleRes(SettingsSections.HELP))) {
+                                SettingsRow(context.getString(R.string.v7_manual_title), context.getString(R.string.v7_manual_sub), trailing = { Arrow() }) { onOpenManual() }
+                                SettingsRow(context.getString(R.string.ui_version), "4.3", trailing = { ValueText("4.3") })
+                                SettingsRow(context.getString(R.string.ui_cores), "FCEUmm · Snes9x · mGBA · Genesis-Plus-GX · Geargrafx · DOSBox-Pure · FBNeo · melonDS · PCSX-ReARMed · PCEE2 (PCSX2) · Flycast (DC/NAOMI) · PPSSPP (PSP) · Azahar (3DS) · Ishiiruka (NGC/WII) · Cemu-AZ (Wii U)",
+                                    trailing = { ValueText(context.getString(R.string.ui_cores_count)) })
+                                SettingsRow(context.getString(R.string.ui_license), "MIT License", trailing = { Arrow() }) {
+                                    dialogText = context.getString(R.string.ui_license_text)
                                 }
-                            )
-                            // 全局 FPS 显示 —— 游戏画面左上角实时显示模拟帧率
-                            SettingsRow(
-                                context.getString(R.string.ui_show_fps),
-                                if (padLayout.showFps) context.getString(R.string.ui_on) else context.getString(R.string.ui_off),
-                                showSubtitle = true,
-                                trailing = {
-                                    Switch(checked = padLayout.showFps, onCheckedChange = {
-                                        updateLayout(padLayout.copy {showFps = it})
-                                    }, colors = SwitchDefaults.colors(checkedThumbColor = Color.White, checkedTrackColor = switchTrack))
+                                SettingsRow(context.getString(R.string.v7_image_credits_title), context.getString(R.string.v7_image_credits_sub), trailing = { Arrow() }) {
+                                    dialogText = context.getString(R.string.v7_image_credits_text)
                                 }
-                            )
-                        }
-                    }
-
-                    // === 输入 ===
-                    item {
-                        SettingsSection(context.getString(R.string.ui_input)) {
-                            // On TV the on-screen gamepad is useless (no touchscreen)
-                            // and auto-hidden in EmulatorScreen — hide the toggle too
-                            // so the user isn't confused about why it has no effect.
-                            if (!isTv) {
-                                SettingsRow(context.getString(R.string.ui_onscreen_pad), if (padLayout.showPad) context.getString(R.string.ui_show) else context.getString(R.string.ui_hide),
-                                    showSubtitle = false,
-                                    trailing = {
-                                        Switch(checked = padLayout.showPad, onCheckedChange = {
-                                            updateLayout(padLayout.copy {showPad = it})
-                                        }, colors = SwitchDefaults.colors(checkedThumbColor = Color.White, checkedTrackColor = switchTrack))
-                                    }
-                                )
-                                // 1P/2P/3P/4P 玩家切换悬浮球（小圆形、可拖动）
-                                SettingsRow(context.getString(R.string.ui_player_switch), if (padLayout.showPlayerSwitch) context.getString(R.string.ui_show) else context.getString(R.string.ui_hide),
-                                    showSubtitle = false,
-                                    trailing = {
-                                        Switch(checked = padLayout.showPlayerSwitch, onCheckedChange = {
-                                            updateLayout(padLayout.copy {showPlayerSwitch = it})
-                                        }, colors = SwitchDefaults.colors(checkedThumbColor = Color.White, checkedTrackColor = switchTrack))
-                                    }
-                                )
-                            } else {
-                                SettingsRow(context.getString(R.string.ui_onscreen_pad), context.getString(R.string.ui_tv_autohide),
-                                    showSubtitle = false,
-                                    trailing = { ValueText("TV") }
-                                )
                             }
-                            SettingsRow(context.getString(R.string.ui_keymap), if (isTv) context.getString(R.string.ui_keymap_tv) else context.getString(R.string.ui_keymap_sub), trailing = { Arrow() }) { onOpenKeyMap() }
-                            // Controles físicos conectados (USB-C/OTG e Bluetooth).
-                            // O Android entrega os dois transportes como KeyEvent,
-                            // então o mapeamento em "按键映射" vale para ambos.
-                            val gamepads = GamepadStatus.connectedGamepads()
-                            SettingsRow(
-                                context.getString(R.string.gamepad_title),
-                                if (gamepads.isEmpty()) context.getString(R.string.gamepad_none)
-                                else context.getString(R.string.gamepad_connected, gamepads.joinToString(", ")),
-                                trailing = { ValueText(if (gamepads.isEmpty()) "—" else "${gamepads.size}") }
-                            ) { dialogText = context.getString(R.string.gamepad_hint) }
                         }
                     }
-
-                    // === 存储 ===
-                    item {
-                        SettingsSection(context.getString(R.string.ui_storage)) {
-                            // 全局存档方式：所有核心通用（不再只是 NDS 独有）。
-                            // NES/SFC/GB/GBA/PCE/DOS/街机/MD/PSX 写 .srm，NDS 写 .sav。
-                            DropdownRow(context.getString(R.string.ui_save_mode),
-                                listOf(
-                                    "nesstation" to context.getString(R.string.ui_save_unified),
-                                    "core_builtin" to context.getString(R.string.ui_save_romdir)
-                                ),
-                                padLayout.globalSaveMode
-                            ) { updateLayout(padLayout.copy {globalSaveMode = it}) }
+                    // v8: busca sem resultado.
+                    if (q.isNotEmpty() && !anyMatch) {
+                        item {
                             Text(
-                                context.getString(R.string.ui_save_unified_hint) +
-                                context.getString(R.string.ui_save_romdir_hint),
+                                context.getString(R.string.v8_search_no_results, q),
                                 color = noteColor,
-                                fontSize = 11.sp,
-                                lineHeight = 15.sp,
-                                modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp)
-                            )
-                            SettingsRow(context.getString(R.string.ui_storage_perm), context.getString(R.string.ui_tap_to_grant), trailing = { Arrow() }) { requestStoragePermission() }
-                            SettingsRow(context.getString(R.string.ui_app_details), context.getString(R.string.ui_system_settings), trailing = { Arrow() }) { openAppSettings() }
-                            SettingsRow(context.getString(R.string.ui_scan_rom), context.getString(R.string.ui_go_library_import), trailing = { Arrow() }) {
-                                dialogText = context.getString(R.string.ui_go_library_hint)
-                            }
-                        }
-                    }
-
-                    // === 外观（全局背景 + 主界面风格） ===
-                    item {
-                        SettingsSection(context.getString(R.string.ui_appearance)) {
-                            // ★★ 主界面风格切换：FSD 经典 ↔ Neon 3D 新UI。
-                            //   Neon：主页（无核心列表）+ 游戏库（核心列表+
-                            //   3D 封面滚动）+ 总设置 全套重制新UI；
-                            //   FSD：Xbox 360 Freestyle Dash 磁贴桌面（原风格不变）。
-                            //   选择后立即生效（NeonUi 全局可观察状态），返回主页即见。
-                            DropdownRow(context.getString(R.string.ui_home_style),
-                                listOf(
-                                    "fsd" to context.getString(R.string.ui_style_fsd),
-                                    "neon" to context.getString(R.string.ui_style_neon)
-                                ),
-                                NeonUi.style
-                            ) {
-                                NeonUi.set(context, it)
-                                // 同步进本地 padLayout 快照（保持设置页状态一致）
-                                padLayout = PadLayoutStore.load(context)
-                            }
-                            SettingsRow(context.getString(R.string.ui_app_background),
-                                if (padLayout.homeBackgroundUri.isEmpty()) context.getString(R.string.ui_bg_default)
-                                else if (padLayout.homeBackgroundIsVideo) context.getString(R.string.ui_bg_custom_video)
-                                else context.getString(R.string.ui_bg_custom_image),
-                                trailing = { ValueText(if (padLayout.homeBackgroundUri.isEmpty()) context.getString(R.string.ui_default)
-                                                       else if (padLayout.homeBackgroundIsVideo) context.getString(R.string.ui_video) else context.getString(R.string.ui_image)) }
-                            )
-                            SettingsRow(context.getString(R.string.ui_set_bg_image), context.getString(R.string.ui_set_bg_image_hint)) {
-                                try {
-                                    bgImagePicker.launch(arrayOf("image/*"))
-                                } catch (e: Exception) {
-                                    dialogText = context.getString(R.string.ui_open_picker_failed, e.message ?: "")
-                                }
-                            }
-                            SettingsRow(context.getString(R.string.ui_set_bg_video), context.getString(R.string.ui_set_bg_video_hint)) {
-                                try {
-                                    bgVideoPicker.launch(arrayOf("video/*"))
-                                } catch (e: Exception) {
-                                    dialogText = context.getString(R.string.ui_open_picker_failed, e.message ?: "")
-                                }
-                            }
-                            SettingsRow(context.getString(R.string.ui_restore_bg), context.getString(R.string.ui_restore_bg_hint)) {
-                                if (padLayout.homeBackgroundUri.isNotEmpty()) {
-                                    updateLayout(padLayout.copy {
-                                        homeBackgroundUri = ""
-                                        homeBackgroundIsVideo = false
-                                    })
-                                    dialogText = context.getString(R.string.ui_bg_restored)
-                                } else {
-                                    dialogText = context.getString(R.string.ui_bg_already_default)
-                                }
-                            }
-                            Text(
-                                context.getString(R.string.ui_tile_icon_hint),
-                                color = noteColor,
-                                fontSize = 11.sp,
-                                lineHeight = 15.sp,
-                                modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp)
+                                fontSize = 14.sp,
+                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 24.dp)
                             )
                         }
                     }
-
-                    // === v7: manual do usuario (em portugues) ===
-                    // Abre a tela do manual (ManualScreen): biblioteca,
-                    // importar ROMs, mapear controles, overlay, filtros,
-                    // formatos de tela, temas, save states, cheats e netplay.
-                    item {
-                        SettingsSection(context.getString(R.string.v7_manual_section)) {
-                            SettingsRow(context.getString(R.string.v7_manual_title), context.getString(R.string.v7_manual_sub), trailing = { Arrow() }) { onOpenManual() }
-                        }
-                    }
-
-                    // === 关于 ===
-                    item {
-                        SettingsSection(context.getString(R.string.ui_about)) {
-                            SettingsRow(context.getString(R.string.ui_version), "4.3", trailing = { ValueText("4.3") })
-                            SettingsRow(context.getString(R.string.ui_cores), "FCEUmm · Snes9x · mGBA · Genesis-Plus-GX · Geargrafx · DOSBox-Pure · FBNeo · melonDS · PCSX-ReARMed · PCEE2 (PCSX2) · Flycast (DC/NAOMI) · PPSSPP (PSP) · Azahar (3DS) · Ishiiruka (NGC/WII) · Cemu-AZ (Wii U)",
-                                trailing = { ValueText(context.getString(R.string.ui_cores_count)) })
-                            SettingsRow(context.getString(R.string.ui_license), "MIT License", trailing = { Arrow() }) {
-                                dialogText = context.getString(R.string.ui_license_text)
-                            }
-                            SettingsRow(context.getString(R.string.v7_image_credits_title), context.getString(R.string.v7_image_credits_sub), trailing = { Arrow() }) {
-                                dialogText = context.getString(R.string.v7_image_credits_text)
-                            }
-                        }
-                    }
-                }
+}
             } else {
                 // === 核心设置子页 ===
                 CoreSettingsPanel(
@@ -722,6 +913,17 @@ fun SettingsScreen(
             confirmButton = {
                 TextButton(onClick = { dialogText = null }) { Text(context.getString(R.string.ui_ok)) }
             }
+        )
+    }
+
+    // ★ v8: troca do estilo do controle.
+    if (showGamepadStyleDialog) {
+        GamepadStyleDialog(
+            onStyleChosen = { style ->
+                GamepadStyleStore.set(context, style)
+                showGamepadStyleDialog = false
+            },
+            onDismiss = { showGamepadStyleDialog = false }
         )
     }
 }
@@ -744,6 +946,84 @@ private fun isModernTheme(): Boolean {
 private fun isPureBlackTheme(): Boolean {
     val themeMode by SettingsRepository.themeSafe.collectAsState(initial = "system")
     return themeMode == AppThemeMode.AMOLED || themeMode == AppThemeMode.MODERN_AMOLED
+}
+
+/**
+ * v8: seletor de estilo da interface — 4 chips (FSD / Neon / Grade /
+ * Compacta), um toque em cada chip troca o estilo (vale para todos os
+ * sistemas, salvo em NeonUi.style). Cores seguem o tema atual (Neon,
+ * AMOLED/Moderno, fundo personalizado ou claro), como as outras linhas.
+ */
+@Composable
+internal fun FsdViewStyleChips(
+    selected: String,
+    onSelect: (String) -> Unit
+) {
+    val context = LocalContext.current
+    val options = listOf(
+        "fsd" to "FSD",
+        "neon" to "Neon",
+        "grid" to context.getString(R.string.v8_view_grid_short),
+        "compact" to context.getString(R.string.v8_view_compact_short)
+    )
+    // Cores do chip selecionado (mesma lógica de destaque das outras linhas).
+    val neon = NeonUi.isNeon
+    val amoled = isAmoledTheme()
+    val modern = isModernTheme()
+    val onCustomBg = AppBackgroundState.active
+    val selBorder = when {
+        neon -> Neon.Accent
+        modern -> Color(0xFF7DD3FC)
+        amoled -> Color(0xFFFF8A7A)
+        onCustomBg -> Color.White
+        else -> Color(0xFFE74C3C)
+    }
+    val selBg = selBorder.copy(alpha = 0.14f)
+    val selText = selBorder
+    val unselText = when {
+        neon -> Neon.TextHi
+        amoled -> Color(0xFFF2F2F2)
+        modern -> Color(0xFFF1F5F9)
+        onCustomBg -> Color.White
+        else -> Color(0xFF1E2A3A)
+    }
+    val unselBorder = when {
+        neon -> Neon.Line
+        amoled -> Color(0xFF3A3A3A)
+        modern -> Color(0xFF334155)
+        onCustomBg -> Color.White.copy(alpha = 0.4f)
+        else -> Color(0xFFCBD5E1)
+    }
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        options.chunked(2).forEach { row ->
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp)
+            ) {
+                row.forEach { (value, label) ->
+                    val isSel = selected == value
+                    Box(
+                        contentAlignment = Alignment.Center,
+                        modifier = Modifier
+                            .weight(1f)
+                            .clip(RoundedCornerShape(10.dp))
+                            .background(if (isSel) selBg else Color.Transparent)
+                            .border(1.dp, if (isSel) selBorder else unselBorder, RoundedCornerShape(10.dp))
+                            .clickable { onSelect(value) }
+                            .padding(vertical = 10.dp)
+                    ) {
+                        Text(
+                            label,
+                            color = if (isSel) selText else unselText,
+                            fontSize = 13.sp,
+                            fontWeight = if (isSel) FontWeight.Bold else FontWeight.Medium
+                        )
+                    }
+                }
+                if (row.size == 1) Spacer(Modifier.weight(1f))
+            }
+        }
+    }
 }
 
 @Composable

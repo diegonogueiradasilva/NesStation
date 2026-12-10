@@ -5,6 +5,7 @@ import com.nesstation.app.R
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -12,6 +13,8 @@ import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -24,6 +27,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.rememberScrollState
@@ -35,18 +40,26 @@ import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Apps
 import androidx.compose.material.icons.rounded.CreateNewFolder
 import androidx.compose.material.icons.rounded.Download
+import androidx.compose.material.icons.rounded.GridView
 import androidx.compose.material.icons.rounded.Home
 import androidx.compose.material.icons.rounded.Image
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.UploadFile
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -59,10 +72,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -74,6 +90,10 @@ import com.nesstation.app.core.storage.CoverFetcher
 import com.nesstation.app.core.storage.JavaGameStore
 import com.nesstation.app.core.storage.PlatformDetector
 import com.nesstation.app.core.storage.RomStore
+import com.nesstation.app.core.storage.SettingsRepository
+import com.nesstation.app.core.storage.SystemIconMode
+import com.nesstation.app.core.storage.SystemIconPrefs
+import com.nesstation.app.ui.theme.AppThemeMode
 import com.nesstation.app.ui.components.AppBackgroundState
 import com.nesstation.app.ui.library.CoverCandidateDialog
 import com.nesstation.app.ui.library.JavaGameSettingsDialog
@@ -106,6 +126,7 @@ fun NeonLibraryScreen(
     onBack: () -> Unit,
     onHome: () -> Unit,
     onGamesChanged: () -> Unit = {},
+    onOpenFsdLibrary: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
@@ -128,6 +149,29 @@ fun NeonLibraryScreen(
     var pendingJavaSettingsGame by remember { mutableStateOf<GameEntry?>(null) }
     var pendingIconGame by remember { mutableStateOf<GameEntry?>(null) }
     var pendingCoverGame by remember { mutableStateOf<GameEntry?>(null) }
+    // v8: tema do app (AMOLED = preto puro nas visões novas).
+    val themeMode by SettingsRepository.themeSafe.collectAsState(initial = "system")
+    val isPureBlack = themeMode == AppThemeMode.AMOLED || themeMode == AppThemeMode.MODERN_AMOLED
+    // v8: nome do emulador — um único nome por sistema, compartilhado entre
+    // os 4 estilos (mesmo SystemIconPrefs da biblioteca normal/FSD).
+    var globalIconMode by remember { mutableStateOf(SystemIconPrefs.getGlobalMode(context)) }
+    var platformIconModes by remember {
+        mutableStateOf(
+            GamePlatform.values().mapNotNull { p ->
+                SystemIconPrefs.getModeOverride(context, p)?.let { p to it }
+            }.toMap()
+        )
+    }
+    var platformCustomNames by remember {
+        mutableStateOf(
+            GamePlatform.values().mapNotNull { p ->
+                SystemIconPrefs.getCustomName(context, p)?.let { p to it }
+            }.toMap()
+        )
+    }
+    var previewPlatform by remember { mutableStateOf<GamePlatform?>(null) }
+    var renamePlatform by remember { mutableStateOf<GamePlatform?>(null) }
+    var showViewMenu by remember { mutableStateOf(false) }
     var pendingClearSaveGame by remember { mutableStateOf<GameEntry?>(null) }
     var selectedIndex by remember { mutableIntStateOf(0) }
     // ★ 获取封面：批量下载当前核心缺失封面（与 FSD 游戏库同一套 CoverFetcher）
@@ -165,7 +209,7 @@ fun NeonLibraryScreen(
             GamePlatform.PSP, GamePlatform.NSWITCH
         )
     }
-    val coreEntries = remember(modeGames, countByCore, coreOrder, searching) {
+    val coreEntries = remember(modeGames, countByCore, coreOrder, searching, platformCustomNames) {
         if (searching) {
             // 搜索态：核心列表退位为单一「搜索结果」伪核心
             listOf(NeonCoreEntry(null, "Resultados da busca", displayGames.size))
@@ -182,7 +226,8 @@ fun NeonLibraryScreen(
                     //   核心导入的平台完全无法工作）。现在【全部核心始终显示】
                     //   （含 0 计）：选中某核心 → 导入ROM/导入文件夹以该核心为
                     //   平台提示，空库也能按核心导入。
-                    add(NeonCoreEntry(p, p.displayName, n))
+                    // v8: nome completo (ou o nome editado), sem cortar — igual à v7 na biblioteca normal.
+                    add(NeonCoreEntry(p, platformCustomNames[p] ?: SystemIconPrefs.fullName(p), n))
                 }
             }
         }
@@ -577,7 +622,10 @@ fun NeonLibraryScreen(
 
     Box(modifier = modifier.fillMaxSize()) {
         // ★ 未设置全局背景时：背景 = 当前选中游戏封面全图（随选中切换淡入淡出）
-        if (!AppBackgroundState.active) NeonCoverBackdrop(currentGame, coverCache)
+        // v8: nas visões novas (grade/compacta) o tema AMOLED usa preto puro.
+        if (isPureBlack && (NeonUi.isGrid || NeonUi.isCompact)) {
+            Box(modifier = Modifier.fillMaxSize().background(Color.Black))
+        } else if (!AppBackgroundState.active) NeonCoverBackdrop(currentGame, coverCache)
 
         Column(modifier = Modifier.fillMaxSize()) {
             // ===== 顶栏：返回 + 标题 + 工具栏 =====
@@ -665,6 +713,41 @@ fun NeonLibraryScreen(
                 ) { fetchCoversManual() }
                 Spacer(Modifier.width(7.dp))
                 NeonToolbarButton(Icons.Rounded.Home, context.getString(R.string.ui_home), tint = Neon.Accent, onClick = onHome)
+                Spacer(Modifier.width(7.dp))
+                // v8: trocar de visualização (FSD / Neon / Grade / Compacta) — um
+                // toque, nos dois sentidos (ir e voltar, sem procurar em menus).
+                Box {
+                    NeonToolbarButton(
+                        icon = Icons.Rounded.GridView,
+                        label = context.getString(R.string.v8_view_button),
+                        tint = Neon.Accent
+                    ) { showViewMenu = true }
+                    DropdownMenu(
+                        expanded = showViewMenu,
+                        onDismissRequest = { showViewMenu = false }
+                    ) {
+                        DropdownMenuItem(
+                            text = { Text(context.getString(R.string.ui_style_fsd)) },
+                            onClick = {
+                                showViewMenu = false
+                                NeonUi.set(context, "fsd")
+                                onOpenFsdLibrary()
+                            }
+                        )
+                        DropdownMenuItem(
+                            text = { Text(context.getString(R.string.ui_style_neon)) },
+                            onClick = { showViewMenu = false; NeonUi.set(context, "neon") }
+                        )
+                        DropdownMenuItem(
+                            text = { Text(context.getString(R.string.v8_view_grid)) },
+                            onClick = { showViewMenu = false; NeonUi.set(context, "grid") }
+                        )
+                        DropdownMenuItem(
+                            text = { Text(context.getString(R.string.v8_view_compact)) },
+                            onClick = { showViewMenu = false; NeonUi.set(context, "compact") }
+                        )
+                    }
+                }
             }
             Row(
                 modifier = Modifier
@@ -725,8 +808,9 @@ fun NeonLibraryScreen(
                     selected = if (searching) null else selectedCore,
                     searching = searching,
                     onSelect = { selectedCore = it },
+                    onLongPress = { previewPlatform = it },
                     modifier = Modifier
-                        .width(if (isPortrait) 118.dp else 172.dp)
+                        .width(if (isPortrait) 150.dp else 172.dp)
                         .fillMaxSize()
                         .padding(start = 10.dp, top = 4.dp, bottom = 4.dp)
                 )
@@ -755,6 +839,23 @@ fun NeonLibraryScreen(
                                 color = Neon.TextDim, fontSize = 12.sp
                             )
                         }
+                    } else if (NeonUi.isGrid) {
+                        // v8: grade de capas grandes — visão completa (todos os sistemas).
+                        NeonLibraryGridView(
+                            games = displayGames,
+                            cache = coverCache,
+                            onOpenGame = onOpenGame,
+                            onLongPressGame = { longPressGame = it }
+                        )
+                    } else if (NeonUi.isCompact) {
+                        // v8: lista compacta com detalhes — visão completa (todos os sistemas).
+                        NeonLibraryCompactView(
+                            games = displayGames,
+                            cache = coverCache,
+                            isPureBlack = isPureBlack,
+                            onOpenGame = onOpenGame,
+                            onLongPressGame = { longPressGame = it }
+                        )
                     } else {
                         // ★ 封面流铺满整个右侧区域（原尺寸不缩小，仅下移避开顶栏）；
                         //   倒影可沉入底部信息条下方渐隐
@@ -772,7 +873,9 @@ fun NeonLibraryScreen(
                             verticalShift = if (isPortrait) 12.dp else 26.dp,
                             itemWidth = if (isPortrait) 150.dp else 178.dp,
                             itemHeight = if (isPortrait) 200.dp else 238.dp,
-                            modifier = Modifier.fillMaxSize()
+                            // v8: reserva o espaço da barra de informações embaixo —
+                            // a parte de baixo do carrossel não fica coberta/cortada.
+                            modifier = Modifier.fillMaxSize().padding(bottom = 48.dp)
                         ) { i ->
                             NeonCoverCard(
                                 game = displayGames[i],
@@ -886,6 +989,214 @@ fun NeonLibraryScreen(
             },
             onDismiss = { showAppletLauncher = false }
         )
+    }
+
+    // v8: prévia do sistema (long-press no nome do sistema na lateral) —
+    // mesmo comportamento da biblioteca normal: miniatura do console/controle,
+    // fixar o modo só para este sistema e editar o nome do emulador.
+    // O nome editado é único por sistema e vale nos 4 estilos (SystemIconPrefs).
+    previewPlatform?.let { platform ->
+        val effectiveMode = platformIconModes[platform] ?: globalIconMode
+        val platformName = platformCustomNames[platform]
+            ?: SystemIconPrefs.fullName(platform)
+        var previewKind by remember(platform) {
+            mutableStateOf(
+                if (effectiveMode == SystemIconMode.ABBREV) SystemIconMode.CONSOLE
+                else effectiveMode
+            )
+        }
+        Dialog(onDismissRequest = { previewPlatform = null }) {
+            Surface(
+                shape = RoundedCornerShape(20.dp),
+                color = Neon.BgPanel,
+                tonalElevation = 6.dp,
+                modifier = Modifier.fillMaxWidth(0.88f)
+            ) {
+                Column(
+                    modifier = Modifier.padding(20.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    Text(
+                        text = platformName,
+                        fontWeight = FontWeight.SemiBold,
+                        fontSize = 17.sp,
+                        color = Neon.TextHi,
+                        textAlign = TextAlign.Center,
+                        maxLines = 2
+                    )
+                    Text(
+                        text = platform.displayName,
+                        fontSize = 12.sp,
+                        color = Neon.TextDim,
+                        modifier = Modifier.padding(top = 2.dp)
+                    )
+                    Spacer(Modifier.size(12.dp))
+                    // Miniatura do console / controle (fundo escuro Neon).
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(12.dp))
+                            .background(Neon.BgPanelHi)
+                            .padding(12.dp),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Image(
+                            painter = painterResource(
+                                id = SystemIconPrefs.imageResId(platform, previewKind)
+                            ),
+                            contentDescription = platformName,
+                            contentScale = ContentScale.Fit,
+                            modifier = Modifier.height(150.dp)
+                        )
+                    }
+                    Spacer(Modifier.size(12.dp))
+                    if (SystemIconPrefs.hasControllerImage(platform)) {
+                        Row(
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            Button(
+                                onClick = { previewKind = SystemIconMode.CONSOLE },
+                                colors = ButtonDefaults.buttonColors(
+                                    containerColor = if (previewKind == SystemIconMode.CONSOLE)
+                                        Neon.Accent else Neon.BgPanelHi,
+                                    contentColor = if (previewKind == SystemIconMode.CONSOLE)
+                                        Color.Black else Neon.TextHi
+                                )
+                            ) { Text(context.getString(R.string.v7_mode_console), fontSize = 13.sp) }
+                            Button(
+                                onClick = { previewKind = SystemIconMode.CONTROLLER },
+                                colors = ButtonDefaults.buttonColors(
+                                    containerColor = if (previewKind == SystemIconMode.CONTROLLER)
+                                        Neon.Accent else Neon.BgPanelHi,
+                                    contentColor = if (previewKind == SystemIconMode.CONTROLLER)
+                                        Color.Black else Neon.TextHi
+                                )
+                            ) { Text(context.getString(R.string.v7_mode_controller), fontSize = 13.sp) }
+                        }
+                    } else {
+                        Text(
+                            text = context.getString(R.string.v7_preview_no_controller),
+                            fontSize = 12.sp,
+                            color = Neon.TextDim,
+                            textAlign = TextAlign.Center,
+                            lineHeight = 16.sp
+                        )
+                    }
+                    Spacer(Modifier.size(12.dp))
+                    Button(
+                        onClick = {
+                            SystemIconPrefs.setModeFor(context, platform, previewKind)
+                            platformIconModes = platformIconModes + (platform to previewKind)
+                            previewPlatform = null
+                        },
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = Neon.Accent, contentColor = Color.Black
+                        ),
+                        modifier = Modifier.fillMaxWidth()
+                    ) { Text(context.getString(R.string.v7_preview_use_mode), fontSize = 13.sp) }
+                    Spacer(Modifier.size(4.dp))
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(4.dp)
+                    ) {
+                        TextButton(onClick = { previewPlatform = null }) {
+                            Text(context.getString(R.string.ui_close), color = Neon.Text)
+                        }
+                        TextButton(onClick = {
+                            previewPlatform = null
+                            renamePlatform = platform
+                        }) { Text(context.getString(R.string.v7_edit_name), color = Neon.Accent) }
+                        if (platformIconModes.containsKey(platform)) {
+                            TextButton(onClick = {
+                                SystemIconPrefs.clearModeFor(context, platform)
+                                platformIconModes = platformIconModes - platform
+                                previewPlatform = null
+                            }) { Text(context.getString(R.string.v7_preview_use_global), color = Neon.Text) }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    // v8: edição do nome do emulador — funciona em todos os estilos
+    // (o nome é único por sistema e vale nos 4; vazio volta ao nome completo).
+    renamePlatform?.let { platform ->
+        Dialog(onDismissRequest = { renamePlatform = null }) {
+            Surface(
+                shape = RoundedCornerShape(16.dp),
+                color = Neon.BgPanel,
+                tonalElevation = 6.dp,
+                modifier = Modifier.fillMaxWidth(0.85f)
+            ) {
+                Column(modifier = Modifier.padding(20.dp)) {
+                    Text(
+                        context.getString(R.string.v7_edit_name_title),
+                        fontWeight = FontWeight.SemiBold, fontSize = 16.sp,
+                        color = Neon.TextHi
+                    )
+                    Text(
+                        context.getString(
+                            R.string.v7_edit_name_current,
+                            platformCustomNames[platform]
+                                ?: SystemIconPrefs.fullName(platform)
+                        ),
+                        fontSize = 12.sp, color = Neon.TextDim
+                    )
+                    Spacer(Modifier.size(12.dp))
+                    var name by remember {
+                        mutableStateOf(
+                            platformCustomNames[platform]
+                                ?: SystemIconPrefs.fullName(platform)
+                        )
+                    }
+                    OutlinedTextField(
+                        value = name,
+                        onValueChange = { name = it },
+                        label = { Text(context.getString(R.string.v7_edit_name_hint)) },
+                        singleLine = true,
+                        textStyle = androidx.compose.ui.text.TextStyle(color = Neon.TextHi),
+                        colors = TextFieldDefaults.colors(
+                            focusedContainerColor = Color.Transparent,
+                            unfocusedContainerColor = Color.Transparent,
+                            focusedTextColor = Neon.TextHi,
+                            unfocusedTextColor = Neon.TextHi,
+                            cursorColor = Neon.Accent,
+                            focusedIndicatorColor = Neon.Accent,
+                            unfocusedIndicatorColor = Neon.Line,
+                            focusedLabelColor = Neon.TextDim,
+                            unfocusedLabelColor = Neon.TextDim
+                        ),
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                    Spacer(Modifier.size(12.dp))
+                    Row {
+                        TextButton(onClick = { renamePlatform = null }) {
+                            Text(context.getString(R.string.ui_cancel), color = Neon.Text)
+                        }
+                        if (platformCustomNames.containsKey(platform)) {
+                            TextButton(onClick = {
+                                SystemIconPrefs.setCustomName(context, platform, null)
+                                platformCustomNames = platformCustomNames - platform
+                                renamePlatform = null
+                            }) { Text(context.getString(R.string.v7_edit_name_reset), color = Neon.Text) }
+                        }
+                        Spacer(Modifier.weight(1f))
+                        TextButton(onClick = {
+                            val trimmed = name.trim()
+                            SystemIconPrefs.setCustomName(
+                                context, platform, trimmed.ifBlank { null }
+                            )
+                            platformCustomNames = if (trimmed.isBlank()) {
+                                platformCustomNames - platform
+                            } else {
+                                platformCustomNames + (platform to trimmed)
+                            }
+                            renamePlatform = null
+                        }) { Text(context.getString(R.string.ui_save), color = Neon.Accent) }
+                    }
+                }
+            }
+        }
     }
 
     // 长按选项菜单（Neon 深色弹窗）★ 与 FSD 游戏库长按菜单完全对齐（8 项）
@@ -1076,12 +1387,14 @@ private data class NeonCoreEntry(
 )
 
 /** 左侧核心列表：全部 + 各平台（图标 + 名称 + 数量徽标），选中青色辉光弹出。 */
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun NeonCoreSidebar(
     entries: List<NeonCoreEntry>,
     selected: GamePlatform?,
     searching: Boolean,
     onSelect: (GamePlatform?) -> Unit,
+    onLongPress: (GamePlatform?) -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     LazyColumn(
@@ -1095,11 +1408,11 @@ private fun NeonCoreSidebar(
                 modifier = Modifier
                     .fillMaxWidth()
                     .graphicsLayer {
-                        // 选中 3D 弹出：放大 + 浮起
+                        // v8: selecionado só destaca (antes o deslocamento
+                        // de 5px + escala 1.04 cortava o nome na borda).
                         if (isSelected) {
-                            scaleX = 1.04f
-                            scaleY = 1.04f
-                            translationX = 5f
+                            scaleX = 1.02f
+                            scaleY = 1.02f
                         }
                     }
                     .background(
@@ -1111,11 +1424,13 @@ private fun NeonCoreSidebar(
                         if (isSelected) Neon.Accent else Neon.Line,
                         neonChamfer(0.20f)
                     )
-                    .clickable(
+                    .combinedClickable(
                         interactionSource = interaction,
                         indication = null,
-                        enabled = !searching
-                    ) { onSelect(entry.platform) }
+                        enabled = !searching,
+                        onClick = { onSelect(entry.platform) },
+                        onLongClick = { entry.platform?.let(onLongPress) }
+                    )
                     .padding(horizontal = 10.dp, vertical = 9.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
@@ -1135,12 +1450,14 @@ private fun NeonCoreSidebar(
                 )
                 Spacer(Modifier.width(8.dp))
                 Column(modifier = Modifier.weight(1f)) {
+                    // v8: nome completo do emulador, sem cortar com "..." —
+                    // até 3 linhas (o nome cabe inteiro na lateral).
                     Text(
                         entry.label,
                         color = if (isSelected) Neon.TextHi else Neon.Text,
-                        fontSize = 13.sp,
+                        fontSize = 12.sp,
                         fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
-                        maxLines = 1, overflow = TextOverflow.Ellipsis
+                        maxLines = 3, overflow = TextOverflow.Ellipsis
                     )
                     entry.platform?.let {
                         Text(
@@ -1343,5 +1660,140 @@ private fun neonFolderNameFromTreeUri(treeUri: Uri): String {
         afterSlash.ifBlank { treeDocId.substringAfterLast(':').ifBlank { treeDocId } }
     } catch (_: Exception) {
         ""
+    }
+}
+
+// =====================================================================
+// v8: visões novas da biblioteca — Grade e Lista compacta.
+// São 2 jeitos COMPLETOS de ver o emulador (como FSD e Neon), não só
+// variação de ícone: mostram todos os jogos de todos os sistemas, com
+// toque para abrir e long-press para as opções do jogo. O nome do
+// emulador (lateral) e o nome editável são os mesmos dos outros estilos
+// (SystemIconPrefs, um único nome por sistema). No tema AMOLED o fundo
+// é preto puro e os textos continuam claros.
+// =====================================================================
+
+/** Grade de capas grandes (capas 3:4 + título + sigla do sistema). */
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+private fun NeonLibraryGridView(
+    games: List<GameEntry>,
+    cache: android.util.LruCache<String, android.graphics.Bitmap>,
+    onOpenGame: (GameEntry) -> Unit,
+    onLongPressGame: (GameEntry) -> Unit
+) {
+    LazyVerticalGrid(
+        columns = GridCells.Adaptive(minSize = 148.dp),
+        contentPadding = PaddingValues(12.dp),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp),
+        modifier = Modifier.fillMaxSize()
+    ) {
+        androidx.compose.foundation.lazy.grid.items(games, key = { it.id }) { game ->
+            Column(
+                horizontalAlignment = Alignment.CenterHorizontally,
+                modifier = Modifier.combinedClickable(
+                    onClick = { onOpenGame(game) },
+                    onLongClick = { onLongPressGame(game) }
+                )
+            ) {
+                NeonCoverCard(
+                    game = game,
+                    cache = cache,
+                    glow = 0f,
+                    modifier = Modifier.fillMaxWidth().aspectRatio(0.75f)
+                )
+                Spacer(Modifier.height(6.dp))
+                Text(
+                    game.customTitle?.takeIf { it.isNotBlank() } ?: game.title,
+                    color = Neon.TextHi, fontSize = 12.sp, fontWeight = FontWeight.SemiBold,
+                    maxLines = 2, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center
+                )
+                Text(
+                    game.platform.displayName,
+                    color = Neon.Accent, fontSize = 9.sp, fontWeight = FontWeight.Bold
+                )
+            }
+        }
+    }
+}
+
+/** Lista compacta: capa pequena + título + sistema + última sessão/tempo. */
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+private fun NeonLibraryCompactView(
+    games: List<GameEntry>,
+    cache: android.util.LruCache<String, android.graphics.Bitmap>,
+    isPureBlack: Boolean,
+    onOpenGame: (GameEntry) -> Unit,
+    onLongPressGame: (GameEntry) -> Unit
+) {
+    LazyColumn(
+        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+        modifier = Modifier.fillMaxSize()
+    ) {
+        items(games, key = { it.id }) { game ->
+            val title = game.customTitle?.takeIf { it.isNotBlank() } ?: game.title
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .background(
+                        if (isPureBlack) Color(0xFF0D0D0D) else Neon.BgPanel.copy(alpha = 0.55f),
+                        neonChamfer(0.20f)
+                    )
+                    .border(1.dp, Neon.Line, neonChamfer(0.20f))
+                    .combinedClickable(
+                        onClick = { onOpenGame(game) },
+                        onLongClick = { onLongPressGame(game) }
+                    )
+                    .padding(8.dp)
+            ) {
+                NeonCoverCard(
+                    game = game,
+                    cache = cache,
+                    glow = 0f,
+                    modifier = Modifier.size(52.dp, 70.dp)
+                )
+                Spacer(Modifier.width(10.dp))
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        title,
+                        color = Neon.TextHi, fontSize = 14.sp, fontWeight = FontWeight.SemiBold,
+                        maxLines = 1, overflow = TextOverflow.Ellipsis
+                    )
+                    Spacer(Modifier.height(3.dp))
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Box(
+                            modifier = Modifier
+                                .background(Neon.Accent.copy(alpha = 0.16f), neonChamfer(0.5f))
+                                .border(1.dp, Neon.AccentDim, neonChamfer(0.5f))
+                                .padding(horizontal = 7.dp, vertical = 2.dp)
+                        ) {
+                            Text(
+                                game.platform.displayName,
+                                color = Neon.Accent, fontSize = 9.sp, fontWeight = FontWeight.Bold
+                            )
+                        }
+                        Spacer(Modifier.width(8.dp))
+                        Text(
+                            "Última sessão ${neonFormatLastPlayed(game.lastPlayedAt)}",
+                            color = Neon.TextDim, fontSize = 11.sp,
+                            maxLines = 1, overflow = TextOverflow.Ellipsis
+                        )
+                    }
+                    Spacer(Modifier.height(3.dp))
+                    Text(
+                        "Tempo de jogo ${neonFormatPlayTime(game.playTimeMs)}",
+                        color = Neon.TextDim, fontSize = 11.sp,
+                        maxLines = 1, overflow = TextOverflow.Ellipsis
+                    )
+                }
+                if (game.isFavorite) {
+                    Text("★", color = Neon.Gold, fontSize = 16.sp)
+                }
+            }
+        }
     }
 }

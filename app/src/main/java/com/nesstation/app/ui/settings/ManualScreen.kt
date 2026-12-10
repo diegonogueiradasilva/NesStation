@@ -73,6 +73,7 @@ fun ManualScreen(onBack: () -> Unit) {
         R.string.v7_manual_archive_title to R.string.v7_manual_archive_body,
         R.string.v7_manual_keyboard_title to R.string.v7_manual_keyboard_body,
         R.string.v7_manual_j2me_title to R.string.v7_manual_j2me_body,
+        R.string.v8_manual_cores_title to R.string.v8_manual_cores_body,
         R.string.v7_manual_more_title to R.string.v7_manual_more_body
     )
 

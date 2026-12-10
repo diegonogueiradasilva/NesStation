@@ -25,7 +25,6 @@
 #endif
 #include <mgba-util/memory.h>
 #include <mgba-util/vfs.h>
-#include <mgba-util/audio-buffer.h>
 
 #include "libretro_core_options.h"
 
@@ -1223,8 +1222,6 @@ void GBARetroLog(struct mLogger* logger, int category, enum mLogLevel level, con
 #endif
 	case mLOG_DEBUG:
 		retroLevel = RETRO_LOG_DEBUG;
-		break;
-	default:
 		break;
 	}
 #ifdef NDEBUG

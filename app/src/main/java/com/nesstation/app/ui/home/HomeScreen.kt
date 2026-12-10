@@ -12,7 +12,7 @@ import com.nesstation.app.ui.neon.NeonUi
 /**
  * 主页 —— 风格分发器。
  *
- * 总设置「外观 → 主界面风格」二选一：
+ * 总设置「外观 → 主界面风格」（v8 起 4 档；Grade/Compacta usam a concha Neon）：
  *   - FSD 经典：Xbox 360 Freestyle Dash 磁贴桌面（[FsdHomeScreen]，原风格不变）
  *   - Neon 3D：完全重制的新UI（[NeonHomeScreen]）——
  *     顶部菜单行 + 中央 3D 封面流 + 游戏信息区。
@@ -40,7 +40,7 @@ fun HomeScreen(
     val context = LocalContext.current
     NeonUi.ensureLoaded(context)
 
-    if (NeonUi.isNeon) {
+    if (NeonUi.isModern) {
         NeonHomeScreen(
             games = games,
             onOpenLibrary = onOpenLibrary,

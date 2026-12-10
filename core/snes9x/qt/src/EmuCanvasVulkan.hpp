@@ -13,9 +13,8 @@
 class EmuCanvasVulkan : public EmuCanvas
 {
   public:
-    EmuCanvasVulkan(EmuConfig *config, QWidget *main_window);
+    EmuCanvasVulkan(EmuApplication &app, QWidget *parent);
 
-    bool createContext() override;
     void deinit() override;
     void paintEvent(QPaintEvent *event) override;
     void resizeEvent(QResizeEvent *event) override;
@@ -31,13 +30,13 @@ class EmuCanvasVulkan : public EmuCanvas
 
     bool initImGui();
     void recreateUIAssets() override;
-    vk::UniqueDescriptorPool imgui_descriptor_pool;
 
     std::unique_ptr<Vulkan::Context> context;
     std::unique_ptr<Vulkan::SimpleOutput> simple_output;
     std::unique_ptr<Vulkan::ShaderChain> shader_chain;
 
   private:
+    bool createContext();
     void tryLoadShader();
     std::string current_shader;
     QWindow *window = nullptr;

@@ -159,7 +159,9 @@ static void initDefaultOptions() {
     s_options["mgba_solar_sensor_level"]       = "0";
 
     // --- Input ---
-    s_options["mgba_allow_opposite_directions"] = "OFF";
+    // v8: mGBA master renomeou a chave (allow_opposite -> allow_opposing);
+    // a chave antiga nao existe no core novo (nem no antigo - era no-op).
+    s_options["mgba_allow_opposing_directions"] = "OFF";
 
     // --- GB model selection ---
     s_options["mgba_gb_model"]                  = "Autodetect";

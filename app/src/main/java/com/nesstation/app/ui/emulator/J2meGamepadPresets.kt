@@ -53,7 +53,12 @@ object J2meGamepadPresets {
     /** Ações JAVA remapeáveis (as mesmas de `buildKeyActions(GamePlatform.JAVA)`). */
     val JAVA_ACTIONS: List<String> = listOf(
         "java_up", "java_down", "java_left", "java_right",
-        "java_a", "java_b", "java_select", "java_start"
+        "java_a", "java_b", "java_x", "java_y", "java_select", "java_start",
+        // ★ v8: teclas do telefone (teclado "123" e modo telefone) também são
+        //   remapeáveis — todo botão virtual tem ação, sem exceção.
+        "java_num_0", "java_num_1", "java_num_2", "java_num_3", "java_num_4",
+        "java_num_5", "java_num_6", "java_num_7", "java_num_8", "java_num_9",
+        "java_star", "java_pound"
     )
 
     /** KeyCode físico do preset para a ação, ou null = manter o padrão de fábrica. */

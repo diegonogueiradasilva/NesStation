@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- v8 dual-core picker (V8CorePickerDialog) + alternative-core caveats. -->
+    <string name="v8_core_picker_title">Choose core</string>
+    <string name="v8_core_picker_subtitle">Which core should run this game?</string>
+    <string name="v8_core_primary_badge">Default · Recommended</string>
+    <string name="v8_core_primary_desc">The current core — your games keep working as before.</string>
+    <string name="v8_core_alt_badge">Alternative</string>
+    <string name="v8_core_cancel">Cancel</string>
+    <string name="v8_core_unavailable">Core unavailable on this device.</string>
+    <string name="v8_core_primary_hint">Choose the default core to continue the game</string>
+    <string name="v8_core_choose_hint">The choice applies to this game. Other games keep the default core.</string>
+    <!-- Feature warnings shown on the alternative-core card. -->
+    <string name="v8_feature_save_states_no">Save states and rewind do not work on this core — use the in-game save.</string>
+    <string name="v8_feature_cheats_no">RAM cheats are not available on this core.</string>
+    <string name="v8_feature_netplay_no">Netplay is not available on this core.</string>
+    <!-- Per-core caveats (CoreRegistry.caveatResId). -->
+    <string name="v8_caveat_bsnes_perf">High-accuracy core; it may run slower on weaker devices. If it stutters, switch back to the default core.</string>
+    <string name="v8_caveat_vba_accuracy">Older and lighter core than mGBA; some games may show minor glitches.</string>
+    <string name="v8_caveat_picodrive_32x">It also runs 32X games, which the default core does not support.</string>
+    <string name="v8_caveat_pce_cd">CD games need the syscard file (syscard3.pce) in the system folder.</string>
+    <string name="v8_caveat_swanstation_bios">For best compatibility, use PS1 BIOS files — the core also has an HLE BIOS, which is less compatible.</string>
+    <string name="v8_caveat_dosbox_svn_cheats">RAM cheats are not available on this core (same as the default core).</string>
+    <string name="v8_caveat_mame_romset">It uses MAME 0.78 ROM sets, different from FBNeo — some games may not load.</string>
+</resources>

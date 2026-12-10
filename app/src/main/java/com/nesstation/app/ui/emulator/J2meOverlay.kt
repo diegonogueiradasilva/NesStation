@@ -72,6 +72,8 @@ import com.nesstation.app.R
 import com.nesstation.app.core.engine.J2meEngine
 import com.nesstation.app.core.storage.ButtonLayout
 import com.nesstation.app.core.storage.PadLayout
+import com.nesstation.app.ui.settings.GamepadStyle
+import com.nesstation.app.ui.settings.GamepadStyleStore
 
 // ===========================================================================
 // J2ME On-Screen Controller — two modes:
@@ -149,7 +151,13 @@ fun J2meOnScreenController(
         /** 手柄模式的按钮主题（dpad/a/b/x/y/start/select；null 键 = 核心默认色）。 */
         overlayTheme: com.nesstation.app.core.storage.OverlayTheme = com.nesstation.app.core.storage.OverlayTheme(),
         /** Chave do jogo (nome do diretório) para o layout por botão salvo por jogo; null = só o layout global. */
-        gameKey: String? = null
+        gameKey: String? = null,
+        /**
+         * ★ v8: bits dos botões do controle físico pressionados agora
+         * (mesmo layout de bits do overlay) — só para ACENDER o botão
+         * virtual correspondente; o toque continua mandando em setPad1.
+         */
+        externalPressedBits: Int = 0
     ) {    // J2ME 专属透明度：不再复用全局 opacity 打对折（旧逻辑 0.7*0.5=0.35，
     // 方向键在深色画面上几乎看不见）。默认 0.8，可在布局编辑器/设置里调。
     val opacity = padLayout.javaOpacity.coerceIn(0.3f, 1f)
@@ -186,6 +194,7 @@ fun J2meOnScreenController(
                 surfaceSize = surfaceSize,
                 padPosInRoot = padPosInRoot,
                 buttonLayout = buttonLayout,
+                externalPressedBits = externalPressedBits,
                 onUnhandledTouch = { pos, action, pid ->
                     android.util.Log.d("J2meTouch", "forward phone action=$action pid=$pid root=(${pos.x},${pos.y})")
                     currentOnUnhandledTouch?.invoke(pos, action, pid)
@@ -201,6 +210,7 @@ fun J2meOnScreenController(
                 showNumPad = showNumPad,
                 padPosInRoot = padPosInRoot,
                 buttonLayout = buttonLayout,
+                externalPressedBits = externalPressedBits,
                 onUnhandledTouch = { pos, action, pid ->
                     android.util.Log.d("J2meTouch", "forward gamepad action=$action pid=$pid root=(${pos.x},${pos.y})")
                     currentOnUnhandledTouch?.invoke(pos, action, pid)
@@ -251,7 +261,9 @@ private fun J2meGamepadOverlay(
     /** 未命中任何按键的触摸转发器（根坐标 + MotionEvent action）。 */
     onUnhandledTouch: ((rootPos: Offset, action: Int, pointerId: Int) -> Unit)? = null,
     /** 按钮主题（dpad/a/b/x/y/start/select；null 键 = 核心默认色）。 */
-    overlayTheme: com.nesstation.app.core.storage.OverlayTheme = com.nesstation.app.core.storage.OverlayTheme()
+    overlayTheme: com.nesstation.app.core.storage.OverlayTheme = com.nesstation.app.core.storage.OverlayTheme(),
+    /** ★ v8: bits dos botões físicos pressionados (só acendem o virtual). */
+    externalPressedBits: Int = 0
 ) {
     val density = LocalDensity.current
 
@@ -268,6 +280,13 @@ private fun J2meGamepadOverlay(
     // Track active pointers and compute OR'd bit mask.
     val activePointers = remember { mutableMapOf<Long, Int>() }
     var visualState by remember { mutableStateOf(0) }
+
+    // ★ v8: o desenho acende com toque OU com o botão físico
+    // (externalPressedBits) — independente da posição do botão na tela.
+    val displayState = visualState or externalPressedBits
+    // ★ v8: rótulo e cor dos botões seguem o estilo do controle escolhido
+    // (Xbox / PlayStation / SNES / GameCube / Switch / genérico).
+    val gamepadStyle = GamepadStyleStore.get(LocalContext.current) ?: GamepadStyle.GENERIC
 
     // 落在按键之外的指针 → 游戏画面触摸（转发给 Canvas 注入 J2ME 触屏事件）。
     // 没有这个转发，手柄覆盖层存在时游戏画面收不到任何触摸（Compose
@@ -492,7 +511,7 @@ private fun J2meGamepadOverlay(
         val (dpadImg, dpadImgPressed) = rememberThemeButtonImages(overlayTheme, "dpad")
         if (!buttonLayout.isHidden("dpad")) {
             J2meDpadCanvas(
-                dpad, surfaceSize, buttonLayout.alphaFor("dpad", opacity), visualState and 0xF0,
+                dpad, surfaceSize, buttonLayout.alphaFor("dpad", opacity), displayState and 0xF0,
                 armColorInput = j2meThemeColor(overlayTheme, "dpad", Color(0xFF39445A)),
                 pressedColorInput = j2meThemePressed(overlayTheme, "dpad") ?: Color(0xFFFFD66B),
                 image = dpadImg,
@@ -503,7 +522,7 @@ private fun J2meGamepadOverlay(
         val (aImg, aImgPressed) = rememberThemeButtonImages(overlayTheme, "a")
         if (!buttonLayout.isHidden("a")) {
             J2meActionButton(
-                "A", Color(0xFFE74C3C), btnA, surfaceSize, buttonLayout.alphaFor("a", opacity), visualState and J2ME_BTN_A != 0,
+                GamepadStyleStore.faceLabel(gamepadStyle, "a"), Color(GamepadStyleStore.faceColor(gamepadStyle, "a")), btnA, surfaceSize, buttonLayout.alphaFor("a", opacity), displayState and J2ME_BTN_A != 0,
                 pressedColor = j2meThemePressed(overlayTheme, "a"),
                 image = aImg,
                 pressedImage = aImgPressed
@@ -513,7 +532,7 @@ private fun J2meGamepadOverlay(
         val (bImg, bImgPressed) = rememberThemeButtonImages(overlayTheme, "b")
         if (!buttonLayout.isHidden("b")) {
             J2meActionButton(
-                "B", Color(0xFFE67E22), btnB, surfaceSize, buttonLayout.alphaFor("b", opacity), visualState and J2ME_BTN_B != 0,
+                GamepadStyleStore.faceLabel(gamepadStyle, "b"), Color(GamepadStyleStore.faceColor(gamepadStyle, "b")), btnB, surfaceSize, buttonLayout.alphaFor("b", opacity), displayState and J2ME_BTN_B != 0,
                 pressedColor = j2meThemePressed(overlayTheme, "b"),
                 image = bImg,
                 pressedImage = bImgPressed
@@ -523,7 +542,7 @@ private fun J2meGamepadOverlay(
         val (xImg, xImgPressed) = rememberThemeButtonImages(overlayTheme, "x")
         if (!buttonLayout.isHidden("x")) {
             J2meActionButton(
-                "X", Color(0xFF3498DB), btnX, surfaceSize, buttonLayout.alphaFor("x", opacity), visualState and J2ME_BTN_X != 0,
+                GamepadStyleStore.faceLabel(gamepadStyle, "x"), Color(GamepadStyleStore.faceColor(gamepadStyle, "x")), btnX, surfaceSize, buttonLayout.alphaFor("x", opacity), displayState and J2ME_BTN_X != 0,
                 pressedColor = j2meThemePressed(overlayTheme, "x"),
                 image = xImg,
                 pressedImage = xImgPressed
@@ -533,7 +552,7 @@ private fun J2meGamepadOverlay(
         val (yImg, yImgPressed) = rememberThemeButtonImages(overlayTheme, "y")
         if (!buttonLayout.isHidden("y")) {
             J2meActionButton(
-                "Y", Color(0xFF2ECC71), btnY, surfaceSize, buttonLayout.alphaFor("y", opacity), visualState and J2ME_BTN_Y != 0,
+                GamepadStyleStore.faceLabel(gamepadStyle, "y"), Color(GamepadStyleStore.faceColor(gamepadStyle, "y")), btnY, surfaceSize, buttonLayout.alphaFor("y", opacity), displayState and J2ME_BTN_Y != 0,
                 pressedColor = j2meThemePressed(overlayTheme, "y"),
                 image = yImg,
                 pressedImage = yImgPressed
@@ -543,7 +562,7 @@ private fun J2meGamepadOverlay(
         val (startImg, startImgPressed) = rememberThemeButtonImages(overlayTheme, "start")
         if (!buttonLayout.isHidden("start")) {
             J2mePillButton(
-                "START", btnStart, surfaceSize, buttonLayout.alphaFor("start", opacity), visualState and J2ME_BTN_START != 0,
+                "START", btnStart, surfaceSize, buttonLayout.alphaFor("start", opacity), displayState and J2ME_BTN_START != 0,
                 normalColor = j2meThemeColor(overlayTheme, "start", Color(0xFF95A5A6)),
                 pressedColor = j2meThemePressed(overlayTheme, "start"),
                 image = startImg,
@@ -554,7 +573,7 @@ private fun J2meGamepadOverlay(
         val (selectImg, selectImgPressed) = rememberThemeButtonImages(overlayTheme, "select")
         if (!buttonLayout.isHidden("select")) {
             J2mePillButton(
-                "SELECT", btnSelect, surfaceSize, buttonLayout.alphaFor("select", opacity), visualState and J2ME_BTN_SELECT != 0,
+                "SELECT", btnSelect, surfaceSize, buttonLayout.alphaFor("select", opacity), displayState and J2ME_BTN_SELECT != 0,
                 normalColor = j2meThemeColor(overlayTheme, "select", Color(0xFF95A5A6)),
                 pressedColor = j2meThemePressed(overlayTheme, "select"),
                 image = selectImg,
@@ -581,7 +600,7 @@ private fun J2meGamepadOverlay(
                 // Tecla oculta: só o desenho some; o hit-test continua ativo.
                 if (buttonLayout.isHidden(id)) return@forEachIndexed
                 val rect = numKeyRects[idx]
-                val isPressed = visualState and bit != 0
+                val isPressed = displayState and bit != 0
                 J2meNumericKey(
                     label, null, rect.center.x, rect.center.y,
                     with(density) { rect.width.toDp() },
@@ -668,7 +687,9 @@ private fun J2mePhoneOverlay(
     /** Layout por botão salvo por jogo (posição/tamanho/alpha/visibilidade). */
     buttonLayout: J2meButtonLayout = J2meButtonLayout(),
     /** 未命中任何按键的触摸转发器（根坐标 + MotionEvent action）。 */
-    onUnhandledTouch: ((rootPos: Offset, action: Int, pointerId: Int) -> Unit)? = null
+    onUnhandledTouch: ((rootPos: Offset, action: Int, pointerId: Int) -> Unit)? = null,
+    /** ★ v8: bits dos botões físicos pressionados (só acendem o virtual). */
+    externalPressedBits: Int = 0
 ) {
     val density = LocalDensity.current
 
@@ -737,6 +758,10 @@ private fun J2mePhoneOverlay(
 
     val activePointers = remember { mutableMapOf<Long, Int>() }
     var visualState by remember { mutableStateOf(0) }
+
+    // ★ v8: o desenho acende com toque OU com o botão físico
+    // (externalPressedBits) — F acende com o A físico, L com o B etc.
+    val displayState = visualState or externalPressedBits
 
     // 同手柄模式：落在键盘按键之外的触摸转发给游戏画面（触屏支持）。
     val unhandledPointers = remember { mutableMapOf<Long, Boolean>() }
@@ -890,7 +915,7 @@ private fun J2mePhoneOverlay(
             // Tecla oculta: só o desenho some; o hit-test continua ativo.
             if (buttonLayout.isHidden(id)) return@forEachIndexed
             val rect = topKeyRects[i]
-            val isPressed = visualState and key.bit != 0
+            val isPressed = displayState and key.bit != 0
             val color = when (key.label) {
                 "F" -> Color(0xFFE74C3C)                       // FIRE 红
                 "L", "R" -> Color(0xFF3498DB)                  // 软键 蓝
@@ -909,7 +934,7 @@ private fun J2mePhoneOverlay(
             // Tecla oculta: só o desenho some; o hit-test continua ativo.
             if (buttonLayout.isHidden(id)) return@forEachIndexed
             val rect = numKeyRects[idx]
-            val isPressed = visualState and key.bit != 0
+            val isPressed = displayState and key.bit != 0
             J2meNumericKey(
                 key.label, key.hint, rect.center.x, rect.center.y,
                 with(density) { rect.width.toDp() },
@@ -940,7 +965,7 @@ private fun hitTestPhone(
 // ===========================================================================
 
 @Composable
-private fun J2meDpadCanvas(
+internal fun J2meDpadCanvas(
     layout: ButtonLayout,
     surfaceSize: IntSize,
     opacity: Float,
@@ -1017,7 +1042,7 @@ private fun J2meDpadCanvas(
 }
 
 @Composable
-private fun J2meActionButton(
+internal fun J2meActionButton(
     label: String, color: Color, layout: ButtonLayout, surfaceSize: IntSize, opacity: Float, isPressed: Boolean,
     pressedColor: Color? = null,
     image: androidx.compose.ui.graphics.ImageBitmap? = null,
@@ -1062,7 +1087,7 @@ private fun J2meActionButton(
 }
 
 @Composable
-private fun J2mePillButton(
+internal fun J2mePillButton(
     label: String, layout: ButtonLayout, surfaceSize: IntSize, opacity: Float, isPressed: Boolean,
     normalColor: Color = Color(0xFF95A5A6), pressedColor: Color? = null,
     image: androidx.compose.ui.graphics.ImageBitmap? = null,
@@ -1123,7 +1148,7 @@ private fun J2mePillButton(
 }
 
 @Composable
-private fun J2meNumericKey(
+internal fun J2meNumericKey(
     label: String,
     hint: String?,
     cx: Float,
@@ -1186,7 +1211,7 @@ private fun J2meNumericKey(
 
 // 圆形功能按键 (L/F/R/C 顶部行用) — 位置即圆心, 无旧版胶囊的居中偏移问题
 @Composable
-private fun J2meRoundActionKey(
+internal fun J2meRoundActionKey(
     label: String,
     color: Color,
     cx: Float,

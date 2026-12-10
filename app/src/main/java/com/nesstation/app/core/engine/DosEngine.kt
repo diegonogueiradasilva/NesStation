@@ -49,7 +49,7 @@ import kotlin.concurrent.thread
  *
  * The [cleanup] method is idempotent — safe to call multiple times.
  */
-class DosEngine private constructor() : EmulatorEngine {
+class DosEngine private constructor() : EmulatorEngine, DosInputEngine {
 
     /**
      * DOSBox video frame buffer. DOS resolutions can be up to 1024x768 (SVGA),
@@ -227,18 +227,18 @@ class DosEngine private constructor() : EmulatorEngine {
     // --- DOSBox-specific input methods ---
 
     /** Inject a keyboard key-down event. [keyCode] is a DosKeys constant. */
-    fun injectKeyDown(keyCode: Int, modifiers: Int = 0) =
+    override fun injectKeyDown(keyCode: Int, modifiers: Int) =
         DosNative.injectKeyDown(keyCode, modifiers)
 
     /** Inject a keyboard key-up event. [keyCode] is a DosKeys constant. */
-    fun injectKeyUp(keyCode: Int, modifiers: Int = 0) =
+    override fun injectKeyUp(keyCode: Int, modifiers: Int) =
         DosNative.injectKeyUp(keyCode, modifiers)
 
     /** Inject a mouse move event (relative delta). */
-    fun injectMouseMove(dx: Int, dy: Int) = DosNative.injectMouseMove(dx, dy)
+    override fun injectMouseMove(dx: Int, dy: Int) = DosNative.injectMouseMove(dx, dy)
 
     /** Inject a mouse button event. [button] is 0=LEFT, 1=RIGHT, 2=MIDDLE. */
-    fun injectMouseButton(button: Int, pressed: Boolean) =
+    override fun injectMouseButton(button: Int, pressed: Boolean) =
         DosNative.injectMouseButton(button, pressed)
 
     /**

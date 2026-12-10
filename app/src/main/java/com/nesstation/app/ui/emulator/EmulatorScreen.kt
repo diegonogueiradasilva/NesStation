@@ -163,6 +163,9 @@ import com.nesstation.app.ui.fsd.FsdImaging
 import com.nesstation.app.R
 import com.nesstation.app.ui.settings.KeyMapStore
 import com.nesstation.app.ui.settings.KeymapScope
+import com.nesstation.app.ui.settings.GamepadStyle
+import com.nesstation.app.ui.settings.GamepadStyleDialog
+import com.nesstation.app.ui.settings.GamepadStyleStore
 import com.nesstation.app.ui.settings.CemuDriverSection
 import com.nesstation.app.ui.settings.EdenDriverSection
 import android.view.InputDevice
@@ -262,8 +265,10 @@ private fun resolveKeyBits(
         }
     }
     if (matchedCustom) return bits
-    // No custom mapping — use default
-    return gamepadKeyToBits(keyCode, platform)
+    // No custom mapping — use default, translated to the logical button of
+    // the chosen controller style (v8: Nintendo styles swap A/B and X/Y,
+    // because on those controllers the printed label arrives swapped).
+    return gamepadKeyToBits(GamepadStyleStore.translateKeyCode(context, keyCode), platform)
 }
 
 // ----------------------------------------------------------------------------
@@ -454,8 +459,26 @@ internal fun buildKeyActions(platform: GamePlatform): List<KeyActionInternal> {
             KeyActionInternal("java_right", KeyEvent.KEYCODE_DPAD_RIGHT),
             KeyActionInternal("java_a", KeyEvent.KEYCODE_BUTTON_A),
             KeyActionInternal("java_b", KeyEvent.KEYCODE_BUTTON_B),
+            // ★ v8: X/Y estavam em JAVA_ACTIONS mas faltavam aqui — o vínculo
+            //   personalizado era gravado e ignorado pelo resolveKeyBits
+            //   (só o padrão de fábrica funcionava). Teclas do telefone
+            //   (123 / modo telefone) entram sem tecla padrão (default 0).
+            KeyActionInternal("java_x", KeyEvent.KEYCODE_BUTTON_X),
+            KeyActionInternal("java_y", KeyEvent.KEYCODE_BUTTON_Y),
             KeyActionInternal("java_select", KeyEvent.KEYCODE_BUTTON_SELECT),
-            KeyActionInternal("java_start", KeyEvent.KEYCODE_BUTTON_START)
+            KeyActionInternal("java_start", KeyEvent.KEYCODE_BUTTON_START),
+            KeyActionInternal("java_num_0", 0),
+            KeyActionInternal("java_num_1", 0),
+            KeyActionInternal("java_num_2", 0),
+            KeyActionInternal("java_num_3", 0),
+            KeyActionInternal("java_num_4", 0),
+            KeyActionInternal("java_num_5", 0),
+            KeyActionInternal("java_num_6", 0),
+            KeyActionInternal("java_num_7", 0),
+            KeyActionInternal("java_num_8", 0),
+            KeyActionInternal("java_num_9", 0),
+            KeyActionInternal("java_star", 0),
+            KeyActionInternal("java_pound", 0)
         )
         // NDS / PSX use the same 12-button SNES layout
         // ★★ v60 PSX 补 DualShock 摇杆方向（可绑定任意物理键，经模拟轴路由
@@ -705,6 +728,29 @@ internal fun buildKeyActions(platform: GamePlatform): List<KeyActionInternal> {
 private fun actionToBits(action: KeyActionInternal, platform: GamePlatform): Int {
     val lBit = if (platform == GamePlatform.GBA) BTN_L_GBA else BTN_L_SNES
     val rBit = if (platform == GamePlatform.GBA) BTN_R_GBA else BTN_R_SNES
+    // ★ v8 (JAVA): ações novas (X/Y e teclas do telefone) resolvem por id —
+    //   o defaultActionToBits só conhece defaultKeyCode, e as teclas do
+    //   telefone não têm tecla física padrão (0). Bits iguais aos do
+    //   J2meEngine.keyMap / J2meOverlay (BTN_X=0x100, BTN_Y=0x200,
+    //   num_0..9 = 0x010000..0x2000000, * = BTN_Y, # = BTN_SELECT).
+    if (platform == GamePlatform.JAVA) {
+        when (action.id) {
+            "java_x" -> return BTN_X
+            "java_y" -> return BTN_Y
+            "java_num_0" -> return 0x010000
+            "java_num_1" -> return 0x020000
+            "java_num_2" -> return 0x040000
+            "java_num_3" -> return 0x080000
+            "java_num_4" -> return 0x100000
+            "java_num_5" -> return 0x200000
+            "java_num_6" -> return 0x400000
+            "java_num_7" -> return 0x800000
+            "java_num_8" -> return 0x1000000
+            "java_num_9" -> return 0x2000000
+            "java_star" -> return BTN_Y
+            "java_pound" -> return BTN_SELECT
+        }
+    }
     // 3DS（Azahar）：物理 L2/R2 → ZL/ZR 扩展位（引擎直收项目位布局）
     if (platform == GamePlatform.N3DS) {
         return when (action.defaultKeyCode) {
@@ -2070,6 +2116,24 @@ fun EmulatorScreen(
         return
     }
 
+    // ★★ v8: segundo núcleo opcional por emulador (ex.: Nestopia no NES) ★★
+    //   Na primeira abertura do jogo, pergunta qual núcleo usar; a escolha
+    //   é salva por jogo (CoreChoiceStore) e vale nas próximas aberturas.
+    //   Trocar depois: menu ⋮ → "Trocar núcleo" (limpa a escolha e sai;
+    //   na próxima abertura pergunta de novo). Netplay fixa o principal.
+    val v8AltSpec = remember(platform) { com.nesstation.app.core.engine.CoreRegistry.altCoreFor(platform) }
+    var v8CoreChoice by remember { mutableStateOf<String?>(com.nesstation.app.core.storage.CoreChoiceStore.getChoice(context, game.id)) }
+    if (v8AltSpec != null && netplayController == null && v8CoreChoice == null) {
+        V8CorePickerDialog(
+            platform = platform,
+            gameTitle = game.title,
+            altSpec = v8AltSpec,
+            onSelect = { id -> com.nesstation.app.core.storage.CoreChoiceStore.setChoice(context, game.id, id); v8CoreChoice = id },
+            onCancel = onExit
+        )
+        return
+    }
+
     // ★★ PSP（libretro PPSSPP 核心，进程内引擎模式）★★
     //   与 DC/PSX 完全同构：PspEngine（进程内 dlopen
     //   libppsspp_libretro_android.so，libretro 前端见 core/jni/psp_loader.cpp）
@@ -2097,7 +2161,7 @@ fun EmulatorScreen(
     //   根本不会被重新调用，本次一并修复。）
     var arcadeAliasFile by remember(game.id) { mutableStateOf<java.io.File?>(null) }
 
-    val engine = remember(ndsCoreChoice, n3dsCoreChoice, game.id, afbnFallback) {
+    val engine = remember(ndsCoreChoice, n3dsCoreChoice, v8CoreChoice, game.id, afbnFallback) {
         if (platform == GamePlatform.NDS && ndsCoreChoice == "drastic") {
             com.nesstation.app.core.engine.DraSticEngine.get()
         } else if (platform == GamePlatform.N3DS && n3dsCoreChoice == "citra_mmj") {
@@ -2132,6 +2196,9 @@ fun EmulatorScreen(
             com.nesstation.app.core.engine.Pgm3Engine.get().apply {
                 attach(context.applicationContext)
             }
+        } else if (v8AltSpec != null && v8CoreChoice != null && v8CoreChoice != "primary" && v8CoreChoice == v8AltSpec.id) {
+            // ★★ v8: núcleo alternativo escolhido para este jogo.
+            com.nesstation.app.core.engine.AltCoreEngine.get(v8AltSpec)
         } else {
             EmulatorEngine.forPlatform(game.platform)
         }
@@ -2148,6 +2215,11 @@ fun EmulatorScreen(
     // (not Compose state) so key presses don't trigger recomposition — the
     // bits are pushed directly to the engine via setPad1().
     val gamepadBitsHolder = remember { intArrayOf(0) }
+    // ★ v8: bits dos botões físicos pressionados no Java, como Compose
+    //   state — só para ACENDER o botão virtual correspondente no overlay
+    //   J2ME (o toque continua mandando em setPad1). Espelhado pelo
+    //   j2mePreviewKeyHandler a cada KeyDown/KeyUp.
+    var j2meGamepadVisualBits by remember { androidx.compose.runtime.mutableIntStateOf(0) }
     // ★★ v59/v61 实体手柄摇杆轴死区滞回状态（hardwareAnalogListener 用；
     //   remember 持有 —— 组合重组不会重置滞回状态；v61 扩为双槽：
     //   [0]=左杆幅值 [1]=右杆幅值，左右杆独立滞回）
@@ -2543,6 +2615,17 @@ fun EmulatorScreen(
 
     // ★ v6 J2ME: estados do mapeamento de controle e do editor de botões.
     var showJ2meGamepadMapper by remember { mutableStateOf(false) }
+    // ★ v8: último print do jogo Java para a miniatura da tela de mapeamento
+    // (o jogo NÃO pausa mais ao mapear — a captura é feita ao abrir a tela).
+    var j2meMapperScreenshot by remember { mutableStateOf<Bitmap?>(null) }
+
+    // ★ v8: skin JL-Mod atrás da tela do jogo Java (null = jogo sem skin).
+    var j2meSkin by remember { mutableStateOf<com.nesstation.app.core.engine.J2meSkinBackground.Skin?>(null) }
+    LaunchedEffect(loaded) {
+        if (loaded && platform == GamePlatform.JAVA) {
+            j2meSkin = try { com.nesstation.app.core.engine.J2meSkinBackground.current() } catch (_: Throwable) { null }
+        }
+    }
     var showJ2meButtonEditor by remember { mutableStateOf(false) }
     val j2meTouchInjector = remember { J2meTouchInjector() }
     var j2mePadHidden by remember(javaGameKey) {
@@ -2724,6 +2807,43 @@ fun EmulatorScreen(
     val v7GamepadConnected = remember(showMenu, loaded, showOverlayEditor) {
         com.nesstation.app.ui.settings.GamepadStatus.connectedGamepads().isNotEmpty()
     }
+
+    // ★ v8: pergunta o estilo do controle na primeira conexão.
+    //   Só pergunta uma vez por sessão quando ainda não há estilo
+    //   escolhido; "Depois" adia para a próxima sessão.
+    var showGamepadStyleDialog by remember { mutableStateOf(false) }
+    var gamepadStyleAskedSession by remember { mutableStateOf(false) }
+    DisposableEffect(Unit) {
+        val inputManager = context.getSystemService(android.content.Context.INPUT_SERVICE)
+            as? android.hardware.input.InputManager
+        val styleListener = object : android.hardware.input.InputManager.InputDeviceListener {
+            override fun onInputDeviceAdded(deviceId: Int) {
+                val dev = android.view.InputDevice.getDevice(deviceId) ?: return
+                val src = dev.sources
+                val isPad = (src and android.view.InputDevice.SOURCE_GAMEPAD) ==
+                    android.view.InputDevice.SOURCE_GAMEPAD ||
+                    (src and android.view.InputDevice.SOURCE_JOYSTICK) ==
+                    android.view.InputDevice.SOURCE_JOYSTICK
+                if (isPad && !gamepadStyleAskedSession &&
+                    !GamepadStyleStore.hasChosen(context)
+                ) {
+                    gamepadStyleAskedSession = true
+                    showGamepadStyleDialog = true
+                }
+            }
+            override fun onInputDeviceRemoved(deviceId: Int) {}
+            override fun onInputDeviceChanged(deviceId: Int) {}
+        }
+        inputManager?.registerInputDeviceListener(styleListener, null)
+        // Controle já conectado ao abrir o jogo: pergunta na hora.
+        if (!gamepadStyleAskedSession && !GamepadStyleStore.hasChosen(context) &&
+            com.nesstation.app.ui.settings.GamepadStatus.connectedGamepads().isNotEmpty()
+        ) {
+            gamepadStyleAskedSession = true
+            showGamepadStyleDialog = true
+        }
+        onDispose { inputManager?.unregisterInputDeviceListener(styleListener) }
+    }
     val effectiveShowPad = padLayout.showPad && !padLayout.hideAllVirtualButtons && !isTv &&
         (!v7ShowPadOnlyWithGamepad || v7GamepadConnected)
 
@@ -2741,17 +2861,19 @@ fun EmulatorScreen(
         gameViewSize = coords.size
     }
 
-    // ★★★ v7: abrir o editor de overlay Octopus com o jogo PAUSADO.
-    //   DIVERGÊNCIA INTENCIONAL DE UX (decisão do diego): o Octopus edita com
-    //   o jogo RODANDO; aqui o jogo pausa ao abrir o editor e continua de
-    //   onde parou ao salvar/cancelar/voltar — não é um erro, é o pedido.
+    // ★★★ v7: abrir o editor de overlay Octopus.
+    //   ★ v8: MUDANÇA DE DECISÃO (pedido do diego): o jogo NÃO pausa mais
+    //   ao abrir o editor de overlay, o mapeador Java nem o editor de
+    //   botões — continua tocando em segundo plano enquanto ele ajusta as
+    //   configurações. `v7EditorWasRunning` continua guardado para o fechar
+    //   restaurar exatamente o estado de antes (se já estava pausado,
+    //   continua pausado). Os nomes *Paused foram mantidos para não mexer
+    //   nos call sites dos outros trabalhadores da v8.
     fun v7OpenOverlayEditorPaused() {
         v7EditorWasRunning = running
-        running = false
         showMenu = false
         showSettings = false
         showOverlayEditor = true
-        Toast.makeText(context, context.getString(R.string.v7_game_paused_for_mapping), Toast.LENGTH_SHORT).show()
     }
     fun v7CloseOverlayEditorResume() {
         showOverlayEditor = false
@@ -2759,10 +2881,12 @@ fun EmulatorScreen(
     }
     fun v7OpenJ2meMapperPaused() {
         v7EditorWasRunning = running
-        running = false
         showMenu = false
         showJ2meGamepadMapper = true
-        Toast.makeText(context, context.getString(R.string.v7_game_paused_for_mapping), Toast.LENGTH_SHORT).show()
+        // ★ v8: captura do quadro atual para a miniatura da tela de
+        //   mapeamento (o jogo segue rodando — o print pode ficar
+        //   desatualizado; a tela tem botão "Atualizar captura").
+        V8GameCapture.capture(engine) { bmp -> j2meMapperScreenshot = bmp }
     }
     fun v7CloseJ2meMapperResume() {
         showJ2meGamepadMapper = false
@@ -2775,7 +2899,6 @@ fun EmulatorScreen(
     }
     fun v7OpenJ2meButtonEditorPaused() {
         v7EditorWasRunning = running
-        running = false
         showMenu = false
         showJ2meButtonEditor = true
     }
@@ -4819,7 +4942,7 @@ fun EmulatorScreen(
         if (!loaded) return@j2mePreviewKeyHandler false
         val blocked = showMenu || showLayoutEditor || showSettings || showOverlayEditor ||
             showCustomLayoutEditor || showNdsCustomLayoutEditor || showSlotPicker != null ||
-            showFFSpeedPicker || netplayChatPanelOpen || showJ2meGamepadMapper || showJ2meButtonEditor
+            showFFSpeedPicker || netplayChatPanelOpen || showJ2meGamepadMapper || showJ2meButtonEditor || showGamepadStyleDialog
         val keyCode = event.nativeKeyEvent.keyCode
         val isDown = event.type == KeyEventType.KeyDown
         val isUp = event.type == KeyEventType.KeyUp
@@ -4827,6 +4950,8 @@ fun EmulatorScreen(
             if (isUp) {
                 val vs = if (j2meViewSize != androidx.compose.ui.unit.IntSize.Zero) j2meViewSize else gameViewSize
                 j2meTouchInjector.releaseAll(j2meEngine, vs.width, vs.height)
+                // ★ v8: solta o destaque do botão virtual (tecla presa ao abrir o menu).
+                j2meGamepadVisualBits = 0
             }
             return@j2mePreviewKeyHandler false
         }
@@ -4843,13 +4968,37 @@ fun EmulatorScreen(
             // ★ v7: com alcance — vínculo do jogo conta como personalizado.
             KeyMapStore.getScoped(context, it.id + suffix, game.id) == keyCode
         }
-        if (!hasCustom) return@j2mePreviewKeyHandler false
+        // ★ v8: estilo Nintendo (losango espelhado) também precisa
+        //   interceptar — senão o Canvas receberia o keyCode físico cru
+        //   (ex.: o "A" impresso do Switch chega como BUTTON_B) e faria
+        //   a ação errada. A tradução acontece dentro de resolveKeyBits.
+        val styleSwap = GamepadStyleStore.isFaceSwap(context) &&
+            GamepadStyle.isFaceButtonKey(keyCode)
+        if (!hasCustom && !styleSwap) {
+            // Sem vínculo e sem troca de estilo: o Canvas usa o mapa
+            //   padrão dele (KeyMapper — v8 inclui BUTTON_*); só espelha
+            //   o botão virtual correspondente, sem consumir o evento.
+            val visBits = gamepadKeyToBits(
+                GamepadStyleStore.translateKeyCode(context, keyCode), platform
+            )
+            if (visBits != 0) {
+                j2meGamepadVisualBits = if (isDown) {
+                    j2meGamepadVisualBits or visBits
+                } else {
+                    j2meGamepadVisualBits and visBits.inv()
+                }
+            }
+            return@j2mePreviewKeyHandler false
+        }
         val bits = resolveKeyBits(keyCode, platform, currentPlayer, context)
         if (bits == 0) return@j2mePreviewKeyHandler false
         if (isDown) {
             gamepadBitsHolder[0] = gamepadBitsHolder[0] or bits
+            // ★ v8: acende o botão virtual da AÇÃO (não do botão físico).
+            j2meGamepadVisualBits = j2meGamepadVisualBits or bits
         } else {
             gamepadBitsHolder[0] = gamepadBitsHolder[0] and bits.inv()
+            j2meGamepadVisualBits = j2meGamepadVisualBits and bits.inv()
         }
         routePadBits(engine, currentPlayer, gamepadBitsHolder[0], netplayController, platform)
         true
@@ -4933,9 +5082,40 @@ fun EmulatorScreen(
                         }
                         else -> Modifier.fillMaxSize() // stretch (default)
                     }.then(j2meFitExtraModifier)
+                    // ★ v8: skin JL-Mod atrás da tela do jogo Java.
+                    //   Sem skin (jogo sem ScreenBackgroundImage) nada muda.
+                    val j2meSkinRect = if (j2meSkin != null && surfaceSize.width > 0 && surfaceSize.height > 0) {
+                        com.nesstation.app.core.engine.J2meSkinBackground.layoutGameRect(
+                            surfaceSize.width.toFloat(), surfaceSize.height.toFloat(), j2meSkin!!
+                        )
+                    } else null
+                    if (j2meSkin != null) {
+                        Image(
+                            bitmap = j2meSkin!!.bitmap.asImageBitmap(),
+                            contentDescription = null,
+                            modifier = Modifier.fillMaxSize(),
+                            contentScale = ContentScale.Crop
+                        )
+                    }
                     J2meGameView(
                         engine = engine,
-                        modifier = Modifier.then(j2meScaleModifier).onGloballyPositioned { coords ->
+                        modifier = Modifier.then(
+                            if (j2meSkinRect != null) {
+                                // Posiciona a view sobre o quadro transparente da skin.
+                                // O offset compensa o alinhamento do container.
+                                val rectW = j2meSkinRect.width()
+                                val rectH = j2meSkinRect.height()
+                                val alignX = when (j2meContainerAlignment) {
+                                    Alignment.TopStart -> 0f
+                                    else -> (surfaceSize.width - rectW) / 2f
+                                }
+                                val alignY = if (j2meContainerAlignment == Alignment.Center) (surfaceSize.height - rectH) / 2f else 0f
+                                val density = LocalDensity.current
+                                Modifier
+                                    .offset { IntOffset((j2meSkinRect.left - alignX).toInt(), (j2meSkinRect.top - alignY).toInt()) }
+                                    .size(width = with(density) { rectW.toDp() }, height = with(density) { rectH.toDp() })
+                            } else j2meScaleModifier
+                        ).onGloballyPositioned { coords ->
                             // 追踪 J2ME 游戏视图（AndroidView）在窗口中的位置：
                             // 手柄覆盖层转发的根坐标减去它得到视图局部坐标，
                             // 再注入 Canvas 触屏事件（触屏支持修复的关键链路）。
@@ -4990,7 +5170,7 @@ fun EmulatorScreen(
                     analogAxesRouter = analogAxesRouter,
                     uiBlocked = showMenu || showLayoutEditor || showSettings || showOverlayEditor || showCustomLayoutEditor ||
                                 showNdsCustomLayoutEditor || showSlotPicker != null || showFFSpeedPicker ||
-                                netplayChatPanelOpen || showJ2meGamepadMapper || showJ2meButtonEditor,
+                                netplayChatPanelOpen || showJ2meGamepadMapper || showJ2meButtonEditor || showGamepadStyleDialog,
                     onMenuToggle = { showMenu = !showMenu },
                     customRect = customRect,
                     netplayController = netplayController,
@@ -5354,12 +5534,15 @@ fun EmulatorScreen(
         // On-screen controller with multi-touch — hidden on TV (no touchscreen)
         // ★ v62 PGM3 异步失败后同样隐藏（错误面板不再被手柄遮挡）
         if (loaded && pgm3LateError == null && effectiveShowPad && !showMenu && !showLayoutEditor && !showOverlayEditor && !showSettings && !showCustomLayoutEditor && surfaceSize != IntSize.Zero) {
-            if (platform == GamePlatform.DOS && engine is com.nesstation.app.core.engine.DosEngine) {
+            // ★ v8: o overlay DOS aceita o núcleo alternativo (DosInputEngine);
+            //   teclado e gamepad funcionam nos dois; mouse só no principal.
+            val dosInputEngine = engine as? com.nesstation.app.core.engine.DosInputEngine
+            if (platform == GamePlatform.DOS && dosInputEngine != null) {
                 // DOS uses a dedicated overlay with two modes (gamepad / keyboard)
                 // and full keyboard + mouse support. The mode toggle is handled
                 // by flipping padLayout.dosInputMode and persisting it.
                 DosOnScreenController(
-                    engine = engine,
+                    engine = dosInputEngine,
                     padLayout = padLayout,
                     surfaceSize = surfaceSize,
                     isPortrait = isPortrait,
@@ -5378,6 +5561,8 @@ fun EmulatorScreen(
                 J2meOnScreenController(
                     engine = engine,
                     gameKey = javaGameKey,
+                    // ★ v8: acende o botão virtual com o botão físico.
+                    externalPressedBits = j2meGamepadVisualBits,
                     padLayout = padLayout,
                     surfaceSize = surfaceSize,
                     isPortrait = isPortrait,
@@ -6111,6 +6296,14 @@ fun EmulatorScreen(
                     onOpenOverlayEditor = if (platform == GamePlatform.DOS || platform == GamePlatform.JAVA) null else {
                         { v7OpenOverlayEditorPaused() }
                     },
+                    // ★ v8: trocar o núcleo limpa a escolha salva e sai para a
+                    //   biblioteca; na próxima abertura o seletor pergunta de novo.
+                    onChangeCore = if (v8AltSpec != null) {
+                        {
+                            com.nesstation.app.core.storage.CoreChoiceStore.clearChoice(context, game.id)
+                            onExit()
+                        }
+                    } else null,
                     onClose = { showMenu = false },
                     onExit = { onExit() }
                 )
@@ -6121,6 +6314,10 @@ fun EmulatorScreen(
         if (showJ2meGamepadMapper && platform == GamePlatform.JAVA) {
             J2meGamepadMapperScreen(
                 gameKey = javaGameKey, gameTitle = game.title,
+                gameScreenshot = j2meMapperScreenshot,
+                onRefreshScreenshot = {
+                    V8GameCapture.capture(engine) { bmp -> j2meMapperScreenshot = bmp }
+                },
                 onClose = { v7CloseJ2meMapperResume() }
             )
         }
@@ -6133,6 +6330,17 @@ fun EmulatorScreen(
                     j2mePadHidden = J2meButtonLayoutStore.load(context, javaGameKey).hideAll
                 },
                 onOpenMapper = { showJ2meButtonEditor = false; v7ReturnToButtonEditor = true; v7OpenJ2meMapperPaused() }
+            )
+        }
+
+        // ★ v8: pergunta do estilo do controle na primeira conexão.
+        if (showGamepadStyleDialog) {
+            GamepadStyleDialog(
+                onStyleChosen = { style ->
+                    GamepadStyleStore.set(context, style)
+                    showGamepadStyleDialog = false
+                },
+                onDismiss = { showGamepadStyleDialog = false }
             )
         }
 
@@ -13282,6 +13490,8 @@ private fun MenuOverlay(
     hideAllButtons: Boolean = false,
     onToggleHideAllButtons: (() -> Unit)? = null,
     onOpenOverlayEditor: (() -> Unit)? = null,
+    // ★ v8: trocar o núcleo do jogo (só aparece quando o sistema tem núcleo alternativo).
+    onChangeCore: (() -> Unit)? = null,
     // ★ v7: rewind / FPS / perfis de controle.
     rewindAvailable: Boolean = false,
     onRewind: (() -> Unit)? = null,
@@ -13408,6 +13618,11 @@ private fun MenuOverlay(
             if (onOpenOverlayEditor != null) {
                 FocusableIconButton(onClick = onOpenOverlayEditor, label = context.getString(R.string.v6_overlay_editor_open)) {
                     Icon(Icons.Rounded.SportsEsports, context.getString(R.string.v6_overlay_editor_open), tint = Color.White)
+                }
+            }
+            if (onChangeCore != null) {
+                FocusableIconButton(onClick = onChangeCore, label = "Trocar núcleo") {
+                    Icon(Icons.Rounded.SwapHoriz, "Trocar núcleo", tint = Color.White)
                 }
             }
             FocusableIconButton(onClick = onCoreLog, label = "Log do núcleo") { Icon(Icons.Rounded.Description, "Log do núcleo", tint = Color.White) }

@@ -29,6 +29,19 @@ public class FpsCounter extends TimerTask implements Layer {
 	private int totalFrameCount;
 	private final Timer timer;
 
+	/** Ultimo FPS amostrado (0 = sem contagem ativa). */
+	private static volatile int lastFps;
+
+	/**
+	 * Devolve o ultimo FPS amostrado pelo contador, para a UI
+	 * (EmulatorScreen) ler sem precisar de OverlayView. No modo
+	 * embutido o contador so existe quando o Canvas o cria (ver
+	 * gancho no relatorio v8-forks); sem ele, retorna 0.
+	 */
+	public static int getLastFps() {
+		return lastFps;
+	}
+
 	public FpsCounter(View view) {
 		this.view = view;
 		timer = new Timer("FpsCounter", true);
@@ -37,6 +50,7 @@ public class FpsCounter extends TimerTask implements Layer {
 
 	public void run() {
 		prevFrameCount = String.valueOf(totalFrameCount);
+		lastFps = totalFrameCount;
 		totalFrameCount = 0;
 		// 嵌入式模式下宿主没有 OverlayView, view 可能为 null, 跳过刷新即可
 		if (view != null) {
