@@ -125,6 +125,10 @@ fun NeonFlow(
             ((maxHeight - verticalShift - 8.dp) / totalHeight).coerceIn(0.78f, 1f)
         } else 1f
         val stepPx = with(LocalDensity.current) { (itemWidth + gap).toPx() * fitScale }
+        // v8 fix: maxWidth lido AQUI (escopo direto do BoxWithConstraints).
+        // Dentro do Box aninhado (receiver BoxScope) o compilador rejeita
+        // maxWidth por receiver implícito (erro da v8 run 48444677153).
+        val halfWidthDp = maxWidth / 2
         val shiftPx = with(LocalDensity.current) { verticalShift.toPx() }
         val biasPx = with(LocalDensity.current) { centerBiasX.toPx() }
         var dragAccum by remember { mutableFloatStateOf(0f) }
@@ -229,7 +233,6 @@ fun NeonFlow(
                 (itemWidth * centerScale * fitScale / 2).toPx()
             }
             val marginPx = with(LocalDensity.current) { 8.dp.toPx() }
-            val halfWidthDp = maxWidth / 2
             val halfW = with(LocalDensity.current) { halfWidthDp.toPx() }
             val rightSteps = ((halfW - biasPx - centerHalfPx - marginPx) / stepPx)
                 .toInt().coerceAtLeast(0).coerceAtMost(visibleHalfWindow)
